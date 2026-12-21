@@ -37,7 +37,7 @@ theorem empty : InstanceOf r#"{"city":""}"# (.obj [("city", .str "")]) ∧
   have h : InstanceOf r#"{"city":""}"# (.obj [("city", .str "")]) :=
     ⟨.obj [(key, .str [])],
       ⟨[.beginObject, .str key, .colon, .str [], .endObject], by decide, .object .str .done⟩,
-      by simp [fromTree, key, List.mapM_cons]; rfl⟩
+      by simp [model, Model.interpret, key, List.mapM_cons]; rfl⟩
   refine ⟨h, ?_⟩
   rw [h.accepts]
   simp [address, Schema.requiredObject, Schema.Satisfies, Assertion.Holds]

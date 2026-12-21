@@ -21,7 +21,7 @@ theorem same (schema : Schema) :
       (lex : spells [.beginArray, .num n, .comma, .str sound, .endArray] s.toList) :
       InstanceOf s (.arr [.num 1, .str "𝄞"]) :=
     ⟨.arr [.num n, .str sound], ⟨_, lex, .array .num (.more .str .done)⟩,
-      by simp [fromTree, sound, List.mapM_cons, one]⟩
+      by simp [model, Model.interpret, sound, List.mapM_cons, one]⟩
   have a := check r#"[1,"𝄞"]"# ⟨false, 1, 0⟩ (by decide +kernel) (by decide +revert)
   have b := check r#"[ 1.0e+0, "\uD834\uDD1E" ]"# ⟨false, 10, -1⟩ (by decide +kernel) (by decide +revert)
   exact (a.equivalent_iff b).mp rfl schema

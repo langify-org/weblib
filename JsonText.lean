@@ -1,5 +1,6 @@
 import JsonText.Conformance
 import JsonText.Interoperability
+import JsonText.Model
 import JsonText.Wire
 
 /-!

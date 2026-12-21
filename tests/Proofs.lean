@@ -12,6 +12,9 @@ open JsonRpc
 run_cmd do
   for decl in [``JsonText.Text.unique, ``JsonText.Units.decode_iff,
       ``JsonText.Wire.unique, ``JsonText.WithBOM.disjoint, ``JsonText.WithBOM.unique,
+      ``JsonText.Model.same_domain, ``JsonRpc.decimal_exact, ``Protocol.readInput_iff,
+      ``Protocol.TextExchange.silent, ``Protocol.TextExchange.parse_error,
+      ``Compliant.textExchange,
       ``JsonText.ExactParser.roundtrip, ``JsonText.ExactParser.agree,
       ``JsonText.parse_exact, ``JsonText.parseBytes_iff,
       ``Spec.request_unique, ``Spec.response_unique,
