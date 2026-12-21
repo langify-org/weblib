@@ -1,5 +1,5 @@
 import Abnf.Notation
-import Abnf.Witness
+import Abnf.Decision
 
 open Abnf
 
@@ -47,8 +47,17 @@ example : ¬Accepts (abnf% "x = 2*3DIGIT") "x" [49] := by prove_abnf
 example : Accepts (abnf% r#"a = 2*3"""#) "a" [] := by
   prove_abnf 5
 
+-- After expansion, repetition can still accept words of unbounded length.
+-- The body may be nullable and have a nonzero lower bound.
+private def gaps := abnf% r#"phrase = 3*["a"]"#
+private theorem gaps_ok : Covered gaps "phrase" 8 := by decide +kernel
+example : check gaps "phrase" 8 gaps_ok [] = true := by decide +kernel
+example : check gaps "phrase" 8 gaps_ok [88] = false := by decide +kernel
+
 -- A cycle alone cannot provide a finite derivation.
 private def loop : Grammar := abnf% "x = x"
+
+example : ¬ Covered loop "x" 10 := by decide +kernel
 
 example (xs) : ¬ Accepts loop "x" xs := by
   have impossible (e) (p : Derives loop e xs) : e ≠ .ref "x" := by

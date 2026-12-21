@@ -99,7 +99,7 @@ private def Eventually (g : Grammar) (e : Expr) (xs : Word) : Prop :=
   ∃ n, ∀ m ≥ n, ∀ rest, rest ∈ suffixes g m e (xs ++ rest)
 
 /-- Each occurrence consumes one unit of both repetition bounds. -/
-private theorem after_one {lo count : Nat} {hi : Option Nat}
+theorem after_one {lo count : Nat} {hi : Option Nat}
     (small : lo ≤ count + 1) (large : ∀ n, hi = some n → count + 1 ≤ n) :
     hi ≠ some 0 ∧ lo - 1 ≤ count ∧ ∀ n, hi.map Nat.pred = some n → count ≤ n := by
   refine ⟨fun h => by have := large 0 h; omega, by omega, ?_⟩

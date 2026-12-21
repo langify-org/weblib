@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lake build Weblib Abnf.Notation Abnf.Witness documentSuite jsonSuite store validate greet
+lake build Weblib Abnf.Notation Abnf.Decision documentSuite jsonSuite store validate greet
 lake env lean tests/Abnf.lean
 lake env lean examples/Utf8.lean
 lake env lean examples/Porting/Date.lean

@@ -1,4 +1,4 @@
-import Abnf.Witness
+import Abnf.Decision
 import JsonPointer
 import JsonTextLean
 import JsonSchema.FromText
@@ -13,7 +13,7 @@ open JsonSchema.Draft202012
 
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
-  for decl in [``Abnf.derives_iff, ``Abnf.reject, ``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
+  for decl in [``Abnf.check_iff, ``Abnf.derives_iff, ``Abnf.reject, ``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
       ``JsonPointer.decode_iff, ``JsonPointer.isPointer_iff, ``JsonPointer.syntax_iff, ``JsonPointer.roundtrip, ``JsonPointer.encode_injective,
       ``JsonPointer.arrayIndex_iff, ``JsonPointer.Selects.unique, ``JsonPointer.selects_append_iff,
       ``Utf8.character, ``Utf8.valid_iff_encodes, ``Utf8.validate_iff, ``Utf8.invalid_iff,
