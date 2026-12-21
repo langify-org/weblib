@@ -38,9 +38,9 @@ Each run writes the table and totals to stdout, with build logs and unsupported 
 
 | Question | Answer for this revision |
 | --- | --- |
-| What is proved? | Acceptance is equivalent to the corresponding grammar for each checker, via `StringFormat.correct`. |
-| Which formats are available? | 3 of the 19 names in the pinned corpus. URI, URI reference and JSON Pointer. |
-| How many cases were compared? | 106 of 810 matched. The other 704 are unsupported. |
+| What is proved? | Acceptance is equivalent to the corresponding definition for each checker, via `StringFormat.correct`. |
+| Which formats are available? | 6 of 19 in the pinned corpus, covering dates, UUIDs, URIs, URI references, JSON Pointers and relative JSON Pointers. |
+| How many cases were compared? | 234 of 810 matched. The other 576 are unsupported. |
 
 The [comparison executable](JsonSchema/Formats.lean) receives every `format-assertion` case and returns `null` for an unsupported name. This distinguishes missing support from a correct rejection (`false`). Adding a checker and its proof to `provedFormats` includes its cases on the next run.
 

@@ -78,9 +78,9 @@ lake env lean examples/JsonSchema/References.lean
 ## どこまでを仮定しているか
 
 - `Syntax` と `Environment` の既定値は [URI の文法と参照解決](../standards/addresses.ja.md)を使う。正規表現の字句検査・検索と外部リソースは呼び出し側から渡す。URI の規則を差し替える場合はその対応も別途確かめる。評価中のネットワーク取得はない。
-- [Validation §§7–9](https://json-schema.org/draft/2020-12/json-schema-validation#section-7) の `format` は標準方言で注釈として扱う。検査を必須とする方言では [`Formats`](../../Spec/JsonSchema/Document/Vocabulary.lean) を要求する。全標準形式を扱い、認識する各形式について少なくとも一つ拒否する文字列があることを型で求める。個々の形式の意味との一致は `Formats.Implements` に分けた。[`provedFormats`](../../Spec/JsonSchema/Formats.lean) にある `uri`、`uri-reference`、`json-pointer` は指定の判定器を使う場合にこの条件を満たす。[ほかの形式](../standards/README.ja.md)には外部の前提が残る。未知の形式は読み取り時に処理を中断する。
+- [Validation §§7–9](https://json-schema.org/draft/2020-12/json-schema-validation#section-7) の `format` は標準方言で注釈として扱う。検査を必須とする方言では [`Formats`](../../Spec/JsonSchema/Document/Vocabulary.lean) を要求する。全標準形式を扱い、認識する各形式について少なくとも一つ拒否する文字列があることを型で求める。個々の形式の意味との一致は `Formats.Implements` に分けた。[`provedFormats`](../../Spec/JsonSchema/Formats.lean) にある六つの形式 は指定の判定器を使う場合にこの条件を満たす。[ほかの形式](../standards/README.ja.md)には外部の前提が残る。未知の形式は読み取り時に処理を中断する。
 - 埋め込みコンテンツの復号、全注釈の収集、Basic・Detailed・Verbose の出力、任意のメタスキーマによる文書全体の検査は対象外。
-- [外部照合](../../Interop/JsonSchema/suite.mjs)では既知のスキーマに対して URI の検査・参照解決を Lean で行い、1,392 件の合否が一致した。正規表現の字句検査は省き、検索に [Node.js の RegExp](../../Interop/JsonSchema/regex.mjs) を使う。別に[三形式の検査](../../Interop/JsonSchema/suite.mjs)で106件が一致した。
+- [外部照合](../../Interop/JsonSchema/suite.mjs)では既知のスキーマに対して URI の検査・参照解決を Lean で行い、1,392 件の合否が一致した。正規表現の字句検査は省き、検索に [Node.js の RegExp](../../Interop/JsonSchema/regex.mjs) を使う。別に[六形式の検査](../../Interop/JsonSchema/suite.mjs)で234件が一致した。
 - [正規化する CLI](implementation.ja.md) については `Normalizes.correct` の前提を別途証明する必要がある。
 
 形式の検査機能を提供しない場合、語彙の宣言が必須か任意かで結果が変わる。他に語彙を指定しなければ Core が残る。

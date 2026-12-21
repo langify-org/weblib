@@ -1,9 +1,11 @@
 import JsonSchema.Document.Vocabulary
-import JsonPointer.Grammar
+import FullDate
+import JsonPointer.Relative
+import Uuid
 import Uri.Grammar
 
 /-! Validation §7.3. Checks whose agreement with their respective
-grammars has been proved. This is a partial collection. An assertion
+definitions has been proved. This is a partial collection. An assertion
 dialect still needs a complete provider for all standard names. -/
 namespace JsonSchema.Draft202012
 
@@ -19,8 +21,12 @@ theorem StringFormat.implements (f : StringFormat) {provider : Formats}
   ⟨_, h, f.correct⟩
 
 def provedFormats : List StringFormat :=
-  [⟨"uri", Uri.Syntax, Uri.isUri, fun _ => Uri.isUri_iff⟩,
+  [⟨"date", FullDate.Valid, FullDate.isValid, fun _ => FullDate.isValid_iff⟩,
+   ⟨"uuid", Uuid.Syntax, Uuid.isUuid, fun _ => Uuid.isUuid_iff⟩,
+   ⟨"uri", Uri.Syntax, Uri.isUri, fun _ => Uri.isUri_iff⟩,
    ⟨"uri-reference", Uri.Reference, Uri.isReference, fun _ => Uri.isReference_iff⟩,
-   ⟨"json-pointer", JsonPointer.Syntax, JsonPointer.isPointer, fun _ => JsonPointer.isPointer_iff⟩]
+   ⟨"json-pointer", JsonPointer.Syntax, JsonPointer.isPointer, fun _ => JsonPointer.isPointer_iff⟩,
+   ⟨"relative-json-pointer", JsonPointer.Relative.Syntax, JsonPointer.Relative.isPointer,
+     fun _ => JsonPointer.Relative.isPointer_iff⟩]
 
 end JsonSchema.Draft202012

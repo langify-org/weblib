@@ -7,6 +7,14 @@ name = "Abnf"
 srcDir = "Spec"
 
 [[lean_lib]]
+name = "FullDate"
+srcDir = "Spec"
+
+[[lean_lib]]
+name = "Uuid"
+srcDir = "Spec"
+
+[[lean_lib]]
 name = "Uri"
 srcDir = "Spec"
 

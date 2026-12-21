@@ -100,7 +100,8 @@ function formats(groups) {
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   assert.equal(matched.size + pending.size, available.size);
-  for (const [name, n] of [["uri", 47], ["uri-reference", 25], ["json-pointer", 34]])
+  const baseline = { date: 76, uuid: 23, uri: 47, "uri-reference": 25, "json-pointer": 34, "relative-json-pointer": 29 };
+  for (const [name, n] of Object.entries(baseline))
     assert.equal(matched.get(name), n, name);
   coverage("format", results.filter(r => r !== null).length, rows.length);
   coverage("format names", matched.size, available.size);

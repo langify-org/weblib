@@ -38,17 +38,17 @@ JSON の木 ＋ 受信方針               → 値
 
 ## 19 形式に必要な概念
 
-[Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.2) と [`standardFormats`](../../Spec/JsonSchema/Document/Vocabulary.lean) を対応づける。標準方言では `format` は注釈。検査を必須とする方言では、全形式の判定器を提供する条件と、各判定器が原典に合う条件を分けた。**[全入力について判定器と文法の一致を示した三形式](../../Spec/JsonSchema/Formats.lean)** は `json-pointer`、`uri`、`uri-reference`。
+[Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.2) と [`standardFormats`](../../Spec/JsonSchema/Document/Vocabulary.lean) を対応づける。標準方言では `format` は注釈。検査を必須とする方言では、全形式の判定器を提供する条件と、各判定器が原典に合う条件を分けた。**[六形式の判定器](../../Spec/JsonSchema/Formats.lean)** について、全入力で対応する Lean の定義と一致することを証明した。
 
 | 形式 | 読む箇所 | 必要な数学と境界 |
 | --- | --- | --- |
 | `json-pointer` | [6901 §§3–5](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | 語とキー列の全単射。復号済み文字列で[判定器との同値](../../Spec/JsonPointer/Grammar.lean)を証明済み。対象の存在は別の関係 |
-| `relative-json-pointer` | [draft -01](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) → [6901](https://www.rfc-editor.org/rfc/rfc6901.html) | 先頭の自然数とポインターまたは `#`。評価には現在位置と祖先が要る。引用された草案を固定 |
+| `relative-json-pointer` | [draft -01](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) → [6901](https://www.rfc-editor.org/rfc/rfc6901.html) | [構文](../../Spec/JsonPointer/Relative.lean)は RFC 6901 の配列添字と同じ書式で階層数を書き、ポインターか `#` を続ける。祖先をたどる評価は対象外。 |
 | `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | [判定器の同値](../../Spec/Uri/Grammar.lean)と[相対解決の条件](../../Spec/Uri.lean)を証明済み。比較・正規化は別の問題 |
 | `iri`, `iri-reference` | [3987 §§2–3](https://www.rfc-editor.org/rfc/rfc3987.html#section-2) → [3986](https://www.rfc-editor.org/rfc/rfc3986.html), [3629](https://www.rfc-editor.org/rfc/rfc3629.html) | Unicode の許容範囲と URI への写像。正規化をどの入力に施すか明示 |
 | `uri-template` | [6570 §2](https://www.rfc-editor.org/rfc/rfc6570.html#section-2) | 全レベルのテンプレートの構文。変数環境から URI への展開は次の問題 |
-| `uuid` | [4122 §3](https://www.rfc-editor.org/rfc/rfc4122.html#section-3) | 十六進数の桁数と区切り、128 ビットへの対応。URN は除く。後継の [9562](https://www.rfc-editor.org/rfc/rfc9562.html) への変更は差分を調べてから |
-| `date-time`, `date`, `time` | [3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6), [App. C](https://www.rfc-editor.org/rfc/rfc3339.html#appendix-C) | 暦、月ごとの上限、時差、うるう秒に必要な外部情報。[日付の二例](../../examples/Porting/Date.lean)まで |
+| `uuid` | [4122 §3](https://www.rfc-editor.org/rfc/rfc4122.html#section-3) | [文字列表現](../../Spec/Uuid.lean)の十六進数の桁数と区切りを扱う。[9562 §4](https://www.rfc-editor.org/rfc/rfc9562.html#section-4) と同じ表記。URN、バージョンの意味、生成方法は対象外。 |
+| `date-time`, `date`, `time` | [3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6), [App. C](https://www.rfc-editor.org/rfc/rfc3339.html#appendix-C) | [`date`](../../Spec/FullDate.lean) は年・月・日の書式と Std の暦を組み合わせる。[うるう日の例](../../examples/Porting/Date.lean)。時刻、時差、うるう秒は未対応。 |
 | `duration` | [3339 App. A](https://www.rfc-editor.org/rfc/rfc3339.html#appendix-A) | Validation が指定する ISO 8601 の生成規則。月を固定秒数に変換する必要はない |
 | `ipv4`, `ipv6` | [2673 §3.2](https://www.rfc-editor.org/rfc/rfc2673.html#section-3.2), [4291 §2.2](https://www.rfc-editor.org/rfc/rfc4291.html#section-2.2) | 十進 4 成分の範囲、ゼロ圧縮の展開、IPv4 混在形。引用先の 2673 は [6891](https://www.rfc-editor.org/rfc/rfc6891.html) で廃止。3986 の文法との一致は要検討 |
 | `hostname`, `idn-hostname` | [1123 §2.1](https://www.rfc-editor.org/rfc/rfc1123.html#section-2.1), [5890 §2.3.2.3](https://www.rfc-editor.org/rfc/rfc5890.html#section-2.3.2.3), [5891 §4.4](https://www.rfc-editor.org/rfc/rfc5891.html#section-4.4) | 分割と長さ、ASCII・国際化ラベルの関係。DNS 検索は不要 |

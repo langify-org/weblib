@@ -98,7 +98,7 @@ Each [`Codec`](../../Spec/Abnf/Codec/Basic.lean) constructor combines the type, 
 - `render_parse` recovers the original input, including letter case.
 - The converse `parse_render` needs an injective printer. In `%x41 / %x41` either branch prints the same word. The parser keeps competing prefixes for concatenation and chooses the first complete reading. Its order implies no priority in the standard.
 
-**What remains manual?** The [date example](../../examples/Porting/Date.lean) proves that field widths determine a unique split and passes three vectors to the calendar rules. The grammatical word `2025-02-29` denotes no date. [JSON Pointer](../../Spec/JsonPointer/Derived.lean) interprets branches as characters. For every Lean string, `Derived.agree` proves equality with the existing decoder, including rejections and the exact sequence of keys.
+**What remains manual?** The [date definition](../../Spec/FullDate.lean) proves that field widths determine a unique split and passes three vectors to the calendar rules. The grammatical word `2025-02-29` denotes no date. [JSON Pointer](../../Spec/JsonPointer/Derived.lean) interprets branches as characters. For every Lean string, `Derived.agree` proves equality with the existing decoder, including rejections and the exact sequence of keys.
 
 **Scope.** Reachable references must expand finitely. A missing rule or reachable cycle causes `codec?` to return `none` at construction time. Once constructed, `parse` returns `none` exactly on invalid inputs. There is no fixed limit on unbounded repetitions. Ambiguous grammars can have very many candidates. The proofs give no resource bounds for untrusted input.
 
@@ -167,7 +167,7 @@ example (provider : JsonSchema.Draft202012.Formats)
   ⟨_, h, fun _ => JsonPointer.isPointer_iff⟩
 ```
 
-The example proves a property of a single format given a lookup equation. [Three formats](../../Spec/JsonSchema/Formats.lean) share this structure. We have no complete provider for all 19 formats. In [the date example](../../examples/Porting/Date.lean) two words pass the same grammar and only the calendar distinguishes them.
+The example proves a property of a single format given a lookup equation. [Six formats](../../Spec/JsonSchema/Formats.lean) share this structure. We have no complete provider for all 19 formats. In [the date example](../../examples/Porting/Date.lean) two words pass the same grammar and only the calendar distinguishes them.
 
 ## 5. Leave a review trail
 
