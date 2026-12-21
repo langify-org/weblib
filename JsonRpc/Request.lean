@@ -29,6 +29,9 @@ def identifier : RequestId → Json
   | .number n => .num n
   | .null => .null
 
+theorem identifier_injective (h : identifier i = identifier k) : i = k := by
+  cases i <;> cases k <;> simp_all [identifier]
+
 def call (j : Json) (c : Call) : Prop :=
   member? j "jsonrpc" = some (.str "2.0") ∧
   member? j "method" = some (.str c.method) ∧
@@ -49,8 +52,7 @@ private theorem call_unique (a : call j c) (b : call j d) : c = d := by
 theorem request_unique (a : request j m) (b : request j n) : m = n := by
   cases m <;> cases n <;> unfold request at a b <;>
     have same := call_unique a.1 b.1 <;> have ids := a.2.symm.trans b.2
-  · rename_i i _ k _
-    cases i <;> cases k <;> simp_all [identifier]
+  · rw [same, identifier_injective (Option.some.inj ids)]
   · contradiction
   · contradiction
   · rw [same]

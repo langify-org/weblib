@@ -1,41 +1,42 @@
 import JsonRpc.Server.Defs
 
-namespace JsonRpc.Protocol
+namespace JsonRpc
 open Lean
 
-/-- A system extension can alter a reply only for a reserved request.
-This concerns the set of allowed responses, not the effects of notifications. -/
-def ordinary (j : Json) : Prop :=
-  ∀ rid c, Spec.request j (.withId rid c) → c.method.startsWith "rpc." = false
+namespace Protocol
 
-def ordinaryInput : Option Json → Prop
+/-- Only requests bearing an ID can constrain the permitted responses. -/
+def ForRequests (p : Call → Prop) (j : Json) : Prop :=
+  ∀ rid c, Spec.request j (.withId rid c) → p c
+
+def ForInput (p : Call → Prop) : Option Json → Prop
   | none => True
-  | some (.arr xs) => ∀ j ∈ xs.toList, ordinary j
-  | some j => ordinary j
+  | some (.arr xs) => ∀ j ∈ xs.toList, ForRequests p j
+  | some j => ForRequests p j
 
-theorem Item.change_extensions (h : Item api j out) (safe : ordinary j) (ext : Contract) :
-    Item {api with extensions := ext} j out := by
+section
+variable {api other : Methods} {p : Call → Prop}
+  (allow : ∀ c o, p c → api.permits c o → other.permits c o)
+include allow
+
+private theorem Item.weaken (h : Item api j out) (safe : ForRequests p j) :
+    Item other j out := by
   cases h with
-  | request input result output =>
-    exact .request input ((api.change_extensions ext (safe _ _ input)).mpr result) output
+  | request input result output => exact .request input (allow _ _ (safe _ _ input) result) output
   | notification input => exact .notification input
   | invalid bad err => exact .invalid bad err
 
-theorem Aligned.change_extensions (h : Aligned api js vs) (safe : ∀ j ∈ js, ordinary j)
-    (ext : Contract) : Aligned {api with extensions := ext} js vs := by
+private theorem Aligned.weaken (h : Aligned api js vs) (safe : ∀ j ∈ js, ForRequests p j) :
+    Aligned other js vs := by
   induction h with
   | nil => exact .nil
   | cons head _ ih =>
     rw [List.forall_mem_cons] at safe
-    exact .cons (head.change_extensions safe.1 ext) (ih safe.2)
+    exact .cons (head.weaken allow safe.1) (ih safe.2)
 
-theorem Batch.change_extensions (h : Batch api js vs) (safe : ∀ j ∈ js, ordinary j)
-    (ext : Contract) : Batch {api with extensions := ext} js vs := by
-  obtain ⟨ne, _, paired, perm⟩ := h
-  exact ⟨ne, _, paired.change_extensions safe ext, perm⟩
-
-theorem Exchange.change_extensions (h : Exchange api input out) (safe : ordinaryInput input)
-    (ext : Contract) : Exchange {api with extensions := ext} input out := by
+/-- Transfer an entire exchange by checking only the calls that can produce replies. -/
+theorem Exchange.weaken (h : Exchange api input out) (safe : ForInput p input) :
+    Exchange other input out := by
   cases input with
   | none => exact h
   | some j =>
@@ -43,8 +44,29 @@ theorem Exchange.change_extensions (h : Exchange api input out) (safe : ordinary
     | arr xs =>
       rcases xs with ⟨_ | ⟨x, xs⟩⟩
       · exact h
-      · obtain ⟨vs, batch, output⟩ := h
-        exact ⟨vs, batch.change_extensions safe ext, output⟩
-    | _ => exact Item.change_extensions h safe ext
+      · obtain ⟨vs, ⟨ne, ordered, paired, perm⟩, output⟩ := h
+        exact ⟨vs, ⟨ne, ordered, paired.weaken allow safe, perm⟩, output⟩
+    | _ => exact Item.weaken allow h safe
 
-end JsonRpc.Protocol
+end
+
+abbrev ordinaryInput := ForInput (fun c => c.method.startsWith "rpc." = false)
+
+/-- Changing extensions preserves allowed replies on ordinary requests.
+Notifications may still have different effects. -/
+theorem Exchange.change_extensions (h : Exchange api input out) (safe : ordinaryInput input)
+    (ext : Contract) : Exchange {api with extensions := ext} input out :=
+  h.weaken (fun _ _ ordinary => (api.change_extensions ext ordinary).mpr) safe
+
+end Protocol
+
+/-- To verify a server against a new contract, prove inclusion one method at a time. -/
+theorem Compliant.weaken {api other : Methods} (h : Compliant api server)
+    (allow : ∀ c o, api.permits c o → other.permits c o) : Compliant other server := by
+  intro input
+  apply (h input).weaken (p := fun _ => True) (fun c o _ => allow c o)
+  cases input with
+  | none => trivial
+  | some j => cases j <;> simp [Protocol.ForInput, Protocol.ForRequests]
+
+end JsonRpc

@@ -17,7 +17,7 @@ An exchange relates an input to an allowed reply. A server is [compliant](JsonRp
 
 | Section | Definitions and theorems |
 | --- | --- |
-| §4 | [Requests and notifications](JsonRpc/Request.lean) · [ID correlation and silence](JsonRpc.Server.Laws.lean) |
+| §4 | [Requests and notifications](JsonRpc/Request.lean) · [ID correlation and silence](JsonRpc/Server/Laws.lean) |
 | §5 | [Responses and errors](JsonRpc/Response.lean) |
 | §6 | [Batches](JsonRpc/Batch/Defs.lean) · [Permutations and repeated IDs](JsonRpc/Batch/Permutation.lean) |
 | §8 | [Reserved methods](JsonRpc/Extensions.lean) · [Changing extensions](JsonRpc/Server/Extensions.lean) |

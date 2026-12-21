@@ -37,6 +37,32 @@ def response (j : Json) (r : Response) : Prop :=
   | .success v => member? j "result" = some v ∧ member? j "error" = none
   | .failure e => member? j "result" = none ∧ ∃ v, member? j "error" = some v ∧ error v e
 
+private theorem integer_unique (a : integer v k) (b : integer v l) : k = l := by
+  obtain ⟨n, rfl, hk⟩ := a
+  obtain ⟨m, same, hl⟩ := b
+  cases same
+  exact Int.eq_of_mul_eq_mul_right (Int.pow_ne_zero (by decide)) (hk.symm.trans hl)
+
+private theorem error_unique (a : error j e) (b : error j f) : e = f := by
+  have code := integer_unique a.1 b.1
+  have msg := a.2.1.symm.trans b.2.1
+  have data := a.2.2.symm.trans b.2.2
+  cases e <;> cases f <;> simp_all
+
+/-- §5 determines one response, including the integer value of an error code. -/
+theorem response_unique (a : response j r) (b : response j s) : r = s := by
+  rcases r with ⟨i, x | e⟩ <;> rcases s with ⟨k, y | f⟩ <;>
+    have ids := a.2.1.symm.trans b.2.1 <;>
+    have same : i = k := identifier_injective (Option.some.inj ids)
+  · have value := a.2.2.1.symm.trans b.2.2.1
+    simp_all
+  · cases a.2.2.1.symm.trans b.2.2.1
+  · cases a.2.2.1.symm.trans b.2.2.1
+  · obtain ⟨_, v, hv, he⟩ := a.2.2
+    obtain ⟨_, w, hw, hf⟩ := b.2.2
+    cases hv.symm.trans hw
+    rw [same, error_unique he hf]
+
 /-- Application and implementation-defined errors cannot claim reserved codes. -/
 def methodCode (k : Int) : Prop :=
   k = -32601 ∨ k = -32602 ∨ k = -32603 ∨
