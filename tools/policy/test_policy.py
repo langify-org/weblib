@@ -26,13 +26,29 @@ class DependencyPolicy(unittest.TestCase):
     def check(self):
         validate(self.config, self.manifest, self.reviews)
 
+    def test_escaped_lock_names(self):
+        self.req["name"] = self.review["name"] = "test-dep"
+        self.pkg["name"] = "«test-dep»"
+        self.check()
+        self.manifest["packages"].append(dict(self.pkg, name="test-dep"))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.check()
+        self.manifest["packages"].pop()
+        for bad in ("«test-dep", "test-dep»", "«../test-dep»", "««test-dep»»"):
+            self.pkg["name"] = bad
+            with self.assertRaisesRegex(ValueError, "invalid"):
+                self.check()
+        self.pkg["name"] = self.review["name"] = "«test-dep»"
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            self.check()
+
     def test_review_includes_locked_transitive_packages(self):
         self.check()
-        self.manifest["packages"].append(dict(self.pkg, name="dep", inherited=True,
+        self.manifest["packages"].append(dict(self.pkg, name="«other-dep»", inherited=True,
                                               url="https://github.com/other/dep", inputRev="main"))
         with self.assertRaisesRegex(ValueError, "dep"):
             self.check()
-        extra = dict(self.review, name="dep", repo="other/dep", spec=[])
+        extra = dict(self.review, name="other-dep", repo="other/dep", spec=[])
         self.reviews.append(extra)
         self.check()
         extra["impl"] = ["Dep"]

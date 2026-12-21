@@ -24,13 +24,18 @@
           # copies of the reviewed sources and keep the committed lock intact.
           reviewed = builtins.fromJSON (builtins.readFile ./policy/lean.json);
           manifest = builtins.fromJSON (builtins.readFile ./lake-manifest.json);
-          overrides = pkgs.writeText "package-overrides.json" (builtins.toJSON {
-            inherit (manifest) version;
-            packages = map (pkg: {
+          # Preserve Lake's serialized name, but use the unescaped package directory.
+          pathOverride = pkg:
+            let quoted = builtins.match "«([^«»]+)»" pkg.name;
+                dirName = if quoted == null then pkg.name else builtins.head quoted;
+            in {
               inherit (pkg) name inherited configFile;
               type = "path";
-              dir = ".lake/packages/${pkg.name}";
-            }) manifest.packages;
+              dir = ".lake/packages/${dirName}";
+            };
+          overrides = pkgs.writeText "package-overrides.json" (builtins.toJSON {
+            inherit (manifest) version;
+            packages = map pathOverride manifest.packages;
           });
           # Fixed-output paths must change even when an update leaves the old hash.
           fetchReviewed = pkg:
@@ -103,6 +108,11 @@
           checks.interop = self.packages.${system}.default;
           checks.policy =
             let
+              escaped = pathOverride {
+                name = "«test-dep»";
+                inherited = false;
+                configFile = "lakefile.toml";
+              };
               # Evaluate paths only. No network access or real dependency is needed.
               probe = rev: (fetchReviewed {
                 repo = "example/parser";
@@ -110,6 +120,9 @@
                 inherit rev;
               }).outPath;
             in assert pkgs.lib.assertMsg
+              (escaped.name == "«test-dep»" && escaped.dir == ".lake/packages/test-dep")
+              "Lake overrides must preserve escaped names and use raw directory names";
+            assert pkgs.lib.assertMsg
               (probe "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" != probe "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab")
               "Changing a reviewed revision must invalidate the old fixed-output path";
             pkgs.runCommand "weblib-policy" { nativeBuildInputs = [ lean pkgs.python3 ]; } ''

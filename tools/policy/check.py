@@ -24,11 +24,15 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
-def packages(entries, source):
+def packages(entries, source, *, manifest=False):
     require(isinstance(entries, list), f"{source}: expected a package list")
     result = {}
     for row in entries:
         name = row["name"]
+        require(isinstance(name, str), f"{source}: expected a package name")
+        # Lake prints escaped Lean identifiers in the lock, but uses raw directory names.
+        if manifest and name.startswith("«") and name.endswith("»"):
+            name = name[1:-1]
         require(PACKAGE.fullmatch(name) and name not in result, f"{source}: invalid or duplicate package {name}")
         result[name] = row
     return result
@@ -36,7 +40,7 @@ def packages(entries, source):
 
 def validate(config, manifest, reviews):
     direct = packages(config.get("require", []), "lakefile.toml")
-    locked = packages(manifest["packages"], "lake-manifest.json")
+    locked = packages(manifest["packages"], "lake-manifest.json", manifest=True)
     approved = packages(reviews, "policy/lean.json")
     require(config["name"] == manifest["name"] == "weblib", "wrong root package")
     require(config.get("packagesDir", ".lake/packages") == manifest["packagesDir"] == ".lake/packages"
