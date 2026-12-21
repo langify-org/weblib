@@ -50,6 +50,8 @@
               fileset = pkgs.lib.fileset.unions [
                 ./implementations
                 ./Weblib.lean
+                ./Abnf.lean
+                ./Abnf
                 ./JsonText
                 ./JsonText.lean
                 ./JsonSchema

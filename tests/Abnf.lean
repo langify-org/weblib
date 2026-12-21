@@ -1,0 +1,39 @@
+import Abnf.Notation
+
+open Abnf
+
+-- Independent expected expansions for the unverified transcription step.
+example : (abnf% r#"A = "x" / %i"x"
+a =/ %s"x""#) =
+    [("a", .alt (.alt (.alt (.range 88 88) (.range 120 120))
+                       (.alt (.range 88 88) (.range 120 120))) (.range 120 120))] := rfl
+
+example : (abnf% r#"tag = [%b11.100 %d5-7] ; inline
+  / 2*3DIGIT
+"#) = [("tag", .alt (.rep 0 (some 1) (.seq (.seq (.range 3 3) (.range 4 4)) (.range 5 7)))
+                      (.rep 2 (some 3) (.ref "digit"))),
+       ("digit", .range 48 57)] := rfl
+
+example : (abnf% "x = 0%xFF *2v\r\nv = 1*%x61\r\n") =
+    [("x", .seq (.rep 0 (some 0) (.range 255 255)) (.rep 0 (some 2) (.ref "v"))),
+     ("v", .rep 1 none (.range 97 97))] := rfl
+
+#guard ["foo = bar", "foo =/ %x00", "x = %x00\nX = %x01", "x = %xFF-10", "x = 3*2BIT",
+        "x = <a date>", "x = %b2", "x = /", "x = %x41%x42", "x = (A / B",
+        "x = %d0\ntrailing junk", "x = %sabc", "x = *", ""].all fun s =>
+    (Reader.read s).isOk == false
+
+-- A cycle alone cannot provide a finite derivation.
+private def loop : Grammar := abnf% "x = x"
+
+example (xs) : ¬ Accepts loop "x" xs := by
+  have impossible (e) (p : Derives loop e xs) : e ≠ .ref "x" := by
+    induction p with
+    | ref found _ ih =>
+      intro he
+      cases he
+      change some (Expr.ref "x") = some _ at found
+      exact ih (Option.some.inj found).symm
+    | _ => simp
+  intro h
+  exact impossible _ h (by decide)

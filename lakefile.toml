@@ -2,6 +2,9 @@ name = "weblib"
 defaultTargets = ["Weblib"]
 
 [[lean_lib]]
+name = "Abnf"
+
+[[lean_lib]]
 name = "JsonText"
 
 [[lean_lib]]

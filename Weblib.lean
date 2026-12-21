@@ -1,3 +1,4 @@
+import Abnf
 import JsonRpc
 import JsonSchema
 import JsonText
@@ -7,6 +8,7 @@ import JsonText
 
 Formal specifications and theorems for Web standards in Lean 4.
 
+* `Abnf.Derives` gives finite derivations for grammar rules.
 * `JsonText.Text` relates a complete JSON text to its tree.
 * `JsonText.Model` interprets trees for both consumers.
 * `JsonRpc.Protocol.TextExchange` describes the replies a server may send.
