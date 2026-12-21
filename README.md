@@ -21,16 +21,19 @@ example {f g : Schema → Value → Bool}
 
 JSON-RPC servers can reply to the same batch in different orders. The [permutation theorem](Spec/JsonRpc/Batch/Permutation.lean) shows that the number of replies for each ID is preserved across reorderings.
 
-## Read a standard
+## Follow a standard
 
-| Standard | Question | Current scope |
-| --- | --- | --- |
-| [UTF-8 · RFC 3629](docs/standards/addresses.md) | Which bytes represent strings? | Agreement of the byte grammar with Lean's UTF-8 validator and encoder |
-| [URI · RFC 3986](docs/standards/addresses.md) | Which components determine a reference target? | Generic grammar, strict resolution, dot segments and percent decoding |
-| [JSON · RFC 8259](docs/json/README.md) | Which value does a grammatical input denote? | Text grammar, UTF-8 interchange, representability and receiver choices |
-| [JSON Pointer · RFC 6901](docs/standards/porting.md) | Which value does a path select? | Grammar, escaping, URI fragments, uniqueness and composition of selection |
-| [JSON Schema Draft 2020-12](docs/jsonschema/README.md) | What makes an instance valid? | [Schema documents](docs/jsonschema/document.md), references, evaluated locations and normalized predicates |
-| [JSON-RPC 2.0](docs/jsonrpc/README.md) | Which replies may a server send? | Request and response texts, notifications, errors, batches and method contracts |
+Read across from a guide to [definitions and theorems](Spec/), [reference implementations and conformance proofs](Impl/) and [external comparisons](Interop/README.md). A dash means there is no separate implementation or dedicated comparison. Some mathematical definitions compute directly.
+
+| Standard and guide | Spec | Impl | Interop |
+| --- | --- | --- | --- |
+| [ABNF · RFC 5234](docs/standards/porting.md) | [Derivations](Spec/Abnf.lean) and [typed syntax](Spec/Abnf/Codec.lean) | — | — |
+| [UTF-8 · RFC 3629](docs/standards/addresses.md) | [Byte grammar and Lean encoding](Spec/Utf8.lean) | — | — |
+| [URI · RFC 3986](docs/standards/addresses.md) | [Reference resolution](Spec/Uri.lean) | — | — |
+| [JSON · RFC 8259](docs/json/README.md) | [Texts and trees](Spec/JsonText.lean) | [Exact parser](Impl/JsonTextLean.lean) | [JSONTestSuite](Interop/JsonText/) |
+| [JSON Pointer · RFC 6901](docs/standards/porting.md) | [Selection](Spec/JsonPointer.lean) and [decoder agreement](Spec/JsonPointer/Derived.lean) | — | [Decoded keys](Interop/JsonPointer/) |
+| [JSON Schema · 2020-12](docs/jsonschema/README.md) | [Documents](Spec/JsonSchema/Document.lean) and [predicates](Spec/JsonSchema/Schema.lean) | [Normalized validation](Impl/JsonSchemaLean/Correctness.lean) | [Upstream fixtures](Interop/JsonSchema/) |
+| [JSON-RPC 2.0](docs/jsonrpc/README.md) | [Permitted replies](Spec/JsonRpc/Server/Defs.lean) | [Sequential server](Impl/JsonRpcLean/Conformance.lean) | [Stateful batches](Interop/JsonRpc/) |
 
 JSON Schema and JSON-RPC share [one rule for interpreting JSON](Spec/JsonText/Model.lean). They can ask different questions about the same input. Neither imports the other.
 
@@ -50,39 +53,25 @@ Add this dependency to a Lean 4.37.1 project's `lakefile.toml` and run `lake upd
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "f317d6b65302e05e9cd5ee6d3ce2033886a13795"
+rev = "f4b4eafa13915a3696cef470f179dc1151442934"
 ```
 
-`import Weblib` loads the theories. You can also import `Abnf`, `Utf8`, `Uri`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`. Use `Abnf.Notation` for transcription, `Abnf.Witness` for proof search, `Abnf.Decision` for membership and `Abnf.Codec` for typed syntax. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
+`import Weblib` loads the specifications and theorems. Public module names are unchanged by the directory layout.
 
-## Check the proofs
+- For one theory, import `Abnf`, `Utf8`, `Uri`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`.
+- Use `Abnf.Notation` for transcription, `Abnf.Witness` for proof search, `Abnf.Decision` for membership and `Abnf.Codec` for typed syntax.
+- Import [`JsonTextLean`](docs/json/implementation.md), [`JsonRpcLean`](docs/jsonrpc/implementation.md) or [`JsonSchemaLean`](docs/jsonschema/implementation.md) for the corresponding reference implementation. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
 
-In this repository, `lake build` checks the specifications and theorems. You can also inspect the axioms used by an individual theorem.
+## Verification
 
-```sh
-lake build
-lake env lean --stdin <<'LEAN'
-import Weblib
-#print axioms Utf8.validate_iff
-#print axioms Uri.resolve_iff
-#print axioms JsonSchema.Draft202012.static_pointer
-#print axioms Abnf.Codec.parse_iff
-#print axioms JsonPointer.Derived.agree
-#print axioms JsonPointer.isPointer_iff
-#print axioms JsonText.Text.unique
-#print axioms JsonText.Model.same_domain
-#print axioms JsonSchema.Draft202012.judgment_iff
-#print axioms JsonRpc.Protocol.TextExchange.correlated
-LEAN
-```
+Run from the repository root. The Lean toolchain suffices for the specifications and reference implementations.
 
-Reference implementations of [JSON](docs/json/implementation.md), [JSON-RPC](docs/jsonrpc/implementation.md) and [JSON Schema](docs/jsonschema/implementation.md) are optional. The [greeting example](examples/README.md) combines JSON-RPC and JSON Schema.
-
-Run [`lake test`](tools/WeblibTest.lean) for both checks.
-
-| Command | What it checks |
+| Command | Scope |
 | --- | --- |
-| `lake test -- proofs` | Audit dependencies on axioms, check transcriptions and compile examples with Lean alone |
-| `WEBLIB_SEED=42 lake test -- interop` | Replay the JSON Pointer and JSON-RPC comparisons with seed 42, check CLI boundaries and run the schema corpus |
+| `lake build` | Specifications and theorems imported by `Weblib` |
+| `lake test -- proofs` | [Axiom audit](tools/Audit.lean) including the reference implementations, plus examples |
+| `lake test -- JsonSchema` | External schema comparisons alone |
+| `WEBLIB_SEED=42 lake test -- JsonRpc` | Replay the batch comparison with a chosen seed |
+| `lake test` | Proofs and all external comparisons, reporting skipped suites separately |
 
-External checks use Python 3.10+ and Node.js (tested with 24) and download a [pinned schema corpus](Interop/JsonSchema/upstream.json) on first use. The [JSONTestSuite comparison](docs/json/implementation.md) runs when the corpus is supplied. On Linux you can also run `nix flake check`.
+See the [interop guide](Interop/README.md) for dependencies, datasets and how to read results. On Linux you can also run `nix flake check`. The [greeting example](examples/README.md) combines JSON-RPC and JSON Schema.

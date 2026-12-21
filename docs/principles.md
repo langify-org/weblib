@@ -40,11 +40,21 @@ A validator that rejects everything can satisfy a success-only guarantee. Likewi
 
 In the [profile example](jsonschema/README.md), reading the address from a checked profile yields an address with its own schema evidence. The same operation reads the city. A programmer can descend through arbitrarily many layers without repeating a proof of field existence.
 
-The repository follows these dependencies.
+Likewise [`JsonText.Model`](../Spec/JsonText/Model.lean) fixes the shared policy for names and strings. [Schema](../Spec/JsonSchema/FromText.lean) and [RPC](../Spec/JsonRpc/FromText.lean) choose their own number and object representations. `same_domain` proves these choices preserve the domain of texts that yield values.
 
-- [`JsonText.Model`](../Spec/JsonText/Model.lean) fixes the shared policy for names and strings. [Schema](../Spec/JsonSchema/FromText.lean) and [RPC](../Spec/JsonRpc/FromText.lean) choose their own number and object representations. `same_domain` proves these choices cannot change which texts denote values.
-- [`Impl/`](../Impl/) contains optional implementations and proofs of conformance. [Recursion lemmas](../Impl/JsonData/Recursion.lean) specific to a concrete representation live here too.
-- [`examples/`](../examples/README.md) combines standards. Preserving a request ID belongs to JSON-RPC. Rejecting an empty name is the greeting method's choice.
+## Read one contract in three places
+
+Follow a standard by name. For example, consider a JSON-RPC batch.
+
+| Location | Organized by | What the example establishes |
+| --- | --- | --- |
+| [Spec/JsonRpc](../Spec/JsonRpc/) | Concepts in the standard | [Permitted replies](../Spec/JsonRpc/Batch/Defs.lean) and [invariants under permutations](../Spec/JsonRpc/Batch/Permutation.lean) |
+| [Impl/JsonRpcLean](../Impl/JsonRpcLean/) | Algorithm and conformance proof | [Sequential dispatch](../Impl/JsonRpcLean/Server/Dispatch.lean) produces a [permitted reply](../Impl/JsonRpcLean/Conformance.lean) |
+| [Interop/JsonRpc](../Interop/JsonRpc/) | Observations and peers | Run the same batch and compare state changes and replies with an [independent model](../Interop/JsonRpc/store.py) |
+
+**Place a definition where the choice is made.** A rule such as [pointer escaping](../Spec/JsonPointer/Token.lean) can live in Spec even when it computes directly. [Recursion lemmas](../Impl/JsonData/Recursion.lean) for a concrete representation belong in Impl. The [greeting example](../examples/Greeting.lean) combines standards. Preserving the request ID belongs to JSON-RPC. Rejecting empty names is application policy.
+
+A standard can start with Spec alone. The [Lake configuration](../lakefile.toml) separates source location from public module name. For an entry point `Spec/Foo.lean`, use `srcDir = "Spec"` so clients write `import Foo`. Add the entry point to [Weblib](../Weblib.lean). If you supply a reference implementation, also import its entry point in the [audit](../tools/Audit.lean). Leave absent layers out of the tree.
 
 ## Review in this order
 
@@ -55,8 +65,20 @@ The repository follows these dependencies.
 
 A chapter can start with one definition and a small theorem when readers can already follow this path.
 
-## What to prove and what to run
+## Verification boundary
 
-- **Inside Lean**, express properties over arbitrary inputs as theorems. For example [`Derived.agree`](../Spec/JsonPointer/Derived.lean) relates two decoders on every string. Keep examples that distinguish readings of a clause or check [transcription](../examples/Abnf.lean).
-- **At external boundaries**, [differential property tests](../Interop/pbt.py) compare native output on seeded inputs with independent Python models. Shrink failures one character at a time for pointers or one call at a time for batches. Reply order is specific to this sequential example.
-- **Against the source**, [pinned fixtures](../Interop/JsonSchema/suite.py) distinguish verdicts, unsupported inputs and failures of the comparison itself. In case of disagreement, use the reduced input or fixture name to check the clause, formalization, implementation and comparison method.
+`lake test -- proofs` checks that the audit imports every Lean file in Spec and Impl, then checks transitive axiom dependencies of every declaration, including those in `Weblib` and `Greeting`. It also rejects any direct import of an Impl module by a Spec module. Reviewers still need to check correspondence with the text and the assumptions of each theorem.
+
+Use theorems like [`Derived.agree`](../Spec/JsonPointer/Derived.lean) for claims over arbitrary inputs. Keep examples to distinguish readings or check [ABNF transcription](../examples/Abnf.lean). Add [external comparisons](../Interop/README.md) when another implementation or a published corpus can supply an independent observation.
+
+To inspect one claim, compare the contract with the theorem for the same input domain and print its axiom dependencies.
+
+```sh
+lake build JsonSchemaLean
+lake env lean --stdin <<'LEAN'
+import JsonSchemaLean
+#print JsonSchema.Conforms
+#check JsonSchema.Schema.validate_conforms
+#print axioms JsonSchema.Schema.validate_conforms
+LEAN
+```

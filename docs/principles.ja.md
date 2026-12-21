@@ -42,11 +42,21 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 [プロフィールから都市名を読む例](jsonschema/README.ja.md)では、検査済みのプロフィールから住所を取り出すと、住所自身もそのスキーマの証明を持っている。都市名を取り出すときにも同じ操作を使える。構造が何層になっても、フィールドの存在を示す証明を毎回書かずに済む。
 
-リポジトリもこの依存関係に沿っている。
+同じ考え方で、[`JsonText.Model`](../Spec/JsonText/Model.lean) は名前と文字列の扱いを定め、[Schema](../Spec/JsonSchema/FromText.lean) と [RPC](../Spec/JsonRpc/FromText.lean) はそれぞれ数とオブジェクトの表現を選ぶ。`same_domain` は、どちらの表現でも値が得られるテキストの範囲が同じだと保証する。
 
-- [`JsonText.Model`](../Spec/JsonText/Model.lean) で名前と文字列の扱いを定め、[Schema](../Spec/JsonSchema/FromText.lean) と [RPC](../Spec/JsonRpc/FromText.lean) はそれぞれ数とオブジェクトの表現を選ぶ。`same_domain` は、どちらの表現でも値が得られるテキストの範囲が同じだと保証する。
-- [`Impl/`](../Impl/) は各章を利用する任意の実装とその適合性証明を置く。具体的なデータ構造に必要な[再帰の補題](../Impl/JsonData/Recursion.lean)もここに置く。
-- [`examples/`](../examples/README.ja.md) で規格を組み合わせる。リクエストの ID を保つことは JSON-RPC の責務、空の名前を拒否することは挨拶メソッドの選択だ。
+## 一つの契約を三つの場所から読む
+
+規格名を手がかりに対応をたどる。例えば JSON-RPC のバッチを考える。
+
+| 場所 | 分け方 | この例で決めること |
+| --- | --- | --- |
+| [Spec/JsonRpc](../Spec/JsonRpc/) | 規格が定める概念 | [許される応答](../Spec/JsonRpc/Batch/Defs.lean)と[順列の下での不変性](../Spec/JsonRpc/Batch/Permutation.lean) |
+| [Impl/JsonRpcLean](../Impl/JsonRpcLean/) | アルゴリズムと適合性の証明 | [逐次処理](../Impl/JsonRpcLean/Server/Dispatch.lean)を選び、結果が[許された応答になる](../Impl/JsonRpcLean/Conformance.lean)と示す |
+| [Interop/JsonRpc](../Interop/JsonRpc/) | 観測する振る舞いと比較相手 | 同じ要求列を送り、状態の変化と応答を[独立なモデル](../Interop/JsonRpc/store.py)と比べる |
+
+**定義の置き場所は、誰がその選択をするかで決める。** 規格が定めた[エスケープ](../Spec/JsonPointer/Token.lean)のように、計算できる定義も Spec に置ける。特定のデータ表現のための[再帰の補題](../Impl/JsonData/Recursion.lean)は Impl に置く。複数の規格を組み合わせる[挨拶の例](../examples/Greeting.lean)では、要求 ID を保つことは JSON-RPC の責務で、空の名前を拒否することはアプリケーションの選択だ。
+
+新しい規格は Spec だけで始められる。[Lake の設定](../lakefile.toml)ではソースの場所と公開モジュール名を分けている。`Spec/Foo.lean` を入口にするなら `srcDir = "Spec"` とし、利用者は `import Foo` と書く。入口を [Weblib](../Weblib.lean) に加え、実装を用意した場合はその入口を[監査対象](../tools/Audit.lean)にも追加する。対になる空のディレクトリは作らない。
 
 ## レビューの順序
 
@@ -57,8 +67,20 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 この順序で読めるなら、新しい章は一つの定義と小さな定理から始められる。
 
-## 何を証明し、何を実行して確かめるか
+## 検証の境界
 
-- **Lean の内側**　任意の入力について述べられる性質は定理にする。たとえば [`Derived.agree`](../Spec/JsonPointer/Derived.lean) は二つの復号方法を全入力について結ぶ。具体例は規格の読み方が分かれる箇所や、[転記の照合](../examples/Abnf.lean)に残す。
-- **外部との境界**　[差分 PBT](../Interop/pbt.py) はシードから入力を生成し、ネイティブ実行の結果を Python 側で独立に計算した期待値と比べる。JSON Pointer は文字単位、JSON-RPC は呼び出し単位で失敗する入力を縮める。バッチの応答順はこの逐次実行例に限った期待値である。
-- **原典との照合**　[固定した外部事例](../Interop/JsonSchema/suite.py)では合否、未対応、検査自体の失敗を分ける。Python や外部事例と食い違ったら、縮小した例や事例名を手掛かりに原典、形式化、実装、比較方法を確認する。
+`lake test -- proofs` は Spec と Impl の各 Lean ファイルが監査時に読み込まれることを確かめ、全宣言の推移的な公理依存を検査する。`Weblib` と `Greeting` も対象に含む。Spec から Impl への直接の import を検出する。原典と定義の対応や、定理が必要な前提を漏れなく述べているかの確認は人が行う。
+
+任意の入力についての主張は [`Derived.agree`](../Spec/JsonPointer/Derived.lean) のような定理にする。具体例は解釈の分かれる入力や [ABNF の転記](../examples/Abnf.lean)を点検するために残す。別の実装や公式事例と比べる段階で[外部照合](../Interop/README.ja.md)を加える。
+
+個別の主張を調べるには、同じ入力領域に対して述べられた仕様と適合性証明を並べ、公理依存を表示する。
+
+```sh
+lake build JsonSchemaLean
+lake env lean --stdin <<'LEAN'
+import JsonSchemaLean
+#print JsonSchema.Conforms
+#check JsonSchema.Schema.validate_conforms
+#print axioms JsonSchema.Schema.validate_conforms
+LEAN
+```
