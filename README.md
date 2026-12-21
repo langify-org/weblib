@@ -8,7 +8,7 @@
 
 `1` and `1.0` denote the same number in JSON Schema. More generally, whenever a normalized schema distinguishes two texts, a single `const` test already distinguishes them.
 
-[The theorem](Spec/JsonSchema/FromText.lean) also covers inputs that fail to denote an instance. If both fail, every schema rejects both. The proof uses [instance equality](Spec/JsonSchema/Invariance.lean) and [text interpretation](Spec/JsonText/Model.lean) without choosing a parser.
+[The theorem `acceptsText_iff_const`](Spec/JsonSchema/FromText.lean) also covers inputs that fail to denote an instance. If both fail, every schema rejects both. The proof uses [instance equality](Spec/JsonSchema/Invariance.lean) and [text interpretation](Spec/JsonText/Model.lean) without choosing a parser.
 
 ## Which choices belong to an implementation?
 
@@ -61,7 +61,7 @@ Add this dependency to a Lean 4.37.1 project's `lakefile.toml` and run `lake upd
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "f4b4eafa13915a3696cef470f179dc1151442934"
+rev = "d9f0b14d875a31298c35795f9054b5a65517baa6"
 ```
 
 `import Weblib` loads the specifications and theorems. Public module names are unchanged by the directory layout.

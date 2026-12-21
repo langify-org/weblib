@@ -8,7 +8,7 @@
 
 例えば `1` と `1.0` は書き方が違っても、JSON Schema では同じ数を表す。もっと一般に、二つのテキストを区別できる正規化済みスキーマが一つでもあれば、値を一つ指定する `const` だけで区別できる。
 
-[この定理](Spec/JsonSchema/FromText.lean)は、どちらかが値を表さない場合にも成り立つ。両方とも値を表さないときは、どのスキーマも両方を受理しないので区別できない。パーサーを一つも選ばずに、[値の等しさ](Spec/JsonSchema/Invariance.lean)と[テキストの意味](Spec/JsonText/Model.lean)から導ける。
+[この定理 `acceptsText_iff_const`](Spec/JsonSchema/FromText.lean) は、片方だけが値を表す場合にも成り立つ。どちらも値を表さない場合は、すべてのスキーマが両方を拒否する。パーサーを一つも選ばずに、[値の等しさ](Spec/JsonSchema/Invariance.lean)と[テキストの意味](Spec/JsonText/Model.lean)から導ける。
 
 ## 実装はどこまで自由か
 
@@ -61,7 +61,7 @@ Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加し、`lake update
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "f4b4eafa13915a3696cef470f179dc1151442934"
+rev = "d9f0b14d875a31298c35795f9054b5a65517baa6"
 ```
 
 `import Weblib` で仕様と定理を読み込める。ディレクトリを移動しても公開モジュール名は従来どおり。
