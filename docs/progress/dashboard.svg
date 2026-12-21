@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534" role="img">
+<title>Milestones and coverage by document</title>
+<style>
+text { font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; fill:#1f2937 }
+.heading { font-weight:600 }
+.number { font-variant-numeric:tabular-nums }
+.muted { fill:#536170 }
+.panel { fill:#fff; stroke:#d1d9e0 }
+.band { fill:#f6f8fa }
+.track { fill:#e8edf2 }
+.started { fill:#d78619 }
+.spec { fill:#0969da }
+.impl { fill:#8250df }
+.interop { fill:#09816b }
+@media (prefers-color-scheme:dark) {
+ text { fill:#e6edf3 }
+ .muted { fill:#a0aec0 }
+ .panel { fill:#0d1117; stroke:#30363d }
+ .band { fill:#161b22 }
+ .track { fill:#293340 }
+ .started { fill:#f1b654 }
+ .spec { fill:#58a6ff }
+ .impl { fill:#bc8cff }
+ .interop { fill:#3dc9a3 }
+}
+</style>
+<rect class="panel" x=".5" y=".5" width="799" height="533" rx="12"/>
+<text x="22" y="33" class="heading" text-anchor="start">Internet Standards</text>
+<text x="378" y="33" class="number muted" text-anchor="end">5 / 126 started</text>
+<rect class="track" x="22" y="43" width="356.0000" height="6" rx="3"/>
+<rect class="started" x="22" y="43" width="14.1270" height="6" rx="3"/>
+<text x="422" y="33" class="heading" text-anchor="start">WHATWG</text>
+<text x="778" y="33" class="number muted" text-anchor="end">0 / 27 started</text>
+<rect class="track" x="422" y="43" width="356.0000" height="6" rx="3"/>
+<rect class="band" x="1" y="80" width="798" height="36"/>
+<text x="22" y="103" class="heading" text-anchor="start">Document</text>
+<text x="338" y="103" class="heading" text-anchor="middle">Spec</text>
+<text x="514" y="103" class="heading" text-anchor="middle">Impl</text>
+<text x="690" y="103" class="heading" text-anchor="middle">Interop</text>
+<text x="22" y="138" class="" text-anchor="start">JSON</text>
+<rect class="track" x="259" y="130" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="130" width="80.8421" height="7" rx="3.5"/>
+<text x="414" y="138" class="number" text-anchor="end">84.2%</text>
+<rect class="track" x="435" y="130" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="130" width="64.0000" height="7" rx="3.5"/>
+<text x="590" y="138" class="number" text-anchor="end">66.7%</text>
+<rect class="track" x="611" y="130" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="138" class="number muted" text-anchor="end">0%</text>
+<rect class="band" x="1" y="150" width="798" height="34"/>
+<text x="22" y="172" class="" text-anchor="start">JSON Pointer</text>
+<rect class="track" x="259" y="164" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="164" width="72.0000" height="7" rx="3.5"/>
+<text x="414" y="172" class="number" text-anchor="end">75.0%</text>
+<rect class="track" x="435" y="164" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="164" width="68.5714" height="7" rx="3.5"/>
+<text x="590" y="172" class="number" text-anchor="end">71.4%</text>
+<rect class="track" x="611" y="164" width="96.0000" height="7" rx="3.5"/>
+<rect class="interop" x="611" y="164" width="24.0000" height="7" rx="3.5"/>
+<text x="766" y="172" class="number" text-anchor="end">25.0%</text>
+<text x="22" y="206" class="" text-anchor="start">JSON-RPC</text>
+<rect class="track" x="259" y="198" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="198" width="69.1200" height="7" rx="3.5"/>
+<text x="414" y="206" class="number" text-anchor="end">72.0%</text>
+<rect class="track" x="435" y="198" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="198" width="86.4000" height="7" rx="3.5"/>
+<text x="590" y="206" class="number" text-anchor="end">90.0%</text>
+<rect class="track" x="611" y="198" width="96.0000" height="7" rx="3.5"/>
+<rect class="interop" x="611" y="198" width="36.0000" height="7" rx="3.5"/>
+<text x="766" y="206" class="number" text-anchor="end">37.5%</text>
+<rect class="band" x="1" y="218" width="798" height="34"/>
+<text x="22" y="240" class="" text-anchor="start">JSON Schema Validation</text>
+<rect class="track" x="259" y="232" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="232" width="49.0909" height="7" rx="3.5"/>
+<text x="414" y="240" class="number" text-anchor="end">51.1%</text>
+<rect class="track" x="435" y="232" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="232" width="32.0000" height="7" rx="3.5"/>
+<text x="590" y="240" class="number" text-anchor="end">33.3%</text>
+<rect class="track" x="611" y="232" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="240" class="number muted" text-anchor="end">0%</text>
+<text x="22" y="274" class="" text-anchor="start">ABNF</text>
+<rect class="track" x="259" y="266" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="266" width="48.0000" height="7" rx="3.5"/>
+<text x="414" y="274" class="number" text-anchor="end">50.0%</text>
+<rect class="track" x="435" y="266" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="266" width="72.0000" height="7" rx="3.5"/>
+<text x="590" y="274" class="number" text-anchor="end">75.0%</text>
+<rect class="track" x="611" y="266" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="274" class="number muted" text-anchor="end">0%</text>
+<rect class="band" x="1" y="286" width="798" height="34"/>
+<text x="22" y="308" class="" text-anchor="start">JSON Schema Core</text>
+<rect class="track" x="259" y="300" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="300" width="41.7710" height="7" rx="3.5"/>
+<text x="414" y="308" class="number" text-anchor="end">43.5%</text>
+<rect class="track" x="435" y="300" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="300" width="32.0000" height="7" rx="3.5"/>
+<text x="590" y="308" class="number" text-anchor="end">33.3%</text>
+<rect class="track" x="611" y="300" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="308" class="number muted" text-anchor="end">0%</text>
+<text x="22" y="342" class="" text-anchor="start">URI</text>
+<rect class="track" x="259" y="334" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="334" width="39.8491" height="7" rx="3.5"/>
+<text x="414" y="342" class="number" text-anchor="end">41.5%</text>
+<rect class="track" x="435" y="334" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="334" width="68.5714" height="7" rx="3.5"/>
+<text x="590" y="342" class="number" text-anchor="end">71.4%</text>
+<rect class="track" x="611" y="334" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="342" class="number muted" text-anchor="end">0%</text>
+<rect class="band" x="1" y="354" width="798" height="34"/>
+<text x="22" y="376" class="" text-anchor="start">UTF-8</text>
+<rect class="track" x="259" y="368" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="368" width="38.4000" height="7" rx="3.5"/>
+<text x="414" y="376" class="number" text-anchor="end">40.0%</text>
+<rect class="track" x="435" y="368" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="368" width="57.6000" height="7" rx="3.5"/>
+<text x="590" y="376" class="number" text-anchor="end">60.0%</text>
+<rect class="track" x="611" y="368" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="376" class="number muted" text-anchor="end">0%</text>
+<text x="22" y="410" class="" text-anchor="start">Timestamps · FullDate</text>
+<rect class="track" x="259" y="402" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="402" width="19.2000" height="7" rx="3.5"/>
+<text x="414" y="410" class="number" text-anchor="end">20.0%</text>
+<rect class="track" x="435" y="402" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="402" width="32.0000" height="7" rx="3.5"/>
+<text x="590" y="410" class="number" text-anchor="end">33.3%</text>
+<rect class="track" x="611" y="402" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="410" class="number muted" text-anchor="end">0%</text>
+<rect class="band" x="1" y="422" width="798" height="34"/>
+<text x="22" y="444" class="" text-anchor="start">Relative JSON Pointer</text>
+<rect class="track" x="259" y="436" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="436" width="17.4545" height="7" rx="3.5"/>
+<text x="414" y="444" class="number" text-anchor="end">18.2%</text>
+<rect class="track" x="435" y="436" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="436" width="32.0000" height="7" rx="3.5"/>
+<text x="590" y="444" class="number" text-anchor="end">33.3%</text>
+<rect class="track" x="611" y="436" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="444" class="number muted" text-anchor="end">0%</text>
+<text x="22" y="478" class="" text-anchor="start">UUID</text>
+<rect class="track" x="259" y="470" width="96.0000" height="7" rx="3.5"/>
+<rect class="spec" x="259" y="470" width="4.5714" height="7" rx="3.5"/>
+<text x="414" y="478" class="number" text-anchor="end">4.8%</text>
+<rect class="track" x="435" y="470" width="96.0000" height="7" rx="3.5"/>
+<rect class="impl" x="435" y="470" width="13.7143" height="7" rx="3.5"/>
+<text x="590" y="478" class="number" text-anchor="end">14.3%</text>
+<rect class="track" x="611" y="470" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="478" class="number muted" text-anchor="end">0%</text>
+<rect class="band" x="1" y="490" width="798" height="34"/>
+<text x="22" y="512" class="" text-anchor="start">ABNF string literals</text>
+<rect class="track" x="259" y="504" width="96.0000" height="7" rx="3.5"/>
+<text x="414" y="512" class="number muted" text-anchor="end">0%</text>
+<rect class="track" x="435" y="504" width="96.0000" height="7" rx="3.5"/>
+<text x="590" y="512" class="number muted" text-anchor="end">0%</text>
+<rect class="track" x="611" y="504" width="96.0000" height="7" rx="3.5"/>
+<text x="766" y="512" class="number muted" text-anchor="end">0%</text>
+</svg>

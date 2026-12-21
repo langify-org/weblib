@@ -2,13 +2,13 @@
 
 [Weblib](../README.md) · [日本語](README.ja.md) · [What to prove](../docs/principles.md)
 
-These comparisons run Weblib executables against other implementations, models and published examples. To reproduce the counts in the [README](../README.md), run the following at the repository root on Linux. Nix pins the tools and test data.
+These comparisons run Weblib executables against other implementations, models and published examples. To reproduce the [case counts](../docs/progress/comparisons.md), run the following at the repository root on Linux. Nix pins the tools and test data.
 
 ```sh
 nix run .#coverage > coverage.md
 ```
 
-The report lists results by comparison and counts passed, skipped and failed suites. Build logs and a breakdown of unsupported features go to stderr.
+The [progress report](../standards/README.md) also counts which conditions the generated inputs reached. The report below lists results by comparison and counts passed, skipped and failed suites. Build logs and a breakdown of unsupported features go to stderr.
 
 | Name | What is observed | External dependencies |
 | --- | --- | --- |

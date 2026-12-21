@@ -1,0 +1,62 @@
+{
+  "name": "JSON Pointer",
+  "edition": "RFC 6901 · April 2013",
+  "url": "https://www.rfc-editor.org/rfc/rfc6901.html",
+  "format": "numbered",
+  "sha256": "38623faa2bf5c836d6e0f79c859273edbb9a82c40f872b86a85b120dcd59b462",
+  "outline": "fb1c14cdae28b8ceae33d19d7ddc81081fdebe202e59d54737e0ced0fa82326f",
+  "modules": [
+    "JsonPointer"
+  ],
+  "uses": [
+    "rfc5234",
+    "rfc8259",
+    "rfc3986",
+    "rfc3629"
+  ],
+  "comparisons": {
+    "JsonPointer": "Generated strings are compared up to decoded keys, before document lookup.",
+    "JsonSchema": "Published json-pointer syntax assertions."
+  },
+  "sections": {
+    "section-1": {"info": "Scope and conventions."},
+    "section-2": {"info": "Scope and conventions."},
+    "section-3": {
+      "syntax": {"text": "Empty pointer or slash-separated reference tokens over Unicode scalars.", "spec": ["JsonPointer.Syntax", "JsonPointer.grammar", "JsonPointer.syntax_iff", "JsonPointer.referenceToken_iff"], "pbt": ["JsonPointer.root", "JsonPointer.nested", "JsonPointer.unicode", "JsonPointer.rejected"]},
+      "escapes": {"text": "Only ~0 and ~1 are token escapes.", "spec": ["JsonPointer.spell", "JsonPointer.encodeToken", "JsonPointer.referenceToken_iff"], "pbt": ["JsonPointer.tilde", "JsonPointer.slash", "JsonPointer.rejected"]}
+    },
+    "section-4": {
+      "unescape": {"text": "Decode escapes exactly once to obtain keys in order.", "spec": ["JsonPointer.encode", "JsonPointer.decode", "JsonPointer.decode_iff", "JsonPointer.Derived.agree"], "pbt": ["JsonPointer.tilde", "JsonPointer.slash", "JsonPointer.nested"]},
+      "follow": {"text": "Start at the root and traverse tokens in order.", "spec": ["JsonPointer.Follows", "JsonPointer.Selects", "JsonPointer.Follows.append_iff"]},
+      "object": {"text": "Require one exact matching name, without normalization.", "spec": ["JsonPointer.Step", "JsonPointer.Step.unique"]},
+      "index": {"text": "Use zero-based indices without redundant leading zeros. A dash has no target.", "spec": ["JsonPointer.ArrayIndex", "JsonPointer.arrayIndex_iff", "JsonPointer.Step"]}
+    },
+    "section-5": {
+      "string": {"text": "Process JSON string escapes before interpreting the pointer.", "spec": ["JsonText.Units.decode", "JsonPointer.Syntax"], "gap": "No dedicated string-to-pointer relation."}
+    },
+    "section-6": {
+      "fragment": {"text": "Represent pointers using UTF-8 and percent-encoded URI fragments.", "spec": ["JsonPointer.Fragment", "JsonPointer.fragment", "JsonPointer.decodeFragment_iff", "JsonPointer.fragment_roundtrip", "JsonPointer.decodeFragment"]},
+      "media": {"text": "Fragment interpretation depends on the media type’s explicit declaration."}
+    },
+    "section-7": {
+      "error": {"text": "Malformed pointers or missing values produce no target.", "spec": ["JsonPointer.Selects", "JsonPointer.Selects.syntax", "JsonPointer.Selects.unique"]},
+      "error-policy": {"text": "Applications should specify how each class of pointer error affects processing."}
+    },
+    "section-8": {
+      "nul": {"text": "Handle the null character as a possible token character.", "spec": ["JsonPointer.grammar", "JsonPointer.Syntax"]}
+    },
+    "section-9": {"info": "Credits and references."},
+    "section-10": {"info": "Credits and references."},
+    "section-10.1": {"info": "Credits and references."},
+    "section-10.2": {"info": "Credits and references."}
+  },
+  "operations": {
+    "syntax": {"text": "Decide pointer syntax.", "requirements": ["syntax", "escapes"], "function": "JsonPointer.isPointer", "contract": "JsonPointer.Syntax", "proof": "JsonPointer.isPointer_iff"},
+    "decode": {"text": "Decode the path into keys.", "requirements": ["unescape"], "function": "JsonPointer.decode", "contract": "JsonPointer.encode", "proof": "JsonPointer.decode_iff"},
+    "derived": {"text": "Read keys using the derived grammar codec.", "requirements": ["unescape"], "function": "JsonPointer.Derived.parse", "contract": "JsonPointer.decode", "proof": "JsonPointer.Derived.agree"},
+    "eval": {"text": "Select a document value.", "requirements": ["follow", "object", "index", "error"]},
+    "string": {"text": "Interpret a JSON string representation.", "requirements": ["string"]},
+    "fragment": {"text": "Decode a URI fragment.", "requirements": ["fragment"], "function": "JsonPointer.decodeFragment", "contract": "JsonPointer.Fragment", "proof": "JsonPointer.decodeFragment_iff"},
+    "render": {"text": "Write a fragment that decodes to the given path.", "requirements": ["fragment"], "function": "JsonPointer.fragment", "contract": "JsonPointer.decodeFragment", "proof": "JsonPointer.fragment_roundtrip"}
+  }
+}

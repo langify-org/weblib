@@ -105,6 +105,8 @@ function formats(groups) {
     assert.equal(matched.get(name), n, name);
   coverage("format", results.filter(r => r !== null).length, rows.length);
   coverage("format names", matched.size, available.size);
+  for (const [name, count] of [...matched].sort())
+    console.log(`| Schema · ${name} | ${count} matched | published format cases |`);
   console.log("Formats pending:", Object.fromEntries(pending));
 }
 

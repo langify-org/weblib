@@ -1,0 +1,55 @@
+{
+  "name": "UTF-8",
+  "edition": "RFC 3629 · November 2003",
+  "url": "https://www.rfc-editor.org/rfc/rfc3629.html",
+  "format": "numbered",
+  "sha256": "7907f1c879c4505d09497bb5b97609c72d7f995b60c41fa08e9e6174bcb8d6cd",
+  "outline": "98d2db4a5ca0a1e8e8d7ae9eac32ffbe10bb38d0b730780021660e618960c710",
+  "modules": ["Utf8"],
+  "uses": [
+    "rfc5234"
+  ],
+  "comparisons": {},
+  "sections": {
+    "section-1": {"info": "Background, properties and conventions."},
+    "section-2": {"info": "Background, properties and conventions."},
+    "section-3": {
+      "scalar": {"text": "Encode a scalar in one to four octets with the specified bit layout.", "spec": ["Utf8.Unit", "Utf8.octets", "Utf8.character", "Utf8.unit_iff"]},
+      "decode": {"text": "Decode valid bytes to the unique string with that spelling.", "spec": ["Utf8.Valid", "Utf8.decode_iff", "Utf8.valid_iff_encodes"]},
+      "invalid": {"text": "Exclude overlong forms, surrogates, invalid continuation bytes and out-of-range values.", "spec": ["Utf8.grammar", "Utf8.invalid_iff", "Utf8.unit_iff"]}
+    },
+    "section-4": {
+      "syntax": {"text": "A valid byte string consists of zero or more complete units.", "spec": ["Utf8.Valid", "Utf8.grammar", "Utf8.valid_iff"]}
+    },
+    "section-5": {"info": "Version history and encoding examples."},
+    "section-6": {
+      "interior": {"text": "Treat non-initial U+FEFF as content, never as a signature."},
+      "initial": {"text": "Distinguish content from an optional signature at the start of a stream."},
+      "policy": {"text": "Signature policy depends on mandated or otherwise identifiable encoding."},
+      "handling": {"text": "Preserve initial content when signatures are forbidden, handle permitted signatures appropriately."}
+    },
+    "section-7": {"info": "Version history and encoding examples."},
+    "section-8": {
+      "name": {"text": "Identify the MIME charset label and its case handling."}
+    },
+    "section-9": {"exclude": "Registry administration is not an encoder or decoder operation."},
+    "section-10": {
+      "reject": {"text": "Invalid byte sequences must not bypass character-level checks.", "spec": ["Utf8.Valid", "Utf8.invalid_iff"], "gap": "Decoder rejection only. No model of downstream access control."}
+    },
+    "section-11": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-12": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-13": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-14": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-15": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-16": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-17": {"info": "Acknowledgements, changes, citations and publication matter."},
+    "section-18": {"info": "Acknowledgements, changes, citations and publication matter."}
+  },
+  "operations": {
+    "validate": {"text": "Decide byte validity with the Lean standard library.", "requirements": ["invalid", "syntax"], "function": "ByteArray.validateUTF8", "contract": "Utf8.Valid", "proof": "Utf8.validate_iff"},
+    "encode": {"text": "Encode strings with exactly the valid byte language.", "requirements": ["scalar", "syntax"], "function": "String.toUTF8", "contract": "Utf8.Valid", "proof": "Utf8.valid_iff_encodes"},
+    "decode": {"text": "Decode and reject invalid input.", "requirements": ["decode", "invalid"], "function": "String.fromUTF8?", "contract": "Utf8.Valid", "proof": "Utf8.invalid_iff"},
+    "bom": {"text": "Interpret a stream under a signature policy.", "requirements": ["initial", "interior", "handling"]},
+    "label": {"text": "Recognize a MIME charset label.", "requirements": ["name"]}
+  }
+}

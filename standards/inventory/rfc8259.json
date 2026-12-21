@@ -1,0 +1,77 @@
+{
+  "name": "JSON",
+  "edition": "RFC 8259 · December 2017",
+  "url": "https://www.rfc-editor.org/rfc/rfc8259.html",
+  "format": "numbered",
+  "sha256": "5302d6ccb6cf221817bdd1f8cd7221661d4519372e0ac0b4cf641e11e8037de7",
+  "outline": "bab461b9efaddd3959b984af3e8110dd0a595a65165cffe83e393b259c386eaf",
+  "modules": ["JsonText", "JsonTextLean"],
+  "uses": [
+    "rfc5234",
+    "rfc3629"
+  ],
+  "comparisons": {
+    "JsonText": "JSONTestSuite byte acceptance. Required and discretionary inputs are counted separately."
+  },
+  "sections": {
+    "section-1": {"info": "Introduction, conventions, relationship to ECMA-404 and revision rationale."},
+    "section-1.1": {"info": "Introduction, conventions, relationship to ECMA-404 and revision rationale."},
+    "section-1.2": {"info": "Introduction, conventions, relationship to ECMA-404 and revision rationale."},
+    "section-1.3": {"info": "Introduction, conventions, relationship to ECMA-404 and revision rationale."},
+    "section-2": {
+      "text": {"text": "One value consumes the entire text.", "spec": ["JsonText.Text", "JsonText.Grammatical", "JsonText.Text.unique"]},
+      "tokens": {"text": "Recognize structural tokens and allow the four whitespace characters around them.", "spec": ["JsonText.spells", "JsonText.Token.next", "JsonText.Token.ws"]}
+    },
+    "section-3": {
+      "values": {"text": "Values include scalars, arrays and objects. Literal names are lowercase.", "spec": ["JsonText.Value", "JsonText.Reads", "JsonText.Token.next"]}
+    },
+    "section-4": {
+      "object": {"text": "Allow zero or more string/value members with colon and comma separators.", "spec": ["JsonText.Members", "JsonText.Reads"]},
+      "names": {"text": "Recommend unique names without banning duplicates in the grammar.", "spec": ["JsonText.Value.UniqueNames", "JsonText.Members"]}
+    },
+    "section-5": {
+      "array": {"text": "Allow a sequence of heterogeneous values separated by commas.", "spec": ["JsonText.Elements", "JsonText.Reads"]}
+    },
+    "section-6": {
+      "number": {"text": "Base ten grammar, optional minus, fraction and exponent, no redundant leading zero.", "spec": ["JsonText.Number.read", "JsonText.Number", "JsonText.Number.progress"]},
+      "limits": {"text": "Allow implementations to impose range and precision limits.", "spec": ["JsonText.AcceptsWithin"], "gap": "Resource predicate is abstract. No classification of permissible numeric limits."}
+    },
+    "section-7": {
+      "string": {"text": "Quoted strings, required escapes, permitted short escapes and four hex digits.", "spec": ["JsonText.Token.quoted", "JsonText.Token.str", "JsonText.Units"]},
+      "pairs": {"text": "Non-BMP characters can be escaped as a surrogate pair.", "spec": ["JsonText.Units.encode", "JsonText.Units.decode_iff", "JsonText.Units.decode_encode"]}
+    },
+    "section-8": {"info": "Overview of character issues."},
+    "section-8.1": {
+      "wire": {"text": "UTF-8 interchange outside closed ecosystems.", "spec": ["JsonText.Wire", "JsonText.Wire.valid", "JsonText.wire_iff"]},
+      "bom": {"text": "Senders omit the BOM. Receivers may ignore one.", "spec": ["JsonText.WithBOM", "JsonText.no_bom", "JsonText.WithBOM.disjoint"]}
+    },
+    "section-8.2": {
+      "scalar": {"text": "Separate isolated surrogate escapes from interoperable strings.", "spec": ["JsonText.Value.ScalarStrings", "JsonText.Units.scalar", "JsonText.Model.defined"]}
+    },
+    "section-8.3": {
+      "equal": {"text": "Compare unescaped UTF-16 unit sequences for equality.", "spec": ["JsonText.Units", "JsonText.Units.encode_injective", "JsonText.Value.UniqueNames"]}
+    },
+    "section-9": {
+      "accept": {"text": "Accept grammar-conforming input within declared limits.", "spec": ["JsonText.AcceptsWithin", "JsonText.ExactParser", "JsonText.ExactParser.accepts"]},
+      "extensions": {"text": "The acceptance requirement leaves extensions open.", "spec": ["JsonText.AcceptsWithin"], "internal": "Permission to extend a grammar does not require an implementation to exercise it."},
+      "resources": {"text": "Bound size, nesting and string length or contents.", "spec": ["JsonText.AcceptsWithin"], "gap": "No concrete limits are specified by the abstract contract."}
+    },
+    "section-10": {
+      "produce": {"text": "Generator output conforms to the grammar.", "spec": ["JsonText.Generates", "JsonText.Encodes", "JsonText.Encodes.generates", "JsonText.representable", "JsonText.encoder_exists"]}
+    },
+    "section-11": {
+      "media": {"text": "Media type, charset and parameter handling for application/json."}
+    },
+    "section-12": {"info": "Security guidance, examples, citations and change log."},
+    "section-13": {"info": "Security guidance, examples, citations and change log."},
+    "section-14": {"info": "Security guidance, examples, citations and change log."},
+    "section-14.1": {"info": "Security guidance, examples, citations and change log."},
+    "section-14.2": {"info": "Security guidance, examples, citations and change log."},
+    "appendix-A": {"info": "Security guidance, examples, citations and change log."}
+  },
+  "operations": {
+    "read": {"text": "Read a whole text and return its grammar tree.", "requirements": ["text", "values", "number", "string", "accept"], "function": "JsonText.parse", "contract": "JsonText.ExactParser", "proof": "JsonText.parse_exact"},
+    "bytes": {"text": "Read UTF-8 without a BOM.", "requirements": ["wire", "bom"], "function": "JsonText.parseBytes", "contract": "JsonText.Wire", "proof": "JsonText.parseBytes_iff"},
+    "write": {"text": "Run a grammar-conforming generator. The existence proof uses choice.", "requirements": ["produce"]}
+  }
+}

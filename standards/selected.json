@@ -1,0 +1,17 @@
+{
+  "rfc3339": {"title": "Timestamps", "url": "https://www.rfc-editor.org/rfc/rfc3339.html", "groups": ["formats"]},
+  "rfc4122": {"title": "UUID (superseded by RFC 9562)", "url": "https://www.rfc-editor.org/rfc/rfc4122.html", "groups": ["formats"]},
+  "rfc6901": {"title": "JSON Pointer", "url": "https://www.rfc-editor.org/rfc/rfc6901.html", "groups": ["formats"]},
+  "relative": {"title": "Relative JSON Pointers · draft -01", "url": "https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01", "groups": ["formats"]},
+  "core": {"title": "JSON Schema Core 2020-12", "url": "https://json-schema.org/draft/2020-12/json-schema-core", "groups": ["schema"]},
+  "validation": {"title": "JSON Schema Validation 2020-12", "url": "https://json-schema.org/draft/2020-12/json-schema-validation", "groups": ["schema"]},
+  "rpc": {"title": "JSON-RPC 2.0", "url": "https://www.jsonrpc.org/specification", "groups": ["rpc"]},
+  "svg2": {"title": "SVG 2", "url": "https://www.w3.org/TR/SVG2/", "groups": ["w3c"]},
+  "wasm": {"title": "WebAssembly Core 2", "url": "https://www.w3.org/TR/wasm-core-2/", "groups": ["w3c"]},
+  "wcag": {"title": "Web Content Accessibility Guidelines 2.2", "url": "https://www.w3.org/TR/WCAG22/", "groups": ["w3c"]},
+  "ecma262-2025": {"title": "ECMAScript 2025", "url": "https://tc39.es/ecma262/2025/", "groups": ["ecma"]},
+  "ecma402-2025": {"title": "ECMAScript Internationalization API 2025", "url": "https://tc39.es/ecma402/2025/", "groups": ["ecma"]},
+  "unicode17": {"title": "Unicode 17.0 Core Specification", "url": "https://www.unicode.org/versions/Unicode17.0.0/", "groups": ["unicode"]},
+  "openapi": {"title": "OpenAPI 3.1.1", "url": "https://spec.openapis.org/oas/v3.1.1.html", "groups": ["apis"]},
+  "graphql": {"title": "GraphQL September 2025", "url": "https://spec.graphql.org/September2025/", "groups": ["apis"]}
+}

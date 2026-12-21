@@ -1,0 +1,224 @@
+"""Offline checks for inventory boundaries, evidence and counting rules."""
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+from dashboard import LIMIT, chart, featured
+from inventory import STATES, hits_by_test, measure, validate
+from report import detail, metrics, overview
+from sources import anchors, outline_hash, read, rfc_targets
+
+
+class Sources(unittest.TestCase):
+    def test_index_uses_current_status_and_all_memberships(self):
+        xml = b"""<rfc-index xmlns="example">
+        <rfc-entry><doc-id>RFC1</doc-id><title>A</title><wg_acronym>httpbis</wg_acronym>
+        <publication-status>PROPOSED STANDARD</publication-status>
+        <current-status>INTERNET STANDARD</current-status></rfc-entry>
+        <rfc-entry><doc-id>RFC2</doc-id><current-status>INTERNET STANDARD</current-status>
+        <obsoleted-by><doc-id>RFC1</doc-id></obsoleted-by></rfc-entry>
+        <rfc-entry><doc-id>RFC3</doc-id><wg_acronym>quic</wg_acronym>
+        <current-status>EXPERIMENTAL</current-status></rfc-entry></rfc-index>"""
+        targets = rfc_targets(xml)
+        self.assertEqual(set(targets), {"rfc1"})
+        self.assertEqual(targets["rfc1"]["groups"], ["std", "httpbis"])
+
+    def test_extract_sections_not_paragraphs(self):
+        html = b'<a id="section-2.3"></a><p id="section-2.3-1"></p><section id="appendix-A"></section>'
+        self.assertEqual(anchors(html, "numbered"), ["section-2.3", "appendix-A"])
+        self.assertEqual(anchors(b'<h2 id="test">Example</h2>', "headings"), ["test"])
+        self.assertEqual(anchors(b'1. Introduction\n  2. ignored\n3.4. item', "draft"),
+                         ["section-1", "section-3.4"])
+        with self.assertRaises(ValueError):
+            anchors(html + html, "numbered")
+
+    def test_whatwg_snapshot_fragments(self):
+        anchor = "hosts-(domains-and-ip-addresses)"
+        url = "https://url.spec.whatwg.org/commit-snapshots/" + "a"*40 + "/"
+        doc = dict(name="URL", edition="Snapshot", url=url, format="headings",
+                   sha256="0"*64, sections={anchor: {"pending": "Classify"}}, outline=outline_hash([anchor]),
+                   uses=[], modules=[], comparisons={}, operations={})
+        validate("whatwg-url", doc, {})
+        result = measure("whatwg-url", doc, {}, {})
+        report = detail("whatwg-url", doc, {"whatwg-url": {"url": "https://url.spec.whatwg.org/"}},
+                        result, {}, {})
+        self.assertIn(url + "#hosts-%28domains-and-ip-addresses%29", report)
+        with self.assertRaisesRegex(ValueError, "snapshot"):
+            validate("whatwg-html", doc, {})
+
+    def test_duplicate_keys_never_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "inventory.json"
+            path.write_text('{"section":{"items":1,"items":2}}')
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                read(path)
+
+
+class Dashboard(unittest.TestCase):
+    def setUp(self):
+        self.groups = {"std": ["a", "b", "c", "d"], "whatwg": ["b", "e"]}
+        self.docs = {"a": {"name": "A & <B>"}, "b": {"name": "B"}, "c": {"name": "C"}}
+        self.results = {
+            "a": dict(status=STATES[1], spec=[1, 4], impl=[0, 0], interop=[0, 4], pending=0),
+            "b": dict(status=STATES[2], spec=[1, 1], impl=[0, 1], interop=[0, 1], pending=0),
+            "c": dict(status=STATES[0], spec=[0, 0], impl=[0, 0], interop=[0, 0], pending=1),
+        }
+
+    def test_charts_use_measured_fractions_and_label_unknowns(self):
+        for ja in (False, True):
+            for compact in (False, True):
+                svg = chart(self.docs, self.groups, self.results, ja, compact)
+                root = ElementTree.fromstring(svg)
+                self.assertEqual(root.get("width"), "400" if compact else "800")
+                labels = [t.text for t in root.findall("{*}text")]
+                self.assertIn("2 / 4 着手済み" if ja else "2 / 4 started", labels)
+                self.assertLess(labels.index("B"), labels.index("A & <B>"))
+                self.assertEqual(labels.count("?"), 3)
+                self.assertEqual(labels.count("—"), 1)
+                self.assertIn("25.0%", labels)
+                self.assertIn("0%", labels)
+                bars = root.findall("{*}rect[@class='spec']")
+                self.assertEqual(float(bars[0].get("width")), 4 * float(bars[1].get("width")))
+                self.assertIn("prefers-color-scheme:dark", svg)
+
+    def test_readme_counts_overlapping_targets_once(self):
+        for ja in (False, True):
+            md = overview(self.docs, self.groups, self.results, ja)
+            self.assertIn("全 5 文書のうち 3 文書" if ja else "3 of 5 documents", md)
+            base = "docs/progress/dashboard" + (".ja" if ja else "")
+            self.assertIn(f'srcset="{base}.compact.svg"', md)
+            self.assertIn(f'src="{base}.svg"', md)
+
+    def test_only_chart_is_limited(self):
+        for i in range(LIMIT):
+            key = f"extra{i}"
+            self.docs[key] = {"name": key}
+            self.groups["std"].append(key)
+            self.results[key] = self.results["a"]
+        selected = featured(self.docs, self.results)
+        self.assertEqual(len(selected), LIMIT)
+        self.assertEqual(selected[0], "b")
+        self.assertNotIn("c", selected)
+        md = overview(self.docs, self.groups, self.results, False)
+        self.assertIn(f"first {LIMIT} documents", md)
+        self.assertIn("[C](docs/progress/c.md)", md)
+
+
+class Evidence(unittest.TestCase):
+    def setUp(self):
+        self.rule = {"text": "A condition"}
+        self.op = {"text": "A decision", "requirements": ["rule"]}
+        sections = {"a": {"rule": self.rule}, "b": {"info": "Background"}}
+        self.doc = dict(name="Example", edition="1", url="https://example.org/", format="headings",
+                        sha256="0"*64, outline=outline_hash(sections), sections=sections, modules=[], uses=[],
+                        comparisons={}, operations={"decide": self.op})
+        self.symbols = {
+            "Requirement": dict(file="Spec/Test.lean", theorem=False),
+            "decide": dict(file="Impl/Test.lean", theorem=False),
+            "correct": dict(file="Impl/Test.lean", theorem=True, typeRefs=["decide", "Requirement"]),
+        }
+        self.hits = {"JsonPointer.root": 2, "JsonPointer.nested": 0}
+
+    def result(self):
+        validate("x", self.doc, {"x": self.doc})
+        return measure("x", self.doc, self.symbols, self.hits)
+
+    def prove(self):
+        self.rule.update(spec=["Requirement"])
+        self.op.update(function="decide", contract="Requirement", proof="correct")
+
+    def compare(self):
+        self.doc["comparisons"] = {"JsonPointer": "Example comparison"}
+        self.rule.update(pbt=list(self.hits))
+
+    def test_stages_and_zero_hits(self):
+        self.assertEqual(self.result()["status"], STATES[0])
+        self.rule.update(spec=["Requirement"], gap="Only some inputs")
+        self.assertEqual(self.result()["status"], STATES[1])
+        self.assertEqual(self.result()["spec"], [0, 1])
+        del self.rule["gap"]
+        self.assertEqual(self.result()["status"], STATES[2])
+        self.prove()
+        self.compare()
+        self.assertEqual(self.result()["status"], STATES[2])
+        self.assertEqual(self.result()["interop"], [0, 1])
+        self.hits["JsonPointer.nested"] = 1
+        self.assertEqual(self.result()["status"], STATES[3])
+        self.doc["sections"]["b"] = {"pending": "Awaiting review"}
+        self.assertEqual(self.result()["status"], STATES[1])
+        self.assertEqual(metrics(self.result()), ["?"] * 3)
+
+    def test_empty_denominators_do_not_promote(self):
+        self.rule.update(spec=["Requirement"], internal="No observable output")
+        self.doc["operations"] = {}
+        self.assertEqual(metrics(self.result())[1:], ["—", "—"])
+        self.assertEqual(self.result()["status"], STATES[2])
+
+    def test_candidate_not_credited(self):
+        self.op["candidate"] = "decide"
+        self.assertEqual(self.result()["impl"], [0, 1])
+
+    def test_deleted_anchor(self):
+        del self.doc["sections"]["b"]
+        with self.assertRaisesRegex(ValueError, "section list"):
+            self.result()
+
+    def test_exclusion_requires_reason(self):
+        self.doc["sections"]["b"] = {"exclude": " "}
+        with self.assertRaisesRegex(ValueError, "reason"):
+            self.result()
+
+    def test_duplicate_requirement(self):
+        self.doc["sections"]["b"] = {"rule": self.rule}
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            self.result()
+
+    def test_missing_requirement(self):
+        self.op["requirements"] = ["other"]
+        with self.assertRaisesRegex(ValueError, "unknown requirement"):
+            self.result()
+
+    def test_missing_declaration(self):
+        self.rule["spec"] = ["Missing"]
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            self.result()
+
+    def test_implementation_cannot_replace_spec(self):
+        self.rule["spec"] = ["decide"]
+        with self.assertRaisesRegex(ValueError, "Spec evidence"):
+            self.result()
+
+    def test_definition_cannot_replace_proof(self):
+        self.prove()
+        self.op["proof"] = "decide"
+        with self.assertRaisesRegex(ValueError, "theorem"):
+            self.result()
+
+    def test_proof_cannot_transfer_to_unrelated_requirement(self):
+        self.prove()
+        self.doc["sections"]["b"] = {"other": {"text": "Unrelated condition"}}
+        self.op["requirements"] = ["other"]
+        with self.assertRaisesRegex(ValueError, "not linked"):
+            self.result()
+
+    def test_theorem_must_mention_both(self):
+        self.prove()
+        for name in ["decide", "Requirement"]:
+            self.symbols["correct"]["typeRefs"] = [name]
+            with self.assertRaisesRegex(ValueError, "both"):
+                self.result()
+
+    def test_missing_observation(self):
+        self.compare()
+        self.hits.clear()
+        with self.assertRaisesRegex(ValueError, "observations missing"):
+            self.result()
+
+    def test_observations_are_bounded(self):
+        row = dict(suite="test", peer="model", node="v24", samples=1, hits={"ok": 2})
+        with self.assertRaisesRegex(ValueError, "sample count"):
+            hits_by_test([row])
+        row["hits"]["ok"] = 1
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            hits_by_test([row, row])
