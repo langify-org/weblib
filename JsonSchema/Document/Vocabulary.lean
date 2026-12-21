@@ -15,6 +15,11 @@ structure Formats where
   complete : ∀ name ∈ standardFormats, (lookup name).isSome
   rejects : ∀ name check, lookup name = some check → ∃ s, check s = false
 
+/-- A separate proof obligation for each formalized format. The provider's
+coverage and nontriviality requirements alone cannot imply this property. -/
+def Formats.Implements (provider : Formats) (name : String) (meaning : String → Prop) : Prop :=
+  ∃ check, provider.lookup name = some check ∧ ∀ s, check s = true ↔ meaning s
+
 /-- Core §8.1. Vocabularies in the 2020-12 family supported by the model. -/
 inductive Vocabulary where
   | core | applicator | unevaluated | validation | metadata | formatAnnotation

@@ -64,18 +64,64 @@ private theorem segments (path : List String) (acc : List Char) (h : '/' ∉ acc
     rw [step, List.splitOn_append_cons_self_of_not_mem h, ih _ (separates key)]
     rfl
 
-theorem encode_injective (h : encode p = encode q) : p = q := by
-  have hs := segments p [] (by simp)
-  rw [h, segments q [] (by simp)] at hs
-  have same := (List.cons.inj hs.symm).2
-  clear hs h
-  induction p generalizing q with
-  | nil => simpa using same
-  | cons a p ih =>
-    cases q with
-    | nil => contradiction
-    | cons b q =>
-      obtain ⟨heads, tails⟩ := List.cons.inj same
-      rw [token_injective (String.toList_injective heads), ih tails]
+private theorem spell_read (cs : List Char) (h : readToken cs = some ds) :
+    ds.flatMap spell = cs := by
+  induction cs using readToken.induct generalizing ds with
+  | case1 => cases h; rfl
+  | case2 => contradiction
+  | case5 => rw [readToken] at h <;> first | assumption | contradiction
+  | case3 cs ih | case4 cs ih =>
+    rw [readToken] at h <;> try assumption
+    obtain ⟨_, ok, rfl⟩ := Option.map_eq_some_iff.mp h
+    simp [spell, ih ok]
+  | case6 c cs h₁ _ _ h₂ ih =>
+    rw [readToken] at h <;> try assumption
+    obtain ⟨_, ok, rfl⟩ := Option.map_eq_some_iff.mp h
+    simp [spell, show c ≠ '/' from h₁, show c ≠ '~' from h₂, ih ok]
+
+theorem decodeToken_iff : decodeToken s = some key ↔ encodeToken key = s := by
+  constructor
+  · intro h
+    obtain ⟨cs, p, rfl⟩ := Option.map_eq_some_iff.mp h
+    simp [encodeToken, spell_read _ p]
+  · rintro rfl
+    exact roundtrip key
+
+/-- Split on literal slashes before decoding escape sequences. -/
+def decode (s : String) : Option (List String) :=
+  match s.toList.splitOn '/' with
+  | [] :: fields => fields.mapM fun cs => decodeToken (.ofList cs)
+  | _ => none
+
+private theorem fields_iff (fields : List (List Char)) (path : List String) :
+    fields.mapM (fun cs => decodeToken (.ofList cs)) = some path ↔
+      fields = path.map fun k => (encodeToken k).toList := by
+  induction fields generalizing path with
+  | nil => cases path <;> simp
+  | cons cs rest ih =>
+    have key (s) : encodeToken s = String.ofList cs ↔ cs = (encodeToken s).toList := by
+      rw [← String.toList_inj, String.toList_ofList, eq_comm]
+    simp only [List.mapM_cons, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def,
+      Option.some.injEq, ih, decodeToken_iff, key]
+    cases path <;> simp [and_assoc, and_left_comm, and_comm]
+
+theorem decode_iff : decode s = some path ↔ encode path = s := by
+  have splitPath : (encode path).toList.splitOn '/' =
+      [] :: path.map (fun key => (encodeToken key).toList) := segments path [] (by simp)
+  constructor
+  · intro h
+    unfold decode at h
+    split at h
+    · rename_i fields eq
+      rw [(fields_iff fields path).mp h, ← splitPath] at eq
+      have same := congrArg (List.intercalate ['/']) eq
+      apply String.toList_injective
+      simpa [List.intercalate_splitOn] using same.symm
+    · contradiction
+  · rintro rfl
+    simp only [decode, splitPath, fields_iff]
+
+theorem encode_injective (h : encode p = encode q) : p = q :=
+  Option.some.inj ((decode_iff.mpr h).symm.trans (decode_iff.mpr rfl))
 
 end JsonPointer

@@ -132,4 +132,11 @@ theorem syntax_iff (s : String) : Syntax s ↔ ∃ path, encode path = s := by
   · rintro ⟨path, rfl⟩
     exact ⟨path, by simp [encode]⟩
 
+/-- Format checks apply to decoded JSON strings. URI fragment syntax
+belongs to a separate representation (RFC 6901 §§5–6). -/
+def isPointer (s : String) : Bool := (decode s).isSome
+
+theorem isPointer_iff : isPointer s ↔ Syntax s := by
+  simp only [isPointer, Option.isSome_iff_exists, decode_iff, syntax_iff]
+
 end JsonPointer

@@ -1,7 +1,15 @@
 import JsonPointer
+import JsonSchema.Document.Vocabulary
 
 /-! RFC 6901 examples at the boundaries between spelling and evaluation. -/
 open JsonPointer JsonText
+
+-- Validation §7.3.7. A provider using this check discharges the proof
+-- obligation for this individual format, independently of its other checks.
+example (provider : JsonSchema.Draft202012.Formats)
+    (h : provider.lookup "json-pointer" = some isPointer) :
+    provider.Implements "json-pointer" JsonPointer.Syntax :=
+  ⟨_, h, fun _ => isPointer_iff⟩
 
 -- The empty pointer and one empty member name are different.
 example : encode [] = "" := by decide
@@ -10,6 +18,10 @@ example : encode [""] = "/" := by decide
 -- Decoding "~01" in the other order would yield "/".
 example : decodeToken "~01" = some "~1" := by
   rw [← show encodeToken "~1" = "~01" by decide, roundtrip]
+
+example : ¬JsonPointer.Syntax "/~2" := by
+  rw [← isPointer_iff]
+  decide
 
 -- A slash inside a key never aliases an extra traversal step.
 example : encode ["a/b"] ≠ encode ["a", "b"] := by

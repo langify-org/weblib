@@ -14,7 +14,7 @@ open JsonSchema.Draft202012
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
   for decl in [``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
-      ``JsonPointer.syntax_iff, ``JsonPointer.roundtrip, ``JsonPointer.encode_injective,
+      ``JsonPointer.decode_iff, ``JsonPointer.isPointer_iff, ``JsonPointer.syntax_iff, ``JsonPointer.roundtrip, ``JsonPointer.encode_injective,
       ``JsonPointer.arrayIndex_iff, ``JsonPointer.Selects.unique, ``JsonPointer.selects_append_iff,
       ``JsonText.Text.unique, ``JsonText.Units.decode_iff,
       ``JsonText.Wire.unique, ``JsonText.WithBOM.disjoint, ``JsonText.WithBOM.unique,
