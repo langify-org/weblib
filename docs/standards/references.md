@@ -28,7 +28,7 @@ Retrieved 2026-12-21. The roots are [RFC 8259 §14](https://www.rfc-editor.org/r
 | --- | --- |
 | `norm` | 654 normative references. We transcribed both Schema bibliographies and the draft. For RFCs, recursively follow [Datatracker](https://datatracker.ietf.org/api/v1/doc/relateddocument/?source__name=rfc8259) `refnorm` records. Add RFC 8259's ECMA-404, IEEE 754 and Unicode manually |
 | `cites` | 2 explicit RPC references to RFCs 4627 and 2119. RPC has no split bibliography |
-| `series` | 51 STD/BCP memberships at retrieval time from the [RFC Index](https://www.rfc-editor.org/rfc/rfc-index.xml). This does not imply a historical citation of every constituent |
+| `series` | 51 STD/BCP memberships at retrieval time from the [RFC Index](https://www.rfc-editor.org/rfc-index.xml). This does not imply a historical citation of every constituent |
 | `info`, `updated-by`, `obsoleted-by` | Record these for review without following them |
 
 Traversal of the first three relations to a fixed point gives **222 nodes (185 RFCs) and 707 edges**. This includes aliases and cycles. For instance RFCs 6530 and 6531 refer to one another. A literal translation to Lean imports would introduce a cycle.

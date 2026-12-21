@@ -28,7 +28,7 @@ norm → rfc3629 UTF-8, a transformation format of ISO 10646
 | --- | --- |
 | `norm` | 規範参照 654 本。二つの Schema 文書と草案の参照表を転記し、RFC では [IETF Datatracker](https://datatracker.ietf.org/api/v1/doc/relateddocument/?source__name=rfc8259) の `refnorm` を再帰的にたどる。RFC 8259 の ECMA-404、IEEE 754、Unicode は手で補った |
 | `cites` | RPC が明示する RFC 4627 と 2119 の 2 本。RPC は参照表を規範と参考に分けていない |
-| `series` | [RFC Index](https://www.rfc-editor.org/rfc/rfc-index.xml) による取得時点の STD・BCP の構成 51 本。原文がすべての構成文書を引用したという意味にはならない |
+| `series` | [RFC Index](https://www.rfc-editor.org/rfc-index.xml) による取得時点の STD・BCP の構成 51 本。原文がすべての構成文書を引用したという意味にはならない |
 | `info`、`updated-by`、`obsoleted-by` | 参考文献、更新、廃止は記録だけ。自動ではたどらない |
 
 最初の 3 種類を新しい参照先がなくなるまでたどった結果は **222 項目（うち RFC 185 件）と 707 本の関係** だった。循環や重複する別名を含む。たとえば RFC 6530 と RFC 6531 は互いを参照する。参照関係をそのまま Lean の import に写すと循環してしまう。

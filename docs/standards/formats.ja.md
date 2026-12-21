@@ -36,7 +36,7 @@
 | `date-time`, `time` | [3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6), [App. C](https://www.rfc-editor.org/rfc/rfc3339.html#appendix-C) | 時刻、時差、うるう秒の扱い。`date-time` では日付との組み合わせも必要 |
 | `duration` | [3339 App. A](https://www.rfc-editor.org/rfc/rfc3339.html#appendix-A) | Validation が指定する ISO 8601 の生成規則。月を固定秒数に変換する必要はない |
 | `ipv4`, `ipv6` | [2673 §3.2](https://www.rfc-editor.org/rfc/rfc2673.html#section-3.2), [4291 §2.2](https://www.rfc-editor.org/rfc/rfc4291.html#section-2.2) | 十進 4 成分の範囲、ゼロ圧縮の展開、IPv4 混在形。引用先の 2673 は [6891](https://www.rfc-editor.org/rfc/rfc6891.html) で廃止。3986 の文法との一致は要検討 |
-| `hostname`, `idn-hostname` | [1123 §2.1](https://www.rfc-editor.org/rfc/rfc1123.html#section-2.1), [5890 §2.3.2.3](https://www.rfc-editor.org/rfc/rfc5890.html#section-2.3.2.3), [5891 §4.4](https://www.rfc-editor.org/rfc/rfc5891.html#section-4.4) | 分割と長さ、ASCII・国際化ラベルの関係。DNS 検索は不要 |
+| `hostname`, `idn-hostname` | [1123 §2.1](https://www.rfc-editor.org/rfc/rfc1123.html#page-13), [5890 §2.3.2.3](https://www.rfc-editor.org/rfc/rfc5890.html#section-2.3.2.3), [5891 §4.4](https://www.rfc-editor.org/rfc/rfc5891.html#section-4.4) | 分割と長さ、ASCII・国際化ラベルの関係。DNS 検索は不要 |
 | `email`, `idn-email` | [5321 §4.1.2](https://www.rfc-editor.org/rfc/rfc5321.html#section-4.1.2), [6531 §3.3](https://www.rfc-editor.org/rfc/rfc6531.html#section-3.3) | SMTP の `Mailbox` と拡張規則。引用符、ドメイン、アドレスリテラルを含む。配達可能性は問わない |
 | `regex` | [Validation §§4.3, 7.3.8](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.8), [ECMA-262 §21.2](https://262.ecma-international.org/11.0/#sec-patterns) | パターンの構文と `pattern` の部分一致検索を分ける。後方参照は一般の正規言語を超える |
 

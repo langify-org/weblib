@@ -88,7 +88,7 @@ This extends to texts. For example, `1` and `1.0` denote the same number. [`acce
 
 [`Conforms`](../../Spec/JsonSchema/Conformance.lean) requires `test s v = true ↔ s.Satisfies v` for every `s` and `v`. Then `Conforms.agree` gives equality of any two such functions, and `Conforms.congr` gives equal answers on equivalent values.
 
-The [reference implementation](implementation.md) proves this contract in [`validate_conforms`](../../Impl/JsonSchemaLean/Correctness.lean). An [exact parser](../json/implementation.md) can supply instances under an explicit policy. Its proof does not cover the CLI’s `Lean.Json.parse` or schema document normalization. The implementation guide lists supported keywords and external checks.
+The [reference implementation](implementation.md) proves this contract for normalized schemas in [`validate_conforms`](../../Impl/JsonSchemaLean/Correctness.lean). For the proof starting from an instance text, see [composition with the JSON parser](../json/implementation.md).
 
 ## Preservation of meaning under normalization
 

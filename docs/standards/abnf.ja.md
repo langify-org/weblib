@@ -123,4 +123,4 @@ example (word : List Nat) :
 
 対応するのは [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.html#section-2) と [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) の規則名、前方・再帰参照、選択、連接、グループ、省略、反復、数値の列と範囲、文字列、コメント、同一ブロック内の `=/`。付録 B.1 の基本規則は必要な分だけ補う。参照未解決、重複、逆転した範囲、`<prose-val>` は展開時に拒否する。外部規則はブロックに含めるか、別の命題として合成する。HTTP 固有の `#` 拡張も別途解釈が要る。
 
-ABNF の読み取りは転記を助ける機能だ。原文から Lean の文法への変換が正しいかは人が確認する。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../examples/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF) がある。
+ABNF の読み取りは転記を助ける機能だ。原文から Lean の文法への変換が正しいかは人が確認する。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../examples/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://github.com/acl2/acl2/blob/27780f131da24df83524306f75f92d671f8adacc/books/projects/abnf/grammar-definer/defgrammar-doc.lisp) がある。
