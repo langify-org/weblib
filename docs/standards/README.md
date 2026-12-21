@@ -2,16 +2,7 @@
 
 [Documentation](../README.md) · [日本語](README.ja.md) · [Port a clause](porting.md) · [From bytes to a schema location](addresses.md) · [Std and Mathlib](reuse.md) · [Trace a citation](references.md)
 
-Consider a JSON Schema `$ref` with the value `#/a%7E1b`. The definitions we need depend on the question we ask about this one reference.
-
-| Question | Rules | Result |
-| --- | --- | --- |
-| Decode the fragment | [URI, UTF-8](addresses.md) | `/a~1b` |
-| Read pointer syntax | [JSON Pointer](porting.md) | One key, `a/b` |
-| Select a JSON value | [`JsonPointer.Selects`](../../Spec/JsonPointer.lean) | Requires a document tree |
-| Locate a subschema | [JSON Schema Core](../jsonschema/document.md) | Requires a base URI and a resource index |
-
-The first two steps work without the target document. The last two describe different uses of the path. Schema resolution looks up a precomputed index.
+Weblib separates concepts that other standards can reuse independently. JSON Pointer syntax, for instance, can be defined without a particular JSON document.
 
 ## Definitions and assumptions by subject
 
@@ -24,13 +15,26 @@ The first two steps work without the target document. The last two describe diff
 | Is a document's verdict unique? | [`Judgment.unique`](../../Spec/JsonSchema/Document.lean) and [`Flag`](../../Spec/JsonSchema/Output.lean). Some references have no finite verdict | [Assumptions](../jsonschema/document.md) include regexes, the remaining formats and available resources |
 | Which changes to a reply are permitted? | [JSON-RPC](../jsonrpc/README.md) `TextExchange`, silence on notifications, ID correlation, [permutations](../../Spec/JsonRpc/Batch/Permutation.lean) | Method semantics, transport and scheduling. A [particular method](../../examples/Greeting.lean) may use Schema |
 
-## Where the edition matters
+## Rules used in JSON Schema reference resolution
+
+Consider a `$ref` with the value `#/a%7E1b`.
+
+| Question | Rules | Result |
+| --- | --- | --- |
+| Decode the fragment | [URI, UTF-8](addresses.md) | `/a~1b` |
+| Read pointer syntax | [JSON Pointer](porting.md) | One key, `a/b` |
+| Select a JSON value | [`JsonPointer.Selects`](../../Spec/JsonPointer.lean) | Requires a document tree |
+| Locate a subschema | [JSON Schema Core](../jsonschema/document.md) | Requires a base URI and a resource index |
+
+The first two steps work without the target document. The last two describe different uses of the path. Schema resolution looks up a precomputed index.
+
+## Editions of referenced standards
 
 - **JSON.** [RFC 8259 §§2–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) uses ABNF from [5234](https://www.rfc-editor.org/rfc/rfc5234.html) and UTF-8 from [3629 §4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4) for interchange. Distinguish grammar alignment with [ECMA-404](https://ecma-international.org/publications-and-standards/standards/ecma-404/), Unicode ranges and interoperability with IEEE 754. Section 6 does not mandate floating-point rounding.
 - **JSON-RPC 2.0.** [Sections 1–2](https://www.jsonrpc.org/specification) cite [RFC 4627 §2](https://www.rfc-editor.org/rfc/rfc4627.html#section-2) and RFC 2119. The older JSON grammar requires an array or object at the top level. Weblib chooses 8259 for input. Consequently `null` parses and yields `-32600` for an invalid request. That choice needs an explicit justification when comparing editions.
 - **JSON Schema Draft 2020-12.** [Core §8.2](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2) resolves `$ref` against a base URI to identify a resource and fragment. At the boundary of [RFC 3986 §5](https://www.rfc-editor.org/rfc/rfc3986.html#section-5) and [6901 §6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6), `#/a%7E1b` decodes to `/a~1b` and then to the single key `a/b`. Named anchors have their own resolution. Disabling `format` leaves reference resolution in place.
 
-## Following a citation
+## Related standards
 
 - The [citation index](references.md) records cited RFCs and drafts. Some cite one another, so Lean imports follow individual definitions.
 - The [19 JSON Schema formats](formats.md) each have their own dependencies. A date needs a calendar. The UUID format concerns the structure of a string.

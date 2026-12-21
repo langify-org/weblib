@@ -1,21 +1,18 @@
-# Weblib guide
+# Weblib documentation
 
-[Weblib](../README.md) · [日本語](README.ja.md)
+[Weblib](../README.md) · [日本語](README.ja.md) · [Design principles](principles.md) · [Contributing](../CONTRIBUTING.md)
 
-New to Lean? Start with [February 29](standards/date.md). The example shows how to read a theorem and how a single date can separate two definitions.
+## Guides by standard
 
-## From a JSON text to an application
+- [JSON](json/README.md) — Grammar, syntax trees and interpretation
+- [JSON Schema](jsonschema/README.md) — Constraints on values, [document evaluation](jsonschema/document.md) and [string formats](standards/formats.md)
+- [JSON-RPC](jsonrpc/README.md) — Requests, responses, notifications, batches and [method contracts](jsonrpc/design.md)
 
-1. [JSON](json/README.md) preserves two occurrences of the same key in a syntax tree.
-2. [JSON Schema](jsonschema/README.md) separates requiring a field from checking its value.
-3. [JSON-RPC](jsonrpc/README.md) distinguishes missing IDs from null IDs when deciding whether to reply.
-4. [The greeting server](../examples/README.md) passes validated arguments to a function whose type records the checks.
+See [dependencies between standards](standards/README.md) for shared definitions.
 
-## Definitions and theorems
+## Module and theorem index
 
-Use the module names in the first column with `import`. [`import Weblib`](../Weblib.lean) brings all the specifications into scope.
-
-The table abbreviates namespaces. For instance, inspect the type of `Compliant.silent` in `JsonRpc` as follows.
+The table abbreviates namespaces. Use `#check` to inspect a theorem’s full type.
 
 ```lean
 import JsonRpc
@@ -37,35 +34,17 @@ import JsonRpc
 | `Uuid` | [UUID syntax](standards/formats.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Codec` | [Grammar and parsing](standards/abnf.md) | [`Abnf.Derives`](../Spec/Abnf.lean) | [`Codec.parse_iff`](../Spec/Abnf/Codec/Basic.lean) |
 
+## Examples
+
+- [First steps in Lean with calendar dates](standards/date.md)
+- [Checking JSON-RPC arguments with JSON Schema](../examples/README.md)
+
 ## Try the reference implementations
 
 | Guide | import | Implementation theorem |
 | --- | --- | --- |
 | [JSON parser](json/implementation.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
 | [JSON Schema validator](jsonschema/implementation.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
-| [Sequential JSON-RPC server and migration notes](jsonrpc/implementation.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
+| [Sequential JSON-RPC server](jsonrpc/implementation.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
 
-## Check a local checkout
-
-Run these commands at the repository root. The first two need only Lean 4.37.1. The Nix commands target Linux. See [Interop](../Interop/README.md) for external tools and datasets.
-
-| Goal | Command |
-| --- | --- |
-| Check specifications and theorems | `lake test -- spec` |
-| Also check implementations and examples except the optional Mathlib bridge | `lake test -- proofs` |
-| Enter a shell for specifications alone | `nix develop .#spec` |
-| Save a table of external comparisons | `nix run .#coverage > coverage.md` |
-| Run everything from an isolated specification build to interop | `nix flake check` |
-
-## Contribute a specification
-
-- Read the [design and review principles](principles.md) for assumptions and proof scope.
-- Identify the relevant [dependencies](standards/README.md) and [editions cited](standards/references.md).
-- [Formalize a clause](standards/porting.md) and [choose types from Std or Mathlib](standards/reuse.md).
-
-<details>
-<summary>Updating Lean in the development environment</summary>
-
-Update [`lean-toolchain`](../lean-toolchain) and the `lean-nixpkgs` revision in [`flake.nix`](../flake.nix) together. Run `nix flake lock`, enter the new development shell and run `lake clean` once before checking the build.
-
-</details>
+[External comparisons](../Interop/README.md) · [Migration from jsonrpc](jsonrpc/migration.md)

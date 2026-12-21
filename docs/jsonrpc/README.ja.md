@@ -2,22 +2,13 @@
 
 [ドキュメント](../README.ja.md) · [English](README.md) · [設計判断](design.ja.md) · [参照実装](implementation.ja.md)
 
-JSON-RPC はメソッド名と引数を JSON で送り、結果やエラーを受け取るための規格だ。次の 2 件では `id` の有無だけが違う。
+JSON-RPC はメソッドの呼び出しと応答の形式を定める。メソッドが返す結果やエラーはアプリケーションごとに異なる。
 
-```json
-[
-  {"jsonrpc":"2.0","method":"ping"},
-  {"jsonrpc":"2.0","method":"ping","id":null}
-]
-```
+Weblib ではこの違いを [`Methods`](../../Spec/JsonRpc/Extensions.lean) で表す。[`Protocol.Exchange api input reply`](../../Spec/JsonRpc/Server/Defs.lean) はメソッドの契約 `api` と JSON-RPC の規則が入力 `input` に対して応答 `reply` を許すことを意味する。
 
-1 件目は [通知 (§4.1)](https://www.jsonrpc.org/specification#notification) なので応答しない。2 件目には `id: null` で応答する。[バッチ (§6)](https://www.jsonrpc.org/specification#batch) への応答は 1 件でも配列になる。たとえば [Ping](../../examples/JsonRpc/Ping.lean) の契約なら次の結果になる。
+## 通知と応答
 
-```json
-[{"jsonrpc":"2.0","id":null,"result":"pong"}]
-```
-
-## 入力と応答の関係
+要求から `id` を省略すると[通知](https://www.jsonrpc.org/specification#notification)になる。`null` を明示した要求には応答が必要だ。
 
 | 入力 | 許される応答 |
 | --- | --- |
@@ -26,7 +17,7 @@ JSON-RPC はメソッド名と引数を JSON で送り、結果やエラーを�
 | `{}` または `[]` | エラー `-32600`。ID がなくても通知にはならない |
 | パース失敗 | エラー `-32700` |
 
-[`Protocol.Exchange`](../../Spec/JsonRpc/Server/Defs.lean) は、ある入力と応答の組がメソッドの契約 `api` の下で許されることを表す。`api` が決めるのは各呼び出しに許される結果やエラーだ。
+単独の通知と、通知だけを含む空でない[バッチ](https://www.jsonrpc.org/specification#batch)には応答しない。`notificationsOnly` はこの 2 通りを表す。
 
 `Compliant api server` は **どの入力についても** `Protocol.Exchange api input (server input)` が成り立つという命題だ。これを仮定するとサーバーが応答しない条件を次のように書ける。
 
@@ -40,7 +31,7 @@ example {api : Methods} {server : Option Lean.Json → Option Lean.Json}
   h.silent input
 ```
 
-`h` は証明の前提だ。`h.silent` は [`Exchange.silent`](../../Spec/JsonRpc/Server/Laws.lean) をその入力に適用する。`notificationsOnly` は単独の通知と、すべての要素が通知である空でないバッチを表す。
+`h` は証明の前提だ。`h.silent` は [`Exchange.silent`](../../Spec/JsonRpc/Server/Laws.lean) をその入力に適用する。
 
 ## 条文から読む
 

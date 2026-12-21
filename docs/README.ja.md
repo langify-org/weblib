@@ -1,21 +1,18 @@
-# Weblib ガイド
+# Weblib ドキュメント
 
-[Weblib](../README.ja.md) · [English](README.md)
+[Weblib](../README.ja.md) · [English](README.md) · [設計方針](principles.ja.md) · [開発に参加する](../CONTRIBUTING.ja.md)
 
-初めて Lean の証明を読むなら [2 月 29 日の例](standards/date.ja.md)から始めてください。文字列の書式と暦の条件をどう区別するかが分かります。
+## 規格別ガイド
 
-## JSON を読むところからアプリケーションまで
+- [JSON](json/README.ja.md) — テキストの文法、構文木、値への変換
+- [JSON Schema](jsonschema/README.ja.md) — 値の制約、[参照を含む文書の評価](jsonschema/document.ja.md)、[文字列の形式](standards/formats.ja.md)
+- [JSON-RPC](jsonrpc/README.ja.md) — 要求と応答、通知、バッチ、[メソッドの契約](jsonrpc/design.ja.md)
 
-1. [JSON](json/README.ja.md) で同じキーが 2 回現れるとき、構文木には何が残るか
-2. [JSON Schema](jsonschema/README.ja.md) で `city` を必須にするにはどの条件が必要か
-3. [JSON-RPC](jsonrpc/README.ja.md) で `id` がない場合と `null` の場合に応答がどう変わるか
-4. [挨拶サーバー](../examples/README.ja.md) で引数の検査結果を関数の型にどう反映するか
+複数の規格にまたがる定義は[規格の依存関係](standards/README.ja.md)にまとめています。
 
-## 仕様と定理の索引
+## モジュールと定理の索引
 
-表のモジュール名を `import` に指定します。まとめて読むには [`import Weblib`](../Weblib.lean) を使います。
-
-表では名前空間を一部省略しています。たとえば `JsonRpc` の `Compliant.silent` は次のように型を確認できます。
+表の名前は一部の名前空間を省略しています。定理の型は Lean の `#check` で確認できます。
 
 ```lean
 import JsonRpc
@@ -37,35 +34,17 @@ import JsonRpc
 | `Uuid` | [UUID の表記](standards/formats.ja.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Codec` | [文法と構文解析](standards/abnf.ja.md) | [`Abnf.Derives`](../Spec/Abnf.lean) | [`Codec.parse_iff`](../Spec/Abnf/Codec/Basic.lean) |
 
+## 利用例
+
+- [Lean 入門　日付の書式と暦](standards/date.ja.md)
+- [JSON-RPC の引数を JSON Schema で検査する](../examples/README.ja.md)
+
 ## 参照実装を試す
 
 | 解説 | import | 実装についての証明 |
 | --- | --- | --- |
 | [JSON のパーサー](json/implementation.ja.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
 | [JSON Schema の判定器](jsonschema/implementation.ja.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
-| [JSON-RPC の逐次サーバーと旧版からの移行](jsonrpc/implementation.ja.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
+| [JSON-RPC の逐次サーバー](jsonrpc/implementation.ja.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
 
-## リポジトリで検査する
-
-最初の 2 つは Lean 4.37.1 だけで実行できます。Nix の設定は Linux 向けです。外部照合で使う実装とデータは [Interop](../Interop/README.ja.md) にまとめています。
-
-| 目的 | コマンド |
-| --- | --- |
-| 仕様と定理を検査する | `lake test -- spec` |
-| 参照実装と実例も検査する（任意の Mathlib 連携を除く） | `lake test -- proofs` |
-| 仕様だけの開発環境に入る | `nix develop .#spec` |
-| 外部照合の結果を表にする | `nix run .#coverage > coverage.md` |
-| 仕様の単独ビルドから外部照合まで一通り検査する | `nix flake check` |
-
-## 規格を追加する
-
-- [設計とレビューの方針](principles.ja.md)で定理の前提と証明の範囲を確認する
-- [規格間の依存関係](standards/README.ja.md)と[引用の調べ方](standards/references.ja.md)から原典の版を選ぶ
-- [条文を Lean に移す](standards/porting.ja.md)手順に沿って [Std と Mathlib](standards/reuse.ja.md) から再利用できる型を探す
-
-<details>
-<summary>開発環境の Lean を更新するとき</summary>
-
-[`lean-toolchain`](../lean-toolchain) と [`flake.nix`](../flake.nix) の `lean-nixpkgs` が同じ版の Lean を選ぶように変更します。`nix flake lock` を実行し、新しい開発環境で `lake clean` を一度実行してから検査します。
-
-</details>
+[外部照合の結果と実行方法](../Interop/README.ja.md) · [旧 jsonrpc パッケージからの移行](jsonrpc/migration.ja.md)

@@ -16,7 +16,7 @@ The report lists results by comparison and counts passed, skipped and failed sui
 | [JsonPointer](JsonPointer/keys.mjs) | Keys from the ABNF decoder and an independent model, distinguishing the empty path from rejection | Node.js and optional [C++](JsonPointer/keys.cpp) |
 | [JsonRpc](JsonRpc/store.mjs) | The [sequential store](../examples/JsonRpc/Store.lean) and a state transition model, including updates by notifications | Node.js |
 | [JsonSchema](JsonSchema/suite.mjs) | Document evaluation and the CLI on the same upstream cases, plus separate format assertions | Node.js regex search and a [pinned archive](JsonSchema/upstream.json) |
-| [JsonText](JsonText/Suite.lean) | Byte acceptance and rejection, recording discretionary cases separately | [JSONTestSuite](../docs/json/implementation.md) |
+| [JsonText](JsonText/Suite.lean) | Byte acceptance and rejection, recording discretionary cases separately | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
 
 ## Replaying differential property tests
 
@@ -34,7 +34,7 @@ nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 
 ## Counting published cases
 
-[JSONTestSuite](../docs/json/implementation.md) specifies acceptance or rejection for 283 cases. It leaves 35 discretionary, so the runner records their outcomes separately.
+[JSONTestSuite](https://github.com/nst/JSONTestSuite) specifies acceptance or rejection for 283 cases. It leaves 35 discretionary, so the runner records their outcomes separately.
 
 [JSON Schema](JsonSchema/suite.mjs) sends the same 1,392 cases down two paths. A separate suite exercises the `format` checkers.
 
@@ -59,6 +59,37 @@ WEBLIB_SEED=42 lake test -- JsonPointer
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset
 - `WEBLIB_SCHEMA_SUITE` — Pinned archive. If unset, the runner downloads it with curl on first use and checks the hash
 - `WEBLIB_POINTER_PEER` — Path to the C++ peer executable. When unset only the JavaScript comparison runs
+
+## Running JSONTestSuite manually
+
+The optional check uses a [pinned JSONTestSuite revision](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). On Linux we used a 256 MiB stack limit for the test process to accommodate deep nesting.
+
+```sh
+suite=$(mktemp -d)
+rev=1ef36fa01286573e846ac449e8683f8833c5b26a
+git -C "$suite" init -q
+git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
+git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
+WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
+```
+
+The [runner](JsonText/Suite.lean) passes bytes directly to the parser. All 95 `y_` and 188 `n_` outcomes matched. Of 35 discretionary `i_` inputs, 21 were accepted and 14 rejected. Without `WEBLIB_JSON_SUITE`, `lake test` builds the runner and reports this comparison as skipped. Supplying a nonexistent directory fails the check.
+
+## JSON Schema comparison settings
+
+```sh
+lake test -- JsonSchema
+```
+
+The [runner](JsonSchema/suite.mjs) selects 2020-12 cases from the top-level validation files and selected numeric cases in a [pinned upstream suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation). It permits untagged groups and the `format-annotation` tag. Decimal precision is preserved in the requests to the native executable.
+
+The comparison uses known schemas, skips regex lexical checks and uses [Node.js RegExp](JsonSchema/regex.mjs) for search. A separate [format comparison](JsonSchema/suite.mjs) matched 234 assertions for six formats.
+
+The [comparison program](JsonSchema/Document.lean) uses a depth bound of 128 and takes external resources from the fixtures. The theorem `judgment_iff` guarantees some sufficient depth whenever a derivation exists. The required depth can vary with the input.
+
+### Updating the fixtures
+
+[Known CLI gaps](JsonSchema/unsupported.json) are file names and zero-based indices into the pinned files' original `/tests` arrays, before filtering. All selected cases run. A newly unsupported group fails with its location. New support passes when it matches upstream. Remove that index from the list to protect the improvement against future regressions. Review the indices when changing the upstream revision.
 
 ## Adding a comparison
 

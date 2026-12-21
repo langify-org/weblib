@@ -2,21 +2,27 @@
 
 [Documentation](../README.md) · [日本語](README.ja.md) · [Source](https://www.rfc-editor.org/rfc/rfc8259.html) · [Reference parser](implementation.md)
 
-Reading this object straight into a dictionary can lose one of the two city names.
+The JSON theory separates the syntax of a text from the way a receiver interprets it.
+
+[`JsonText.Text s tree`](../../Spec/JsonText/Grammar.lean) states that the entire string `s` represents the syntax tree `tree`. Any two trees derived from the same text must agree.
+
+```lean
+import JsonText
+open JsonText
+
+example (a : Text s x) (b : Text s y) : x = y :=
+  a.unique b
+```
+
+## Duplicate object names
+
+An object retains its entries in source order. In this example both entries have the name `city`.
 
 ```json
 {"city":"京都","\u0063ity":"奈良"}
 ```
 
-The text follows the grammar in [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4). Yet `\u0063` denotes `c`, so the name occurs twice. RFC 8259 recommends unique names. [I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) requires them.
-
-Weblib separates three steps.
-
-| Step | Result for this text |
-| --- | --- |
-| [`JsonText.Text`](../../Spec/JsonText/Grammar.lean) | The tree retains both occurrences of `city` in source order |
-| [`JsonSchema.InstanceOf`](../../Spec/JsonSchema/FromText.lean) | Weblib’s receiver policy gives a tree with duplicate names no instance value |
-| [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) | There is no instance on which to check a city constraint |
+The escape `\u0063` denotes `c`. [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) recommends unique names while allowing this syntax. [I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) requires uniqueness.
 
 ## When a tree denotes a value
 
@@ -38,7 +44,7 @@ The [city proofs](../../examples/Json/City.lean) distinguish three judgments usi
 | Text | Grammatical | Denotes an instance under this policy | Nonempty city constraint |
 | --- | --- | --- | --- |
 | `{"city":}` | No | — | — |
-| Opening example | Yes | No | — |
+| Duplicate `city` keys | Yes | No | — |
 | `{"city":""}` | Yes | Yes | Fails |
 
 ## A receiver policy shared by JSON Schema and JSON-RPC
@@ -55,7 +61,7 @@ example (s : String) :
 
 The theorem compares **whether a text denotes a value**. Satisfying a schema and forming a valid RPC request are further conditions.
 
-## Which changes in spelling matter?
+## Textual differences and value equivalence
 
 `[1,"𝄞"]` and `[ 1.0e+0, "\uD834\uDD1E" ]` differ in decimal notation, whitespace and the spelling of a non-BMP character. Every normalized, reference-free schema gives the same answer on both texts. The [proof](../../examples/Json/Equality.lean) uses this general theorem.
 
@@ -70,7 +76,7 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
 
 [One direction](../../Spec/JsonSchema/FromText.lean) gives invariance under instance equality. Conversely, `const` can distinguish any two inequivalent values. Both inputs must denote instances.
 
-## Which values have a text?
+## Values representable in JSON
 
 [`representable`](../../Spec/JsonText/Representation.lean) gives every grammar tree a text, including repeated names and isolated surrogate escapes. `encoder_exists` uses classical choice. The theorem promises existence without prescribing a rendering algorithm.
 

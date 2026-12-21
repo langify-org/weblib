@@ -2,21 +2,27 @@
 
 [ドキュメント](../README.ja.md) · [English](README.md) · [原典](https://www.rfc-editor.org/rfc/rfc8259.html) · [参照パーサー](implementation.ja.md)
 
-次のオブジェクトを辞書に読み込むと、都市名が一つ消えるかもしれない。
+JSON の形式化では、テキストの構文と受信側がその構文をどう解釈するかを分けている。
+
+[`JsonText.Text s tree`](../../Spec/JsonText/Grammar.lean) は文字列 `s` 全体が構文木 `tree` を表すという命題だ。同じテキストから二つの構文木が得られたなら、それらは必ず一致する。
+
+```lean
+import JsonText
+open JsonText
+
+example (a : Text s x) (b : Text s y) : x = y :=
+  a.unique b
+```
+
+## キーの重複
+
+構文木ではオブジェクトの各項目を出現順に保持する。次の例では `city` という名前が 2 回現れる。
 
 ```json
 {"city":"京都","\u0063ity":"奈良"}
 ```
 
-[RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) の文法はこのオブジェクトを許す。 `\u0063` は `c` なので、同じ名前が二度現れる。RFC 8259 は名前の一意性を推奨する。[I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) では必須になる。
-
-Weblib ではこの例を三つの段階に分けて読む。
-
-| 段階 | この例で分かること |
-| --- | --- |
-| [`JsonText.Text`](../../Spec/JsonText/Grammar.lean) | 構文木には `city` という名前の項目が出現順に 2 件残る |
-| [`JsonSchema.InstanceOf`](../../Spec/JsonSchema/FromText.lean) | Weblib の受信方針では名前が重複した木から値を作らない |
-| [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) | 値がないため都市名に関する条件を適用する段階に進めない |
+`\u0063` は `c` を表す。[RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) は名前の一意性を推奨しているが、文法はこの例を許す。[I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) では一意性が必須になる。
 
 ## 構文木から値を得る条件
 
@@ -38,7 +44,7 @@ example (h : JsonText.Text s tree) :
 | テキスト | 文法に合う | この方針で値が得られる | 都市名が 1 文字以上 |
 | --- | --- | --- | --- |
 | `{"city":}` | いいえ | — | — |
-| 名前が重複する冒頭の例 | はい | いいえ | — |
+| `city` の重複 | はい | いいえ | — |
 | `{"city":""}` | はい | はい | 不適合 |
 
 ## JSON Schema と JSON-RPC が共有する受信方針
@@ -55,7 +61,7 @@ example (s : String) :
 
 この定理が比較するのは **値を得られるかどうか** だ。得られた値がスキーマに合うか、RPC の要求として正しいかはそれぞれの規格で決まる。
 
-## どこまで書き方を変えられるか
+## 表記の違いと値の等価性
 
 `[1,"𝄞"]` と `[ 1.0e+0, "\uD834\uDD1E" ]` は、数値の表記、空白、補助平面の文字の書き方が違う。参照を含まない形に整理したどのスキーマでも合否は一致する。[この例の証明](../../examples/Json/Equality.lean)には次の一般定理を使う。
 
@@ -70,7 +76,7 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
 
 [順方向](../../Spec/JsonSchema/FromText.lean)は等価な値を区別できないこと。逆方向は、値が異なれば `const` を使って区別できること。両方の入力から値を得られるという前提が重要になる。
 
-## どの値にテキストが存在するか
+## JSON で表現できる値
 
 [`representable`](../../Spec/JsonText/Representation.lean) は、重複した名前や単独のサロゲートを含め、文法上のすべての木にテキストがあると示す。`encoder_exists` は選択公理を使った存在証明で、具体的な出力手順は定めない。
 

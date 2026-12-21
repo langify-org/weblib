@@ -2,6 +2,10 @@
 
 [ドキュメント](../README.ja.md) · [JSON Schema](README.ja.md) · [English](document.md) · [定義と定理](../../Spec/JsonSchema/Document.lean) · [実例](../../examples/JsonSchema/References.lean)
 
+スキーマ文書の評価では、入力が条件を満たすかに加えて、どのフィールドや配列要素が評価されたかを記録する。この情報は `$ref` で参照先のスキーマを適用した後も使われる。
+
+## 参照先で評価されたフィールド
+
 JSON Schema では、共通のルールに名前を付け、ほかの場所から `$ref` で参照できる。次の例では `named` に名前の検査を任せ、余ったフィールドを呼び出し側で拒否する。
 
 ```json
@@ -22,9 +26,7 @@ JSON Schema では、共通のルールに名前を付け、ほかの場所か�
 
 ここで `unevaluatedProperties` を `additionalProperties` に替えると、最初の入力も通らなくなる。後者が見るのは同じスキーマオブジェクトにある `properties` と `patternProperties` だ。参照先の宣言はそこに含まれない。この違いが、合否に加えて**検査した位置**を記録する理由だ。[Core §10.3.2](https://json-schema.org/draft/2020-12/json-schema-core#section-10.3.2) と [§11](https://json-schema.org/draft/2020-12/json-schema-core#section-11) を参照。
 
-ここで使うのは [`Draft202012.Judgment`](../../Spec/JsonSchema/Document.lean) だ。[参照 CLI](implementation.ja.md) は `$ref` を未対応として報告する。
-
-## 判定は一つに決まるか
+## 判定の定義と一意性
 
 [`Judgment rules env uri schema input r`](../../Spec/JsonSchema/Document.lean) は三つの事実を組み合わせる。
 
@@ -65,7 +67,7 @@ lake build JsonTextLean JsonSchemaLean
 lake env lean examples/JsonSchema/References.lean
 ```
 
-## 何を出力してよいか
+## 検証結果の出力形式
 
 [`Flag`](../../Spec/JsonSchema/Output.lean) は、スキーマ、入力、出力という三つの JSON テキストの関係を定める。[Core §12.4.1](https://json-schema.org/draft/2020-12/json-schema-core#section-12.4.1) の最小の出力を選んだ。
 
@@ -106,8 +108,4 @@ example : Vocabulary.select none [(Vocabulary.uri .formatAssertion, .boolean fal
 
 埋め込みコンテンツの復号、全注釈の収集、Basic・Detailed・Verbose の出力、任意のメタスキーマによる文書全体の検査は対象外。
 
-## 実際に照合した条件
-
-[外部照合](../../Interop/JsonSchema/suite.mjs)では既知のスキーマに対して URI の検査・参照解決を Lean で行い、1,392 件の合否が一致した。正規表現の字句検査は省き、検索に [Node.js の RegExp](../../Interop/JsonSchema/regex.mjs) を使う。別に[六形式の検査](../../Interop/JsonSchema/suite.mjs)で 234 件が一致した。
-
-この[照合用のプログラム](../../Interop/JsonSchema/Document.lean)は深さを 128 に固定し、外部リソースをテストデータから受け取る。`judgment_iff` は判定が存在すれば十分な深さがあることを示す。すべての入力に 128 で足りるとは限らない。
+[公開テスト集での評価条件](../../Interop/README.ja.md)

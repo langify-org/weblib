@@ -2,6 +2,10 @@
 
 [Documentation](../README.md) · [JSON Schema](README.md) · [日本語](document.ja.md) · [Definitions and theorems](../../Spec/JsonSchema/Document.lean) · [Example](../../examples/JsonSchema/References.lean)
 
+Document evaluation tracks which properties and array elements a schema evaluated as well as whether the instance passed. A surrounding schema can use this information after applying a reference.
+
+## Properties evaluated through a reference
+
 JSON Schema lets a document refer to another rule with `$ref`. Here the rule called `named` checks the name, and the surrounding schema rejects any leftover fields.
 
 ```json
@@ -22,9 +26,7 @@ JSON Schema lets a document refer to another rule with `$ref`. Here the rule cal
 
 Replace `unevaluatedProperties` with `additionalProperties` and even the first instance fails. The latter sees only `properties` and `patternProperties` in its own schema object. The declaration inside the referenced schema lives elsewhere. This distinction explains why an evaluation must track **which locations it covered**. See [Core §10.3.2](https://json-schema.org/draft/2020-12/json-schema-core#section-10.3.2) and [§11](https://json-schema.org/draft/2020-12/json-schema-core#section-11).
 
-This example concerns [`Draft202012.Judgment`](../../Spec/JsonSchema/Document.lean). The [reference CLI](implementation.md) reports `$ref` as unsupported.
-
-## Is the verdict unique?
+## Definition and uniqueness of a verdict
 
 [`Judgment rules env uri schema input r`](../../Spec/JsonSchema/Document.lean) combines three facts.
 
@@ -65,7 +67,7 @@ lake build JsonTextLean JsonSchemaLean
 lake env lean examples/JsonSchema/References.lean
 ```
 
-## What can a validator report?
+## Flag output
 
 [`Flag`](../../Spec/JsonSchema/Output.lean) relates three JSON texts, the schema, instance and output. Weblib chooses the minimal output in [Core §12.4.1](https://json-schema.org/draft/2020-12/json-schema-core#section-12.4.1).
 
@@ -106,8 +108,4 @@ example : Vocabulary.select none [(Vocabulary.uri .formatAssertion, .boolean fal
 
 Content decoding, general annotation collection, Basic, Detailed and Verbose output, and full validation against arbitrary meta-schemas are outside this model.
 
-## Conditions of the external comparison
-
-The [external comparison](../../Interop/JsonSchema/suite.mjs) uses Lean for URI validation and resolution. All 1,392 selected verdicts matched. The comparison uses known schemas, skips regex lexical checks and uses [Node.js RegExp](../../Interop/JsonSchema/regex.mjs) for search. A separate [format comparison](../../Interop/JsonSchema/suite.mjs) matched 234 assertions for six formats.
-
-The [comparison program](../../Interop/JsonSchema/Document.lean) uses a depth bound of 128 and takes external resources from the fixtures. The theorem `judgment_iff` guarantees some sufficient depth whenever a derivation exists. The required depth can vary with the input.
+[Evaluation settings for published cases](../../Interop/README.md)

@@ -18,11 +18,9 @@
 
 [Response](../../Spec/JsonRpc/Response.lean) の `Outcome` は result と error のどちらか一方を持つ。二つの省略可能なフィールドを設けると、片方だけがあることを別途証明する必要がある。
 
-## なぜバッチの定義が二つあるのか
+## バッチの応答順と実行順
 
 [§6](https://www.jsonrpc.org/specification#batch) の例として、同じ ID を持つ二つの要求と一つの通知を考える。応答の ID を集合にすると、応答が一つ欠けても気付けない。
-
-たとえば ID が順に `[7, 9, 7]` なら応答順 `[7, 7, 9]` は許される。`[7, 9]` では 1 件足りない。
 
 - [Protocol.Batch](../../Spec/JsonRpc/Batch/Defs.lean) は各要素と応答の対応を作り、最後に並べ替えを許す。`Batch.ids` は重複を保つ順列を証明する。
 - [Semantics.Batch](../../Impl/JsonRpcLean/Semantics/Trace.lean) は入力順に実行した呼び出し履歴も記録する。通常の通知も履歴に入る。`Batch.ids` はリストの等式を証明する。
@@ -30,7 +28,7 @@
 
 規格側を実行履歴でパラメータ化すると、規格を読む段階でハンドラのモデルまで理解する必要が生じる。二つの関係の違いを定理で明示した。並列サーバーにも同じ `Protocol.Exchange` を使える。
 
-## 適合性はどの契約に対するものか
+## ハンドラの挙動とメソッドの契約
 
 [Server.compliant](../../Impl/JsonRpcLean/Conformance.lean) の通常メソッドの契約は、純粋なハンドラから決まる。例えば常にエラーを返すハンドラでも、自分の結果と整合する契約には適合しうる。
 

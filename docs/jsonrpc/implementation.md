@@ -2,8 +2,6 @@
 
 [Documentation](../README.md) · [Specification](README.md) · [日本語](implementation.ja.md)
 
-This server remembers one value. Write it with a notification and read it back with a call to observe the effect of a request that receives no reply.
-
 The [theory](README.md) permits any batch response order. The reference server processes calls and emits replies in input order. Compare the permutation in [`Protocol.Batch.ids`](../../Spec/JsonRpc/Batch/Permutation.lean) with the equality in [`Semantics.Batch.ids`](../../Impl/JsonRpcLean/Server/Laws.lean).
 
 ## A notification changes the next reply
@@ -77,12 +75,4 @@ LEAN
 lake test -- JsonRpc
 ```
 
-The [interop check](../../Interop/JsonRpc/store.mjs) reads native output in Node.js, covering decimals, Unicode and control characters.
-
-Run `lake test -- proofs` for the Ping proof and the library axiom audit. On a mismatch with the Node.js model the comparison reports a seed and a reduced batch. Replay with a seed such as `WEBLIB_SEED=42 lake test -- JsonRpc`.
-
-## Migrate from the jsonrpc package
-
-Follow the [Weblib installation instructions](../../README.md#use-weblib-in-lean). Projects using the previous `jsonrpc` package can keep their imports.
-
-Replace `Message.request` with `Request.withId` and `Message.notification` with `Request.notification`. Update patterns from `.request` to `.withId`. The namespace stays `JsonRpc`.
+[External comparisons and replay](../../Interop/README.md) · [Migration from jsonrpc](migration.md)

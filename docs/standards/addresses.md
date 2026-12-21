@@ -25,7 +25,7 @@ The last row explains what the pointer denotes. The [schema index](../../Spec/Js
 
 Order matters. Decoding `%7E1` first produces `~1`. Pointer decoding then places `/` inside one key. Replacing it directly with a slash before splitting would select two levels, `京` and `a`.
 
-## 1. Do the two definitions of UTF-8 agree?
+## UTF-8 grammar and Lean’s encoder
 
 [The grammar](../../Spec/Utf8/Grammar.lean) groups bytes into sequences of one to four octets. The first byte alone is insufficient. After `ED`, the second cannot exceed `9F` without entering the surrogate range. After `F4`, a second byte above `8F` would exceed U+10FFFF. Other restrictions exclude overlong spellings.
 
@@ -45,7 +45,7 @@ example (b : ByteArray) :
 
 [`Wire.valid`](../../Spec/JsonText/Wire.lean) gives the byte constraint on JSON interchange. [`parseBytes_invalid`](../../Impl/JsonTextLean.lean) proves rejection of invalid UTF-8 by the reference parser. A JSON source spelling such as `"\uD800"` can still travel as ASCII. Whether that escape yields a scalar is a [later question](../json/README.md). A leading BOM also constitutes valid UTF-8. JSON's sender rule forbids it.
 
-## 2. Which URI do we mean?
+## URI syntax and relative resolution
 
 The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates.
 
@@ -62,7 +62,7 @@ The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates.
 
 [Decomposition](../../Spec/Uri/Components.lean) and [path processing](../../Spec/Uri/Path.lean) both use the escaped spelling. The first segment of `a%2Fb/../g` is the whole string `a%2Fb`. Even `%2e%2e` and `..` are distinct at this stage. `Path.normal` and `Path.idempotent` prove that no dot segments survive removal and that repeating it has no effect.
 
-## 3. When does a fragment identify a location?
+## Fragments and index entries
 
 [Percent decoding](../../Spec/Uri/Percent.lean) runs once. `%252F` becomes `%2F`. The spelling `%FF` is a valid percent escape but its single octet is invalid UTF-8. It yields no [schema address](../../Spec/JsonSchema/Document/Address.lean). This does not establish that the instance is invalid.
 

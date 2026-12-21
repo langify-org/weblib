@@ -49,19 +49,4 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 
 この実装は小さな入力と証明に向けている。処理系のスタックやメモリは有限であり、深い入れ子や長い文字列で使い切りうる。さらに `fromTree` は指数を展開するため、短い数値でも非常に大きな有理数になりうる。外部入力に使うには資源上限と中断の扱いが別途必要になる。
 
-## 外部との照合
-
-Nix では `nix develop -c lake test -- JsonText` で実行できる。手動でデータを指定する場合は次の手順を使う。
-
-[JSONTestSuite の固定版](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing)を使う任意の検査。Linux で深い入れ子の事例に対応するため、検査プロセスのスタック上限を 256 MiB とした。
-
-```sh
-suite=$(mktemp -d)
-rev=1ef36fa01286573e846ac449e8683f8833c5b26a
-git -C "$suite" init -q
-git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
-git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
-WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
-```
-
-[検査コード](../../Interop/JsonText/Suite.lean)はバイト列を直接渡す。`y_` 95 件と `n_` 188 件がすべて一致。期待結果の指定がない `i_` 35 件は 21 件を受理し、14 件を拒否した。`WEBLIB_JSON_SUITE` が未指定なら `lake test` は実行ファイルのビルドまで行い、この照合を未実行と記録する。存在しないパスを指定すると検査は失敗する。
+[JSONTestSuite との照合](../../Interop/README.ja.md)

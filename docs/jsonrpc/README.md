@@ -2,22 +2,13 @@
 
 [Documentation](../README.md) · [日本語](README.ja.md) · [Design decisions](design.md) · [Reference implementation](implementation.md)
 
-JSON-RPC uses JSON to request a method call and return a result or error. These two requests differ only in the presence of `id`.
+JSON-RPC specifies the structure of requests and responses. Applications supply their own rules for the results and errors of individual methods.
 
-```json
-[
-  {"jsonrpc":"2.0","method":"ping"},
-  {"jsonrpc":"2.0","method":"ping","id":null}
-]
-```
+Weblib expresses those rules as a [`Methods`](../../Spec/JsonRpc/Extensions.lean) contract. [`Protocol.Exchange api input reply`](../../Spec/JsonRpc/Server/Defs.lean) states that the method contract `api` and the protocol permit `reply` for `input`.
 
-The first is a [notification (§4.1)](https://www.jsonrpc.org/specification#notification) and receives no reply. The second requires a reply with a null ID. A [batch (§6)](https://www.jsonrpc.org/specification#batch) returns an array even when just one response is due. Under the [Ping contract](../../examples/JsonRpc/Ping.lean) an example is
+## Notifications and replies
 
-```json
-[{"jsonrpc":"2.0","id":null,"result":"pong"}]
-```
-
-## Inputs and replies
+Omitting `id` from a request makes it a [notification](https://www.jsonrpc.org/specification#notification). An explicit `null` ID requires a reply.
 
 | Input | Permitted output |
 | --- | --- |
@@ -26,7 +17,7 @@ The first is a [notification (§4.1)](https://www.jsonrpc.org/specification#noti
 | `{}` or `[]` | Error `-32600`. A missing ID alone does not make a notification |
 | Parse failure | Error `-32700` |
 
-[`Protocol.Exchange`](../../Spec/JsonRpc/Server/Defs.lean) relates one input and reply under a method contract `api`. The contract specifies which results or errors a method may produce.
+A single notification and a nonempty [batch](https://www.jsonrpc.org/specification#batch) of notifications both require silence. The predicate `notificationsOnly` describes exactly these inputs.
 
 `Compliant api server` means that `Protocol.Exchange api input (server input)` holds **for every input**. Given that hypothesis we can characterize the server’s silence.
 
@@ -40,7 +31,7 @@ example {api : Methods} {server : Option Lean.Json → Option Lean.Json}
   h.silent input
 ```
 
-The hypothesis `h` supplies the proof of conformance. The expression `h.silent` applies [`Exchange.silent`](../../Spec/JsonRpc/Server/Laws.lean) at the given input. The predicate `notificationsOnly` covers a single notification and a nonempty batch consisting entirely of notifications.
+The hypothesis `h` supplies the proof of conformance. The expression `h.silent` applies [`Exchange.silent`](../../Spec/JsonRpc/Server/Laws.lean) at the given input.
 
 ## Read by clause
 

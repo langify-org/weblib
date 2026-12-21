@@ -18,11 +18,9 @@ A record with an optional ID carries the same information. The constructors let 
 
 In [Response](../../Spec/JsonRpc/Response.lean), `Outcome` selects exactly one of result and error. Two optional fields would require a separate proof of exclusivity.
 
-## Why two batch relations?
+## Batch response order and execution order
 
 Consider two requests with the same ID and a notification in a [batch](https://www.jsonrpc.org/specification#batch). A set of IDs would hide a missing reply.
-
-For instance, calls with IDs `[7, 9, 7]` may receive replies in the order `[7, 7, 9]`. Returning only `[7, 9]` loses a reply.
 
 - [Protocol.Batch](../../Spec/JsonRpc/Batch/Defs.lean) pairs each element with its optional reply and allows a final permutation. Its ID theorem preserves multiplicities.
 - [Semantics.Batch](../../Impl/JsonRpcLean/Semantics/Trace.lean) records invocations in input order, including ordinary notifications. Its ID theorem proves list equality.
@@ -30,7 +28,7 @@ For instance, calls with IDs `[7, 9, 7]` may receive replies in the order `[7, 7
 
 Parameterizing the protocol by traces would require readers to understand a handler model before checking the standard. The refinement theorem keeps this choice local. A concurrent implementation could use the same `Protocol.Exchange`.
 
-## Which contract does a server satisfy?
+## Handler behavior and method contracts
 
 [Server.compliant](../../Impl/JsonRpcLean/Conformance.lean) derives the ordinary method contract from a pure handler. A handler that always fails can satisfy a contract derived from its own results.
 

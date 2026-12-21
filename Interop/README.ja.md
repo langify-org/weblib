@@ -16,7 +16,7 @@ nix run .#coverage > coverage.md
 | [JsonPointer](JsonPointer/keys.mjs) | ABNF から導出した復号器と独立に求めたキー列。空の経路と拒否も区別する | Node.js と任意の [C++](JsonPointer/keys.cpp) |
 | [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
 | [JsonSchema](JsonSchema/suite.mjs) | 同じ公式事例を文書評価と CLI に渡す。形式ごとの検査は別に集計する | Node.js の正規表現、[固定したテスト集](JsonSchema/upstream.json) |
-| [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](../docs/json/implementation.ja.md) |
+| [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
 
 ## 差分 PBT の対象と再現方法
 
@@ -34,7 +34,7 @@ nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 
 ## 公開テスト集で数えているもの
 
-[JSONTestSuite](../docs/json/implementation.ja.md) には受理・拒否が指定された 283 件と、どちらも認める 35 件があります。後者は結果だけを記録します。
+[JSONTestSuite](https://github.com/nst/JSONTestSuite) には受理・拒否が指定された 283 件と、どちらも認める 35 件があります。後者は結果だけを記録します。
 
 [JSON Schema](JsonSchema/suite.mjs) では同じ 1,392 件を 2 通りに評価します。さらに `format` の判定器を独立に調べます。
 
@@ -59,6 +59,37 @@ WEBLIB_SEED=42 lake test -- JsonPointer
 - `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ
 - `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
 - `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較
+
+## JSONTestSuite の手動実行
+
+[JSONTestSuite の固定版](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing)を使う任意の検査。Linux で深い入れ子の事例に対応するため、検査プロセスのスタック上限を 256 MiB とした。
+
+```sh
+suite=$(mktemp -d)
+rev=1ef36fa01286573e846ac449e8683f8833c5b26a
+git -C "$suite" init -q
+git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
+git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
+WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
+```
+
+[検査コード](JsonText/Suite.lean)はバイト列を直接渡す。`y_` 95 件と `n_` 188 件がすべて一致。期待結果の指定がない `i_` 35 件は 21 件を受理し、14 件を拒否した。`WEBLIB_JSON_SUITE` が未指定なら `lake test` は実行ファイルのビルドまで行い、この照合を未実行と記録する。存在しないパスを指定すると検査は失敗する。
+
+## JSON Schema の照合条件
+
+```sh
+lake test -- JsonSchema
+```
+
+[公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](JsonSchema/suite.mjs)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。
+
+正規表現の字句検査は省き、検索に [Node.js の RegExp](JsonSchema/regex.mjs) を使う。別に[六形式の検査](JsonSchema/suite.mjs)で 234 件が一致した。
+
+この[照合用のプログラム](JsonSchema/Document.lean)は深さを 128 に固定し、外部リソースをテストデータから受け取る。`judgment_iff` は判定が存在すれば十分な深さがあることを示す。すべての入力に 128 で足りるとは限らない。
+
+### テスト集を更新するとき
+
+[CLI の既知の未対応箇所](JsonSchema/unsupported.json)は固定版のファイル名と、絞り込み前の `/tests` 配列の添字で表す。全件を実行し、これまで判定できた箇所が未対応に変われば、その位置を報告する。新たに判定できた箇所は公式の期待値と照合したうえで成功とし、以後も保護するにはその添字を一覧から外す。テスト集の版を変えるときは添字も見直す。
 
 ## 照合を増やす
 

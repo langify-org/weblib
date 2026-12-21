@@ -49,19 +49,4 @@ The proof characterizes exactly when the result is `some true`. The return value
 
 This implementation is for small inputs and proofs. Deep nesting and long strings can exhaust runtime stack or memory. Also, `fromTree` expands decimal exponents, so even a short numeral can represent a huge rational. Untrusted inputs need a separate resource policy and a way to report exhaustion.
 
-## External comparison
-
-Run `nix develop -c lake test -- JsonText` with Nix, or use the commands below to supply the dataset manually.
-
-The optional check uses a [pinned JSONTestSuite revision](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). On Linux we used a 256 MiB stack limit for the test process to accommodate deep nesting.
-
-```sh
-suite=$(mktemp -d)
-rev=1ef36fa01286573e846ac449e8683f8833c5b26a
-git -C "$suite" init -q
-git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
-git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
-WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
-```
-
-The [runner](../../Interop/JsonText/Suite.lean) passes bytes directly to the parser. All 95 `y_` and 188 `n_` outcomes matched. Of 35 discretionary `i_` inputs, 21 were accepted and 14 rejected. Without `WEBLIB_JSON_SUITE`, `lake test` builds the runner and reports this comparison as skipped. Supplying a nonexistent directory fails the check.
+[Comparison with JSONTestSuite](../../Interop/README.md)

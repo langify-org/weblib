@@ -2,11 +2,9 @@
 
 [ドキュメント](../README.ja.md) · [仕様](README.ja.md) · [English](implementation.md)
 
-この例は値を一つだけ記憶する。通知で値を書き込み、次の呼び出しで読み出すと、通知に応答がなくても処理が実行されたと分かる。
-
 [仕様](README.ja.md)のバッチ応答は順不同。参照実装は入力順に処理し、同じ順序で応答を返す。この違いが [`Protocol.Batch.ids`](../../Spec/JsonRpc/Batch/Permutation.lean) の順列と [`Semantics.Batch.ids`](../../Impl/JsonRpcLean/Server/Laws.lean) の等式に現れる。
 
-## 通知の効果
+## 通知による状態の更新
 
 [実行例](../../examples/JsonRpc/Store.lean)をリポジトリのルートで動かす。
 
@@ -77,12 +75,4 @@ LEAN
 lake test -- JsonRpc
 ```
 
-[相互運用性の検査](../../Interop/JsonRpc/store.mjs)ではネイティブ実行の出力を Node.js で読み、十進数、Unicode、制御文字などを確認する。
-
-`lake test -- proofs` で Ping の証明とライブラリの公理依存も検査できる。生成したバッチが Node.js のモデルと異なる場合はシードと縮小した入力を表示する。`WEBLIB_SEED=42 lake test -- JsonRpc` のようにシードを指定して再現できる。
-
-## 旧 `jsonrpc` パッケージからの移行
-
-[Weblib の導入手順](../../README.ja.md#lean-で使う)に沿って依存先を変更する。従来の `jsonrpc` パッケージと同じ import 名を使える。
-
-`Message.request` を `Request.withId` に、`Message.notification` を `Request.notification` に変更する。パターンマッチの `.request` も `.withId` に変わる。名前空間は `JsonRpc` のまま。
+[外部照合と再現方法](../../Interop/README.ja.md) · [旧パッケージからの移行](migration.ja.md)

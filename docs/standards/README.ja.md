@@ -2,16 +2,7 @@
 
 [ドキュメント](../README.ja.md) · [English](README.md) · [条文を Lean に移す](porting.ja.md) · [バイト列から参照先まで](addresses.ja.md) · [Std と Mathlib](reuse.ja.md) · [引用をたどる](references.ja.md)
 
-JSON Schema の `$ref` が `#/a%7E1b` を指している。この一つの参照を読むだけでも、何を知りたいかで必要な規格が変わる。
-
-| 調べること | 必要な規則 | この例で得られるもの |
-| --- | --- | --- |
-| フラグメントの復号 | [URI, UTF-8](addresses.ja.md) | `/a~1b` |
-| ポインターの構文 | [JSON Pointer](porting.ja.md) | キーは `a/b` の一つ |
-| JSON 内の値の選択 | [`JsonPointer.Selects`](../../Spec/JsonPointer.lean) | 対象の構文木が必要 |
-| スキーマの参照先の特定 | [JSON Schema Core](../jsonschema/document.ja.md) | 基底 URI とリソースの索引が必要 |
-
-上の 2 行は対象の文書がなくても定義できる。下の 2 行は用途によって分かれる。JSON Schema の参照解決はあらかじめ作った索引を使う。
+Weblib では、規格の中で独立に使える概念を切り出し、複数の規格から参照できるようにしている。たとえば JSON Pointer の構文は、具体的な JSON 文書を用意しなくても定義できる。
 
 ## 規格ごとの定義と前提
 
@@ -24,15 +15,28 @@ JSON Schema の `$ref` が `#/a%7E1b` を指している。この一つの参照
 | 文書が与える合否は一意か | [`Judgment.unique`](../../Spec/JsonSchema/Document.lean) と [`Flag`](../../Spec/JsonSchema/Output.lean)。参照に有限の判定がない場合もある | [文書の前提](../jsonschema/document.ja.md)に正規表現、残る形式、利用できるリソースがある |
 | 応答をどこまで変えられるか | [JSON-RPC](../jsonrpc/README.ja.md) の `TextExchange`、通知の無応答、ID の相関、[順列](../../Spec/JsonRpc/Batch/Permutation.lean) | メソッド個別の意味、通信路やスケジューリング。Schema は[メソッドの一例](../../examples/Greeting.lean)で使う |
 
-## 原典の版が効く場所
+## JSON Schema の参照解決に必要な規則
+
+`$ref` の値が `#/a%7E1b` の場合を考える。
+
+| 調べること | 必要な規則 | この例で得られるもの |
+| --- | --- | --- |
+| フラグメントの復号 | [URI, UTF-8](addresses.ja.md) | `/a~1b` |
+| ポインターの構文 | [JSON Pointer](porting.ja.md) | キーは `a/b` の一つ |
+| JSON 内の値の選択 | [`JsonPointer.Selects`](../../Spec/JsonPointer.lean) | 対象の構文木が必要 |
+| スキーマの参照先の特定 | [JSON Schema Core](../jsonschema/document.ja.md) | 基底 URI とリソースの索引が必要 |
+
+上の 2 行は対象の文書がなくても定義できる。下の 2 行は用途によって分かれる。JSON Schema の参照解決はあらかじめ作った索引を使う。
+
+## 参照する規格の版
 
 - **JSON**　[RFC 8259 §§2–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) の ABNF は [5234](https://www.rfc-editor.org/rfc/rfc5234.html)、交換時の UTF-8 は [3629 §4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4) にさかのぼる。[ECMA-404](https://ecma-international.org/publications-and-standards/standards/ecma-404/) との文法の整合、Unicode の範囲、IEEE 754 で相互運用しやすい数の範囲は別々の問い。§6 からすべての数を浮動小数点に丸める義務は出ない。
 - **JSON-RPC 2.0**　[§§1–2](https://www.jsonrpc.org/specification) は [RFC 4627 §2](https://www.rfc-editor.org/rfc/rfc4627.html#section-2) と RFC 2119 を参照する。4627 の最上位はオブジェクトか配列。Weblib は JSON の入口に 8259 を選ぶ。たとえば `null` 単独は構文解析に成功し、要求の形が不正なので `-32600` になる。この選択を古い版から自動的に導くことはできない。
-- **JSON Schema Draft 2020-12**　[Core §8.2](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2) では `$ref` を基底 URI に対して解決し、リソースとフラグメントを得る。[RFC 3986 §5](https://www.rfc-editor.org/rfc/rfc3986.html#section-5) と [6901 §6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) の境界が重要。たとえば `#/a%7E1b` は復号後に `/a~1b`、さらに一つのキー `a/b` になる。名前付きアンカーは別に解決する。`format` を無効にしても参照解決は残る。
+- **JSON Schema Draft 2020-12**　[Core §8.2](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2) では `$ref` を基底 URI に対して解決し、リソースとフラグメントを得る。[RFC 3986 §5](https://www.rfc-editor.org/rfc/rfc3986.html#section-5) と [6901 §6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) の境界が重要。名前付きアンカーは別に解決する。`format` を無効にしても参照解決は残る。
 
-## 引用をどこまでたどるか
+## 関連規格の調査
 
 - [引用の調査](references.ja.md)では原典が参照した RFC や草案を調べられる。相互に引用する文書もあるので、Lean の依存関係は使う定義ごとに決める。
 - [JSON Schema の 19 形式](formats.ja.md)は形式ごとに必要な規格をまとめている。日付のように暦が必要な形式も、UUID のように文字列の構造だけを調べる形式もある。
 
-[Validation §8](https://json-schema.org/draft/2020-12/json-schema-validation#section-8) の `content*` は注釈だ。実際に復号する章なら [MIME 転送符号化](https://www.rfc-editor.org/rfc/rfc2045.html)、[メディア型](https://www.rfc-editor.org/rfc/rfc2046.html)、[Base64](https://www.rfc-editor.org/rfc/rfc4648.html) の条件が要る。[`+json`](https://www.rfc-editor.org/rfc/rfc6839.html#section-3.1) や [リンクによるスキーマの発見](https://json-schema.org/draft/2020-12/json-schema-core#section-9.5.1.1) も、与えられた二つの文書の合否とは独立に調べられる。
+[Validation §8](https://json-schema.org/draft/2020-12/json-schema-validation#section-8) の `content*` は注釈だ。内容を復号するには [MIME 転送符号化](https://www.rfc-editor.org/rfc/rfc2045.html)、[メディア型](https://www.rfc-editor.org/rfc/rfc2046.html)、[Base64](https://www.rfc-editor.org/rfc/rfc4648.html) の条件が要る。[`+json`](https://www.rfc-editor.org/rfc/rfc6839.html#section-3.1) や [リンクによるスキーマの発見](https://json-schema.org/draft/2020-12/json-schema-core#section-9.5.1.1) も、与えられた二つの文書の合否とは独立に調べられる。

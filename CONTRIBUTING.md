@@ -1,0 +1,53 @@
+# Contributing to Weblib
+
+[Weblib](README.md) · [日本語](CONTRIBUTING.ja.md)
+
+A contribution can start with one clause. Identify the edition and section, then add its definitions and theorems to `Spec`. Reference implementations and external comparisons are optional.
+
+## Formalizing a clause
+
+1. Identify the [edition cited](docs/standards/references.md) and look for [existing definitions](docs/standards/README.md).
+2. Follow the [porting guide](docs/standards/porting.md) to select contrasting examples and [choose suitable Lean types](docs/standards/reuse.md).
+3. For ABNF rules, [derive types and parsers from the grammar](docs/standards/abnf.md).
+
+## Review and verification
+
+1. **Read the source.** Check the edition, clause and strength of each requirement. For example, [JSON](docs/json/README.md) recommends unique names and receivers can differ in how they handle duplicates.
+2. **Read the theorem type.** Identify hypotheses and excluded inputs. Look for independent contracts such as [Ping](examples/JsonRpc/Ping.lean).
+3. **Trace the executable.** Locate the exact function from the theorem. Check surrounding conversions, external I/O, compilation and runtime behavior separately.
+
+Inspect the definition, theorem type and axiom dependencies from the repository root.
+
+```sh
+lake build JsonSchemaLean
+lake env lean --stdin <<'LEAN'
+import JsonSchemaLean
+#print JsonSchema.Conforms
+#check JsonSchema.Schema.validate_conforms
+#print axioms JsonSchema.Schema.validate_conforms
+LEAN
+```
+
+- `lake test -- spec` audits [Weblib](Weblib.lean) and each Spec module. Their direct imports are limited to the specifications and the bundled `Init`, `Std` and `Lean` modules.
+- `lake test -- proofs` adds Impl and Greeting to the [audit](tools/AuditAll.lean). It also checks the examples except for the optional Mathlib connection.
+
+Both commands [audit transitive axiom dependencies](tools/WeblibAudit.lean), allowing only `propext`, `Classical.choice` and `Quot.sound`. Lean’s kernel checks proofs relative to definitions. Reviewers judge how faithfully those definitions capture the source text.
+
+## Check a local checkout
+
+Run these commands at the repository root. The first two need only Lean 4.37.1. The Nix commands target Linux. See [Interop](Interop/README.md) for external tools and datasets.
+
+| Goal | Command |
+| --- | --- |
+| Check specifications and theorems | `lake test -- spec` |
+| Also check implementations and examples except the optional Mathlib bridge | `lake test -- proofs` |
+| Enter a shell for specifications alone | `nix develop .#spec` |
+| Save a table of external comparisons | `nix run .#coverage > coverage.md` |
+| Run everything from an isolated specification build to interop | `nix flake check` |
+
+<details>
+<summary>Updating Lean in the development environment</summary>
+
+Update [`lean-toolchain`](lean-toolchain) and the `lean-nixpkgs` revision in [`flake.nix`](flake.nix) together. Run `nix flake lock`, enter the new development shell and run `lake clean` once before checking the build.
+
+</details>

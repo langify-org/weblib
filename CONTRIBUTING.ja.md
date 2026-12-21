@@ -1,0 +1,53 @@
+# Weblib への貢献
+
+[Weblib](README.ja.md) · [English](CONTRIBUTING.md)
+
+新しい規格は一つの条文から始められます。対象の版と節を明記し、規則を表す定義とそこから導ける定理を `Spec` に置きます。参照実装や外部照合は必要に応じて追加します。
+
+## 条文の形式化
+
+1. [引用関係](docs/standards/references.ja.md)から対象の版を特定し、[既存の定義](docs/standards/README.ja.md)を探す
+2. [移植ガイド](docs/standards/porting.ja.md)に沿って規格が区別する例を選び、[Lean と Std の型](docs/standards/reuse.ja.md)で違いを表現できるか確かめる
+3. 文法が ABNF で与えられていれば[文法から型とパーサーを導く](docs/standards/abnf.ja.md)
+
+## レビューと検査
+
+1. **原典を読む**　版と節を確認し、必須条件と推奨を区別します。たとえば [JSON](docs/json/README.ja.md) での名前の一意性は受信方針に関わります。
+2. **定理の型を読む**　何が仮定か、どんな入力を除外したかを確認します。[Ping](examples/JsonRpc/Ping.lean) のように実装から独立した契約があるかも重要です。
+3. **実行経路をたどる**　定理中の関数を実際に呼ぶ箇所までたどります。前後の変換、外部 I/O、コンパイラとランタイムの挙動には別の検討が必要です。
+
+定義、定理の型、使った公理はリポジトリのルートで次のように確認できます。
+
+```sh
+lake build JsonSchemaLean
+lake env lean --stdin <<'LEAN'
+import JsonSchemaLean
+#print JsonSchema.Conforms
+#check JsonSchema.Schema.validate_conforms
+#print axioms JsonSchema.Schema.validate_conforms
+LEAN
+```
+
+- `lake test -- spec` は [Weblib](Weblib.lean) と Spec の各モジュールを監査します。直接の依存先を仕様と Lean 同梱の `Init`・`Std`・`Lean` に限ります。
+- `lake test -- proofs` は [監査対象](tools/AuditAll.lean)に Impl と Greeting を加え、任意の Mathlib 連携を除く実例も Lean で検査します。
+
+[公理の監査](tools/WeblibAudit.lean)は両方で行います。対象の宣言から推移的に使える公理は `propext`、`Classical.choice`、`Quot.sound` の 3 つです。Lean カーネルが検査するのは定義からの証明です。原文をその定義に移した判断は人が確認します。
+
+## リポジトリで検査する
+
+最初の 2 つは Lean 4.37.1 だけで実行できます。Nix の設定は Linux 向けです。外部照合で使う実装とデータは [Interop](Interop/README.ja.md) にまとめています。
+
+| 目的 | コマンド |
+| --- | --- |
+| 仕様と定理を検査する | `lake test -- spec` |
+| 参照実装と実例も検査する（任意の Mathlib 連携を除く） | `lake test -- proofs` |
+| 仕様だけの開発環境に入る | `nix develop .#spec` |
+| 外部照合の結果を表にする | `nix run .#coverage > coverage.md` |
+| 仕様の単独ビルドから外部照合まで一通り検査する | `nix flake check` |
+
+<details>
+<summary>開発環境の Lean を更新するとき</summary>
+
+[`lean-toolchain`](lean-toolchain) と [`flake.nix`](flake.nix) の `lean-nixpkgs` が同じ版の Lean を選ぶように変更します。`nix flake lock` を実行し、新しい開発環境で `lake clean` を一度実行してから検査します。
+
+</details>
