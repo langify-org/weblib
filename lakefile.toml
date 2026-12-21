@@ -3,3 +3,7 @@ defaultTargets = ["JsonRpc"]
 
 [[lean_lib]]
 name = "JsonRpc"
+
+[[lean_exe]]
+name = "store"
+root = "Examples"
