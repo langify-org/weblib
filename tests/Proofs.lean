@@ -14,6 +14,7 @@ run_cmd do
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
       ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Value.equivalent_iff,
+      ``JsonSchema.Conforms.agree, ``JsonSchema.Schema.validate_conforms,
       ``JsonSchema.Schema.validate_iff, ``JsonSchema.Schema.validate_congr,
       ``JsonSchema.Schema.check_iff, ``JsonSchema.Schema.Valid.lookup_field,
       ``Greeting.hasName] do

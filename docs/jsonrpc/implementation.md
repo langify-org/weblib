@@ -1,13 +1,13 @@
 # Reference implementation
 
-The [theory](README.md) permits any batch response order. The reference server processes calls and emits replies in input order. Compare the permutation in [`Protocol.Batch.ids`](../../JsonRpc/Batch/Permutation.lean) with the equality in [`Semantics.Batch.ids`](../../JsonRpcLean/Server/Laws.lean).
+The [theory](README.md) permits any batch response order. The reference server processes calls and emits replies in input order. Compare the permutation in [`Protocol.Batch.ids`](../../JsonRpc/Batch/Permutation.lean) with the equality in [`Semantics.Batch.ids`](../../implementations/JsonRpcLean/Server/Laws.lean).
 
 ## A notification changes the next reply
 
 Run the [example](../../examples/JsonRpc/Store.lean) from the repository root.
 
 ```sh
-lake build
+lake build JsonRpcLean
 lake exe store <<'JSON'
 [
   {"jsonrpc":"2.0","method":"put","params":["hello"]},
@@ -52,17 +52,17 @@ The first request has ID `null`. The notification has no ID and returns `none`. 
 
 ## Proof boundaries
 
-- The [codec proofs](../../JsonRpcLean/Codec/Correctness.lean) show that decoding requests and responses is equivalent to the field predicates.
-- [`Server.compliant`](../../JsonRpcLean/Conformance.lean) proves conformance for a pure handler. The handler determines ordinary outcomes. This implementation provides no `rpc.` extensions and returns −32601 for reserved requests.
-- [`serveIO_correct`](../../JsonRpcLean/Server/IO.lean) accounts for state transitions and output with one trace. Each call catches `IO.Error` and continues from the state reached at the throw.
-- [`serveIO_conforms`](../../JsonRpcLean/Conformance.lean) derives a permitted reply from that execution and relates it to the output string through [`Printed`](../../JsonRpcLean/Wire/Printed.lean). The general extension theorem concerns permitted replies only. Effects may differ.
+- The [codec proofs](../../implementations/JsonRpcLean/Codec/Correctness.lean) show that decoding requests and responses is equivalent to the field predicates.
+- [`Server.compliant`](../../implementations/JsonRpcLean/Conformance.lean) proves conformance for a pure handler. The handler determines ordinary outcomes. This implementation provides no `rpc.` extensions and returns −32601 for reserved requests.
+- [`serveIO_correct`](../../implementations/JsonRpcLean/Server/IO.lean) accounts for state transitions and output with one trace. Each call catches `IO.Error` and continues from the state reached at the throw.
+- [`serveIO_conforms`](../../implementations/JsonRpcLean/Conformance.lean) derives a permitted reply from that execution and relates it to the output string through [`Printed`](../../implementations/JsonRpcLean/Wire/Printed.lean). The general extension theorem concerns permitted replies only. Effects may differ.
 
-Review the correspondence between the standard and the predicates. The proofs rely on Lean's IO model, JSON parser, field lookup, string escaping and integer formatting. The [printing proof](../../JsonRpcLean/Wire/Render.lean) leaves text round trips open. Method semantics, external termination, native execution, transport and delivery remain outside the guarantee.
+Review the correspondence between the standard and the predicates. The proofs rely on Lean's IO model, JSON parser, field lookup, string escaping and integer formatting. The [printing proof](../../implementations/JsonRpcLean/Wire/Render.lean) leaves text round trips open. Method semantics, external termination, native execution, transport and delivery remain outside the guarantee.
 
 ## Verification
 
 ```sh
-lake build
+lake build JsonRpcLean
 lake env lean --stdin <<'LEAN'
 import JsonRpcLean
 #print axioms JsonRpc.Protocol.Batch.ids

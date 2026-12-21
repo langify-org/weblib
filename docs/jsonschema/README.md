@@ -52,8 +52,8 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 | Values and equality | [`Value`](../../JsonSchema/Value.lean) and [`Equivalent`](../../JsonSchema/Equality.lean) |
 | Direct tests on values | [`Assertion.Holds`](../../JsonSchema/Assertion.lean) |
 | Composition and application to children | [`Schema.Satisfies`](../../JsonSchema/Schema.lean) |
-| Executable decision | [`Schema.validate`](../../JsonSchemaLean/Validate.lean) |
-| Agreement and evidence | [`validate_iff` and `check_iff`](../../JsonSchemaLean/Correctness.lean) |
+| Executable decision | [`Schema.validate`](../../implementations/JsonSchemaLean/Validate.lean) |
+| Agreement and evidence | [`validate_iff` and `check_iff`](../../implementations/JsonSchemaLean/Correctness.lean) |
 
 For every normalized schema `s` and value `v`, `s.validate v = true ↔ s.Satisfies v`. Leaf assertions are decidable predicates run with `decide`. Recursive applicators have separately written logical and executable definitions, with a proof of equivalence. For example, `oneOf` counts successful positions. A list of alternatives `[true, true]` therefore rejects every instance.
 
@@ -80,8 +80,8 @@ def city (v : profile.Valid) : cityName.Valid :=
 
 ## Normalization
 
-- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
-- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
+- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../implementations/JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
+- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../implementations/JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
 - Values in `properties` are subschemas. Values of `const` and `default` are data. The function `position` identifies where to recurse.
 
 ## When no schema can tell two values apart
@@ -95,7 +95,7 @@ example (v w : Value) :
   Value.equivalent_iff
 ```
 
-[This theorem](../../JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal. [`validate_congr`](../../JsonSchemaLean/Correctness.lean) transfers invariance to the executable decision.
+[This theorem](../../JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal. [`validate_congr`](../../implementations/JsonSchemaLean/Correctness.lean) transfers invariance to the executable decision.
 
 ## Coverage
 

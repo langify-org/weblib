@@ -36,9 +36,9 @@ Make the Lean declaration easy to find from the original term and section. The d
 
 ## Preserve the choices the standard leaves open
 
-[JSON-RPC §6](https://www.jsonrpc.org/specification#batch) permits different batch response orders. Two ordinary requests with the same ID still need two responses. Sets lose multiplicity. List equality fixes the order. [`Protocol.Batch.ids`](../JsonRpc/Batch/Permutation.lean) uses a permutation. The sequential server establishes a stronger [`Semantics.Batch.ids`](../JsonRpcLean/Server/Laws.lean). A [conformance proof](../JsonRpcLean/Conformance.lean) connects the two.
+[JSON-RPC §6](https://www.jsonrpc.org/specification#batch) permits different batch response orders. Two ordinary requests with the same ID still need two responses. Sets lose multiplicity. List equality fixes the order. [`Protocol.Batch.ids`](../JsonRpc/Batch/Permutation.lean) uses a permutation. The sequential server establishes a stronger [`Semantics.Batch.ids`](../implementations/JsonRpcLean/Server/Laws.lean). A [conformance proof](../implementations/JsonRpcLean/Conformance.lean) connects the two.
 
-Whether a value satisfies a JSON Schema has one answer. Accordingly, [`validate_iff`](../JsonSchemaLean/Correctness.lean) states an equivalence. The standard determines the shape of the correctness theorem.
+Whether a value satisfies a JSON Schema has one answer. Accordingly, [`validate_iff`](../implementations/JsonSchemaLean/Correctness.lean) states an equivalence. The standard determines the shape of the correctness theorem.
 
 ## What to review
 
@@ -50,6 +50,6 @@ Trust in a proof rests on the Lean kernel and the axioms allowed by the [audit o
 
 ## Keep one library small
 
-Someone studying a specification can import it without starting a server. `Weblib` collects the specifications. `JsonRpcLean` and `JsonSchemaLean` each depend on their own specification. They meet in an example. A [shared lemma](../JsonData/Recursion.lean) states one fact both need about descending into a JSON object.
+Someone studying a specification can import it without starting a server. `Weblib` collects the specifications. `JsonRpcLean` and `JsonSchemaLean` each depend on their own specification. They meet in an example. A [shared lemma](../implementations/JsonData/Recursion.lean) states one fact both need about descending into a JSON object.
 
 Let directories follow these dependencies. Before adding an abstraction or dependency, show which definition becomes clearer, which proof becomes reusable, and which assumptions it introduces. For each new standard, make the trip from a small example to the original clause, type, theorem, and running program easy to follow.

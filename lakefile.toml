@@ -1,32 +1,35 @@
 name = "weblib"
-defaultTargets = ["Weblib", "JsonRpcLean", "JsonSchemaLean"]
-
-[[lean_lib]]
-name = "JsonData"
-globs = ["JsonData.+"]
+defaultTargets = ["Weblib"]
 
 [[lean_lib]]
 name = "JsonRpc"
 
 [[lean_lib]]
-name = "JsonRpcLean"
-
-[[lean_exe]]
-name = "store"
-root = "Store"
-srcDir = "examples/JsonRpc"
-
-[[lean_lib]]
 name = "JsonSchema"
-
-[[lean_lib]]
-name = "JsonSchemaLean"
 
 [[lean_lib]]
 name = "Weblib"
 # Only the umbrella module belongs here. Consumers may have their own Weblib.* modules.
 roots = []
 globs = ["Weblib"]
+
+[[lean_lib]]
+name = "JsonData"
+srcDir = "implementations"
+globs = ["JsonData.+"]
+
+[[lean_lib]]
+name = "JsonRpcLean"
+srcDir = "implementations"
+
+[[lean_lib]]
+name = "JsonSchemaLean"
+srcDir = "implementations"
+
+[[lean_exe]]
+name = "store"
+root = "Store"
+srcDir = "examples/JsonRpc"
 
 [[lean_exe]]
 name = "validate"

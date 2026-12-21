@@ -36,9 +36,9 @@ Web 上の異なるシステムが合意する必要のあることを、再利�
 
 ## 規格に残された自由を保つ
 
-[JSON-RPC §6](https://www.jsonrpc.org/specification#batch) はバッチの応答順を選べる。同じ ID が二つあれば二つの応答が要る。集合にすると重複が消え、リストの等式を要求すると実行順まで固定される。そこで [`Protocol.Batch.ids`](../JsonRpc/Batch/Permutation.lean) は順列で書く。順番に処理する参照サーバーには、より強い [`Semantics.Batch.ids`](../JsonRpcLean/Server/Laws.lean) が成り立つ。[適合性の証明](../JsonRpcLean/Conformance.lean)でこの二つを結ぶ。
+[JSON-RPC §6](https://www.jsonrpc.org/specification#batch) はバッチの応答順を選べる。同じ ID が二つあれば二つの応答が要る。集合にすると重複が消え、リストの等式を要求すると実行順まで固定される。そこで [`Protocol.Batch.ids`](../JsonRpc/Batch/Permutation.lean) は順列で書く。順番に処理する参照サーバーには、より強い [`Semantics.Batch.ids`](../implementations/JsonRpcLean/Server/Laws.lean) が成り立つ。[適合性の証明](../implementations/JsonRpcLean/Conformance.lean)でこの二つを結ぶ。
 
-JSON Schema では、ある値が条件を満たすかどうかに答えは一つだけある。したがって [`validate_iff`](../JsonSchemaLean/Correctness.lean) は双方向の同値になる。仕様によって正しさを表す定理の形も変わる。
+JSON Schema では、ある値が条件を満たすかどうかに答えは一つだけある。したがって [`validate_iff`](../implementations/JsonSchemaLean/Correctness.lean) は双方向の同値になる。仕様によって正しさを表す定理の形も変わる。
 
 ## どこまで読めばよいか
 
@@ -50,6 +50,6 @@ Lean のカーネルと、[主要な定理の公理検査](../tests/Proofs.lean)
 
 ## 一つのライブラリを小さく保つ
 
-仕様だけを学ぶ人がサーバーの起動方法を知る必要はない。`Weblib` は各仕様を集め、`JsonRpcLean` と `JsonSchemaLean` はそれぞれ自分の仕様に依存する。二つが出会うのは実例の中だ。[共有している補題](../JsonData/Recursion.lean)は、JSON オブジェクトを再帰的にたどるときに部分が小さくなるという一つの事実だけ。
+仕様だけを学ぶ人がサーバーの起動方法を知る必要はない。`Weblib` は各仕様を集め、`JsonRpcLean` と `JsonSchemaLean` はそれぞれ自分の仕様に依存する。二つが出会うのは実例の中だ。[共有している補題](../implementations/JsonData/Recursion.lean)は、JSON オブジェクトを再帰的にたどるときに部分が小さくなるという一つの事実だけ。
 
 ディレクトリはその依存関係に合わせる。新しい抽象化や外部依存を増やすときは、どの定義が読みやすくなり、どの証明を再利用でき、どの前提が増えるかを具体例で確かめる。小さな利用例から条文、型、定理、実行結果までたどれることを、次の規格を加える目安にする。

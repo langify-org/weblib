@@ -34,4 +34,4 @@ With Lean 4.37.1, run `bash tests/check.sh` to check the proofs and compare the 
 - [Store](../../examples/JsonRpc/Store.lean) runs a notification that changes a later reply.
 - [Design decisions](design.md) explains why the theory and reference server each define a batch relation.
 
-[Installation, migration and proof boundaries](implementation.md) · [Conformance proof](../../JsonRpcLean/Conformance.lean)
+[Installation, migration and proof boundaries](implementation.md) · [Conformance proof](../../implementations/JsonRpcLean/Conformance.lean)

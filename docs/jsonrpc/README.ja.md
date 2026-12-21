@@ -34,4 +34,4 @@ Lean 4.37.1 で `bash tests/check.sh` を実行すると、証明の検査とネ
 - [Store](../../examples/JsonRpc/Store.lean) で通知による書き込みと、次の要求への応答を実行する。
 - [設計判断](design.ja.md) で、なぜ規格と参照実装にそれぞれバッチの定義があるかを読む。
 
-[導入・移行・証明の範囲](implementation.ja.md) · [適合性の証明](../../JsonRpcLean/Conformance.lean)
+[導入・移行・証明の範囲](implementation.ja.md) · [適合性の証明](../../implementations/JsonRpcLean/Conformance.lean)

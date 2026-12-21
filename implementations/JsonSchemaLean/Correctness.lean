@@ -45,11 +45,13 @@ theorem validate_iff (s : Schema) (v : Value) :
     cases v <;> simp [validate, Satisfies, count, Option.all_eq_true, Option.mem_def]
 termination_by sizeOf s
 
+/-- The reference decision meets the public validator contract. -/
+theorem validate_conforms : JsonSchema.Conforms validate := validate_iff
+
 /-- Validation respects JSON instance equality at every depth. -/
 theorem validate_congr (s : Schema) {v w : Value} (h : v.Equivalent w) :
-    s.validate v = s.validate w := by
-  rw [Bool.eq_iff_iff, validate_iff, validate_iff]
-  exact s.satisfies_congr h
+    s.validate v = s.validate w :=
+  validate_conforms.congr s h
 
 /-- A successful check returns the original instance together with its proof. -/
 def check (s : Schema) (v : Value) : Option s.Valid :=

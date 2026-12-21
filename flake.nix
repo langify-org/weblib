@@ -1,5 +1,5 @@
 {
-  description = "Weblib — web standards in Lean 4";
+  description = "Weblib — formal specifications and theorems for Web standards in Lean 4";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   inputs.lean-nixpkgs.url = "github:NixOS/nixpkgs/67d0f2afb9ccc6780bb52a4c80872775477becc7";
 
@@ -47,16 +47,12 @@
             src = pkgs.lib.fileset.toSource {
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
-                ./JsonData
+                ./implementations
                 ./Weblib.lean
                 ./JsonSchema
                 ./JsonSchema.lean
-                ./JsonSchemaLean
-                ./JsonSchemaLean.lean
                 ./JsonRpc
                 ./JsonRpc.lean
-                ./JsonRpcLean
-                ./JsonRpcLean.lean
                 ./examples
                 ./lean-toolchain
                 ./lakefile.toml
