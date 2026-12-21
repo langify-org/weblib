@@ -18,34 +18,71 @@ private structure ReviewedPackage where
   impl : Array String
   deriving FromJson
 
-private def checkImports (env : Environment) (packages : Array ReviewedPackage)
-    (layer : String) (modules localModules : Array Name) : Lean.Elab.Command.CommandElabM Unit := do
+private def buildLib : System.FilePath := ".lake/build/lib/lean"
+
+private def checkOrigin (name : Name) (dir : System.FilePath) :
+    Lean.Elab.Command.CommandElabM Unit := do
+  let expected := modToFilePath dir name "olean"
+  let actual ← findOLean name
+  let matchesDir ← if ← expected.pathExists then
+      pure ((← IO.FS.realPath actual) == (← IO.FS.realPath expected))
+    else pure false
+  unless matchesDir do
+    throwError "{name} resolves to {actual}, outside the reviewed location {dir}"
+
+private inductive Layer where
+  | spec
+  | impl
+
+private def Layer.grants (layer : Layer) (pkg : ReviewedPackage) : Array String :=
+  match layer with
+  | .spec => pkg.spec
+  | .impl => pkg.impl
+
+private structure Inventory where
+  specs : Array Name
+  impl : Array Name
+  packages : Array ReviewedPackage
+
+private inductive Origin where
+  | spec
+  | impl
+  | builtin
+  | external (pkg : ReviewedPackage)
+
+private def Inventory.resolve (inv : Inventory) (name : Name) : Option Origin := do
+  if inv.specs.contains name then return .spec
+  if inv.impl.contains name then return .impl
+  if [`Init, `Std, `Lean].contains name.getRoot then return .builtin
+  let pkg ← inv.packages.find? fun p =>
+    p.spec.contains name.toString || p.impl.contains name.toString
+  return .external pkg
+
+private def checkImports (env : Environment) (inv : Inventory)
+    (layer : Layer) : Lean.Elab.Command.CommandElabM Unit := do
+  let label := match layer with | .spec => "Spec" | .impl => "Impl"
   let builtinDir ← getLibDir (← getBuildDir)
+  let modules := match layer with | .spec => inv.specs | .impl => inv.impl
   let mut used := #[]
   for mod in modules do
     let some idx := env.getModuleIdx? mod | throwError "missing audit import for {mod}"
     for dep in env.header.moduleData[idx.toNat]!.imports do
       let name := dep.module
-      if localModules.contains name then continue
-      let dir ← if [`Init, `Std, `Lean].contains name.getRoot then
-          pure builtinDir
-        else
-          let some pkg := packages.find? (fun p =>
-            (if layer == "Spec" then p.spec else p.impl).contains name.toString)
-            | throwError "{layer} module {mod} imports unapproved module {name}"
-          used := used.push name.toString
-          pure (System.FilePath.mk ".lake" / "packages" / pkg.name / ".lake" / "build" / "lib" / "lean")
-      -- A module name alone cannot identify the package that supplied it.
-      let expected := modToFilePath dir name "olean"
-      let matchesDir ← if ← expected.pathExists then
-          pure ((← IO.FS.realPath (← findOLean name)) == (← IO.FS.realPath expected))
-        else pure false
-      unless matchesDir do
-        throwError "{mod} imports {name} from outside the reviewed location {dir}"
-  for pkg in packages do
-    for name in (if layer == "Spec" then pkg.spec else pkg.impl) do
+      let denied := m!"{label} module {mod} imports unapproved module {name}"
+      let some origin := inv.resolve name | throwError denied
+      -- Local origins were checked once per module, including entry points.
+      match origin with
+      | .spec => pure ()
+      | .impl => unless layer matches .impl do throwError denied
+      | .builtin => checkOrigin name builtinDir
+      | .external pkg =>
+        checkOrigin name (System.FilePath.mk ".lake/packages" / pkg.name / buildLib)
+        unless (layer.grants pkg).contains name.toString do throwError denied
+        used := used.push name.toString
+  for pkg in inv.packages do
+    for name in layer.grants pkg do
       unless used.contains name do
-        throwError "unused {layer} import permission for {pkg.name} module {name}"
+        throwError "unused {label} import permission for {pkg.name} module {name}"
 
 def WeblibAudit.check (includeImpl : Bool) : Lean.Elab.Command.CommandElabM Unit := do
   let specs := (← modulesIn "Spec").push `Weblib
@@ -53,12 +90,13 @@ def WeblibAudit.check (includeImpl : Bool) : Lean.Elab.Command.CommandElabM Unit
   let json ← IO.FS.readFile "policy/lean.json"
   let .ok packages := Json.parse json >>= fromJson? (α := Array ReviewedPackage)
     | throwError "invalid package reviews in policy/lean.json"
-  checkImports env packages "Spec" specs specs
-  let mut modules := specs
-  if includeImpl then
-    let impl ← modulesIn "Impl"
-    checkImports env packages "Impl" impl (specs ++ impl)
-    modules := specs ++ impl ++ #[`Greeting]
+  let impl ← if includeImpl then modulesIn "Impl" else pure #[]
+  let modules := specs ++ impl ++ (if includeImpl then #[`Greeting] else #[])
+  for mod in modules.push `WeblibAudit do
+    checkOrigin mod buildLib
+  let inv : Inventory := { specs, impl, packages }
+  checkImports env inv .spec
+  if includeImpl then checkImports env inv .impl
   -- Only the full audit can produce the evidence index. The progress tool
   -- consumes this file from a fresh temporary directory after a successful run.
   let output ← if includeImpl then IO.getEnv "WEBLIB_EVIDENCE" else pure none

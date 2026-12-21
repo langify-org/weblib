@@ -32,17 +32,20 @@
               dir = ".lake/packages/${pkg.name}";
             }) manifest.packages;
           });
+          # Fixed-output paths must change even when an update leaves the old hash.
+          fetchReviewed = pkg:
+            let parts = pkgs.lib.splitString "/" pkg.repo;
+            in pkgs.fetchFromGitHub rec {
+              name = "${owner}-${repo}-${pkg.rev}";
+              owner = builtins.head parts;
+              repo = builtins.elemAt parts 1;
+              inherit (pkg) rev hash;
+            };
           prepareLake = pkgs.lib.optionalString (reviewed != []) (''
             mkdir -p .lake/packages
             cp ${overrides} .lake/package-overrides.json
           '' + pkgs.lib.concatMapStrings (pkg:
-            let
-              parts = pkgs.lib.splitString "/" pkg.repo;
-              src = pkgs.fetchFromGitHub {
-                owner = builtins.head parts;
-                repo = builtins.elemAt parts 1;
-                inherit (pkg) rev hash;
-              };
+            let src = fetchReviewed pkg;
             in ''
               cp -r ${src} .lake/packages/${pkgs.lib.escapeShellArg pkg.name}
               chmod -R u+w .lake/packages/${pkgs.lib.escapeShellArg pkg.name}
@@ -98,16 +101,27 @@
             touch "$out"
           '';
           checks.interop = self.packages.${system}.default;
-          checks.policy = pkgs.runCommand "weblib-policy" { nativeBuildInputs = [ lean pkgs.python3 ]; } ''
-            export HOME=$TMPDIR
-            cd ${source [
-              ./tools/policy ./tools/WeblibAudit.lean ./policy/lean.json ./lakefile.toml ./lake-manifest.json
-              (pkgs.lib.fileset.maybeMissing ./lakefile.lean)
-            ]}
-            python3 tools/policy/check.py
-            python3 -m unittest discover -s tools/policy
-            touch "$out"
-          '';
+          checks.policy =
+            let
+              # Evaluate paths only. No network access or real dependency is needed.
+              probe = rev: (fetchReviewed {
+                repo = "example/parser";
+                hash = pkgs.lib.fakeHash;
+                inherit rev;
+              }).outPath;
+            in assert pkgs.lib.assertMsg
+              (probe "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" != probe "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab")
+              "Changing a reviewed revision must invalidate the old fixed-output path";
+            pkgs.runCommand "weblib-policy" { nativeBuildInputs = [ lean pkgs.python3 ]; } ''
+              export HOME=$TMPDIR
+              cd ${source [
+                ./tools/policy ./tools/WeblibAudit.lean ./policy/lean.json ./lakefile.toml ./lake-manifest.json
+                (pkgs.lib.fileset.maybeMissing ./lakefile.lean)
+              ]}
+              python3 tools/policy/check.py
+              python3 -m unittest discover -s tools/policy
+              touch "$out"
+            '';
           # Keep Markdown edits out of the native build's inputs. Reuse only
           # evidence produced by the very same checked package.
           checks.progress = pkgs.runCommand "weblib-progress" { nativeBuildInputs = [ pkgs.python3 ]; } ''

@@ -105,9 +105,11 @@ class LeanImportPolicy(unittest.TestCase):
         cls.root = Path(workspace.name)
         for folder in ("Spec", "Impl", "policy"):
             (cls.root / folder).mkdir()
+        cls.build = cls.root / ".lake/build/lib/lean"
+        cls.build.mkdir(parents=True)
         peer = cls.root / ".lake/packages/example/.lake/build/lib/lean"
         peer.mkdir(parents=True)
-        cls.env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, (cls.root, peer))))
+        cls.env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, (cls.build, peer))))
         shutil.copy(ROOT / "tools/WeblibAudit.lean", cls.root)
         cls.compile("WeblibAudit")
         cls.compile("Peer", "axiom assumptionFromPeer : False\ntheorem viaPeer : False := assumptionFromPeer", peer)
@@ -121,17 +123,21 @@ class LeanImportPolicy(unittest.TestCase):
     def compile(cls, name, code=None, output=None):
         if code is not None:
             (cls.root / f"{name}.lean").write_text(code + "\n")
-        target = (output or cls.root) / f"{name}.olean"
+        target = (output or cls.build) / f"{name}.olean"
         result = subprocess.run(["lean", "-o", target, f"{name}.lean"], cwd=cls.root,
                                 env=cls.env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode:
             raise AssertionError(result.stdout)
 
-    def audit(self, code, error=None, spec=(), impl=("Peer",), package="example"):
+    def audit(self, code, error=None, spec=(), impl=("Peer",), package="example", shadow=None):
         self.compile("Weblib", code)
         reviews = [dict(name=package, spec=spec, impl=impl)]
         (self.root / "policy/lean.json").write_text(json.dumps(reviews))
-        result = subprocess.run(["lean", "Audit.lean"], cwd=self.root, env=self.env,
+        env = self.env
+        if shadow:
+            shutil.copy(self.build / shadow.name, shadow)
+            env = dict(env, LEAN_PATH=str(shadow.parent) + os.pathsep + env["LEAN_PATH"])
+        result = subprocess.run(["lean", "Audit.lean"], cwd=self.root, env=env,
                                 text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if error is None:
             self.assertEqual(result.returncode, 0, result.stdout)
@@ -146,6 +152,11 @@ class LeanImportPolicy(unittest.TestCase):
         self.audit("import Peer", "Impl module Reference imports unapproved module Peer", spec=["Peer"], impl=[])
         self.audit("import Peer", "outside the reviewed location", spec=["Peer"], package="wrong")
         self.audit("def x := 1", "unused Spec import permission", spec=["Peer"])
+
+    def test_shadowed_local_modules_and_entry_points(self):
+        for name in ("Weblib", "Reference", "Greeting", "WeblibAudit"):
+            with self.subTest(module=name), tempfile.TemporaryDirectory() as shadow_dir:
+                self.audit("def x := 1", f"{name} resolves to", shadow=Path(shadow_dir) / f"{name}.olean")
 
     def test_transitive_axioms_and_placeholders(self):
         self.audit("import Peer\ntheorem leak : False := viaPeer", "depends on assumptionFromPeer", spec=["Peer"])
