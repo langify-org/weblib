@@ -15,7 +15,8 @@ run_cmd do
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
       ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Value.equivalent_iff,
       ``JsonSchema.Schema.validate_iff, ``JsonSchema.Schema.validate_congr,
-      ``JsonSchema.Schema.check_iff, ``Greeting.hasName] do
+      ``JsonSchema.Schema.check_iff, ``JsonSchema.Schema.Valid.lookup_field,
+      ``Greeting.hasName] do
     let axioms ← Lean.collectAxioms decl
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

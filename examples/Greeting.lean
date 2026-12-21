@@ -6,38 +6,21 @@ an object containing exactly one field, a nonempty string named "name". -/
 namespace Greeting
 open JsonSchema
 
-def input : Schema := .allOf [
-  .assertion (.type .object),
-  .assertion (.required ["name"]),
-  .property "name" (.allOf [.assertion (.type .string), .assertion (.minLength 1)]),
-  .additionalProperties ["name"] (.anyOf [])
-]
+def nonempty : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 1)]
 
-def name? : Value → Option String
-  | .obj fields => do
-    let some (.str name) := fields.lookup "name" | none
-    return name
-  | _ => none
+def input := Schema.requiredObject [("name", nonempty)] (.anyOf [])
+
+def name (v : input.Valid) :
+    {s : String // v.val.lookup "name" = some (.str s) ∧ 1 ≤ s.length} := by
+  have read := v.lookup_field "name" nonempty (by simp)
+  generalize v.field "name" nonempty (by simp) = x at read
+  obtain ⟨x, h⟩ := x
+  cases x <;> simp [nonempty, Schema.Satisfies, Assertion.Holds, Kind.accepts] at h
+  exact ⟨_, read, h⟩
 
 theorem hasName (v : input.Valid) :
-    ∃ s, name? v.val = some s ∧ 1 ≤ s.length := by
-  obtain ⟨v, h⟩ := v
-  cases v <;> simp [input, Schema.Satisfies, Assertion.Holds, Kind.accepts] at h
-  case obj fields _ =>
-    cases found : fields.lookup "name" with
-    | none =>
-      obtain ⟨x, member⟩ := h.1
-      have := List.lookup_eq_none_iff.mp found _ member
-      simp at this
-    | some x =>
-      have valid := h.2.1 x found
-      cases x <;> simp at valid
-      exact ⟨_, by simp [name?, found], valid⟩
-
-def name (v : input.Valid) : {s : String // 1 ≤ s.length} :=
-  match h : name? v.val with
-  | some s => ⟨s, by have := hasName v; simpa [h] using this⟩
-  | none => by have := hasName v; simp [h] at this
+    ∃ s, v.val.lookup "name" = some (.str s) ∧ 1 ≤ s.length :=
+  ⟨_, (name v).property⟩
 
 def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
 

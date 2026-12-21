@@ -59,6 +59,25 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 
 `s.check v : Option s.Valid` が成功すると、同じ値と証明を受け取れる。[挨拶の例](../../examples/Greeting.lean)の `Greeting.hasName` は、これを「一文字以上の名前が存在する」というアプリケーションの事実に変換する。
 
+## 一度検査した値を次の層で使う
+
+```lean
+import JsonSchema
+open JsonSchema
+
+def cityName : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 1)]
+def address := Schema.requiredObject [("city", cityName)]
+def profile := Schema.requiredObject [("address", address)]
+
+def city (v : profile.Valid) : cityName.Valid :=
+  let a := v.field "address" address (by simp)
+  a.field "city" cityName (by simp)
+```
+
+[`requiredObject`](../../JsonSchema/Object.lean) は指定したフィールドをすべて必須とする。既定では他のキーも許す。`type`、`required`、`properties`、`additionalProperties` を組み合わせた Lean の関数で、規格のキーワードは増えない。
+
+`field` は宣言したフィールドが入力に存在し、その値が指定した子スキーマを満たすことを利用する。ここで `by simp` が示すのは宣言リストにその項目があることだけ。プロフィールの検査が済んだら、住所にも都市名にも検証器を再実行せずに進める。`lookup_field` は取り出した値が入力にあった値と一致することを保証する。
+
 ## 何を正規化するか
 
 - [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) の等しさでは、数は数学的な値で比較し、配列の順序は保ち、オブジェクトのキー順は無視する。[変換](../../JsonSchemaLean/Value.lean)は十進数を有理数にする。`1` と `1.0` は同じ整数で、`multipleOf` に二進浮動小数点の近似は入らない。`equivalent_of_perm` は重複のないキーを並べ替えても等しいことを示す。Lean で直接 `.obj` を書くときもキーは一意とする。

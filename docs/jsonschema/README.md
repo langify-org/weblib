@@ -59,6 +59,25 @@ For every normalized schema `s` and value `v`, `s.validate v = true ↔ s.Satisf
 
 A successful `s.check v : Option s.Valid` returns the same value with evidence. In the [greeting example](../../examples/Greeting.lean), `Greeting.hasName` turns that evidence into an application fact about the existence of a nonempty name.
 
+## Carry evidence into the next layer
+
+```lean
+import JsonSchema
+open JsonSchema
+
+def cityName : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 1)]
+def address := Schema.requiredObject [("city", cityName)]
+def profile := Schema.requiredObject [("address", address)]
+
+def city (v : profile.Valid) : cityName.Valid :=
+  let a := v.field "address" address (by simp)
+  a.field "city" cityName (by simp)
+```
+
+[`requiredObject`](../../JsonSchema/Object.lean) requires every listed field and allows extra properties by default. This Lean function combines `type`, `required`, `properties`, and `additionalProperties` using the existing vocabulary.
+
+`field` uses the guarantee that the member exists and satisfies its declared subschema. Each `by simp` establishes only membership in the declaration list. Once a profile is checked, reading its address and city needs no further validation. The theorem `lookup_field` ties the returned value to the original instance.
+
 ## Normalization
 
 - [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.

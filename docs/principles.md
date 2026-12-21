@@ -4,6 +4,12 @@
 
 **What did we decide counts as correct?** A notification can change a server's state without eliciting a reply. Someone familiar with the standard should be able to find that promise and see why a running implementation keeps it.
 
+## Make a construction usable as one concept at the next layer
+
+Can richer mathematics reduce the work of using a library? Consider a city inside an address inside a profile. In [this example](jsonschema/README.md), reading the address of a checked profile yields a checked address. The same operation reads the city. A library author proves the field exists and satisfies its schema once, however many levels the application needs.
+
+Minimizing the number of underlying principles and minimizing how much a user must learn can pull in different directions. A useful library lets people find a fact by a natural name and reuse just what they need. Public types and laws are the entry point.
+
 ## Scope
 
 Weblib formalizes agreements between independently built systems on the web. Start with a particular revision of a public standard and an example that needs it. Identify the part covered. Keep each specification readable on its own when applications combine them.
