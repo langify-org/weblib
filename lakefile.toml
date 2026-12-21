@@ -87,3 +87,8 @@ srcDir = "Spec"
 [[lean_lib]]
 name = "HtmlLean"
 srcDir = "Impl"
+
+[[lean_exe]]
+name = "htmlSuite"
+root = "Tokenizer"
+srcDir = "Interop/Html"

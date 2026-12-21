@@ -32,7 +32,7 @@ python3 tools/standards.py diff infra
 python3 tools/standards.py diff html --candidate /path/to/candidate.html
 ~~~
 
-These commands use the network and never edit the pins. `verify` downloads the pinned files, checks their SHA-256 digests after HTTP decompression, and locates the referenced anchors and tokenizer case. A mismatch warrants investigation before updating a hash.
+These commands use the network and never edit the pins. `verify` downloads the pinned files, checks their SHA-256 digests after HTTP decompression, and locates the referenced anchors and tokenizer cases. It also checks the generated HTML entity and DOCTYPE tables. A mismatch warrants investigation before updating a hash.
 
 `diff` checks the pinned baseline, then follows the current WHATWG page's commit snapshot link to compare like editions. A local candidate replaces only the second download. The output identifies the candidate and its hash, missing anchors, changed sections and claims to review. Each anchor selects the raw range from its nearest preceding heading (including itself) until the next heading of any level. A change to a neighboring error in the same table can trigger a review. Changes elsewhere can be missed. Check external definitions separately and read the upstream change before deciding.
 
@@ -40,5 +40,5 @@ These commands use the network and never edit the pins. `verify` downloads the p
 
 1. Add an edition under [sources](sources). The filename stem is the source ID. Keep the commit in the snapshot URL. For an RFC record the adopted errata separately. HTML and Infra have independent pins.
 2. Copy a [claim](claims). Choose a stable ID independent of section numbering. Record the subject, statement, scope, distinguishing example and `source#anchor` clauses. Put only actual semantic prerequisites in `requires`, using other claim IDs. The [bibliography](references.md) serves a separate purpose.
-3. List fully qualified Lean names visible from the audit. Leave absent evidence as empty arrays. For this pilot a test reference names the [pinned html5lib file](../../tests/html/upstream.json) via suite `html` and a unique case description. A reference is not a passing result.
+3. List fully qualified Lean names visible from the audit. Leave absent evidence as empty arrays. Each test reference names a suite ID and a unique description within its file. For example, `html` selects [this pinned file](../../tests/html/upstream.json). Run the [comparison](../../Interop/Html/compare.py) separately for results.
 4. Review upstream changes periodically and before adopting an edition. Record the affected claims, input examples, unresolved questions and migration advice in the PR. Keep the old pin until all published claims using it have been reviewed. Change the pin, claims, proofs and examples together. If the old interpretation was wrong, document affected releases and add a regression case separately from an upstream upgrade.

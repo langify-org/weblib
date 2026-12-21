@@ -25,7 +25,7 @@ example {f g : Schema → Value → Bool}
 
 | 規格 | Weblib での問い | 現在の範囲 |
 | --- | --- | --- |
-| [HTML](docs/html/README.ja.md) | 重複するとどの値が残るか | 属性名の綴り、属性名状態、タグ内で最初の値を残す処理 |
+| [HTML](docs/html/README.ja.md) | 値をエスケープして読み直せるか | タグの綴り、文字参照、字句解析、木構築の冒頭、本文・属性値の往復 |
 | [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | どのバイト列を文字列に戻せるか | バイト文法と Lean の UTF-8 検査・符号化の一致 |
 | [URI · RFC 3986](docs/standards/addresses.ja.md) | 参照先はどの構成要素から決まるか | 汎用文法、相対解決、ドット要素の除去、パーセント復号 |
 | [JSON · RFC 8259](docs/json/README.ja.md) | 文法に合う入力からどの値を得るか | 文法、UTF-8 での交換、表現可能性、受信側の選択 |

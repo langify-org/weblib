@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import html_snapshot
 import standards as registry
 
 
@@ -22,7 +23,31 @@ class RegistryTests(unittest.TestCase):
                         registry.impact(self.claims, {"infra"}).keys())
         self.assertEqual(registry.impact(self.claims, {"html#parse-error-duplicate-attribute"}),
                          {"html.token.duplicate": ["html#parse-error-duplicate-attribute"],
-                          "html.attr.agreement": ["html.token.duplicate"]})
+                          "html.attr.agreement": ["html.token.duplicate"],
+                          "html.token.run": ["html.token.duplicate"],
+                          "html.syntax.tags": ["html.attr.agreement"],
+                          "html.syntax.layout": ["html.syntax.tags"],
+                          "html.serialize.escape": ["html.token.run"],
+                          "html.tree.initial": ["html.token.run"]})
+
+    def test_html_table_rejects_bad_rows(self):
+        row = '<tr id=entity-amp><td> <code>amp;</code> <td> U+00026 <td>'
+        self.assertIn('("amp;", [Char.ofNat 0x00026])', html_snapshot.render(row))
+        for broken in (row * 2, row.replace("amp;", "amp;z"), row.replace("<code>", "")):
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                html_snapshot.render(broken)
+
+    def test_html_index_resolves_quoted_ids(self):
+        source = ('<h2 id="a&amp;b"><span class=secno>1</span>'
+                  '<dfn id="attribute-name-state">example</dfn><h2 id=index >')
+        section, = html_snapshot.inventory(source)
+        self.assertEqual(section[:2], ("1", "a&b"))
+        self.assertIn("html.token.name", section[2])
+
+    def test_html_fixtures_have_claims(self):
+        registered = {suite for suite in self.suites if suite.startswith("html")}
+        self.assertEqual(registered, {p.parent.name for p in
+                                     (registry.ROOT / "tests").glob("html*/upstream.json")})
 
     def load_rows(self, rows):
         with tempfile.TemporaryDirectory() as tmp:
@@ -78,7 +103,11 @@ class RegistryTests(unittest.TestCase):
         with patch.object(registry, "pinned", return_value=before), tempfile.TemporaryDirectory() as d:
             candidate = Path(d) / "candidate.html"
             candidate.write_text('<h2 id=attributes-2>X<h2 id=attribute-name-state>B')
-            result = registry.compare("html", self.sources["html"], self.claims, candidate)
+            # Only claims whose anchors are in this miniature snapshot.
+            claims = {k: v for k, v in self.claims.items() if k in {
+                "html.attr.name", "html.attr.unique", "html.token.name",
+                "html.token.duplicate", "html.attr.agreement"}}
+            result = registry.compare("html", self.sources["html"], claims, candidate)
         self.assertEqual(result["sections"], {"html#attributes-2": "changed",
                                              "html#parse-error-duplicate-attribute": "missing"})
         self.assertEqual(set(result["review"]), {"html.attr.name", "html.attr.unique",

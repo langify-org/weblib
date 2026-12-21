@@ -73,6 +73,7 @@
                 ./lake-manifest.json
                 ./tests
                 ./tools/standards.py
+                ./tools/html_snapshot.py
                 ./docs/standards/sources
                 ./docs/standards/claims
               ];
@@ -82,9 +83,15 @@
               export HOME=$TMPDIR
               lake build Weblib store validate greet
             '';
-            WEBLIB_HTML_SUITE = pkgs.fetchurl (builtins.fromJSON (
-              builtins.readFile ./tests/html/upstream.json
-            ));
+            WEBLIB_HTML_SUITES = pkgs.linkFarm "html5lib-tokenizer" (
+              map (name: {
+                inherit name;
+                path = pkgs.fetchurl (builtins.fromJSON (
+                  builtins.readFile (./tests + "/${name}/upstream.json")
+                ));
+              }) (builtins.filter (name: name == "html" || pkgs.lib.hasPrefix "html-" name)
+                (builtins.attrNames (builtins.readDir ./tests)))
+            );
             WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
               builtins.readFile ./tests/jsonschema/upstream.json
             ));

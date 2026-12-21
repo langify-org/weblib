@@ -7,14 +7,14 @@ proofs() {
   lake env python3 -IB tests/standards.py
   lake env lean tests/Proofs.lean
   lake env lean tests/Abnf.lean
-  for example in examples/{Html,Utf8,Uri,JsonPointer,JsonRpc/Ping,JsonSchema/References}.lean \
+  for example in examples/{Html,HtmlSyntax,Utf8,Uri,JsonPointer,JsonRpc/Ping,JsonSchema/References}.lean \
                  examples/{Porting,Json}/*.lean; do
     lake env lean "$example"
   done
 }
 
 e2e() {
-  lake build HtmlLean store greet validate pointerSuite documentSuite formatSuite jsonSuite
+  lake build HtmlLean htmlSuite store greet validate pointerSuite documentSuite formatSuite jsonSuite
   python3 -IB Interop/Html/compare.py
   python3 -I tests/interop.py "$@"
   python3 -I tests/jsonschema/suite.py

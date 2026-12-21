@@ -147,10 +147,15 @@ def pinned(pin):
     return data.decode("utf-8")
 
 
-def baseline(source, pin, claims):
+def baseline(source, pin, claims, *, check_data=False):
     anchors = {c.split("#")[1] for row in claims.values() for c in row["clauses"]
                if c.startswith(source + "#")}
-    blocks = Sections(pinned(pin), anchors).blocks
+    data = pinned(pin)
+    if source == "html" and check_data:
+        sys.dont_write_bytecode = True
+        import html_snapshot
+        html_snapshot.check_data(data)
+    blocks = Sections(data, anchors).blocks
     require(blocks.keys() == anchors, f"{source}: missing anchors {sorted(anchors - blocks.keys())}")
     return blocks
 
@@ -198,10 +203,10 @@ def compare(source, pin, claims, candidate):
 
 def verify(sources, claims, suites):
     for name, pin in sources.items():
-        blocks = baseline(name, pin, claims)
+        blocks = baseline(name, pin, claims, check_data=True)
         print(f"{name}: hash and {len(blocks)} anchors checked")
     for name, pin in suites.items():
-        # The pilot references html5lib tokenizer cases by description.
+        # References use a unique description within a pinned file.
         cases = [t["description"] for t in json.loads(pinned(pin))["tests"]]
         for row in claims.values():
             for test in row["tests"]:
