@@ -6,7 +6,7 @@ A [JSON-RPC 2.0](https://www.jsonrpc.org/specification) codec and server in Lean
 
 ## Two calls, one reply
 
-With Lean 4.35.0 (see [lean-toolchain](lean-toolchain)), run the [example](Examples.lean) from this checkout.
+With Lean 4.37.1 (see [lean-toolchain](lean-toolchain)), run the [example](Examples.lean) from this checkout.
 
 ```sh
 lake build
@@ -34,7 +34,7 @@ Add the dependency to `lakefile.toml`, then run `lake update jsonrpc` and `lake 
 [[require]]
 name = "jsonrpc"
 git = "https://github.com/langify-org/jsonrpc.git"
-rev = "fa4dbc0bb30417d9536f81bdf80910f7dbd350fe"
+rev = "f6cebfa29054866866cc947debae0391497725e6"
 ```
 
 ```lean
@@ -65,7 +65,7 @@ The first evaluation returns a response with ID `null`. The second returns `none
 Start with [`serveIO_correct`](JsonRpc/Server/IO.lean). Here is its statement.
 
 ```lean
-theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Void IO.RealWorld) :
+theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Spec.World) :
     let out := serveIO invoke wire s
     ∃ t, Spec.IOTrace invoke s t out.state ∧ Spec.exchange wire t out.val
 ```

@@ -6,7 +6,7 @@ Lean 4 で書いた [JSON-RPC 2.0](https://www.jsonrpc.org/specification) のコ
 
 ## 呼び出しは二つ、応答は一つ
 
-Lean 4.35.0（[lean-toolchain](lean-toolchain)）で、このリポジトリの[実行例](Examples.lean)を試せます。
+Lean 4.37.1（[lean-toolchain](lean-toolchain)）で、このリポジトリの[実行例](Examples.lean)を試せます。
 
 ```sh
 lake build
@@ -34,7 +34,7 @@ JSON
 [[require]]
 name = "jsonrpc"
 git = "https://github.com/langify-org/jsonrpc.git"
-rev = "fa4dbc0bb30417d9536f81bdf80910f7dbd350fe"
+rev = "f6cebfa29054866866cc947debae0391497725e6"
 ```
 
 ```lean
@@ -65,7 +65,7 @@ def ping : Handler Id := fun call =>
 最上位の定理 [`serveIO_correct`](JsonRpc/Server/IO.lean) から読めます。
 
 ```lean
-theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Void IO.RealWorld) :
+theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Spec.World) :
     let out := serveIO invoke wire s
     ∃ t, Spec.IOTrace invoke s t out.state ∧ Spec.exchange wire t out.val
 ```
