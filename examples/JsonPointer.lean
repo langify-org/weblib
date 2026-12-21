@@ -1,0 +1,39 @@
+import JsonPointer
+
+/-! RFC 6901 examples at the boundaries between spelling and evaluation. -/
+open JsonPointer JsonText
+
+-- The empty pointer and one empty member name are different.
+example : encode [] = "" := by decide
+example : encode [""] = "/" := by decide
+
+-- Decoding "~01" in the other order would yield "/".
+example : decodeToken "~01" = some "~1" := by
+  rw [← show encodeToken "~1" = "~01" by decide, roundtrip]
+
+-- A slash inside a key never aliases an extra traversal step.
+example : encode ["a/b"] ≠ encode ["a", "b"] := by
+  intro eq
+  have := encode_injective eq
+  contradiction
+
+-- The very same token is fine as an object name and invalid as an array index.
+example : Selects (.obj [(Units.encode "01", .null)]) "/01" .null := by
+  refine ⟨["01"], by decide, .next (w := .null) ?_ .root⟩
+  rfl
+
+example (items : List Value) (v : Value) : ¬ Selects (.arr items) "/01" v := by
+  rw [← show encode ["01"] = "/01" by decide, selects_encode_iff]
+  intro h
+  cases h with
+  | next step _ =>
+    have invalid : ¬ArrayIndex "01" := by
+      rw [arrayIndex_iff]
+      change ¬ (['0', '1'] = _ ∨ ∃ c cs, ['0', '1'] = c :: cs ∧ _)
+      simp
+    exact invalid step.1
+
+-- Duplicates are ambiguous even if the two values agree.
+example (k : String) (v : Value) :
+    ¬ Step (.obj [(Units.encode k, v), (Units.encode k, v)]) k v := by
+  simp [Step]

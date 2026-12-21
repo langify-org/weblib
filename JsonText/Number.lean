@@ -52,7 +52,8 @@ theorem exactValue_iff (q : Rat) :
   · rintro ⟨m, k, rfl⟩
     exact ⟨ofScaled m k, by rw [← scaled_exact, scaled_ofScaled]⟩
 
-private def decimal (digits : List Char) : Nat :=
+/-- Positional value of ASCII decimal digits. Syntax is checked separately. -/
+def decimal (digits : List Char) : Nat :=
   digits.foldl (fun n c => 10 * n + (c.toNat - '0'.toNat)) 0
 
 private def digits (cs : List Char) : Option (List Char × List Char) :=

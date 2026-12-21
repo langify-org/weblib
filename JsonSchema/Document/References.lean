@@ -1,4 +1,5 @@
 import JsonSchema.Document.Syntax
+import JsonPointer.Token
 
 namespace JsonSchema.Draft202012
 
@@ -21,9 +22,8 @@ def enter (resolve : Resolve) (base : String) (doc : Document) : Option Site := 
 abbrev Address := String × String
 abbrev Index := List (Address × Site)
 
-/-- RFC 6901 §4. Encode a single reference token, including the empty key. -/
-def pointer (name : String) : String :=
-  "/" ++ ((name.replace "~" "~0").replace "/" "~1")
+/-- A schema index uses the same escaped segments as generic JSON pointers. -/
+abbrev pointer := JsonPointer.segment
 
 private def descend (addresses : List Address) (suffix : String) : List Address :=
   addresses.map fun (uri, path) => (uri, path ++ suffix)

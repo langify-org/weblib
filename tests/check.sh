@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 lake build Weblib Abnf.Notation documentSuite jsonSuite store validate greet
 lake env lean tests/Abnf.lean
+lake env lean examples/JsonPointer.lean
 lake env lean examples/Json/City.lean
 lake env lean examples/Json/Equality.lean
 lake env lean examples/JsonSchema/References.lean
