@@ -7,6 +7,7 @@ import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
 open JsonRpc
+open JsonSchema.Draft202012
 
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
@@ -22,6 +23,9 @@ run_cmd do
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
+      ``Describes.unique, ``static_target, ``outermost, ``JsonSchema.Draft202012.Outcome.covered_iff,
+      ``JsonSchema.Draft202012.Outcome.failed_branch, ``Plan.stable, ``run_stable, ``Judgment.unique,
+      ``Judgment.invalid, ``judgment_iff, ``Normalizes.correct,
       ``JsonSchema.instance_iff, ``JsonSchema.InstanceOf.unique,
       ``JsonSchema.InstanceOf.equivalent_iff, ``JsonSchema.acceptsText_iff,
       ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Value.equivalent_iff,
