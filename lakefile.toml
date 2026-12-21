@@ -24,6 +24,9 @@ name = "JsonSchemaLean"
 
 [[lean_lib]]
 name = "Weblib"
+# Only the umbrella module belongs here. Consumers may have their own Weblib.* modules.
+roots = []
+globs = ["Weblib"]
 
 [[lean_exe]]
 name = "validate"
