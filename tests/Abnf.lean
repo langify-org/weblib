@@ -1,4 +1,5 @@
 import Abnf.Notation
+import Abnf.Codec
 import Abnf.Decision
 
 open Abnf
@@ -76,3 +77,21 @@ example : [] ∈ possible loop n (.ref "x") [] := by
   induction n with
   | zero => exact List.mem_singleton_self _
   | succ _ ih => exact ih
+
+-- The type interpreter can expand "word" independently of the recursive
+-- "list" in the same block. A construction failure is not a rejection.
+example : (codec? nested "LIST").isNone := by decide +kernel
+private def word := codec nested "WORD"
+example : (word.parse [65, 98, 67]).map word.render = some [65, 98, 67] := by decide +kernel
+
+-- Nullable repetitions keep the lower bound. The public type exposes
+-- optional elements, even when several spellings denote the same count.
+private def phrase := codec gaps "phrase"
+example : phrase.Value = Codec.Series (Option (Sum (Codec.Terminal 65 65)
+    (Codec.Terminal 97 97))) 3 none := rfl
+example : (phrase.parse []).isSome := by decide +kernel
+
+-- A value round trip would be false in general.
+private def two := codec (abnf% "x = %x41 / %x41") "x"
+example : ∃ a b : two.Value, a ≠ b ∧ two.render a = two.render b := by
+  exact ⟨.inl ⟨65, by decide⟩, .inr ⟨65, by decide⟩, (by intro h; cases h), rfl⟩

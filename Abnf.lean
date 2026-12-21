@@ -16,6 +16,7 @@ inductive Expr where
   | rep (lo : Nat) (hi : Option Nat) (body : Expr)
   deriving BEq, Repr, Inhabited, DecidableEq
 
+abbrev Word := List Nat
 abbrev Grammar := List (String × Expr)
 
 /-- A finite derivation of the entire word. Recursive references have no
@@ -38,6 +39,17 @@ def canonical (name : String) := String.ofList (name.toList.map Char.toLower)
 
 def Accepts (g : Grammar) (name : String) (word : List Nat) : Prop :=
   Derives g (.ref (canonical name)) word
+
+/-- Each occurrence consumes one unit of both repetition bounds. -/
+theorem after_one {lo count : Nat} {hi : Option Nat}
+    (small : lo ≤ count + 1) (large : ∀ n, hi = some n → count + 1 ≤ n) :
+    hi ≠ some 0 ∧ lo - 1 ≤ count ∧ ∀ n, hi.map Nat.pred = some n → count ≤ n := by
+  refine ⟨fun h => by have := large 0 h; omega, by omega, ?_⟩
+  intro n hn
+  obtain ⟨m, h, rfl⟩ := Option.map_eq_some_iff.mp hn
+  have := large m h
+  rw [Nat.pred_eq_sub_one]
+  omega
 
 namespace Derives
 

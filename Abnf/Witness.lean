@@ -6,8 +6,6 @@ production. It may accept nothing (for a witness) or every prefix (for an
 exclusion). The grammar itself never mentions the bound. -/
 namespace Abnf
 
-abbrev Word := List Nat
-
 /-- Suffixes left after deriving a prefix. Keeping every result avoids
 committing to the first matching alternative. -/
 def search (limit : Word → List Word) (g : Grammar) : Nat → Expr → Word → List Word
@@ -97,17 +95,6 @@ theorem sound (found : rest ∈ suffixes g n e input) :
 /-- A single bound works for all suffixes and all larger search depths. -/
 private def Eventually (g : Grammar) (e : Expr) (xs : Word) : Prop :=
   ∃ n, ∀ m ≥ n, ∀ rest, rest ∈ suffixes g m e (xs ++ rest)
-
-/-- Each occurrence consumes one unit of both repetition bounds. -/
-theorem after_one {lo count : Nat} {hi : Option Nat}
-    (small : lo ≤ count + 1) (large : ∀ n, hi = some n → count + 1 ≤ n) :
-    hi ≠ some 0 ∧ lo - 1 ≤ count ∧ ∀ n, hi.map Nat.pred = some n → count ≤ n := by
-  refine ⟨fun h => by have := large 0 h; omega, by omega, ?_⟩
-  intro n hn
-  obtain ⟨m, h, rfl⟩ := Option.map_eq_some_iff.mp hn
-  have := large m h
-  rw [Nat.pred_eq_sub_one]
-  omega
 
 private theorem repeated {parts : List Word}
     (small : lo ≤ parts.length) (large : ∀ n, hi = some n → parts.length ≤ n)
