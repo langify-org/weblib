@@ -1,5 +1,6 @@
 import Abnf
 import JsonPointer
+import JsonPointer.Derived
 import JsonRpc
 import JsonSchema
 import JsonText
@@ -12,6 +13,8 @@ import Utf8
 Formal specifications and theorems for Web standards in Lean 4.
 
 * `Abnf.Derives` gives finite derivations for grammar rules.
+* `Abnf.Codec.parse_iff` relates typed parsing to those derivations.
+* `JsonPointer.Derived.agree` connects generated syntax to decoded keys.
 * `Uri.Resolves` relates an absolute base and a reference to their target.
 * `Utf8.Valid` states the RFC 3629 byte grammar. `validate_iff` connects Lean.
 * `JsonText.Text` relates a complete JSON text to its tree.

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 proofs() {
-  lake build Weblib JsonPointer.Derived JsonTextLean greet
+  lake build Weblib JsonTextLean greet
   lake env lean tests/Proofs.lean
   lake env lean tests/Abnf.lean
   for example in examples/{Utf8,Uri,JsonPointer,JsonRpc/Ping,JsonSchema/References}.lean \
