@@ -1,6 +1,17 @@
 # JSON-RPC 2.0
 
-[Weblib](../../README.md) · [日本語](README.ja.md) · [Design decisions](design.md) · [Reference implementation](implementation.md)
+[Documentation](../README.md) · [日本語](README.ja.md) · [Design decisions](design.md) · [Reference implementation](implementation.md)
+
+JSON-RPC sends a method name and arguments as JSON. Both entries below ask for the same operation. Only the first requires a reply.
+
+```json
+[
+  {"jsonrpc":"2.0","method":"ping","id":1},
+  {"jsonrpc":"2.0","method":"ping"}
+]
+```
+
+The second entry omits `id`, making it a notification. The server may perform the work but must stay silent about its result.
 
 **When does a server send no response at all?** Together, [§4.1](https://www.jsonrpc.org/specification#notification) and [§6](https://www.jsonrpc.org/specification#batch) give an exact answer. The input must be a single notification or a nonempty batch consisting entirely of notifications.
 

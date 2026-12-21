@@ -1,8 +1,8 @@
 # バイト列から参照先まで
 
-[Weblib](../../README.ja.md) · [English](addresses.md) · [規格の地図](README.ja.md) · [ABNF を移す](porting.ja.md)
+[ドキュメント](../README.ja.md) · [English](addresses.md) · [規格の地図](README.ja.md) · [ABNF を移す](porting.ja.md)
 
-**次のスキーマは、どのキーを参照しているか。**
+JSON のキーに `/` が入っていると、パスの区切りと区別する必要がある。さらに、そのキーを URL の中に書くと文字の表し方も変わる。この章では `京/a` を一段ずつ復元する。
 
 ```json
 {

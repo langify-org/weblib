@@ -1,8 +1,8 @@
 # Lean、Std、Mathlib のどこまでを使うか
 
-[地図](README.ja.md) · [English](reuse.md) · [条文の移植](porting.ja.md)
+[ドキュメント](../README.ja.md) · [地図](README.ja.md) · [English](reuse.md) · [条文の移植](porting.ja.md)
 
-**規格が区別する二つの入力を、その型でも区別できるか。** まずここを調べる。次に、規格の対象になる入力が型からこぼれないかを見る。Lean と Mathlib はともに v4.37.1 で確認した。Weblib 本体は Lean に同梱されたモジュールだけでビルドできる。
+JSON のオブジェクトを辞書で表すと、同じキーが二度現れたという情報が失われる。既存の型を選ぶ前に、規格が区別する入力を二つ選び、その違いを残せるか確かめる。Lean と Mathlib は v4.37.1 で確認した。Weblib 本体は Lean の同梱モジュールだけでビルドできる。
 
 ## 同梱の定義を使う
 

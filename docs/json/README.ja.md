@@ -1,8 +1,8 @@
 # JSON · RFC 8259
 
-[Weblib](../../README.ja.md) · [English](README.md) · [原典](https://www.rfc-editor.org/rfc/rfc8259.html) · [参照パーサー](implementation.ja.md)
+[ドキュメント](../README.ja.md) · [English](README.md) · [原典](https://www.rfc-editor.org/rfc/rfc8259.html) · [参照パーサー](implementation.ja.md)
 
-**これは正しい JSON だろうか。**
+JSON を受け取ったとき、文法上は読めても、どの値を採用するか決められないことがある。例えば次の二つのキーは、エスケープを戻すと同じ名前になる。
 
 ```json
 {"city":"京都","\u0063ity":"奈良"}

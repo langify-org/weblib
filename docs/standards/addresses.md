@@ -1,8 +1,8 @@
 # From bytes to a schema location
 
-[Weblib](../../README.md) · [日本語](addresses.ja.md) · [Map](README.md) · [Port ABNF](porting.md)
+[Documentation](../README.md) · [日本語](addresses.ja.md) · [Map](README.md) · [Port ABNF](porting.md)
 
-**Which key does this schema reference?**
+A slash in a JSON key must be distinguished from a path separator. Putting the key in a URI adds another encoding. This chapter recovers the key `京/a` one step at a time.
 
 ```json
 {

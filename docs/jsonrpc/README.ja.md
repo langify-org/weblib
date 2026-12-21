@@ -1,6 +1,17 @@
 # JSON-RPC 2.0
 
-[Weblib](../../README.ja.md) · [English](README.md) · [設計判断](design.ja.md) · [参照実装](implementation.ja.md)
+[ドキュメント](../README.ja.md) · [English](README.md) · [設計判断](design.ja.md) · [参照実装](implementation.ja.md)
+
+JSON-RPC は、呼び出したい処理の名前と引数を JSON で送るための規格だ。次の二つは同じ処理を頼んでいるが、応答が必要なのは最初の一件だけだ。
+
+```json
+[
+  {"jsonrpc":"2.0","method":"ping","id":1},
+  {"jsonrpc":"2.0","method":"ping"}
+]
+```
+
+二件目は `id` を省略した「通知」だ。サーバーが処理を実行しても、その結果を返してはいけない。
 
 **どんなときに応答が一つも返らないか。** [§4.1](https://www.jsonrpc.org/specification#notification) と [§6](https://www.jsonrpc.org/specification#batch) を合わせると、一件の通知か、通知だけを含む空でないバッチのときに限る。
 

@@ -1,8 +1,8 @@
 # From two JSON texts to a verdict
 
-[JSON Schema](README.md) · [日本語](document.ja.md) · [Definitions and theorems](../../Spec/JsonSchema/Document.lean) · [Example](../../examples/JsonSchema/References.lean)
+[Documentation](../README.md) · [JSON Schema](README.md) · [日本語](document.ja.md) · [Definitions and theorems](../../Spec/JsonSchema/Document.lean) · [Example](../../examples/JsonSchema/References.lean)
 
-**Can a schema tell which properties a referenced schema checked?**
+JSON Schema lets a document refer to another rule with `$ref`. Here the rule called `named` checks the name, and the surrounding schema rejects any leftover fields.
 
 ```json
 {

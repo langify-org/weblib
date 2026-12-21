@@ -1,6 +1,8 @@
 # JSON Schema reference implementation
 
-[Specification](README.md) · [日本語](implementation.ja.md)
+[Documentation](../README.md) · [Specification](README.md) · [日本語](implementation.ja.md)
+
+Run `validate` with two similar schemas. The first constrains the length of a city name. The second also requires the field to exist and contain a string.
 
 Run these commands from the repository root. To use the implementation directly in Lean, first run `lake build JsonSchemaLean`.
 

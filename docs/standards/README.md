@@ -1,6 +1,8 @@
 # What Weblib formalizes
 
-[Weblib](../../README.md) · [日本語](README.ja.md) · [Port a clause](porting.md) · [From bytes to a schema location](addresses.md) · [Std and Mathlib](reuse.md) · [Trace a citation](references.md)
+[Documentation](../README.md) · [日本語](README.ja.md) · [Port a clause](porting.md) · [From bytes to a schema location](addresses.md) · [Std and Mathlib](reuse.md) · [Trace a citation](references.md)
+
+Use this map to find definitions to reuse when adding a standard. For direct links to specific Lean files, see the [subject index](../README.md).
 
 **Does recognizing a JSON Pointer require a JSON parser?** The spelling of `/a~1b` needs only a string and a grammar. Asking what it selects adds a JSON tree. Finding the target of a schema reference adds a base URI and an index of resources.
 

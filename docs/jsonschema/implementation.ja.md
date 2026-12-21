@@ -1,6 +1,8 @@
 # JSON Schema の参照実装
 
-[仕様](README.ja.md) · [English](implementation.md)
+[ドキュメント](../README.ja.md) · [仕様](README.ja.md) · [English](implementation.md)
+
+この章では `validate` に同じように見える二つのスキーマを渡す。都市名の長さだけを検査した場合と、都市名の存在や型も要求した場合で、合格する入力がどう変わるかを確かめる。
 
 リポジトリのルートで実行する。Lean で直接参照実装を使う場合は、先に `lake build JsonSchemaLean` を実行する。
 

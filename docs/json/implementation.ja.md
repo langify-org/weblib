@@ -1,6 +1,8 @@
 # JSON の参照パーサー
 
-[仕様](README.ja.md) · [English](implementation.md)
+[ドキュメント](../README.ja.md) · [仕様](README.ja.md) · [English](implementation.md)
+
+このパーサーは入力を木に変換する。オブジェクトのキーが重複していても、値を上書きせず両方を残す。次の例では、その木を JSON Schema の判定に渡す。
 
 [`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) は、任意の文字列 `s` と木 `v` について `parse s = some v ↔ Text s v` を証明する。バイト列から読む `parseBytes_iff` は `Wire` との同値を示す。どちらも入力全体を扱う。
 

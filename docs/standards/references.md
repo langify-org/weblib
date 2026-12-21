@@ -1,6 +1,8 @@
 # Trace a citation
 
-[Map](README.md) · [日本語](references.ja.md) · [Snapshot](references.json) · [Generator and search](../../tools/References.lean)
+[Documentation](../README.md) · [Map](README.md) · [日本語](references.ja.md) · [Snapshot](references.json) · [Generator and search](../../tools/References.lean)
+
+Trace the references from JSON Schema to UTF-8. These commands check the local snapshot, show a shortest path and inspect RFC 6901 along that path.
 
 ```sh
 lean --run tools/References.lean check

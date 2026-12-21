@@ -1,15 +1,14 @@
 # JSON Schema Draft 2020-12
 
-[Weblib](../../README.ja.md) · [English](README.md) · [設計思想](../principles.ja.md)
+[ドキュメント](../README.ja.md) · [English](README.md) · [設計思想](../principles.ja.md)
 
-**スキーマを一つ固定すると、JSON の値についての命題が一つ決まる。** [Core](https://json-schema.org/draft/2020-12/json-schema-core) は値とスキーマの適用方法を、[Validation](https://json-schema.org/draft/2020-12/json-schema-validation) は型や長さなどの条件を定める。
-
-- 手元に二つの JSON テキストがあるなら、[文書と入力の関係](document.ja.md)から読む。`Draft202012.Judgment` は参照や評価済みの位置も扱う。
-- Lean の値に条件を課したいなら、この章の `Schema.Satisfies` を使う。正規化済みの条件には参照がなく、すべての値について合否が決まる。
+JSON Schema は、JSON にどの項目が必要か、値がどんな条件を満たすべきかを JSON で書くための規格だ。
 
 ## なぜ空のオブジェクトが通るのか
 
 `{"properties":{"city":false}}` を考える。`city` があればどんな値も拒否する。ところが `{}` は通る。さらに `false` の部分を**どんなスキーマに取り替えても**、空のオブジェクトは通る。
+
+`city` に文字列を必須とするなら、`{"type":"object","required":["city"],"properties":{"city":{"type":"string"}}}` と書く。次は `city` の条件を任意の `s` として、空のオブジェクトが通ることを示す。
 
 ```lean
 import JsonSchema
@@ -20,6 +19,13 @@ example (s : Schema) : (Schema.property "city" s).Satisfies (.obj []) := by
 ```
 
 [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.3.2.1) の `properties` が条件を課すのは、スキーマと入力に共通する名前だけだ。名前の存在は [Validation §6.5.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-6.5.3) の `required` が受け持つ。どちらもオブジェクトにだけ作用するので、入力をオブジェクトに限るにはさらに `type` が要る。
+
+## 二つの使い方
+
+**スキーマを一つ固定すると、JSON の値についての命題が一つ決まる。** [Core](https://json-schema.org/draft/2020-12/json-schema-core) は値とスキーマの適用方法を、[Validation](https://json-schema.org/draft/2020-12/json-schema-validation) は型や長さなどの条件を定める。
+
+- 手元に二つの JSON テキストがあるなら、[文書と入力の関係](document.ja.md)から読む。`Draft202012.Judgment` は参照や評価済みの位置も扱う。
+- Lean の値に条件を課したいなら、この章の `Schema.Satisfies` を使う。正規化済みの条件には参照がなく、すべての値について合否が決まる。
 
 ## 条文から読む
 
@@ -45,6 +51,8 @@ example (v w : Value) :
 ```
 
 [この定理](../../Spec/JsonSchema/Invariance.lean)は、値の等しさとスキーマによる観測がちょうど一致することを示す。順方向の要点は、オブジェクトがどれだけ深くにあってもキーの整列が各条件の意味を変えないこと。逆方向には一つのスキーマ `const w` だけで十分だ。`w` 自身が通り、`v` も同じように通るなら、二つの値は等しい。
+
+ここで「正規化済み」とは、検査する条件を参照のない形に整理したことを指す。この性質はテキストにも広げられる。例えば `1` と `1.0` は同じ数を表す。[`acceptsText_iff_const`](../../Spec/JsonSchema/FromText.lean) は、二つの入力を区別できる正規化済みスキーマがあれば、ある値一つを指定する `const` だけでも区別できることを示す。
 
 ## 一度検査した値を次の層で使う
 

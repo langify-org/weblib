@@ -1,8 +1,8 @@
 # JSON · RFC 8259
 
-[Weblib](../../README.md) · [日本語](README.ja.md) · [Source](https://www.rfc-editor.org/rfc/rfc8259.html) · [Reference parser](implementation.md)
+[Documentation](../README.md) · [日本語](README.ja.md) · [Source](https://www.rfc-editor.org/rfc/rfc8259.html) · [Reference parser](implementation.md)
 
-**Is this valid JSON?**
+A JSON text can be grammatical while leaving a receiver with a choice of values. The two keys below have the same name once the escape is decoded.
 
 ```json
 {"city":"京都","\u0063ity":"奈良"}

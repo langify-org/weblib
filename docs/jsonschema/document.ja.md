@@ -1,8 +1,8 @@
 # 二つの JSON テキストから合否を導く
 
-[JSON Schema](README.ja.md) · [English](document.md) · [定義と定理](../../Spec/JsonSchema/Document.lean) · [実例](../../examples/JsonSchema/References.lean)
+[ドキュメント](../README.ja.md) · [JSON Schema](README.ja.md) · [English](document.md) · [定義と定理](../../Spec/JsonSchema/Document.lean) · [実例](../../examples/JsonSchema/References.lean)
 
-**参照先が検査したフィールドを、呼び出し元は知っているだろうか。**
+JSON Schema では、共通のルールに名前を付け、ほかの場所から `$ref` で参照できる。次の例では `named` に名前の検査を任せ、余ったフィールドを呼び出し側で拒否する。
 
 ```json
 {

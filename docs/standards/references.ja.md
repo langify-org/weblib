@@ -1,6 +1,8 @@
 # ある規格から別の規格へたどる
 
-[地図](README.ja.md) · [English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/References.lean)
+[ドキュメント](../README.ja.md) · [地図](README.ja.md) · [English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/References.lean)
+
+JSON Schema の仕様書から UTF-8 の定義まで、どの文書を経由するかを調べられる。以下は保存済みの引用データを検査し、最短経路を表示して、その途中にある RFC 6901 を開く例だ。
 
 ```sh
 lean --run tools/References.lean check

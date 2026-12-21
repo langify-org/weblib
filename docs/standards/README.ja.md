@@ -1,6 +1,8 @@
 # Weblib が形式化するもの
 
-[Weblib](../../README.ja.md) · [English](README.md) · [条文を Lean に移す](porting.ja.md) · [バイト列から参照先まで](addresses.ja.md) · [Std と Mathlib](reuse.ja.md) · [引用をたどる](references.ja.md)
+[ドキュメント](../README.ja.md) · [English](README.md) · [条文を Lean に移す](porting.ja.md) · [バイト列から参照先まで](addresses.ja.md) · [Std と Mathlib](reuse.ja.md) · [引用をたどる](references.ja.md)
+
+この章は、新しい規格を追加するときに既存の定義を探すための地図だ。目的が決まっていて、対応するファイルを開きたいときは[分野別の一覧](../README.ja.md)を使える。
 
 **ある文字列が JSON Pointer かどうかを知るのに、JSON パーサーは要るだろうか。** `/a~1b` の形だけなら、文字列と文法があればよい。どこを指すかを問う段階で、初めて JSON の木が要る。JSON Schema が参照先を探すには、さらに基底 URI やリソースの索引が要る。
 

@@ -1,15 +1,14 @@
 # JSON Schema Draft 2020-12
 
-[Weblib](../../README.md) · [日本語](README.ja.md) · [Design principles](../principles.md)
+[Documentation](../README.md) · [日本語](README.ja.md) · [Design principles](../principles.md)
 
-**Fix a schema and you have a predicate on JSON values.** [Core](https://json-schema.org/draft/2020-12/json-schema-core) defines the data model and how schemas apply. [Validation](https://json-schema.org/draft/2020-12/json-schema-validation) defines assertions such as type and length.
-
-- Given two JSON texts, start with [document evaluation](document.md). `Draft202012.Judgment` accounts for references and evaluated locations.
-- To constrain values directly in Lean, use `Schema.Satisfies` in this chapter. Normalized predicates contain no references and give a verdict on every value.
+JSON Schema describes requirements on JSON values, such as which fields must be present, using JSON itself.
 
 ## Why does the empty object pass?
 
 Consider `{"properties":{"city":false}}`. If `city` occurs, every value for it fails. Yet `{}` passes. In fact, replace `false` with **any schema** and the empty object still passes.
+
+To require a string field, use `{"type":"object","required":["city"],"properties":{"city":{"type":"string"}}}`. The proof below takes an arbitrary condition `s` for `city`.
 
 ```lean
 import JsonSchema
@@ -20,6 +19,13 @@ example (s : Schema) : (Schema.property "city" s).Satisfies (.obj []) := by
 ```
 
 In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.3.2.1), `properties` constrains only names shared by the schema and the instance. The separate `required` assertion in [Validation §6.5.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-6.5.3) demands presence. Both apply only to objects, so requiring an object also takes a `type` assertion.
+
+## Two ways to use a schema
+
+**Fix a schema and you have a predicate on JSON values.** [Core](https://json-schema.org/draft/2020-12/json-schema-core) defines the data model and how schemas apply. [Validation](https://json-schema.org/draft/2020-12/json-schema-validation) defines assertions such as type and length.
+
+- Given two JSON texts, start with [document evaluation](document.md). `Draft202012.Judgment` accounts for references and evaluated locations.
+- To constrain values directly in Lean, use `Schema.Satisfies` in this chapter. Normalized predicates contain no references and give a verdict on every value.
 
 ## Read by clause
 
@@ -45,6 +51,8 @@ example (v w : Value) :
 ```
 
 [This theorem](../../Spec/JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal.
+
+This extends to texts. For example, `1` and `1.0` denote the same number. [`acceptsText_iff_const`](../../Spec/JsonSchema/FromText.lean) shows that whenever a normalized schema distinguishes two texts, a single `const` test suffices.
 
 ## Carry evidence into the next layer
 

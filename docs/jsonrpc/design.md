@@ -1,8 +1,8 @@
 # Design decisions
 
-[日本語](design.ja.md) · [Specification index](README.md)
+[Documentation](../README.md) · [日本語](design.ja.md) · [Specification index](README.md)
 
-A reviewer can compare the definitions with the standard. An implementer can choose an execution strategy and prove that its observable behavior fits those definitions.
+Two calls with the same ID may receive replies in either order. Collapsing the two replies into one loses information. This chapter explains how the types express that distinction and which choices the server makes.
 
 ## A notification is a request
 

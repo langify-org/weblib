@@ -1,6 +1,8 @@
 # JSON reference parser
 
-[Specification](README.md) · [日本語](implementation.ja.md)
+[Documentation](../README.md) · [Specification](README.md) · [日本語](implementation.ja.md)
+
+The parser produces a tree that preserves both entries when an object repeats a key. This chapter passes that tree to a JSON Schema validator.
 
 [`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) proves `parse s = some v ↔ Text s v` for every string and tree. The corresponding byte theorem `parseBytes_iff` gives equivalence to `Wire`. Both cover the whole input.
 

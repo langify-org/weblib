@@ -1,8 +1,8 @@
 # Choosing definitions from Lean, Std and Mathlib
 
-[Map](README.md) · [日本語](reuse.ja.md) · [Port a clause](porting.md)
+[Documentation](../README.md) · [Map](README.md) · [日本語](reuse.ja.md) · [Port a clause](porting.md)
 
-**Can the type distinguish two inputs the standard distinguishes?** Then check whether it can represent every input in scope. We checked Lean and Mathlib at v4.37.1. Weblib itself builds with the modules bundled with Lean.
+A dictionary can hide the fact that an object contained a key twice. Before choosing a library type, take two inputs the standard distinguishes and check that the type preserves the difference. The comparisons below used Lean and Mathlib v4.37.1. Weblib builds with the Lean distribution alone.
 
 ## Bundled definitions
 
