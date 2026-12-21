@@ -158,7 +158,7 @@ private def position : String → Position
 
 /-- Compile only schema positions. Unknown vocabulary is reported even in an
 unselected branch. No reference lookup or network access takes place. -/
-def compile : Value → Result Schema
+def compile : Value → Except CompileError Schema
   | .boolean b => .ok (if b then yes else no)
   | .obj fields => do
     let parts ← fields.mapM fun p => do
