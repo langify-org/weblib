@@ -1,3 +1,4 @@
+import JsonText
 import Greeting
 import JsonRpcLean
 import JsonSchemaLean
@@ -8,7 +9,10 @@ open JsonRpc
 
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
-  for decl in [``Spec.request_unique, ``Spec.response_unique,
+  for decl in [``JsonText.Text.unique, ``JsonText.Units.decode_iff,
+      ``JsonText.Wire.unique, ``JsonText.WithBOM.disjoint, ``JsonText.WithBOM.unique,
+      ``JsonText.ExactParser.roundtrip, ``JsonText.ExactParser.agree,
+      ``Spec.request_unique, ``Spec.response_unique,
       ``Compliant.correlated, ``Compliant.silent, ``Compliant.weaken,
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,

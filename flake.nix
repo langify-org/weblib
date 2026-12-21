@@ -49,6 +49,8 @@
               fileset = pkgs.lib.fileset.unions [
                 ./implementations
                 ./Weblib.lean
+                ./JsonText
+                ./JsonText.lean
                 ./JsonSchema
                 ./JsonSchema.lean
                 ./JsonRpc
