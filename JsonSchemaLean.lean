@@ -1,2 +1,3 @@
+import JsonSchemaLean.Compile
 import JsonSchemaLean.Correctness
 import JsonSchemaLean.Value

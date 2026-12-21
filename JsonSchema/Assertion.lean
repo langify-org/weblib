@@ -1,4 +1,4 @@
-import JsonSchema.Value
+import JsonSchema.Equality
 
 namespace JsonSchema
 
@@ -39,8 +39,8 @@ inductive Assertion where
 For example, requiring a field does not require the instance to be an object. -/
 def Assertion.Holds : Assertion → Value → Prop
   | .type k, v => k.accepts v
-  | .const c, v => v = c
-  | .enum vs, v => v ∈ vs
+  | .const c, v => v.Equivalent c
+  | .enum vs, v => ∃ candidate ∈ vs, v.Equivalent candidate
   | .minimum n, .num x => n ≤ x
   | .maximum n, .num x => x ≤ n
   | .exclusiveMinimum n, .num x => n < x
@@ -50,7 +50,7 @@ def Assertion.Holds : Assertion → Value → Prop
   | .maxLength n, .str s => s.length ≤ n
   | .minItems n, .arr xs => n ≤ xs.length
   | .maxItems n, .arr xs => xs.length ≤ n
-  | .uniqueItems, .arr xs => xs.Nodup
+  | .uniqueItems, .arr xs => (xs.map Value.canonical).Nodup
   | .minProperties n, .obj fields => n ≤ fields.length
   | .maxProperties n, .obj fields => fields.length ≤ n
   | .required names, .obj fields => ∀ name ∈ names, name ∈ fields.map Prod.fst

@@ -24,3 +24,8 @@ name = "JsonSchemaLean"
 
 [[lean_lib]]
 name = "Weblib"
+
+[[lean_exe]]
+name = "validate"
+root = "Validate"
+srcDir = "examples/JsonSchema"
