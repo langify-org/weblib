@@ -1,6 +1,6 @@
 # Weblib
 
-**English** · [日本語](README.ja.md) · [Design principles](docs/principles.md)
+**English** · [日本語](README.ja.md) · [Design principles](docs/principles.md) · [Map of standards](docs/standards/README.md)
 
 **Weblib is a library of formal specifications and theorems for Web standards in Lean 4.**
 
@@ -26,12 +26,19 @@ JSON-RPC servers can reply to the same batch in different orders. The [permutati
 | Standard | Question | Current scope |
 | --- | --- | --- |
 | [JSON · RFC 8259](docs/json/README.md) | Which value does a grammatical input denote? | Text grammar, UTF-8 interchange, representability and receiver choices |
+| [JSON Pointer · RFC 6901](docs/standards/porting.md) | Which value does a path select? | Grammar, escaping, checker equivalence, uniqueness and composition of selection |
 | [JSON Schema Draft 2020-12](docs/jsonschema/README.md) | What makes an instance valid? | [Schema documents](docs/jsonschema/document.md), references, evaluated locations and normalized predicates |
 | [JSON-RPC 2.0](docs/jsonrpc/README.md) | Which replies may a server send? | Request and response texts, notifications, errors, batches and method contracts |
 
 JSON Schema and JSON-RPC share [one rule for interpreting JSON](JsonText/Model.lean). They can ask different questions about the same input. Neither imports the other.
 
 Each guide connects clauses to public definitions, theorems and open questions. The [design principles](docs/principles.md) explain how to write and review a formalization.
+
+## Port a standard to Lean
+
+The [porting guide](docs/standards/porting.md) reads RFC productions with `abnf%` and proves examples and counterexamples with `by prove_abnf`. For prose, choose a type from observable inputs and outputs. See [JSON Pointer](examples/JsonPointer.lean) and [JSON-RPC notifications](JsonRpc/Request.lean).
+
+Use the [map of standards](docs/standards/README.md) to identify the next definition, [trace a citation](docs/standards/references.md) to check its edition, and [compare Std and Mathlib](docs/standards/reuse.md) for reusable parts.
 
 ## Installation
 
@@ -41,10 +48,10 @@ Add this dependency to a Lean 4.37.1 project's `lakefile.toml` and run `lake upd
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "acf84d964d8ffd2f933f21f14ee26f7761392b5c"
+rev = "1841d15667d7bdfad0d501693b2f5ea6412efcde"
 ```
 
-`import Weblib` loads all three theories. You can also import `JsonText`, `JsonRpc` or `JsonSchema`. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
+`import Weblib` loads the theories. You can also import `Abnf`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`. Use `Abnf.Notation` for transcription and `Abnf.Witness` for proof search. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
 
 ## Check the proofs
 
@@ -54,6 +61,7 @@ In this repository, `lake build` checks the specifications and theorems. You can
 lake build
 lake env lean --stdin <<'LEAN'
 import Weblib
+#print axioms JsonPointer.isPointer_iff
 #print axioms JsonText.Text.unique
 #print axioms JsonText.Model.same_domain
 #print axioms JsonSchema.Draft202012.judgment_iff

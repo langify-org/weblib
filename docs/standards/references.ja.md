@@ -1,6 +1,6 @@
 # ある規格から別の規格へたどる
 
-[English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/references.py)
+[地図](README.ja.md) · [English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/references.py)
 
 ```sh
 python3 tools/references.py check

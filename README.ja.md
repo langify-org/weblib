@@ -1,6 +1,6 @@
 # Weblib
 
-[English](README.md) · **日本語** · [設計思想](docs/principles.ja.md)
+[English](README.md) · **日本語** · [設計思想](docs/principles.ja.md) · [規格と数学の地図](docs/standards/README.ja.md)
 
 **Web 標準の形式仕様と定理を集めた Lean 4 ライブラリ。**
 
@@ -26,12 +26,19 @@ example {f g : Schema → Value → Bool}
 | 規格 | Weblib での問い | 現在の範囲 |
 | --- | --- | --- |
 | [JSON · RFC 8259](docs/json/README.ja.md) | 文法に合う入力からどの値を得るか | 文法、UTF-8 での交換、表現可能性、受信側の選択 |
+| [JSON Pointer · RFC 6901](docs/standards/porting.ja.md) | どのパスがどの値を指すか | 文法、エスケープ、判定器との同値、選択の一意性と合成 |
 | [JSON Schema Draft 2020-12](docs/jsonschema/README.ja.md) | どの条件で入力がスキーマを満たすか | [文書の意味](docs/jsonschema/document.ja.md)、参照、評価済みの位置、正規化した述語 |
 | [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | どの要求にどの応答が許されるか | 要求と応答のテキスト、通知、エラー、バッチ、メソッド契約 |
 
 JSON Schema と JSON-RPC は、文法に合う木から値を得るための[同じ規則](JsonText/Model.lean)を使う。その値について何を問うかは、各規格が決める。両者の間に直接の依存はない。
 
 各ガイドから原典の節、公開する定義、そこから導いた定理、証明の及ばない範囲へ進める。[設計思想](docs/principles.ja.md)では、新しい規格の書き方とレビューの観点を説明する。
+
+## 規格を Lean に移す
+
+[移植ガイド](docs/standards/porting.ja.md)では RFC の生成規則を `abnf%` で読み、`by prove_abnf` で正例と反例を証明する。文章で書かれた条件には、入力と出力から型を選ぶ。例は [JSON Pointer](examples/JsonPointer.lean) と [JSON-RPC の通知](JsonRpc/Request.lean)。
+
+[規格と数学の地図](docs/standards/README.ja.md)で次の定義を探し、[引用調査](docs/standards/references.ja.md)で原典の版を確かめ、[Std と Mathlib](docs/standards/reuse.ja.md)で再利用できるものを調べられる。
 
 ## 導入
 
@@ -41,10 +48,10 @@ Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加し、`lake update
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "acf84d964d8ffd2f933f21f14ee26f7761392b5c"
+rev = "1841d15667d7bdfad0d501693b2f5ea6412efcde"
 ```
 
-`import Weblib` は三つの理論を読み込む。`JsonText`、`JsonRpc`、`JsonSchema` は個別にも import できる。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
+`import Weblib` で仕様と定理を読み込む。`Abnf`、`JsonText`、`JsonPointer`、`JsonRpc`、`JsonSchema` は個別にも import できる。規則の転記には `Abnf.Notation`、例の証明探索には `Abnf.Witness` を使う。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
 
 ## 証明を確かめる
 
@@ -54,6 +61,7 @@ rev = "acf84d964d8ffd2f933f21f14ee26f7761392b5c"
 lake build
 lake env lean --stdin <<'LEAN'
 import Weblib
+#print axioms JsonPointer.isPointer_iff
 #print axioms JsonText.Text.unique
 #print axioms JsonText.Model.same_domain
 #print axioms JsonSchema.Draft202012.judgment_iff

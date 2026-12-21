@@ -16,6 +16,8 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 ## 原典から定義を選ぶ
 
+[地図](standards/README.ja.md)で規格が共有する定義を探し、[移植ガイド](standards/porting.ja.md)で一つの条文から証明まで進める。
+
 **原文で区別しているものを区別する。** [JSON-RPC §4.1](https://www.jsonrpc.org/specification#notification) の Notification は Request の一種だ。[二つのコンストラクタ](../JsonRpc/Request.lean)は、ID の省略と明示的な `null` を別の値にする。
 
 **規格の自由を残す。** [§6](https://www.jsonrpc.org/specification#batch) ではバッチの応答順を選べる。同じ ID の要求が二つあれば応答も二つ要る。集合では重複が消え、リストの等式では順番まで決まる。[`Protocol.Batch`](../JsonRpc/Batch/Defs.lean) は対応する応答列の順列を許す。順番に処理する実装が示すリストの等式は、その実装の性質として残す。

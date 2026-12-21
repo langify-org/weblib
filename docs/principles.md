@@ -1,6 +1,6 @@
 # Design principles
 
-[Weblib](../README.md) · [日本語](principles.ja.md)
+[Weblib](../README.md) · [日本語](principles.ja.md) · [Map of standards](standards/README.md) · [Port a clause](standards/porting.md)
 
 **A reader who knows a standard should be able to check what Weblib means by correctness.**
 
