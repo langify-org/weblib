@@ -13,6 +13,8 @@ open JsonSchema.Draft202012
 run_cmd do
   for decl in [``JsonText.Text.unique, ``JsonText.Units.decode_iff,
       ``JsonText.Wire.unique, ``JsonText.WithBOM.disjoint, ``JsonText.WithBOM.unique,
+      ``JsonText.representable, ``JsonText.encoder_exists,
+      ``JsonSchema.number_instance_iff, ``JsonRpc.number_denotes,
       ``JsonText.Model.same_domain, ``JsonRpc.decimal_exact, ``Protocol.readInput_iff,
       ``Protocol.TextExchange.silent, ``Protocol.TextExchange.parse_error,
       ``Compliant.textExchange,

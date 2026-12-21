@@ -22,6 +22,18 @@ theorem InstanceOf.unique (a : InstanceOf s v) (b : InstanceOf s w) : v = w :=
 theorem instance_iff (h : JsonText.Text s t) :
     (∃ v, InstanceOf s v) ↔ t.UniqueNames ∧ t.ScalarStrings := model.denotes_iff h
 
+/-- The JSON Schema number model also contains non-terminating rationals.
+Precisely the finite decimals have a JSON text witness. -/
+theorem number_instance_iff (q : Rat) :
+    (∃ s, InstanceOf s (.num q)) ↔ ∃ m : Int, ∃ k : Nat, (m : Rat) / 10 ^ k = q := by
+  rw [InstanceOf, JsonText.Model.representable_iff, ← JsonText.Number.exactValue_iff]
+  constructor
+  · rintro ⟨t, h⟩
+    cases t <;> simp [model, JsonText.Model.interpret, Option.map_eq_some_iff] at h
+    exact ⟨_, h⟩
+  · rintro ⟨n, rfl⟩
+    exact ⟨.num n, by rw [JsonText.Model.interpret]; rfl⟩
+
 /-- Validation of a text includes successful interpretation. -/
 def Schema.AcceptsText (schema : Schema) (s : String) : Prop :=
   ∃ v, InstanceOf s v ∧ schema.Satisfies v

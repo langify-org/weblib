@@ -97,5 +97,59 @@ theorem progress (h : next cs = some (t, rest)) : rest.length < cs.length := by
     cases h
     exact Nat.lt_of_lt_of_le (Number.progress p) bound
 
+private theorem nibble (n : Nat) : ∃ c, hex c = some (n % 16) := by
+  have h : ∀ d : Fin 16,
+      hex (Char.ofNat (if d.val < 10 then d.val + 48 else d.val + 55)) = some d.val := by
+    decide
+  exact ⟨_, h ⟨n % 16, by omega⟩⟩
+
+private theorem quad (u : CodeUnit) : ∃ a b c d, hex4 a b c d = some u := by
+  obtain ⟨a, ha⟩ := nibble (u.val / 4096)
+  obtain ⟨b, hb⟩ := nibble (u.val / 256)
+  obtain ⟨c, hc⟩ := nibble (u.val / 16)
+  obtain ⟨d, hd⟩ := nibble u.val
+  refine ⟨a, b, c, d, ?_⟩
+  simp [hex4, ha, hb, hc, hd]
+  refine ⟨by omega, Fin.ext ?_⟩
+  dsimp; omega
+
+private theorem quote_units (us : Units) :
+    ∃ cs, ∀ rest, quoted (cs ++ rest) = some (us, rest) := by
+  induction us with
+  | nil => exact ⟨['"'], fun _ => rfl⟩
+  | cons u us ih =>
+    obtain ⟨cs, h⟩ := ih
+    obtain ⟨a,b,c,d,eq⟩ := quad u
+    refine ⟨'\\' :: 'u' :: a :: b :: c :: d :: cs, fun rest => ?_⟩
+    simp only [List.cons_append]
+    rw [quoted.eq_def]
+    simp [eq, h]
+
+/-- Every token has a spelling, separated from what follows by one space. -/
+theorem writable (t : Token) (rest : List Char) :
+    ∃ cs, next cs = some (t, ' ' :: rest) := by
+  cases t with
+  | beginArray => exact ⟨'[' :: ' ' :: rest, rfl⟩
+  | endArray => exact ⟨']' :: ' ' :: rest, rfl⟩
+  | beginObject => exact ⟨'{' :: ' ' :: rest, rfl⟩
+  | endObject => exact ⟨'}' :: ' ' :: rest, rfl⟩
+  | colon => exact ⟨':' :: ' ' :: rest, rfl⟩
+  | comma => exact ⟨',' :: ' ' :: rest, rfl⟩
+  | null => exact ⟨"null ".toList ++ rest, rfl⟩
+  | boolean b =>
+    cases b
+    · exact ⟨"false ".toList ++ rest, rfl⟩
+    · exact ⟨"true ".toList ++ rest, rfl⟩
+  | num n =>
+    obtain ⟨cs,h⟩ := n.writable
+    refine ⟨(if n.negative then '-' :: '0' :: cs else '0' :: cs) ++ ' ' :: rest, ?_⟩
+    specialize h rest
+    by_cases neg : n.negative <;> simp only [neg, ↓reduceIte] at h ⊢ <;>
+      exact congrArg (Option.map (fun p : Number × List Char => (Token.num p.1, p.2))) h
+  | str s =>
+    obtain ⟨cs,h⟩ := quote_units s
+    exact ⟨'"' :: (cs ++ ' ' :: rest),
+      congrArg (Option.map fun p : Units × List Char => (Token.str p.1, p.2)) (h (' ' :: rest))⟩
+
 end Token
 end JsonText

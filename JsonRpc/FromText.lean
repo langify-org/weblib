@@ -6,16 +6,11 @@ open Lean
 
 /-- JsonNumber uses an unsigned decimal scale. Expand positive powers only. -/
 def decimal (n : JsonText.Number) : JsonNumber :=
-  let m : Int := if n.negative then -(n.coefficient : Int) else n.coefficient
-  match n.exponent with
-  | .ofNat e => ⟨m * 10 ^ e, 0⟩
-  | .negSucc e => ⟨m, e + 1⟩
+  ⟨n.scaled.1, n.scaled.2⟩
 
 theorem decimal_exact (n : JsonText.Number) :
-    ((decimal n).mantissa : Rat) / 10 ^ (decimal n).exponent = n.exactValue := by
-  rcases n with ⟨_ | _, c, e | e⟩ <;>
-    simp [decimal, JsonText.Number.exactValue, Rat.intCast_mul, Rat.intCast_pow,
-      Rat.intCast_natCast, Rat.intCast_neg, Rat.div_def, show (1 : Rat)⁻¹ = 1 by decide +kernel]
+    ((decimal n).mantissa : Rat) / 10 ^ (decimal n).exponent = n.exactValue :=
+  n.scaled_exact
 
 def model : JsonText.Model Json :=
   ⟨.null, .bool, fun n => .num (decimal n), .str, fun xs => .arr xs.toArray, Json.mkObj⟩
@@ -89,5 +84,11 @@ theorem Compliant.textExchange {parse} (h : Compliant api server)
     (rendered : Protocol.Output reply (server input)) :
     Protocol.TextExchange api s reply :=
   ⟨input, _, (Protocol.readInput_iff p).mp inputOk, h input, rendered⟩
+
+/-- Every numeric ID has a text witness at its exact decimal scale. -/
+theorem number_denotes (n : JsonNumber) : ∃ s, model.Denotes s (.num n) := by
+  rw [JsonText.Model.representable_iff]
+  exact ⟨.num (.ofScaled n.mantissa n.exponent), by
+    simp [model, JsonText.Model.interpret, decimal]⟩
 
 end JsonRpc
