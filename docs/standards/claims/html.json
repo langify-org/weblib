@@ -1,0 +1,28 @@
+[
+  {
+    "id": "html.attr.unique",
+    "subject": "author",
+    "statement": "Attribute names on a single start tag must be distinct under ASCII case-insensitive comparison.",
+    "scope": "The original attribute list, before duplicate removal. This does not check other constraints on the document.",
+    "example": "On <div id=a ID=b> the two names collide. On separate start tags this rule does not compare them.",
+    "clauses": ["html#attributes-2", "infra#ascii-case-insensitive"],
+    "requires": [],
+    "definitions": [],
+    "theorems": [],
+    "implementations": [],
+    "tests": []
+  },
+  {
+    "id": "html.token.duplicate",
+    "subject": "tokenizer",
+    "statement": "Leaving the attribute name state with a duplicate name is a parse error. Continuing tokenization removes the new attribute.",
+    "scope": "Compare the names on the token after converting ASCII uppercase letters to lowercase. The resulting tree alone cannot witness the error.",
+    "example": "On <div id=a ID=b> report duplicate-attribute and keep id=a.",
+    "clauses": ["html#attribute-name-state", "html#parse-error-duplicate-attribute", "infra#ascii-upper-alpha"],
+    "requires": [],
+    "definitions": [],
+    "theorems": [],
+    "implementations": [],
+    "tests": [{"suite": "html", "case": "Duplicate different-case attributes"}]
+  }
+]

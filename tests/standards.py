@@ -1,0 +1,100 @@
+"""Offline checks for the registry and upstream review logic."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import standards as registry
+
+
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.sources, self.claims, self.suites = registry.load()
+
+    def test_tracked_dependencies(self):
+        self.assertIn("Utf8.validate_iff", self.claims["utf8.validate"]["theorems"])
+        self.assertTrue({"html.attr.unique", "html.token.duplicate"} <=
+                        registry.impact(self.claims, {"infra"}).keys())
+        self.assertEqual(registry.impact(self.claims, {"html#parse-error-duplicate-attribute"}),
+                         {"html.token.duplicate": ["html#parse-error-duplicate-attribute"]})
+
+    def load_rows(self, rows):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "docs/standards"
+            for group in ("sources", "claims"):
+                (directory / group).mkdir(parents=True)
+            (directory / "sources/rfc3629.json").write_text(json.dumps(self.sources["rfc3629"]))
+            (directory / "claims/test.json").write_text(json.dumps(rows))
+            return registry.load(Path(tmp))[1]
+
+    def test_transitive_impact_in_any_file_order(self):
+        row = self.claims["utf8.validate"]
+        rows = [{**row, "id": "outer", "requires": ["inner"]},
+                {**row, "id": "inner", "requires": [row["id"]]}, row]
+        claims = self.load_rows(rows)
+        self.assertEqual(registry.impact(claims, {"utf8.validate"}),
+                         {"utf8.validate": ["utf8.validate"], "inner": ["utf8.validate"],
+                          "outer": ["inner"]})
+
+    def test_bad_claims(self):
+        row = self.claims["utf8.validate"]
+        for reason, rows in [
+            ("duplicate claim", [row, row]),
+            ("unknown dependencies", [{**row, "requires": ["missing"]}]),
+            ("cycle", [{**row, "requires": [row["id"]]}]),
+            ("unknown source", [{**row, "clauses": ["absent#x"]}]),
+            ("invalid claim fields", [{**row, "proved": True}]),
+        ]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.load_rows(rows)
+
+    def test_declaration_kind_in_compiled_environment(self):
+        # Give the audit a private working directory, leaving tracked files intact.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "docs/standards/claims"
+            path.mkdir(parents=True)
+            bad = {**self.claims["utf8.validate"], "theorems": ["Utf8.Valid"]}
+            (path / "bad.json").write_text(json.dumps([bad]))
+            result = subprocess.run(["lean", registry.ROOT / "tests/Proofs.lean"], cwd=tmp,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Utf8.Valid is not a theorem", result.stdout)
+
+    def test_live_page_selects_a_snapshot(self):
+        pin = self.sources["html"]
+        page = f'<a id="commit-snapshot-link" href="/commit-snapshots/{"a"*40}/">'
+        with patch.object(registry, "fetch", return_value=page.encode()):
+            self.assertEqual(registry.latest_snapshot(pin["current"]),
+                             pin["current"] + "commit-snapshots/" + "a"*40 + "/")
+
+    def test_diff_marks_changed_and_removed_sections(self):
+        before = '<h2 id=attributes-2>A<h2 id=attribute-name-state>B<h2 id=parse-error-duplicate-attribute>C'
+        with patch.object(registry, "pinned", return_value=before), tempfile.TemporaryDirectory() as d:
+            candidate = Path(d) / "candidate.html"
+            candidate.write_text('<h2 id=attributes-2>X<h2 id=attribute-name-state>B')
+            result = registry.compare("html", self.sources["html"], self.claims, candidate)
+        self.assertEqual(result["sections"], {"html#attributes-2": "changed",
+                                             "html#parse-error-duplicate-attribute": "missing"})
+        self.assertEqual(set(result["review"]), {"html.attr.unique", "html.token.duplicate"})
+
+    def test_hash_mismatch(self):
+        with patch.object(registry, "fetch", return_value=b"changed"):
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                registry.pinned(self.sources["html"])
+
+    def test_nested_anchors_and_missing_targets(self):
+        data = '<h3 id=a>A</h3>\n<dfn id=b>B</dfn>\n<h3 id=c>C</h3>'
+        blocks = registry.Sections(data, {"b", "c", "gone"}).blocks
+        self.assertEqual(blocks, {"b": data[:data.index("<h3 id=c")], "c": "<h3 id=c>C</h3>"})
+        with patch.object(registry, "pinned", return_value=data):
+            with self.assertRaisesRegex(ValueError, "missing anchors"):
+                registry.baseline("html", self.sources["html"], self.claims)
+
+
+if __name__ == "__main__":
+    unittest.main()

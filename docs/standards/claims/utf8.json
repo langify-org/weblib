@@ -1,0 +1,15 @@
+[
+  {
+    "id": "utf8.validate",
+    "subject": "validator",
+    "statement": "ByteArray.validateUTF8 returns true exactly for byte arrays accepted by Utf8.Valid.",
+    "scope": "All byte arrays. This does not cover encoding detection or replacement of malformed sequences.",
+    "example": "C2 80 is accepted. C0 80 is rejected.",
+    "clauses": ["rfc3629#section-4"],
+    "requires": [],
+    "definitions": ["Utf8.Valid"],
+    "theorems": ["Utf8.validate_iff"],
+    "implementations": ["ByteArray.validateUTF8"],
+    "tests": []
+  }
+]

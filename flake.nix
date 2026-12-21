@@ -69,6 +69,9 @@
                 ./lakefile.toml
                 ./lake-manifest.json
                 ./tests
+                ./tools/standards.py
+                ./docs/standards/sources
+                ./docs/standards/claims
               ];
             };
             nativeBuildInputs = tools system;

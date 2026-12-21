@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 proofs() {
   lake build Weblib JsonTextLean greet
+  lake env python3 -IB tests/standards.py
   lake env lean tests/Proofs.lean
   lake env lean tests/Abnf.lean
   for example in examples/{Utf8,Uri,JsonPointer,JsonRpc/Ping,JsonSchema/References}.lean \

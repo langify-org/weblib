@@ -14,6 +14,26 @@ import Lean.Elab.Command
 open JsonRpc
 open JsonSchema.Draft202012
 
+-- Resolve names against the compiled environment. A definition alone cannot
+-- serve as a proof. New registry theorems join the same transitive audit below.
+private def claimTheorems : Lean.Elab.Command.CommandElabM (List Lean.Name) := do
+  let dir : System.FilePath := "docs/standards/claims"
+  let mut proofs := []
+  for entry in ← dir.readDir do
+    if entry.path.extension != some "json" then continue
+    let json ← Lean.ofExcept <| Lean.Json.parse (← IO.FS.readFile entry.path)
+    for claim in ← Lean.ofExcept json.getArr? do
+      let id ← Lean.ofExcept <| claim.getObjValAs? String "id"
+      for field in ["definitions", "implementations", "theorems"] do
+        for name in ← Lean.ofExcept <| claim.getObjValAs? (List String) field do
+          let info ← Lean.getConstInfo name.toName
+          if field == "theorems" then
+            unless info.isTheorem do throwError "{id}: {name} is not a theorem"
+            proofs := info.name :: proofs
+          else
+            unless info.isDefinition do throwError "{id}: {name} is not a definition"
+  return proofs
+
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
   for decl in [``Abnf.codec, ``Abnf.Codec.parse_iff, ``Abnf.Codec.render_iff,
@@ -53,7 +73,7 @@ run_cmd do
       ``JsonSchema.Conforms.agree, ``JsonSchema.Schema.validate_conforms,
       ``JsonSchema.Schema.validate_iff, ``JsonSchema.Schema.validate_congr,
       ``JsonSchema.Schema.check_iff, ``JsonSchema.Schema.Valid.lookup_field,
-      ``Greeting.hasName] do
+      ``Greeting.hasName] ++ (← claimTheorems) do
     let axioms ← Lean.collectAxioms decl
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
