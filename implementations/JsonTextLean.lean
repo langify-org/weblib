@@ -30,17 +30,10 @@ def parseBytes (bytes : ByteArray) : Option Value :=
   (String.fromUTF8? bytes).bind parse
 
 theorem parseBytes_iff : parseBytes bytes = some v ↔ Wire bytes v := by
-  constructor
-  · intro h
-    obtain ⟨s, p, q⟩ := Option.bind_eq_some_iff.mp h
-    refine ⟨s, ?_, (parse_exact s v).mp q⟩
-    unfold String.fromUTF8? at p
-    split at p
-    · cases p; rfl
-    · contradiction
-  · rintro ⟨s, rfl, h⟩
-    exact Option.bind_eq_some_iff.mpr ⟨s, by
-      rw [String.toUTF8_eq_toByteArray, String.fromUTF8?, dite_eq_left s.isValidUTF8]
-      rfl, (parse_exact s v).mpr h⟩
+  simp only [parseBytes, Option.bind_eq_some_iff, wire_iff, parse_exact _ _]
+
+theorem parseBytes_invalid (h : ¬Utf8.Valid bytes) : parseBytes bytes = none := by
+  rw [parseBytes, Utf8.invalid_iff.mp h]
+  rfl
 
 end JsonText

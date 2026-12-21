@@ -1,10 +1,19 @@
 import JsonText.Uniqueness
+import Utf8
 
 namespace JsonText
 
 /-- §8.1. Network interchange uses UTF-8. The text starts at byte zero. -/
 def Wire (bytes : ByteArray) (v : Value) : Prop :=
   ∃ s : String, s.toUTF8 = bytes ∧ Text s v
+
+/-- The interchange rule implies the independent RFC 3629 byte grammar. -/
+theorem Wire.valid (h : Wire bytes v) : Utf8.Valid bytes := by
+  obtain ⟨s, eq, _⟩ := h
+  exact (Utf8.valid_iff_encodes _).mpr ⟨s, eq⟩
+
+theorem wire_iff : Wire bytes v ↔ ∃ s, String.fromUTF8? bytes = some s ∧ Text s v := by
+  simp only [Wire, Utf8.decode_iff]
 
 theorem wire_utf8 : Wire s.toUTF8 v ↔ Text s v := by
   simp [Wire, String.toByteArray_inj]

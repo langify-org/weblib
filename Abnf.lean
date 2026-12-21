@@ -88,6 +88,30 @@ theorem range_iff :
   · rintro ⟨_, rfl, p, q⟩
     exact .range p q
 
+/-- A characterization of a single word lifts to arbitrary repetition,
+even when occurrences have different lengths or allow the empty word. -/
+theorem star_map_iff (code : β → Nat) (spell : α → List β)
+    (unit : ∀ w, Derives g e (w.map code) ↔ ∃ x, spell x = w) :
+    Derives g (.rep 0 none e) (xs.map code) ↔ ∃ vs : List α, vs.flatMap spell = xs := by
+  rw [rep_iff]
+  constructor
+  · rintro ⟨parts, lo, hi, each, eq⟩
+    clear lo hi
+    induction parts generalizing xs with
+    | nil => exact ⟨[], by simpa using eq.symm⟩
+    | cons w ws ih =>
+      rw [List.flatten_cons] at eq
+      obtain ⟨u, v, rfl, rfl, eqTail⟩ := List.append_eq_map_iff.mp eq
+      obtain ⟨x, rfl⟩ := (unit u).mp (each _ List.mem_cons_self)
+      obtain ⟨vs, rfl⟩ := ih (fun y h => each y (List.mem_cons_of_mem _ h)) eqTail.symm
+      exact ⟨x :: vs, by simp⟩
+  · rintro ⟨vs, rfl⟩
+    refine ⟨vs.map (fun x => (spell x).map code), Nat.zero_le _, by simp, ?_, ?_⟩
+    · rintro w hw
+      obtain ⟨x, _, rfl⟩ := List.mem_map.mp hw
+      exact (unit _).mpr ⟨x, rfl⟩
+    · simp [List.flatMap_def, Function.comp_def]
+
 theorem star_range_iff :
     Derives g (.rep 0 none (.range lo hi)) xs ↔ ∀ n ∈ xs, lo ≤ n ∧ n ≤ hi := by
   constructor

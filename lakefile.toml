@@ -5,6 +5,9 @@ defaultTargets = ["Weblib"]
 name = "Abnf"
 
 [[lean_lib]]
+name = "Utf8"
+
+[[lean_lib]]
 name = "JsonPointer"
 
 [[lean_lib]]

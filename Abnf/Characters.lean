@@ -44,25 +44,8 @@ theorem char_iff (c : Char) :
 No unique factorization or progress hypothesis is needed for this direction. -/
 theorem star_iff (spell : α → List Char)
     (unit : ∀ cs, Matches g e cs ↔ ∃ x, spell x = cs) :
-    Matches g (.rep 0 none e) xs ↔ ∃ vs : List α, vs.flatMap spell = xs := by
-  rw [Matches, Derives.rep_iff]
-  constructor
-  · rintro ⟨parts, lo, hi, each, eq⟩
-    clear lo hi
-    induction parts generalizing xs with
-    | nil => exact ⟨[], by simpa using eq.symm⟩
-    | cons w ws ih =>
-      rw [List.flatten_cons] at eq
-      obtain ⟨u, v, rfl, rfl, eqTail⟩ := List.append_eq_map_iff.mp eq
-      obtain ⟨x, rfl⟩ := (unit u).mp (each _ List.mem_cons_self)
-      obtain ⟨vs, rfl⟩ := ih (fun y h => each y (List.mem_cons_of_mem _ h)) eqTail.symm
-      exact ⟨x :: vs, by simp⟩
-  · rintro ⟨vs, rfl⟩
-    refine ⟨vs.map (fun x => (spell x).map Char.toNat), Nat.zero_le _, by simp, ?_, ?_⟩
-    · rintro w hw
-      obtain ⟨x, _, rfl⟩ := List.mem_map.mp hw
-      exact (unit _).mpr ⟨x, rfl⟩
-    · simp [List.flatMap_def, Function.comp_def]
+    Matches g (.rep 0 none e) xs ↔ ∃ vs : List α, vs.flatMap spell = xs :=
+  Derives.star_map_iff Char.toNat spell unit
 
 end Matches
 end Abnf
