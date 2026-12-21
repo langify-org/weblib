@@ -29,6 +29,7 @@
       tools = system: [
         (leanFor system)
         nixpkgs.legacyPackages.${system}.python3
+        nixpkgs.legacyPackages.${system}.nodejs
       ];
     in
     {

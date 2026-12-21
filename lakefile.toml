@@ -52,3 +52,8 @@ srcDir = "examples"
 name = "jsonSuite"
 root = "Suite"
 srcDir = "tests/json"
+
+[[lean_exe]]
+name = "documentSuite"
+root = "Document"
+srcDir = "tests/jsonschema"
