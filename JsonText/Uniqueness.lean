@@ -2,7 +2,7 @@ import JsonText.Grammar
 
 namespace JsonText
 
-private theorem no_token (done : spells [] cs) : Token.next cs = none := by
+theorem spells_nil_no_token (done : spells [] cs) : Token.next cs = none := by
   have empty : cs.dropWhile Token.ws = [] := by simpa [spells] using done
   unfold Token.next
   rw [empty]
@@ -13,10 +13,10 @@ theorem spells_unique (p : spells ts cs) (q : spells us cs) : ts = us := by
   | nil =>
     cases us with
     | nil => rfl
-    | cons => simp [spells, no_token p] at q
+    | cons => simp [spells, spells_nil_no_token p] at q
   | cons t ts ih =>
     cases us with
-    | nil => simp [spells, no_token q] at p
+    | nil => simp [spells, spells_nil_no_token q] at p
     | cons u us =>
       cases h : Token.next cs with
       | none => simp [spells, h] at p

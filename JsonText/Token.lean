@@ -67,5 +67,35 @@ def next (input : List Char) : Option (Token × List Char) :=
   | '"' :: cs => (fun (s, rest) => (.str s, rest)) <$> quoted cs
   | cs => (fun (n, rest) => (.num n, rest)) <$> Number.read cs
 
+private theorem quoted_lt (h : quoted cs = some (s, rest)) : rest.length < cs.length := by
+  rw [quoted.eq_def] at h
+  split at h
+  · cases h; simp
+  all_goals try contradiction
+  all_goals
+    obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨⟨_, _⟩, p, h⟩ := Option.bind_eq_some_iff.mp h
+    cases h
+    have := quoted_lt p
+    simp only [List.length_cons]
+    omega
+termination_by cs.length
+
+/-- Every token consumes at least one character. -/
+theorem progress (h : next cs = some (t, rest)) : rest.length < cs.length := by
+  have bound : (cs.dropWhile ws).length ≤ cs.length := (List.dropWhile_sublist _).length_le
+  unfold next at h
+  generalize cs.dropWhile ws = xs at h bound
+  split at h
+  all_goals try cases h; simp only [List.length_cons] at bound; omega
+  · obtain ⟨⟨_, _⟩, p, h⟩ := Option.map_eq_some_iff.mp h
+    cases h
+    have := quoted_lt p
+    simp only [List.length_cons] at bound
+    omega
+  · obtain ⟨⟨_, _⟩, p, h⟩ := Option.map_eq_some_iff.mp h
+    cases h
+    exact Nat.lt_of_lt_of_le (Number.progress p) bound
+
 end Token
 end JsonText

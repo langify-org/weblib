@@ -1,3 +1,4 @@
+import JsonTextLean
 import JsonSchema.FromText
 import Greeting
 import JsonRpcLean
@@ -12,6 +13,7 @@ run_cmd do
   for decl in [``JsonText.Text.unique, ``JsonText.Units.decode_iff,
       ``JsonText.Wire.unique, ``JsonText.WithBOM.disjoint, ``JsonText.WithBOM.unique,
       ``JsonText.ExactParser.roundtrip, ``JsonText.ExactParser.agree,
+      ``JsonText.parse_exact, ``JsonText.parseBytes_iff,
       ``Spec.request_unique, ``Spec.response_unique,
       ``Compliant.correlated, ``Compliant.silent, ``Compliant.weaken,
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,

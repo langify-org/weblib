@@ -17,6 +17,10 @@ roots = []
 globs = ["Weblib"]
 
 [[lean_lib]]
+name = "JsonTextLean"
+srcDir = "implementations"
+
+[[lean_lib]]
 name = "JsonData"
 srcDir = "implementations"
 globs = ["JsonData.+"]
@@ -43,3 +47,8 @@ srcDir = "examples/JsonSchema"
 name = "greet"
 root = "Greeting"
 srcDir = "examples"
+
+[[lean_exe]]
+name = "jsonSuite"
+root = "Suite"
+srcDir = "tests/json"

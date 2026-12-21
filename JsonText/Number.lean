@@ -23,8 +23,8 @@ private def decimal (digits : List Char) : Nat :=
   digits.foldl (fun n c => 10 * n + (c.toNat - '0'.toNat)) 0
 
 private def digits (cs : List Char) : Option (List Char × List Char) :=
-  let (ds, rest) := cs.span Char.isDigit
-  if ds.isEmpty then none else some (ds, rest)
+  let ds := cs.takeWhile Char.isDigit
+  if ds.isEmpty then none else some (ds, cs.dropWhile Char.isDigit)
 
 private def integer : List Char → Option (List Char × List Char)
   | '0' :: rest => some (['0'], rest)
@@ -55,6 +55,56 @@ def read (cs : List Char) : Option (Number × List Char) := do
   let (frac, rest) ← fraction rest
   let (e, rest) ← exp rest
   return (⟨neg, decimal (whole ++ frac), e - frac.length⟩, rest)
+
+private theorem digits_lt (h : digits cs = some (ds, rest)) : rest.length < cs.length := by
+  simp only [digits] at h
+  split at h
+  · contradiction
+  · cases h
+    rename_i ne
+    have lengths := congrArg List.length (List.takeWhile_append_dropWhile
+      (l := cs) (p := Char.isDigit))
+    rw [List.length_append] at lengths
+    simp at ne
+    have := List.length_pos_iff.mpr ne
+    omega
+
+private theorem integer_lt (h : integer cs = some (ds, rest)) : rest.length < cs.length := by
+  unfold integer at h
+  split at h
+  · cases h; simp
+  · exact digits_lt h
+
+private theorem fraction_le (h : fraction cs = some (ds, rest)) : rest.length ≤ cs.length := by
+  unfold fraction at h
+  split at h
+  · have := digits_lt h; simp; omega
+  · cases h; exact Nat.le_refl _
+
+private theorem exp_le (h : exp cs = some (e, rest)) : rest.length ≤ cs.length := by
+  unfold exp at h
+  split at h
+  all_goals try cases h; exact Nat.le_refl _
+  all_goals
+    obtain ⟨⟨_, _⟩, d, h⟩ := Option.bind_eq_some_iff.mp h
+    cases h
+    have := digits_lt d
+    split at this <;> simp at this ⊢ <;> omega
+
+theorem progress (h : read cs = some (n, rest)) : rest.length < cs.length := by
+  unfold read at h
+  dsimp only at h
+  split at h
+  all_goals
+    obtain ⟨⟨_, _⟩, i, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨⟨_, _⟩, f, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨⟨_, _⟩, e, h⟩ := Option.bind_eq_some_iff.mp h
+    cases h
+    have := integer_lt i
+    have := fraction_le f
+    have := exp_le e
+    simp_all only [List.length_cons]
+    omega
 
 end Number
 end JsonText

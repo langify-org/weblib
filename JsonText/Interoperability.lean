@@ -10,7 +10,8 @@ def UniqueNames : Value → Prop
   | _ => True
 termination_by v => sizeOf v
 decreasing_by
-  all_goals first | decreasing_tactic | (have := List.sizeOf_lt_of_mem (by assumption : p ∈ fs); cases p; simp at *; omega)
+  all_goals first | decreasing_tactic |
+    (have := List.sizeOf_lt_of_mem (by assumption : p ∈ fs); cases p; simp at *; omega)
 
 /-- §8.2. Every name and string has a sequence of Unicode scalar values.
 No restriction on number precision or object names is implied. -/
@@ -21,6 +22,7 @@ def ScalarStrings : Value → Prop
   | _ => True
 termination_by v => sizeOf v
 decreasing_by
-  all_goals first | decreasing_tactic | (have := List.sizeOf_lt_of_mem (by assumption : p ∈ fs); cases p; simp at *; omega)
+  all_goals first | decreasing_tactic |
+    (have := List.sizeOf_lt_of_mem (by assumption : p ∈ fs); cases p; simp at *; omega)
 
 end JsonText.Value

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-lake build Weblib store validate greet
+lake build Weblib jsonSuite store validate greet
 lake env lean examples/Json/City.lean
 lake env lean examples/Json/Equality.lean
 lake env lean examples/JsonRpc/Ping.lean
