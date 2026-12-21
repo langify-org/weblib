@@ -11,12 +11,28 @@ def expectedId (j : Json) : Option RequestId :=
   | some (.request rid _) => some rid
   | some (.notification _) => none
 
+/-- Method invocations include ordinary notifications but exclude reserved names. -/
+def expectedCall (j : Json) : Option Call :=
+  match Message.decode j with
+  | none => none
+  | some (.request _ c) | some (.notification c) =>
+    if c.method.startsWith "rpc." then none else some c
+
 namespace Spec
 
-private theorem invalid_decode (bad : ∀ m, ¬ message j m) : Message.decode j = none := by
-  cases h : Message.decode j with
-  | none => rfl
-  | some m => exact (bad m ((Message.decode_correct j m).mp h)).elim
+/-- A notification is evaluated even though it contributes no response. -/
+theorem Batch.calls (batch : Batch js t vs) :
+    t.map Prod.fst = js.filterMap expectedCall := by
+  induction batch with
+  | nil => rfl
+  | cons head _ ih =>
+    cases head with
+    | request input run _ | notification input run =>
+      cases run with
+      | reserved h _ | invoked h _ =>
+        simp [expectedCall, (Message.decode_correct ..).mpr input, h, ih]
+    | invalid bad _ =>
+      simp [expectedCall, (Message.decode_none_iff _).mpr bad, ih]
 
 /-- A list equality, so losing or duplicating even a repeated ID is observable. -/
 theorem Batch.ids (batch : Batch js t vs) :
@@ -31,7 +47,7 @@ theorem Batch.ids (batch : Batch js t vs) :
       simp [expectedId, (Message.decode_correct ..).mpr input, ih]
     | invalid bad err =>
       obtain ⟨_, _, output⟩ := err
-      simp [expectedId, invalid_decode bad, output.2.1, ih]
+      simp [expectedId, (Message.decode_none_iff _).mpr bad, output.2.1, ih]
 
 def notification (j : Json) : Prop := ∃ c, message j (.notification c)
 
@@ -42,10 +58,7 @@ theorem Item.silent (item : Item j t out) : out = none ↔ Spec.notification j :
   | request input _ _ =>
     refine iff_of_false (by simp) ?_
     rintro ⟨_, h⟩
-    have h₁ := (Message.decode_correct ..).mpr input
-    have h₂ := (Message.decode_correct ..).mpr h
-    rw [h₁] at h₂
-    cases h₂
+    cases message_unique input h
 
 theorem Batch.silent (batch : Batch js t vs) : vs = [] ↔ ∀ j ∈ js, notification j := by
   induction batch with

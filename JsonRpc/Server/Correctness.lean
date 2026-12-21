@@ -33,11 +33,7 @@ theorem process_correct (j : Json) :
   unfold process
   cases h : Message.decode j with
   | none =>
-    have bad : ∀ m, ¬message j m := fun m hm => by
-      have := (Message.decode_correct j m).mpr hm
-      rw [h] at this
-      contradiction
-    exact .pure (.invalid bad invalid_request)
+    exact .pure (.invalid ((Message.decode_none_iff j).mp h) invalid_request)
   | some m =>
     have input := (Message.decode_correct j m).mp h
     cases m with
@@ -85,6 +81,8 @@ theorem dispatch_correct (j : Json) :
   cases j
   all_goals first | exact Server.batch_correct invoke _ | exact Server.process_correct invoke _
 
+/-- Every handler result leads to an exchange described by the server specification.
+See `serveIO_correct` for the corresponding theorem about concrete IO states. -/
 theorem serve_correct (wire : String) :
     Runs invoke (exchange wire) (serve invoke wire) := by
   unfold serve

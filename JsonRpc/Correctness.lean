@@ -10,7 +10,7 @@ private theorem ite_eq_iff {α : Type} (p : Prop) [Decidable p] (v : Option α) 
 
 private theorem text_iff (v : Option Json) (s : String) :
     text v = some s ↔ v = some (.str s) := by
-  rcases v with _ | (_|_|_|_|_|_) <;> simp [text]
+  rcases v with _ | (_ | _ | _ | _ | _ | _) <;> simp [text]
 
 theorem Codec.unscale_correct (e : Nat) (m k : Int) :
     unscale e m = some k ↔ m = k * 10 ^ e := by
@@ -33,7 +33,7 @@ theorem Codec.unscale_correct (e : Nat) (m k : Int) :
 
 private theorem integer_iff (v : Option Json) (k : Int) :
     integer v = some k ↔ Spec.integer v k := by
-  rcases v with _ | (_|_|_|_|_|_) <;> simp [integer, Spec.integer, unscale_correct]
+  rcases v with _ | (_ | _ | _ | _ | _ | _) <;> simp [integer, Spec.integer, unscale_correct]
 
 theorem RequestId.decode_correct (v : Json) (id : RequestId) :
     decode v = some id ↔ v = Spec.identifier id := by
@@ -41,7 +41,7 @@ theorem RequestId.decode_correct (v : Json) (id : RequestId) :
 
 private theorem params_iff (v : Option Json) (p : Option Json.Structured) :
     parameters v = some p ↔ v = p.map Json.Structured.toJson := by
-  rcases v with _ | (_|_|_|_|_|_) <;> rcases p with _ | (_|_) <;>
+  rcases v with _ | (_ | _ | _ | _ | _ | _) <;> rcases p with _ | (_ | _) <;>
     simp [parameters, structured, Json.Structured.toJson]
 
 theorem Error.decode_correct (v : Json) (e : Error) :
@@ -62,7 +62,7 @@ theorem Response.decode_correct (j : Json) (r : Response) :
     decode j = some r ↔ Spec.response j r := by
   rcases r with ⟨id, _ | _⟩ <;>
     rw [decode, ite_eq_iff] <;> simp [Option.bind_eq_some_iff, Option.map_eq_some_iff, text_iff,
-    RequestId.decode_correct, outcome_iff, Spec.response]
+      RequestId.decode_correct, outcome_iff, Spec.response]
 
 theorem Message.decode_correct (j : Json) (m : Message) :
     decode j = some m ↔ Spec.message j m := by
@@ -71,6 +71,14 @@ theorem Message.decode_correct (j : Json) (m : Message) :
       params_iff, envelope, RequestId.decode_correct, Spec.message, Spec.call,
       h, and_assoc]
   grind
+
+theorem Message.decode_none_iff (j : Json) :
+    decode j = none ↔ ∀ m, ¬ Spec.message j m := by
+  simp only [← decode_correct]
+  cases decode j <;> simp
+
+theorem Spec.message_unique (a : Spec.message j m) (b : Spec.message j n) : m = n :=
+  Option.some.inj (((Message.decode_correct ..).mpr a).symm.trans ((Message.decode_correct ..).mpr b))
 
 theorem Error.encode_correct (e : Error) : Spec.error (encode e) e := by
   rcases e with ⟨code, _, _ | _⟩ <;>
