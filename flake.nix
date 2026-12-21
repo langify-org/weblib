@@ -43,7 +43,7 @@
         in
         {
           default = pkgs.stdenv.mkDerivation {
-            name = "jsonrpc-store";
+            name = "weblib-examples";
             src = pkgs.lib.fileset.toSource {
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
@@ -67,11 +67,17 @@
             nativeBuildInputs = tools system;
             buildPhase = ''
               export HOME=$TMPDIR
-              lake build store
+              lake build Weblib store validate
             '';
+            WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
+              builtins.readFile ./tests/jsonschema/upstream.json
+            ));
             doCheck = true;
             checkPhase = "bash tests/check.sh";
-            installPhase = "install -Dm755 .lake/build/bin/store $out/bin/store";
+            installPhase = ''
+              install -Dm755 .lake/build/bin/store $out/bin/store
+              install -Dm755 .lake/build/bin/validate $out/bin/validate
+            '';
             meta.mainProgram = "store";
           };
         }

@@ -1,4 +1,5 @@
 import JsonRpcLean
+import JsonSchemaLean
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -10,7 +11,9 @@ run_cmd do
       ``Compliant.correlated, ``Compliant.silent, ``Compliant.weaken,
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
-      ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms] do
+      ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
+      ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Schema.validate_iff,
+      ``JsonSchema.Schema.check_iff] do
     let axioms ← Lean.collectAxioms decl
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
