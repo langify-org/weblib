@@ -2,6 +2,14 @@
 
 Start with [Contributing](CONTRIBUTING.md), [coverage rules](standards/README.md) and the relevant [report](docs/progress/targets.md). Japanese versions of the [contribution guide](CONTRIBUTING.ja.md) and [coverage rules](standards/README.ja.md) are available.
 
+## Reuse and review
+
+- Before implementing, read the [dependency, upstream and trust policy](policy/README.md) ([日本語](policy/README.ja.md)). Check the [reuse review](policy/reuse.md), Weblib, the bundled libraries and relevant Lean projects. Compare hypotheses and at least one input that distinguishes the representations. Reuse matching results or explain the gap.
+- Spec may import reviewed external modules. Keep it independent of Impl, examples and Interop. For a package change update the Lake configuration, lock and [reviews](policy/lean.json) together. Check all transitive changes and run `python3 tools/policy/check.py` before building. Keep package choices and new imports narrow.
+- Record source terms and use in each inventory's `rights` field. Check the edition before copying grammar, examples or fixtures. Preserve required notices in source and [third-party notices](THIRD_PARTY_NOTICES.md). Only Weblib's original work carries the [project license](LICENSE).
+- After proving a reusable result, check upstream sources and open proposals. Record viable [upstream candidates](policy/upstream.md) with consumers and next steps. Get explicit authorization before submitting externally.
+- Use the [PR prompts](.github/pull_request_template.md) for handoff. Include relevant reuse decisions, changes to trust assumptions, verification results and remaining gaps.
+
 ## One assignment
 
 1. Pick one edition and a set of sections or stable requirement IDs. Check the pinned original and the outstanding work in `standards/inventory/<id>.json`. Search for reusable results with `python3 tools/progress find <id>` or a fully qualified declaration name.

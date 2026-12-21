@@ -4,6 +4,8 @@
 
 A contribution can start with one clause. Identify the edition and section, then add its definitions and theorems to `Spec`. Reference implementations and external comparisons are optional.
 
+Read the [dependency, upstream and trust policy](policy/README.md) and the [reuse review](policy/reuse.md) before adding definitions. Include relevant reuse decisions and [upstream candidates](policy/upstream.md) in the PR.
+
 ## Formalizing a clause
 
 1. Identify the [edition cited](docs/standards/references.md) and look for [existing definitions](docs/standards/README.md).
@@ -34,7 +36,7 @@ import JsonSchemaLean
 LEAN
 ```
 
-- `lake test -- spec` audits [Weblib](Weblib.lean) and each Spec module. Their direct imports are limited to the specifications and the bundled `Init`, `Std` and `Lean` modules.
+- `lake test -- spec` audits [Weblib](Weblib.lean) and each Spec module. They may import the specifications, bundled `Init`, `Std` and `Lean` modules, and external modules [reviewed for Spec](policy/lean.json).
 - `lake test -- proofs` adds Impl and Greeting to the [audit](tools/AuditAll.lean). It also checks the examples except for the optional Mathlib connection.
 
 Both commands [audit transitive axiom dependencies](tools/WeblibAudit.lean), allowing only `propext`, `Classical.choice` and `Quot.sound`. Lean’s kernel checks proofs relative to definitions. Reviewers judge how faithfully those definitions capture the source text.
@@ -47,6 +49,7 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 | --- | --- |
 | Check specifications and theorems | `lake test -- spec` |
 | Also check implementations and examples except the optional Mathlib bridge | `lake test -- proofs` |
+| Check package sources, pins and reviews with Python 3.11+ | `python3 tools/policy/check.py` |
 | Enter a shell for specifications alone | `nix develop .#spec` |
 | Save a table of external comparisons | `nix run .#coverage > coverage.md` |
 | Run everything from an isolated specification build to interop | `nix flake check` |
@@ -57,3 +60,9 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 Update [`lean-toolchain`](lean-toolchain) and the `lean-nixpkgs` revision in [`flake.nix`](flake.nix) together. Run `nix flake lock`, enter the new development shell and run `lake clean` once before checking the build.
 
 </details>
+
+## Contribution terms
+
+Unless explicitly stated otherwise, original contributions intentionally submitted for inclusion in Weblib are under [Apache License 2.0, section 5](LICENSE). Check your authority to contribute and flag different terms before submission.
+
+When copying or adapting grammars, examples or test data, [review the source terms](policy/README.md). Record the source, revision, location, modifications and required notices. Update the relevant [inventory](standards/README.md) and [third-party notices](THIRD_PARTY_NOTICES.md).

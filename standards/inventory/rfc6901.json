@@ -2,6 +2,7 @@
   "name": "JSON Pointer",
   "edition": "RFC 6901 · April 2013",
   "url": "https://www.rfc-editor.org/rfc/rfc6901.html",
+  "rights": {"terms": "IETF Trust Legal Provisions 4.0 §4.c (three-clause BSD for extracted code)", "use": "Transcribed §§3–4 for the Lean grammar and guides.", "notice": "rfc-6901"},
   "format": "numbered",
   "sha256": "38623faa2bf5c836d6e0f79c859273edbb9a82c40f872b86a85b120dcd59b462",
   "outline": "fb1c14cdae28b8ceae33d19d7ddc81081fdebe202e59d54737e0ced0fa82326f",

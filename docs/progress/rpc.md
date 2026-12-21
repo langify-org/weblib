@@ -9,6 +9,8 @@
 
 Sections 11 · Partial requirements 5 · Sections awaiting classification 0
 
+Source terms · JSON-RPC Working Group permission statement. Modeled protocol behavior and errors. [Third-party notice](../../THIRD_PARTY_NOTICES.md#json-rpc)
+
 Uses [rfc8259](rfc8259.md).
 
 ## [External comparisons](comparisons.md)

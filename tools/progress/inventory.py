@@ -71,8 +71,10 @@ def load():
     require(groups == GROUPS.keys(), f"unknown or empty groups: {groups ^ GROUPS.keys()}")
     docs = {p.stem: read(p) for p in sorted((STANDARDS / "inventory").glob("*.json"))}
     require(docs and docs.keys() <= targets.keys(), f"check inventory targets: {docs.keys() - targets.keys()}")
+    notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
     for key, doc in docs.items():
         validate(key, doc, docs)
+        check_notice(key, doc["rights"]["notice"], notices)
     # A module family can serve several standards. Owning it does not earn
     # coverage. New families and suites must have an inventory entry.
     families = {p.relative_to(ROOT / root).parts[0].removesuffix(".lean")
@@ -90,10 +92,20 @@ def requirements(doc):
             if name not in CLASSIFICATIONS}
 
 
+def check_notice(key, notice, text):
+    if notice is None:
+        return
+    headings = [h.lower().replace(" ", "-") for h in re.findall(r"^## ([A-Za-z0-9 -]+)$", text, re.M)]
+    require(label(notice) and headings.count(notice) == 1, f"{key}: missing or ambiguous third-party notice")
+
+
 def validate(key, doc, docs):
-    require(set(doc) == {"name", "edition", "url", "format", "sha256", "outline",
+    require(set(doc) == {"name", "edition", "url", "rights", "format", "sha256", "outline",
                          "modules", "uses", "comparisons", "sections", "operations"}, f"{key}: invalid document fields")
     pin(doc, key)
+    rights = doc["rights"]
+    require(isinstance(rights, dict) and set(rights) == {"terms", "use", "notice"}
+            and label(rights["terms"]) and label(rights["use"]), f"{key}: record source terms and use")
     require(label(doc["name"]) and label(doc["edition"]), f"{key}: missing name or edition")
     require(doc["format"] in {"headings", "numbered", "draft"}, f"{key}: unknown source format")
     if key.startswith("whatwg-"):

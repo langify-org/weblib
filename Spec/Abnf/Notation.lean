@@ -134,6 +134,8 @@ private def references : Expr → List String
   | _ => []
 
 /-- RFC 5234 Appendix B.1. A local definition takes precedence. -/
+/- Copyright (C) The IETF Trust 2008.  This version of this ABNF grammar is part of RFC
+5234; see the RFC itself for full legal notices. -/
 private def core := r#"
 ALPHA = %x41-5A / %x61-7A
 BIT = "0" / "1"

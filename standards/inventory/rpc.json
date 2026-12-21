@@ -2,6 +2,7 @@
   "name": "JSON-RPC",
   "edition": "JSON-RPC 2.0 · 2013-01-04",
   "url": "https://www.jsonrpc.org/specification",
+  "rights": {"terms": "JSON-RPC Working Group permission statement", "use": "Modeled protocol behavior and errors.", "notice": "json-rpc"},
   "format": "headings",
   "sha256": "8fe1edfdca511d309e712e47447457ea5159b728ec02071a84593aed692aefeb",
   "outline": "b91e098e4e084488f81c6a44608a3984fd261bbad6e7310c49caaebd56e47fbe",

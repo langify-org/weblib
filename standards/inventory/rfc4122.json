@@ -2,6 +2,7 @@
   "name": "UUID",
   "edition": "RFC 4122 · July 2005",
   "url": "https://www.rfc-editor.org/rfc/rfc4122.html",
+  "rights": {"terms": "BCP 78 (RFC 3978)", "use": "Adapted the textual UUID layout in §3.", "notice": "rfc-4122"},
   "format": "numbered",
   "sha256": "ada7c1aa5613881160cf6c7f11d89e8c14fda88fd476907bfd8b00ee82f99c0d",
   "outline": "23d72c6d6982148447018677d204396be6865791f0e7bb9415b9dd12c9ef89d0",

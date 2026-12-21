@@ -5,7 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from dashboard import LIMIT, chart, featured
-from inventory import STATES, hits_by_test, measure, validate
+from inventory import STATES, check_notice, hits_by_test, measure, validate
 from report import detail, metrics, overview
 from sources import anchors, outline_hash, read, rfc_targets
 
@@ -38,6 +38,7 @@ class Sources(unittest.TestCase):
         url = "https://url.spec.whatwg.org/commit-snapshots/" + "a"*40 + "/"
         doc = dict(name="URL", edition="Snapshot", url=url, format="headings",
                    sha256="0"*64, sections={anchor: {"pending": "Classify"}}, outline=outline_hash([anchor]),
+                   rights=dict(terms="Example terms", use="Reference only.", notice=None),
                    uses=[], modules=[], comparisons={}, operations={})
         validate("whatwg-url", doc, {})
         result = measure("whatwg-url", doc, {}, {})
@@ -112,6 +113,7 @@ class Evidence(unittest.TestCase):
         sections = {"a": {"rule": self.rule}, "b": {"info": "Background"}}
         self.doc = dict(name="Example", edition="1", url="https://example.org/", format="headings",
                         sha256="0"*64, outline=outline_hash(sections), sections=sections, modules=[], uses=[],
+                        rights=dict(terms="Example terms", use="Modeled syntax.", notice=None),
                         comparisons={}, operations={"decide": self.op})
         self.symbols = {
             "Requirement": dict(file="Spec/Test.lean", theorem=False),
@@ -131,6 +133,29 @@ class Evidence(unittest.TestCase):
     def compare(self):
         self.doc["comparisons"] = {"JsonPointer": "Example comparison"}
         self.rule.update(pbt=list(self.hits))
+
+    def test_record_terms_and_use_for_every_edition(self):
+        for field in ("terms", "use"):
+            with self.subTest(field=field):
+                old = self.doc["rights"][field]
+                self.doc["rights"][field] = " "
+                with self.assertRaisesRegex(ValueError, "source terms"):
+                    self.result()
+                self.doc["rights"][field] = old
+
+    def test_notice_link_and_coverage(self):
+        heading = "## RFC 1234\n"
+        check_notice("x", None, heading)
+        check_notice("x", "rfc-1234", heading)
+        for text in ("## Wrong", heading * 2):
+            with self.assertRaisesRegex(ValueError, "third-party notice"):
+                check_notice("x", "rfc-1234", text)
+        before = self.result()
+        self.doc["rights"]["notice"] = "rfc-1234"
+        self.assertEqual(before, self.result())
+        report = detail("x", self.doc, {"x": {"url": self.doc["url"]}}, before, {}, {})
+        self.assertIn("Example terms. Modeled syntax.", report)
+        self.assertIn("THIRD_PARTY_NOTICES.md#rfc-1234", report)
 
     def test_stages_and_zero_hits(self):
         self.assertEqual(self.result()["status"], STATES[0])

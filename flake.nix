@@ -12,13 +12,49 @@
           lean = lean-nixpkgs.legacyPackages.${system}.lean4;
           toolchain = nixpkgs.lib.strings.trim (builtins.readFile ./lean-toolchain);
           spec = [
-            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./Weblib.lean ./Spec
+            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./policy/lean.json ./LICENSE ./THIRD_PARTY_NOTICES.md
+            ./Weblib.lean ./Spec
             ./tools/WeblibTest.lean ./tools/WeblibAudit.lean ./tools/Audit.lean
           ];
           source = paths: pkgs.lib.fileset.toSource {
             root = ./.;
             fileset = pkgs.lib.fileset.unions paths;
           };
+          # Lake normally clones Git dependencies. In a sandbox, give it writable
+          # copies of the reviewed sources and keep the committed lock intact.
+          reviewed = builtins.fromJSON (builtins.readFile ./policy/lean.json);
+          manifest = builtins.fromJSON (builtins.readFile ./lake-manifest.json);
+          # Preserve Lake's serialized name, but use the unescaped package directory.
+          pathOverride = pkg:
+            let quoted = builtins.match "«([^«»]+)»" pkg.name;
+                dirName = if quoted == null then pkg.name else builtins.head quoted;
+            in {
+              inherit (pkg) name inherited configFile;
+              type = "path";
+              dir = ".lake/packages/${dirName}";
+            };
+          overrides = pkgs.writeText "package-overrides.json" (builtins.toJSON {
+            inherit (manifest) version;
+            packages = map pathOverride manifest.packages;
+          });
+          # Fixed-output paths must change even when an update leaves the old hash.
+          fetchReviewed = pkg:
+            let parts = pkgs.lib.splitString "/" pkg.repo;
+            in pkgs.fetchFromGitHub rec {
+              name = "${owner}-${repo}-${pkg.rev}";
+              owner = builtins.head parts;
+              repo = builtins.elemAt parts 1;
+              inherit (pkg) rev hash;
+            };
+          prepareLake = pkgs.lib.optionalString (reviewed != []) (''
+            mkdir -p .lake/packages
+            cp ${overrides} .lake/package-overrides.json
+          '' + pkgs.lib.concatMapStrings (pkg:
+            let src = fetchReviewed pkg;
+            in ''
+              cp -r ${src} .lake/packages/${pkgs.lib.escapeShellArg pkg.name}
+              chmod -R u+w .lake/packages/${pkgs.lib.escapeShellArg pkg.name}
+            '') reviewed);
           tools = [ lean pkgs.nodejs pkgs.gnutar pkgs.gzip pkgs.bash ];
           fixtures = {
             WEBLIB_POINTER_PEER = pkgs.runCommandCC "pointer-keys" { } ''
@@ -35,6 +71,7 @@
               };
             } ''
               mkdir "$out"
+              tar xzf "$archive" --strip-components=1 -C "$out" --wildcards --no-wildcards-match-slash '*/LICENSE'
               tar xzf "$archive" --strip-components=2 -C "$out" --wildcards '*/test_parsing/*'
             '';
           };
@@ -59,6 +96,7 @@
             cp -r ${source spec} work
             chmod -R u+w work
             cd work
+            ${prepareLake}
             lake test -- spec
             touch "$out"
           '';
@@ -68,10 +106,39 @@
             touch "$out"
           '';
           checks.interop = self.packages.${system}.default;
+          checks.policy =
+            let
+              escaped = pathOverride {
+                name = "«test-dep»";
+                inherited = false;
+                configFile = "lakefile.toml";
+              };
+              # Evaluate paths only. No network access or real dependency is needed.
+              probe = rev: (fetchReviewed {
+                repo = "example/parser";
+                hash = pkgs.lib.fakeHash;
+                inherit rev;
+              }).outPath;
+            in assert pkgs.lib.assertMsg
+              (escaped.name == "«test-dep»" && escaped.dir == ".lake/packages/test-dep")
+              "Lake overrides must preserve escaped names and use raw directory names";
+            assert pkgs.lib.assertMsg
+              (probe "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" != probe "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab")
+              "Changing a reviewed revision must invalidate the old fixed-output path";
+            pkgs.runCommand "weblib-policy" { nativeBuildInputs = [ lean pkgs.python3 ]; } ''
+              export HOME=$TMPDIR
+              cd ${source [
+                ./tools/policy ./tools/WeblibAudit.lean ./policy/lean.json ./lakefile.toml ./lake-manifest.json
+                (pkgs.lib.fileset.maybeMissing ./lakefile.lean)
+              ]}
+              python3 tools/policy/check.py
+              python3 -m unittest discover -s tools/policy
+              touch "$out"
+            '';
           # Keep Markdown edits out of the native build's inputs. Reuse only
           # evidence produced by the very same checked package.
           checks.progress = pkgs.runCommand "weblib-progress" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            cd ${source [ ./tools/progress ./standards ./docs/progress ./Spec ./Impl ./Interop ./README.md ./README.ja.md ]}
+            cd ${source [ ./tools/progress ./standards ./THIRD_PARTY_NOTICES.md ./docs/progress ./Spec ./Impl ./Interop ./README.md ./README.ja.md ]}
             python3 -m unittest discover -s tools/progress
             python3 tools/progress check --nix-evidence ${self.packages.${system}.default.evidence}
             touch "$out"
@@ -86,6 +153,7 @@
             nativeBuildInputs = tools;
             buildPhase = ''
               export HOME=$TMPDIR
+              ${prepareLake}
               lake build Weblib store validate greet
             '';
             doCheck = true;
@@ -97,6 +165,7 @@
               cat "$evidence/suites.md"
             '';
             installPhase = ''
+              install -Dm644 -t "$out/share/doc/weblib" LICENSE THIRD_PARTY_NOTICES.md
               for name in store validate greet; do
                 install -Dm755 ".lake/build/bin/$name" "$out/bin/$name"
               done

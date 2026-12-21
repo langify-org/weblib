@@ -9,6 +9,8 @@
 
 Sections 14 · Partial requirements 0 · Sections awaiting classification 0
 
+Source terms · IETF Trust Legal Provisions. Modeled the draft’s prefix and suffix with JSON Pointer rules.
+
 Uses [rfc6901](rfc6901.md), [rfc8259](rfc8259.md).
 
 ## [External comparisons](comparisons.md)
@@ -19,7 +21,7 @@ Uses [rfc6901](rfc6901.md), [rfc8259](rfc8259.md).
 
 | § | ID | Requirement | Spec | Lean evidence and remaining work | PBT hits |
 | --- | --- | --- | --- | --- | --- |
-| [3](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) | <a id="req-count"></a>`count` | A nonnegative decimal integer without redundant leading zeros. | Covered | [`JsonPointer.Relative.grammar`](../../Spec/JsonPointer/Relative.lean#L10), [`JsonPointer.ArrayIndex`](../../Spec/JsonPointer/Grammar.lean#L21), [`JsonPointer.arrayIndex_iff`](../../Spec/JsonPointer/Grammar.lean#L24) | — |
+| [3](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) | <a id="req-count"></a>`count` | A nonnegative decimal integer without redundant leading zeros. | Covered | [`JsonPointer.Relative.grammar`](../../Spec/JsonPointer/Relative.lean#L10), [`JsonPointer.ArrayIndex`](../../Spec/JsonPointer/Grammar.lean#L29), [`JsonPointer.arrayIndex_iff`](../../Spec/JsonPointer/Grammar.lean#L32) | — |
 | [3](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) | <a id="req-suffix"></a>`suffix` | Follow the count by a pointer or a single hash. | Covered | [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14), [`JsonPointer.Relative.grammar`](../../Spec/JsonPointer/Relative.lean#L10) | — |
 | [4](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-4) | <a id="req-up"></a>`up` | Move to the parent once per level, failing above the root. | Uncovered | — | — |
 | [4](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-4) | <a id="req-follow"></a>`follow` | Evaluate a pointer suffix relative to the reached value. | Uncovered | — | — |

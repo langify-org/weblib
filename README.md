@@ -1,6 +1,6 @@
 # Weblib
 
-[日本語](README.ja.md) · [Documentation](docs/README.md)
+[日本語](README.ja.md) · [Documentation](docs/README.md) · [Apache-2.0](LICENSE)
 
 **A Mathlib for the Web.** *From bytes to browsers.*
 
@@ -114,3 +114,8 @@ import JsonText
 - [Module and theorem index](docs/README.md)
 - [Using JSON Schema with JSON-RPC](examples/README.md)
 - [Contributing a specification](CONTRIBUTING.md)
+- [Dependencies, upstream contributions and trust](policy/README.md)
+
+## License
+
+Weblib's original specifications, proofs, implementations, tools and documentation are licensed under the [Apache License 2.0](LICENSE). Extracted grammars and third-party test data retain their own terms. See the [third-party notices](THIRD_PARTY_NOTICES.md) and the source information in each progress report.

@@ -6,6 +6,8 @@ this textual layout. The variant and version fields are opaque here. -/
 namespace Uuid
 open Abnf
 
+/- Copyright (C) The Internet Society 2005.  This version of this ABNF grammar is part of
+RFC 4122; see the RFC itself for full legal notices. -/
 def grammar : Grammar := abnf% r#"
 uuid = 4hexOctet "-" 2hexOctet "-" 2hexOctet "-" 2hexOctet "-" 6hexOctet
 hexOctet = HEXDIG HEXDIG

@@ -4,6 +4,8 @@
 
 [Milestone targets](progress/targets.md) · [How to read coverage](../standards/README.md) · [External comparisons](progress/comparisons.md)
 
+[Dependencies and trust](../policy/README.md) · [Reuse review](../policy/reuse.md) · [Upstream candidates](../policy/upstream.md)
+
 ## Guides by standard
 
 - [JSON](json/README.md) — Grammar, syntax trees and interpretation

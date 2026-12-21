@@ -2,6 +2,7 @@
   "name": "ABNF",
   "edition": "RFC 5234 · January 2008",
   "url": "https://www.rfc-editor.org/rfc/rfc5234.html",
+  "rights": {"terms": "BCP 78 (RFC 3978 as updated by RFC 4748)", "use": "Adapted the core rules in Appendix B.1.", "notice": "rfc-5234"},
   "format": "numbered",
   "sha256": "efad508f02e0b59974b64426885e6e277bb81e3f6a58b41cac686b435c005e9c",
   "outline": "6b0741595678eebe5f3dbef58623277e3ffef2b5c9ed5ec4b9f3815fe16ca5f1",

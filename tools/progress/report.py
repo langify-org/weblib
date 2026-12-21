@@ -136,6 +136,11 @@ def detail(key, doc, targets, result, symbols, hits):
              "| " + result["status"] + " | " + " | ".join(metrics(result)) + " |", "",
              f"Sections {len(doc['sections'])} · Partial requirements {result['partial']} · "
              f"Sections awaiting classification {result['pending']}", ""]
+    rights = doc["rights"]
+    usage = f"Source terms · {cell(rights['terms'])}. {cell(rights['use'])}"
+    if rights["notice"]:
+        usage += f" [Third-party notice](../../THIRD_PARTY_NOTICES.md#{rights['notice']})"
+    lines += [usage, ""]
     if doc["uses"]:
         lines += ["Uses " + ", ".join(f"[{name}]({name}.md)" for name in doc["uses"]) + ".", ""]
     if doc["comparisons"]:

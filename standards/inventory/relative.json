@@ -2,6 +2,7 @@
   "name": "Relative JSON Pointer",
   "edition": "draft-handrews-relative-json-pointer-01 · January 2018",
   "url": "https://www.ietf.org/archive/id/draft-handrews-relative-json-pointer-01.txt",
+  "rights": {"terms": "IETF Trust Legal Provisions", "use": "Modeled the draft’s prefix and suffix with JSON Pointer rules.", "notice": null},
   "format": "draft",
   "sha256": "78e0057f9d89f6eb9b4b04fc4473387efb07c604134de91fb876a8eecb21a945",
   "outline": "ae7c72c89ce834ca9e2d4fcb6978488169467a3ac576946b40ab1bf29ca735b7",

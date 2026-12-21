@@ -4,6 +4,8 @@
 
 [マイルストーンの対象](progress/targets.md) · [カバレッジの読み方](../standards/README.ja.md) · [比較結果](progress/comparisons.md)
 
+[依存・還元・信頼性の方針](../policy/README.ja.md) · [再利用の棚卸し](../policy/reuse.ja.md) · [還元候補](../policy/upstream.md)
+
 ## 規格別ガイド
 
 - [JSON](json/README.ja.md) — テキストの文法、構文木、値への変換

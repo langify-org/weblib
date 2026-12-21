@@ -1,4 +1,6 @@
 name = "weblib"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 defaultTargets = ["Weblib"]
 testDriver = "weblibTest"
 

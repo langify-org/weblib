@@ -2,6 +2,7 @@
   "name": "JSON Schema Validation",
   "edition": "Draft 2020-12 · Validation",
   "url": "https://raw.githubusercontent.com/json-schema-org/website/0edae4d09eb4cff46be686f7361c3a6920dc184b/public/draft/2020-12/draft-bhutton-json-schema-validation-01.html",
+  "rights": {"terms": "IETF Trust Legal Provisions", "use": "Modeled assertions and formats. The external test suite has separate terms.", "notice": null},
   "format": "numbered",
   "sha256": "c002e6a1509bc08d77b096d73ae81c79d403095e1a108a913dbf634709d373ef",
   "outline": "29507936cc03921f6cf29d8cfcc42074af1fcdb86dc5e81c635b40e2ef4053be",

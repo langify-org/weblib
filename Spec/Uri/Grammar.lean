@@ -8,6 +8,8 @@ pieces are factored out. An empty literal spells the empty path. -/
 namespace Uri
 open Abnf
 
+/- Copyright (C) The Internet Society 2005.  This version of this ABNF grammar is part of
+RFC 3986; see the RFC itself for full legal notices. -/
 def grammar : Grammar := abnf% r##"
   URI-reference = URI / relative-ref
   URI           = absolute-URI [ "#" fragment ]

@@ -9,6 +9,8 @@
 
 Sections 70 · Partial requirements 18 · Sections awaiting classification 0
 
+Source terms · IETF Trust Legal Provisions. Modeled assertions and formats. The external test suite has separate terms.
+
 Uses [core](core.md), [rfc8259](rfc8259.md), [rfc3339](rfc3339.md), [rfc4122](rfc4122.md), [rfc6901](rfc6901.md), [relative](relative.md), [rfc3986](rfc3986.md).
 
 ## [External comparisons](comparisons.md)
@@ -70,13 +72,13 @@ Uses [core](core.md), [rfc8259](rfc8259.md), [rfc3339](rfc3339.md), [rfc4122](rf
 | [7.3.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.3) | <a id="req-format-idn-hostname"></a>`format-idn-hostname` | String format idn-hostname. | Uncovered | — | — |
 | [7.3.4](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.4) | <a id="req-format-ipv4"></a>`format-ipv4` | String format ipv4. | Uncovered | — | — |
 | [7.3.4](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.4) | <a id="req-format-ipv6"></a>`format-ipv6` | String format ipv6. | Uncovered | — | — |
-| [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-uri"></a>`format-uri` | String format uri. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`Uri.Syntax`](../../Spec/Uri/Grammar.lean#L68) | — |
-| [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-uri-reference"></a>`format-uri-reference` | String format uri-reference. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`Uri.Reference`](../../Spec/Uri/Grammar.lean#L71) | — |
+| [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-uri"></a>`format-uri` | String format uri. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`Uri.Syntax`](../../Spec/Uri/Grammar.lean#L70) | — |
+| [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-uri-reference"></a>`format-uri-reference` | String format uri-reference. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`Uri.Reference`](../../Spec/Uri/Grammar.lean#L73) | — |
 | [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-iri"></a>`format-iri` | String format iri. | Uncovered | — | — |
 | [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-iri-reference"></a>`format-iri-reference` | String format iri-reference. | Uncovered | — | — |
-| [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-uuid"></a>`format-uuid` | String format uuid. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`Uuid.Syntax`](../../Spec/Uuid.lean#L14) | — |
+| [7.3.5](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.5) | <a id="req-format-uuid"></a>`format-uuid` | String format uuid. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`Uuid.Syntax`](../../Spec/Uuid.lean#L16) | — |
 | [7.3.6](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.6) | <a id="req-format-uri-template"></a>`format-uri-template` | String format uri-template. | Uncovered | — | — |
-| [7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | <a id="req-format-json-pointer"></a>`format-json-pointer` | String format json-pointer. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean#L19) | — |
+| [7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | <a id="req-format-json-pointer"></a>`format-json-pointer` | String format json-pointer. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean#L27) | — |
 | [7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | <a id="req-format-relative-json-pointer"></a>`format-relative-json-pointer` | String format relative-json-pointer. | Covered | [`JsonSchema.Draft202012.provedFormats`](../../Spec/JsonSchema/Formats.lean#L23), [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14) | — |
 | [7.3.8](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.8) | <a id="req-format-regex"></a>`format-regex` | String format regex. | Uncovered | — | — |
 | [8](https://json-schema.org/draft/2020-12/json-schema-validation#section-8) | <a id="req-content"></a>`content` | Select the content vocabulary. | Covered | [`JsonSchema.Draft202012.Vocabulary.content`](../../Spec/JsonSchema/Document/Vocabulary.lean#L26), [`JsonSchema.Draft202012.Vocabulary.enabled`](../../Spec/JsonSchema/Document/Vocabulary.lean#L57) | — |
@@ -122,13 +124,13 @@ Uses [core](core.md), [rfc8259](rfc8259.md), [rfc3339](rfc3339.md), [rfc4122](rf
 | Test idn-hostname. | [`format-idn-hostname`](#req-format-idn-hostname) | — | — | — |
 | Test ipv4. | [`format-ipv4`](#req-format-ipv4) | — | — | — |
 | Test ipv6. | [`format-ipv6`](#req-format-ipv6) | — | — | — |
-| Test uri. | [`format-uri`](#req-format-uri) | [`Uri.isUri`](../../Spec/Uri/Grammar.lean#L89) | [`Uri.Syntax`](../../Spec/Uri/Grammar.lean#L68) | [`Uri.isUri_iff`](../../Spec/Uri/Grammar.lean#L99) |
-| Test uri-reference. | [`format-uri-reference`](#req-format-uri-reference) | [`Uri.isReference`](../../Spec/Uri/Grammar.lean#L86) | [`Uri.Reference`](../../Spec/Uri/Grammar.lean#L71) | [`Uri.isReference_iff`](../../Spec/Uri/Grammar.lean#L101) |
+| Test uri. | [`format-uri`](#req-format-uri) | [`Uri.isUri`](../../Spec/Uri/Grammar.lean#L91) | [`Uri.Syntax`](../../Spec/Uri/Grammar.lean#L70) | [`Uri.isUri_iff`](../../Spec/Uri/Grammar.lean#L101) |
+| Test uri-reference. | [`format-uri-reference`](#req-format-uri-reference) | [`Uri.isReference`](../../Spec/Uri/Grammar.lean#L88) | [`Uri.Reference`](../../Spec/Uri/Grammar.lean#L73) | [`Uri.isReference_iff`](../../Spec/Uri/Grammar.lean#L103) |
 | Test iri. | [`format-iri`](#req-format-iri) | — | — | — |
 | Test iri-reference. | [`format-iri-reference`](#req-format-iri-reference) | — | — | — |
-| Test uuid. | [`format-uuid`](#req-format-uuid) | [`Uuid.isUuid`](../../Spec/Uuid.lean#L16) | [`Uuid.Syntax`](../../Spec/Uuid.lean#L14) | [`Uuid.isUuid_iff`](../../Spec/Uuid.lean#L19) |
+| Test uuid. | [`format-uuid`](#req-format-uuid) | [`Uuid.isUuid`](../../Spec/Uuid.lean#L18) | [`Uuid.Syntax`](../../Spec/Uuid.lean#L16) | [`Uuid.isUuid_iff`](../../Spec/Uuid.lean#L21) |
 | Test uri-template. | [`format-uri-template`](#req-format-uri-template) | — | — | — |
-| Test json-pointer. | [`format-json-pointer`](#req-format-json-pointer) | [`JsonPointer.isPointer`](../../Spec/JsonPointer/Grammar.lean#L137) | [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean#L19) | [`JsonPointer.isPointer_iff`](../../Spec/JsonPointer/Grammar.lean#L139) |
+| Test json-pointer. | [`format-json-pointer`](#req-format-json-pointer) | [`JsonPointer.isPointer`](../../Spec/JsonPointer/Grammar.lean#L145) | [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean#L27) | [`JsonPointer.isPointer_iff`](../../Spec/JsonPointer/Grammar.lean#L147) |
 | Test relative-json-pointer. | [`format-relative-json-pointer`](#req-format-relative-json-pointer) | [`JsonPointer.Relative.isPointer`](../../Spec/JsonPointer/Relative.lean#L17) | [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14) | [`JsonPointer.Relative.isPointer_iff`](../../Spec/JsonPointer/Relative.lean#L20) |
 | Test regex. | [`format-regex`](#req-format-regex) | — | — | — |
 | Validate an already normalized schema. | [`validation`](#req-validation), [`type`](#req-type), [`const`](#req-const), [`required`](#req-required) | [`JsonSchema.Schema.validate`](../../Impl/JsonSchemaLean/Validate.lean#L7) | [`JsonSchema.Conforms`](../../Spec/JsonSchema/Conformance.lean#L7) | [`JsonSchema.Schema.validate_conforms`](../../Impl/JsonSchemaLean/Correctness.lean#L49) |

@@ -11,6 +11,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check reviewed Lake sources and direct and transitive pins
+        run: python3 tools/policy/check.py
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - name: Build, audit proofs, run comparisons and check progress
         run: nix flake check -L --no-update-lock-file
