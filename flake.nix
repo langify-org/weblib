@@ -47,6 +47,12 @@
             src = pkgs.lib.fileset.toSource {
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
+                ./JsonData
+                ./Weblib.lean
+                ./JsonSchema
+                ./JsonSchema.lean
+                ./JsonSchemaLean
+                ./JsonSchemaLean.lean
                 ./JsonRpc
                 ./JsonRpc.lean
                 ./JsonRpcLean

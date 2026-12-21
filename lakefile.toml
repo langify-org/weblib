@@ -1,5 +1,9 @@
 name = "weblib"
-defaultTargets = ["JsonRpc", "JsonRpcLean"]
+defaultTargets = ["Weblib", "JsonRpcLean", "JsonSchemaLean"]
+
+[[lean_lib]]
+name = "JsonData"
+globs = ["JsonData.+"]
 
 [[lean_lib]]
 name = "JsonRpc"
@@ -11,3 +15,12 @@ name = "JsonRpcLean"
 name = "store"
 root = "Store"
 srcDir = "examples/JsonRpc"
+
+[[lean_lib]]
+name = "JsonSchema"
+
+[[lean_lib]]
+name = "JsonSchemaLean"
+
+[[lean_lib]]
+name = "Weblib"
