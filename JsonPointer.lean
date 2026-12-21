@@ -1,11 +1,13 @@
+import JsonPointer.Fragment
 import JsonPointer.Grammar
 import JsonText
 
 /-!
-# JSON Pointer (RFC 6901 §§3–4, 7)
+# JSON Pointer (RFC 6901 §§3–7)
 
 Start with `syntax_iff` for the grammar and `Selects` for evaluation.
 A pointer here is a Unicode string after JSON string or URI decoding.
+See `decodeFragment_iff` for §6 and `fragment_roundtrip` for the inverse.
 -/
 namespace JsonPointer
 open JsonText

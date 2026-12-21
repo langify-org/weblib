@@ -77,4 +77,11 @@ theorem resolve_iff : resolve base ref = some target ↔ Resolves base ref targe
 theorem Resolves.unique (a : Resolves base ref t) (b : Resolves base ref u) : t = u :=
   a.2.2.unique b.2.2
 
+/-- A fragment-only reference preserves every component of the base. -/
+theorem Resolves.fragment (b : Absolute base) (h : Fragment payload) :
+    Resolves base ("#" ++ payload) {split base with fragment := some payload} := by
+  refine ⟨b, h.reference, ?_⟩
+  rw [split_fragment]
+  constructor <;> rfl
+
 end Uri

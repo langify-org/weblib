@@ -1,6 +1,6 @@
 import JsonSchema.Document.Address
 import JsonSchema.Document.Syntax
-import JsonPointer.Token
+import JsonPointer.Fragment
 
 namespace JsonSchema.Draft202012
 
@@ -95,6 +95,22 @@ theorem static_target_iff :
       ∃ addr, Identifies base ref addr ∧ index.lookup addr = some site := by
   rw [static_target, Option.bind_eq_some_iff]
   simp only [resolveAddress_iff]
+
+/-- A fragment spelling of a pointer identifies exactly its address.
+No conditions on the characters in the keys are needed. -/
+theorem Identifies.pointer (abs : Uri.Absolute base) (p : JsonPointer.Fragment payload path) :
+    Identifies base ("#" ++ payload) (base, JsonPointer.encode path) := by
+  refine ⟨_, Uri.Resolves.fragment abs p.1, abs, ?_, p.2⟩
+  exact Uri.Components.ext rfl rfl rfl rfl (Uri.no_fragment abs.no_hash)
+
+/-- For every path and absolute base, a generated fragment and a direct
+index lookup agree, including on missing entries, for any dynamic scope. -/
+theorem static_pointer (abs : Uri.Absolute base) (path : List String) :
+    target resolveAddress index scope base ("#" ++ JsonPointer.fragment path) false =
+      index.lookup (base, JsonPointer.encode path) := by
+  have p := JsonPointer.decodeFragment_iff.mp (JsonPointer.fragment_roundtrip path)
+  rw [static_target, resolveAddress_iff.mpr (Identifies.pointer abs p)]
+  rfl
 
 theorem outermost (uriOk : resolve base ref = some (uri, name))
     (start : dynamic index name uri = some initial)

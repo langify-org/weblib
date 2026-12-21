@@ -16,8 +16,11 @@ open JsonSchema.Draft202012
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
   for decl in [``Abnf.check_iff, ``Abnf.derives_iff, ``Abnf.reject, ``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
+      ``JsonPointer.decodeFragment_iff, ``JsonPointer.fragment_roundtrip, ``JsonPointer.fragment_injective,
       ``JsonPointer.decode_iff, ``JsonPointer.isPointer_iff, ``JsonPointer.syntax_iff, ``JsonPointer.roundtrip, ``JsonPointer.encode_injective,
       ``JsonPointer.arrayIndex_iff, ``JsonPointer.Selects.unique, ``JsonPointer.selects_append_iff,
+      ``Abnf.excludes_sound, ``Uri.Absolute.no_hash, ``Uri.Fragment.reference,
+      ``Uri.isFragment_iff, ``Uri.Percent.valid_fragment, ``Uri.Resolves.fragment,
       ``Uri.isUri_iff, ``Uri.isAbsolute_iff, ``Uri.isReference_iff, ``Uri.render_split,
       ``Uri.Path.normal, ``Uri.Path.idempotent, ``Uri.resolve_iff, ``Uri.Resolves.unique,
       ``Uri.Percent.decode_iff, ``Uri.Percent.roundtrip, ``Uri.Percent.invalid,
@@ -36,7 +39,7 @@ run_cmd do
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
-      ``StringFormat.implements, ``resolveAddress_iff, ``static_target_iff, ``Describes.unique, ``static_target, ``outermost, ``JsonSchema.Draft202012.Outcome.covered_iff,
+      ``StringFormat.implements, ``resolveAddress_iff, ``static_target_iff, ``static_pointer, ``Describes.unique, ``static_target, ``outermost, ``JsonSchema.Draft202012.Outcome.covered_iff,
       ``JsonSchema.Draft202012.Outcome.failed_branch, ``Plan.stable, ``run_stable,
       ``Applies.iff_evaluate, ``evaluates_iff, ``Judgment.unique,
       ``Judgment.invalid, ``judgment_iff, ``Normalizes.correct,

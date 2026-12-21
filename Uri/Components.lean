@@ -96,6 +96,24 @@ theorem render_split (s : String) : (split s).render = s := by
   rw [show String.singleton '#' = "#" from rfl] at k
   rw [h, k]
 
+theorem no_fragment (h : '#' ∉ s.toList) : (split s).fragment = none := by
+  simp only [split, cut, List.splitOn_eq_singleton h]
+
+theorem split_fragment (s : String) : split ("#" ++ s) = {fragment := some s} := by
+  have h : cut '#' ("#" ++ s) = ("", some s) := by
+    have ne := List.splitOn_ne_nil '#' s.toList
+    have eq := List.intercalate_splitOn (xs := s.toList) '#'
+    unfold cut
+    rw [String.toList_append, show "#".toList = ['#'] from rfl, List.singleton_append,
+      List.splitOn_cons_eq_ite_modifyHead, ite_eq_left (by decide)]
+    cases p : s.toList.splitOn '#' with
+    | nil => contradiction
+    | cons x xs =>
+      rw [p] at eq
+      simp [eq]
+  rw [split, h]
+  rfl
+
 theorem split_injective (h : split s = split t) : s = t := by
   simpa [render_split] using congrArg Components.render h
 

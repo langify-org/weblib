@@ -23,6 +23,14 @@ example : ¬JsonPointer.Syntax "/~2" := by
   rw [← isPointer_iff]
   decide
 
+-- URI payloads have no leading '#'. Both layers decode exactly once.
+example : decodeFragment "/%E4%BA%AC%7e1a" = some ["京/a"] := by decide +kernel
+example : decodeFragment "/%252F" = some ["%2F"] := by decide +kernel
+example : decodeFragment "/%FF" = none := by decide +kernel
+example : decodeFragment "/#bad" = none := by decide +kernel
+example : decodeFragment (fragment ["", "京/a", "~", "%2F"]) =
+    some ["", "京/a", "~", "%2F"] := fragment_roundtrip _
+
 -- A slash inside a key never aliases an extra traversal step.
 example : encode ["a/b"] ≠ encode ["a", "b"] := by
   intro eq

@@ -1,4 +1,5 @@
 import Utf8
+import Uri.Grammar
 
 /-! RFC 3986 §§2.1, 2.4. Decode one ASCII component after separating its
 delimiters. Which literal characters are allowed depends on the component.
@@ -133,5 +134,28 @@ theorem roundtrip (s : String) : decode (fragment s) = some s := by
   refine ⟨_, by rw [fragment, String.toList_ofList]; exact spelled _, ?_⟩
   apply ByteArray.ext
   exact Array.toList_inj.mp (by simp)
+
+open Abnf
+
+private theorem char_ok : Covered grammar "query-char" 64 := by decide +kernel
+
+/-- Each individual octet is represented by exactly one piece of the
+fragment grammar. This finite lemma covers all 256 possible octets. -/
+private theorem piece (b : UInt8) :
+    Derives grammar (.ref "query-char") ((spell b).map Char.toNat) := by
+  have table : ∀ n : Fin 256, check grammar "query-char" 64 char_ok
+      ((spell (UInt8.ofFin n)).map Char.toNat) = true := by decide +kernel
+  exact check_iff.mp (table b.toFin)
+
+theorem valid_fragment (s : String) : Fragment (fragment s) := by
+  change Derives grammar (.ref "fragment") ((fragment s).toList.map Char.toNat)
+  rw [Derives.ref_iff (e := .ref "query") (by rfl),
+    Derives.ref_iff (e := .rep 0 none (.ref "query-char")) (by rfl),
+    fragment, String.toList_ofList, List.map_flatMap]
+  apply Derives.rep_iff.mpr
+  refine ⟨_, Nat.zero_le _, by simp, ?_, (List.flatMap_def ..).symm⟩
+  intro w hw
+  obtain ⟨b, _, rfl⟩ := List.mem_map.mp hw
+  exact piece b
 
 end Uri.Percent
