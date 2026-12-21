@@ -1,12 +1,14 @@
 # Weblib
 
-**English** · [日本語](README.ja.md) · [Documentation](docs/README.md) · [Design principles](docs/principles.md)
+**Building a Mathlib for Web standards in Lean 4**
 
-**Weblib is a Lean 4 library of rules from Web standards including JSON, JSON Schema and JSON-RPC.** Try a concrete example alongside the original text, or use the definitions to prove a property of your own implementation.
+Weblib turns rules from standards such as JSON and JSON-RPC into definitions and theorems you can use to prove properties of your own implementation.
 
-## An example with dates
+[日本語](README.ja.md) · [Documentation](docs/README.md) · [Design principles](docs/principles.md)
 
-Both `2024-02-29` and `2025-02-29` have the right number of digits for a year, month and day. Only 2024 was a leap year.
+## First example · Leap days
+
+Both strings follow `YYYY-MM-DD`. Only one names a real date.
 
 ```lean
 import FullDate
@@ -15,14 +17,17 @@ import FullDate
 #eval FullDate.isValid "2025-02-29"  -- false
 ```
 
-Weblib calls the spelling rule `Shape` and the calendar condition `Valid`. [Leap days](docs/standards/date.md) explains how to read these results and prove that every valid date has the required shape.
+- `Shape` — The string follows the required spelling
+- `Valid` — The date exists on the calendar
+
+[From a check to a proof](docs/standards/date.md) · [Lean definitions](Spec/FullDate.lean)
 
 ## Standards and external comparisons
 
-Follow a standard to explore its definitions. **Differential property-based testing (PBT)** compares results on generated inputs with another implementation or model. The last two columns show matches out of cases compared. A dash means there is no dedicated check of that kind.
+Counts show **matches / cases compared**.
 
 | Standard | Scope in Lean | Differential PBT | Published cases |
-| --- | --- | --- | --- |
+| --- | --- | ---: | ---: |
 | [JSON · RFC 8259](docs/json/README.md) | Text grammar, trees and value interpretation | — | 283 / 283 |
 | [JSON Schema · 2020-12](docs/jsonschema/README.md) | Document evaluation and value validation | — | Documents 1,392 / 1,392 |
 | [JSON-RPC 2.0](docs/jsonrpc/README.md) | Permitted replies to calls, notifications and batches | [Sequential store · 48 / 48 batches](Interop/JsonRpc/) | — |
@@ -34,13 +39,33 @@ Follow a standard to explore its definitions. **Differential property-based test
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding | — | — |
 | [ABNF · RFC 5234](docs/standards/abnf.md) | Productions, derivations, type and parser generation | — | — |
 
-**Reading the counts.** PBT shows one run with the default seed. JSON counts cases with a required outcome. The reference CLI handles 920 of the 1,392 JSON Schema document cases. The separate `format` checks across the pointer, URI, date and UUID rows cover **6 of 19 formats and 234 of 810 cases**. These counts do not measure the percentage of a standard formalized.
+### Reading the table
 
-[Definitions, proofs and implementations](docs/README.md) · [Comparison scope and replay](Interop/README.md) · Run `nix run .#coverage` from a checkout to see local results.
+- **Differential PBT** — One run with the default seed comparing generated inputs against an independent implementation or model
+- **Published cases** — Comparisons with fixtures that specify an expected outcome
+- **—** — No dedicated comparison of this kind
+
+<details>
+<summary>JSON Schema breakdown</summary>
+
+| Subject | Coverage |
+| --- | ---: |
+| Document evaluation | 1,392 / 1,392 cases |
+| Reference CLI | 920 / 1,392 cases |
+| `format` names | 6 / 19 formats |
+| `format` cases | 234 / 810 cases |
+
+The `format` counts combine the pointer, URI, date and UUID rows.
+
+</details>
+
+[Definitions and proofs](docs/README.md) · [Comparison scope and replay](Interop/README.md)
 
 ## Get started
 
-In a Lean 4.37.1 project, add this dependency to `lakefile.toml` and run `lake update weblib`.
+### 1. Add Weblib to a project
+
+Add the following to your Lean 4.37.1 project's `lakefile.toml`.
 
 ```toml
 [[require]]
@@ -49,6 +74,24 @@ git = "https://github.com/langify-org/weblib.git"
 rev = "2d6223ec7c2b074bba227d643db3ff4f4e435371"
 ```
 
-Save the example above as `DateExample.lean` and run `lake lean DateExample.lean`. Use `import Weblib` for all specifications or import an individual subject such as `FullDate`. There are no external Lean package dependencies.
+### 2. Run the leap day example
 
-From a checkout, run `lake test -- spec` to check the specifications and proofs. See [porting a standard](docs/standards/porting.md) and [running external comparisons](Interop/README.md).
+Save the example above as `DateExample.lean` and run these commands.
+
+```sh
+lake update weblib
+lake lean DateExample.lean
+```
+
+- `import FullDate` — Load the date specification
+- `import Weblib` — Load all specifications
+
+## Contribute
+
+- [Port a standard to Lean](docs/standards/porting.md)
+- [Derive a type and parser from a grammar](docs/standards/abnf.md)
+
+| Task in a checkout | Command |
+| --- | --- |
+| Check specifications and proofs | `lake test -- spec` |
+| Show external comparisons | `nix run .#coverage` |
