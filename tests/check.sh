@@ -4,8 +4,8 @@ cd "$(dirname "$0")/.."
 
 proofs() {
   lake build Weblib JsonTextLean greet
-  lake env lean tests/Proofs.lean
-  lake env lean tests/Abnf.lean
+  lake env lean tools/Audit.lean
+  lake env lean examples/Abnf.lean
   for example in examples/{Utf8,Uri,JsonPointer,JsonRpc/Ping,JsonSchema/References}.lean \
                  examples/{Porting,Json}/*.lean; do
     lake env lean "$example"

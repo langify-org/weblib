@@ -54,9 +54,9 @@ example : ¬Accepts grammar "array-index" ("01".toList.map Char.toNat) := by
 | 受理 | 何も導出できない | それでも語全体を読めたら、真の導出がある（`witness`） |
 | 拒否 | 空も含む任意の接頭辞を読める | それでも語全体を読めなければ、導出は存在しない（`reject`） |
 
-どちらの証明も得られなければ結論は保留する。有限導出は必ずある深さで見つかる（`derives_iff`）。一方、[`x = x`](../../tests/Abnf.lean) には有限導出が一つもないのに、拒否のための探索はどの深さでも空語を候補に残す。こうした場合には帰納法や `arrayIndex_iff` のような特徴付けが要る。
+どちらの証明も得られなければ結論は保留する。有限導出は必ずある深さで見つかる（`derives_iff`）。一方、[`x = x`](../../examples/Abnf.lean) には有限導出が一つもないのに、拒否のための探索はどの深さでも空語を候補に残す。こうした場合には帰納法や `arrayIndex_iff` のような特徴付けが要る。
 
-**信頼の境界**　ABNF の読取器は移植補助で、正しい転記を証明したパーサーではない。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../tests/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF) がある。
+**信頼の境界**　ABNF の読取器は移植補助で、正しい転記を証明したパーサーではない。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../examples/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF) がある。
 
 ### 文法から型とパーサーを得る
 

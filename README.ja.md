@@ -82,7 +82,7 @@ LEAN
 
 | コマンド | 確かめること |
 | --- | --- |
-| `bash tests/check.sh proofs` | Lean だけで主要定理の公理依存、転記、実例を検査 |
+| `bash tests/check.sh proofs` | Lean だけでライブラリの公理依存、転記、実例を検査 |
 | `bash tests/check.sh e2e 42` | シード 42 で JSON Pointer と JSON-RPC の差分検査を再現し、CLI の境界と JSON Schema の事例を照合 |
 
 外部検査には Python 3.10 以降と Node.js（24 で確認）を使い、初回に[固定したテスト集](tests/jsonschema/upstream.json)を取得する。[JSONTestSuite との照合](docs/json/implementation.ja.md)は別途実行する。Linux では `nix flake check` も利用できる。

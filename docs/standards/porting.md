@@ -54,9 +54,9 @@ The reader handles [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.h
 | Membership | No derivations are possible | If we can still consume the whole word, a real derivation exists (`witness`) |
 | Nonmembership | Any prefix, even an empty one, can be consumed | If we still cannot consume the whole word, there is no derivation (`reject`) |
 
-When neither proof succeeds, the question stays open. Every finite derivation can be found at some depth (`derives_iff`). Conversely [`x = x`](../../tests/Abnf.lean) has no finite derivations, yet the overestimate retains the empty word at every depth. Such cases call for induction or a characterization such as `arrayIndex_iff`.
+When neither proof succeeds, the question stays open. Every finite derivation can be found at some depth (`derives_iff`). Conversely [`x = x`](../../examples/Abnf.lean) has no finite derivations, yet the overestimate retains the empty word at every depth. Such cases call for induction or a characterization such as `arrayIndex_iff`.
 
-**Trust boundary.** We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../tests/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF).
+**Trust boundary.** We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../examples/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF).
 
 ### Derive a type, parser and printer
 

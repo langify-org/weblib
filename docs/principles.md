@@ -50,13 +50,13 @@ The repository follows these dependencies.
 
 1. **Text and interpretation.** Identify the revision, clause, normative force and domain. Give a distinguishing example for each consequential choice. Credit prior work and distinguish borrowed definitions, local proofs and open correspondences.
 2. **Public types and definitions.** Inspect the predicates behind the names. Check for inputs excluded silently and assumptions that only one implementation needs.
-3. **Premises and conclusions.** Check whether a theorem covers every input or only successful runs. The Lean kernel checks the proof. Our [audit of key theorems](../tests/Proofs.lean) permits `propext`, `Classical.choice` and `Quot.sound`.
+3. **Premises and conclusions.** Check whether a theorem covers every input or only successful runs. The Lean kernel checks the proof. Our [library audit](../tools/Audit.lean) permits `propext`, `Classical.choice` and `Quot.sound`.
 4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../tests/interop.py) and [upstream fixtures](../tests/jsonschema/suite.py) help reveal discrepancies at these boundaries.
 
 A chapter can start with one definition and a small theorem when readers can already follow this path.
 
 ## What to prove and what to run
 
-- **Inside Lean**, express properties over arbitrary inputs as theorems. For example [`Derived.agree`](../Spec/JsonPointer/Derived.lean) relates two decoders on every string. Keep examples that distinguish readings of a clause or check [transcription](../tests/Abnf.lean).
+- **Inside Lean**, express properties over arbitrary inputs as theorems. For example [`Derived.agree`](../Spec/JsonPointer/Derived.lean) relates two decoders on every string. Keep examples that distinguish readings of a clause or check [transcription](../examples/Abnf.lean).
 - **At external boundaries**, [differential property tests](../tests/interop.py) compare native output on seeded inputs with independent Python models. Shrink failures one character at a time for pointers or one call at a time for batches. Reply order is specific to this sequential example.
 - **Against the source**, [pinned fixtures](../tests/jsonschema/suite.py) distinguish verdicts, unsupported inputs and failures of the comparison itself. In case of disagreement, use the reduced input or fixture name to check the clause, formalization, implementation and comparison method.

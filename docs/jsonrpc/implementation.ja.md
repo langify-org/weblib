@@ -77,6 +77,6 @@ bash tests/check.sh
 
 [相互運用性の検査](../../tests/interop.py)ではネイティブ実行の出力を Python で読み、十進数、Unicode、制御文字などを確認する。
 
-[検査スクリプト](../../tests/check.sh)は Ping の証明と主要定理の公理依存も検査する。生成したバッチが Python のモデルと異なる場合はシードと縮小した入力を表示する。`bash tests/check.sh 42` のようにシードを指定して再現できる。
+[検査スクリプト](../../tests/check.sh)は Ping の証明とライブラリの公理依存も検査する。生成したバッチが Python のモデルと異なる場合はシードと縮小した入力を表示する。`bash tests/check.sh 42` のようにシードを指定して再現できる。
 
 Linux では `nix develop` で環境を開き、`nix flake check` で実行例と相互運用性を検査できる。Lean の更新時は [lean-toolchain](../../lean-toolchain) と [flake.nix](../../flake.nix) の `lean-nixpkgs` を合わせ、`nix flake lock` を実行し、新しい環境で `lake clean` を一度実行する。

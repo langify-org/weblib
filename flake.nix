@@ -56,6 +56,7 @@
                 ./lakefile.toml
                 ./lake-manifest.json
                 ./tests
+                ./tools/Audit.lean
               ];
             };
             nativeBuildInputs = tools system;
