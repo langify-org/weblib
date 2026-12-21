@@ -1,0 +1,11 @@
+{
+  "core": {"info": ["rfc6596", "rfc7049", "rfc7231", "rfc8288", "validation", "fragid", "hyper", "xml-names"], "norm": ["rfc2119", "rfc3986", "rfc6839", "rfc6901", "rfc8259", "ldp", "ecma262"], "title": "JSON Schema Core 2020-12 §15", "url": "https://json-schema.org/draft/2020-12/json-schema-core#section-15"},
+  "ecma262": {"title": "ECMA-262, 11th edition", "url": "https://262.ecma-international.org/11.0/"},
+  "ecma404": {"title": "ECMA-404", "url": "https://ecma-international.org/publications-and-standards/standards/ecma-404/"},
+  "ieee754": {"title": "IEEE 754", "url": "https://www.rfc-editor.org/rfc/rfc8259.html#section-6"},
+  "ldp": {"title": "Linked Data Platform 1.0", "url": "https://www.w3.org/TR/2015/REC-ldp-20150226/"},
+  "relative": {"info": ["rfc4627"], "norm": ["rfc2119", "rfc6901"], "title": "Relative JSON Pointers -01 §11", "url": "https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-11"},
+  "rpc": {"cites": ["rfc4627", "rfc2119"], "title": "JSON-RPC 2.0 §§1–2", "url": "https://www.jsonrpc.org/specification"},
+  "unicode": {"title": "The Unicode Standard", "url": "https://www.unicode.org/versions/latest/"},
+  "validation": {"info": ["rfc4329"], "norm": ["rfc2119", "rfc1123", "rfc2045", "rfc2046", "rfc2673", "rfc3339", "rfc3986", "rfc3987", "rfc4122", "rfc4291", "rfc4648", "rfc5321", "rfc5890", "rfc5891", "rfc6570", "rfc6531", "rfc6901", "rfc8259", "ecma262", "relative", "core"], "title": "JSON Schema Validation 2020-12 §11", "url": "https://json-schema.org/draft/2020-12/json-schema-validation#section-11"}
+}

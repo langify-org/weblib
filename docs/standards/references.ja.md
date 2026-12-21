@@ -1,11 +1,11 @@
 # ある規格から別の規格へたどる
 
-[地図](README.ja.md) · [English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/references.py)
+[地図](README.ja.md) · [English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/References.lean)
 
 ```sh
-python3 tools/references.py check
-python3 tools/references.py core rfc3629
-python3 tools/references.py rfc6901
+lean --run tools/References.lean check
+lean --run tools/References.lean core rfc3629
+lean --run tools/References.lean rfc6901
 ```
 
 二つ目のコマンドは JSON Schema Core から JSON Pointer を経て UTF-8 へ至る最短経路の一つを表示する。三つ目は JSON Pointer の直接の参照と更新情報を表示する。引数に使う ID は `rpc`、`core`、`validation`、`rfc8259` など。通常の検索はオフラインで動く。
@@ -27,4 +27,6 @@ RFC 以外の規格は上記の手で確認した範囲で止めた。古い RFC
 
 ## 更新する
 
-`python3 tools/references.py update` だけがネットワークを使う。起点の版や参照表を変更するときは `seeds` も原文と照合する。更新後は差分を確認し、上の集計と取得日を改訂する。データの変更だけで既存の Lean 定義の版を変更しない。
+更新時は `nix develop` に含まれる curl と XMLStarlet を使う。検索と検査は Lean だけで実行できる。
+
+`lean --run tools/References.lean update` だけがネットワークを使う。起点の版や参照表を変更するときは [`roots.json`](../../tools/roots.json) も原文と照合する。更新後は差分を確認し、上の集計と取得日を改訂する。データの変更だけで既存の Lean 定義の版を変更しない。

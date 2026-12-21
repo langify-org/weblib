@@ -1,11 +1,11 @@
 # Trace a citation
 
-[Map](README.md) · [日本語](references.ja.md) · [Snapshot](references.json) · [Generator and search](../../tools/references.py)
+[Map](README.md) · [日本語](references.ja.md) · [Snapshot](references.json) · [Generator and search](../../tools/References.lean)
 
 ```sh
-python3 tools/references.py check
-python3 tools/references.py core rfc3629
-python3 tools/references.py rfc6901
+lean --run tools/References.lean check
+lean --run tools/References.lean core rfc3629
+lean --run tools/References.lean rfc6901
 ```
 
 The second command finds a shortest path from Schema Core through JSON Pointer to UTF-8. The third shows the direct references and version metadata of JSON Pointer. Use IDs such as `rpc`, `core`, `validation` and `rfc8259`. Queries work offline.
@@ -27,4 +27,6 @@ Other standards stop at the manually reviewed boundary above. Older bibliographi
 
 ## Refresh
 
-Only `python3 tools/references.py update` uses the network. Review `seeds` against the originals when editions or bibliographies change. Inspect the diff, update the counts and record the retrieval date. Refreshing bibliographic metadata does not change any specification adopted in Lean.
+Refreshing uses curl and XMLStarlet from `nix develop`. Queries and checks require only Lean.
+
+Only `lean --run tools/References.lean update` uses the network. Review [`roots.json`](../../tools/roots.json) against the originals when editions or bibliographies change. Inspect the diff, update the counts and record the retrieval date. Refreshing bibliographic metadata does not change any specification adopted in Lean.

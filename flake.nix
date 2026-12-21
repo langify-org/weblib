@@ -62,6 +62,11 @@
             lake test -- spec
             touch "$out"
           '';
+          checks.references = pkgs.runCommand "weblib-references" { nativeBuildInputs = [ lean ]; } ''
+            cd ${source [ ./docs/standards/references.json ./tools/roots.json ./tools/References.lean ]}
+            lean --run tools/References.lean check
+            touch "$out"
+          '';
           checks.interop = self.packages.${system}.default;
 
           packages.coverage = compare "interop";
