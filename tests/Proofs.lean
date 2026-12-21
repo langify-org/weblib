@@ -1,4 +1,4 @@
-import JsonText
+import JsonSchema.FromText
 import Greeting
 import JsonRpcLean
 import JsonSchemaLean
@@ -17,6 +17,8 @@ run_cmd do
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
+      ``JsonSchema.instance_iff, ``JsonSchema.InstanceOf.unique,
+      ``JsonSchema.InstanceOf.equivalent_iff, ``JsonSchema.acceptsText_iff,
       ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Value.equivalent_iff,
       ``JsonSchema.Conforms.agree, ``JsonSchema.Schema.validate_conforms,
       ``JsonSchema.Schema.validate_iff, ``JsonSchema.Schema.validate_congr,
