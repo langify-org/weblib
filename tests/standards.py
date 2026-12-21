@@ -1,5 +1,6 @@
 """Offline checks for the registry and upstream review logic."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import html_snapshot
+import html_tree_cases
 import standards as registry
 
 
@@ -28,7 +30,33 @@ class RegistryTests(unittest.TestCase):
                           "html.syntax.tags": ["html.attr.agreement"],
                           "html.syntax.layout": ["html.syntax.tags"],
                           "html.serialize.escape": ["html.token.run"],
-                          "html.tree.initial": ["html.token.run"]})
+                          "html.tree.initial": ["html.token.run"],
+                          "html.tree.modes": ["html.tree.initial"],
+                          "html.parser.feedback": ["html.tree.modes", "html.token.run"],
+                          "html.parser.session": ["html.parser.feedback"]})
+
+    def test_tree_cases_preserve_input(self):
+        data = ("#description\nEdge cases\n#data\na\r\n\x00\n\n#errors\n#script-off\n#document-fragment\nsvg title\n"
+                "#document\n| \"a\n�\n\"\n\n#data\n\n#errors\n#script-on\n#document\n")
+        self.assertEqual(list(html_tree_cases.cases(data)), [
+            ("a\r\n\x00\n", "svg title", False, True, '| "a\n�\n"'),
+            ("", None, True, False, "")])
+        for bad in ("#data\n\n#errors\n", "#data\nx\n#errors\n#script-on\n#script-off\n#document\n"):
+            with self.assertRaises(ValueError):
+                list(html_tree_cases.cases(bad))
+
+    def test_tree_pins(self):
+        pin = self.suites["wpt-html"]
+        for bad in ({"base": "https://example.org/"}, {"files": {}},
+                    {"files": {"../x.dat": "a" * 64}}, {"files": {"x.dat": "bad hash"}}):
+            with self.assertRaises(ValueError):
+                registry.check_fixture({**pin, **bad}, "wpt-html")
+        with patch.dict(html_tree_cases.os.environ, {"WEBLIB_HTML_TREES": ""}):
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                list(html_tree_cases.records(pin, lambda _: b"changed"))
+            empty = {**pin, "files": {"empty.dat": hashlib.sha256(b"").hexdigest()}}
+            with self.assertRaisesRegex(ValueError, "incomplete tree fixture"):
+                list(html_tree_cases.records(empty, lambda _: b""))
 
     def test_html_table_rejects_bad_rows(self):
         row = '<tr id=entity-amp><td> <code>amp;</code> <td> U+00026 <td>'
@@ -45,9 +73,9 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("html.token.name", section[2])
 
     def test_html_fixtures_have_claims(self):
-        registered = {suite for suite in self.suites if suite.startswith("html")}
+        registered = {suite for suite in self.suites if "html" in suite}
         self.assertEqual(registered, {p.parent.name for p in
-                                     (registry.ROOT / "tests").glob("html*/upstream.json")})
+                                     (registry.ROOT / "tests").glob("*html*/upstream.json")})
 
     def load_rows(self, rows):
         with tempfile.TemporaryDirectory() as tmp:

@@ -92,3 +92,12 @@ srcDir = "Impl"
 name = "htmlSuite"
 root = "Tokenizer"
 srcDir = "Interop/Html"
+
+[[lean_exe]]
+name = "htmlTreeSuite"
+root = "TreeSuite"
+srcDir = "Interop/Html"
+
+[[lean_lib]]
+name = "HtmlTestHost"
+srcDir = "Interop/Html"

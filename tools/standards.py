@@ -42,6 +42,19 @@ def check_pin(pin, name):
             f"{name}: expected HTTPS URL and SHA-256")
 
 
+def check_fixture(pin, name):
+    if isinstance(pin, dict) and pin.get("format") == "wpt-tree":
+        require(isinstance(pin.get("base"), str) and re.fullmatch(
+            r"https://raw\.githubusercontent\.com/web-platform-tests/wpt/[0-9a-f]{40}"
+            r"/html/syntax/parsing/resources/", pin["base"]), f"{name}: expected a pinned WPT revision")
+        require(isinstance(pin.get("files"), dict) and pin["files"], f"{name}: missing tree files")
+        for filename, digest in pin["files"].items():
+            require(re.fullmatch(r"[a-zA-Z0-9_-]+\.dat", filename), f"{name}: invalid fixture name")
+            check_pin({"url": pin["base"] + filename, "sha256": digest}, name)
+    else:
+        check_pin(pin, name)
+
+
 def load(root=ROOT):
     directory = root / "docs/standards"
     sources = {p.stem: read(p) for p in sorted((directory / "sources").glob("*.json"))}
@@ -84,7 +97,7 @@ def load(root=ROOT):
                 suite = test["suite"]
                 if suite not in suites:
                     pin = read(root / "tests" / suite / "upstream.json")
-                    check_pin(pin, suite)
+                    check_fixture(pin, suite)
                     suites[suite] = pin
 
     require(claims, "empty claim registry")
@@ -206,8 +219,11 @@ def verify(sources, claims, suites):
         blocks = baseline(name, pin, claims, check_data=True)
         print(f"{name}: hash and {len(blocks)} anchors checked")
     for name, pin in suites.items():
-        # References use a unique description within a pinned file.
-        cases = [t["description"] for t in json.loads(pinned(pin))["tests"]]
+        if pin.get("format") == "wpt-tree":
+            import html_tree_cases
+            cases = [key for key, _ in html_tree_cases.records(pin, fetch)]
+        else:
+            cases = [t["description"] for t in json.loads(pinned(pin))["tests"]]
         for row in claims.values():
             for test in row["tests"]:
                 if test["suite"] == name:

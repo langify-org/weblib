@@ -25,7 +25,7 @@ JSON-RPC servers can reply to the same batch in different orders. The [permutati
 
 | Standard | Question | Current scope |
 | --- | --- | --- |
-| [HTML](docs/html/README.md) | Can escaped text be read back? | Tag spelling, references, tokenization, initial tree construction and escaping round trips |
+| [HTML](docs/html/README.md) | When is a tag read as text? | Tag spelling, references, coupled tokenization and tree construction, fragments and escaping round trips |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Which bytes represent strings? | Agreement of the byte grammar with Lean's UTF-8 validator and encoder |
 | [URI · RFC 3986](docs/standards/addresses.md) | Which components determine a reference target? | Generic grammar, strict resolution, dot segments and percent decoding |
 | [JSON · RFC 8259](docs/json/README.md) | Which value does a grammatical input denote? | Text grammar, UTF-8 interchange, representability and receiver choices |

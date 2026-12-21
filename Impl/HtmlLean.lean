@@ -1,3 +1,5 @@
+import HtmlLean.Session
+import HtmlLean.Parser
 import HtmlLean.Tree
 import Html
 import HtmlLean.Attributes

@@ -353,5 +353,283 @@
     "theorems": ["Html.Tree.excluded", "HtmlLean.implied_iff", "HtmlLean.implied_fixed"],
     "implementations": ["HtmlLean.implied"],
     "tests": []
+  },
+  {
+    "id": "html.tree.links",
+    "subject": "indexed tree",
+    "statement": "Checking child edges and parent pointers decides their equivalence on the entire arena. Insertion and moving preserve this property under valid indices.",
+    "scope": "Includes detached nodes. Attachment requires a detached child. This does not establish uniqueness of child entries, acyclicity or preservation by every parser transition.",
+    "example": "After a move, the old parent no longer lists the node unless it is also the destination.",
+    "clauses": [
+      "html#creating-and-inserting-nodes",
+      "html#parsing-main-inbody"
+    ],
+    "requires": [],
+    "definitions": [
+      "Html.Parser.Arena.Linked",
+      "Html.Parser.Arena.detach",
+      "Html.Parser.Arena.attach",
+      "Html.Parser.Arena.append",
+      "Html.Parser.Arena.put",
+      "Html.Parser.Builder.push",
+      "Html.Parser.Builder.move"
+    ],
+    "theorems": [
+      "Html.Parser.Arena.Linked.empty",
+      "Html.Parser.Arena.Linked.bounds",
+      "Html.Parser.Arena.Linked.detach",
+      "Html.Parser.Arena.Linked.attach",
+      "Html.Parser.Arena.Linked.fresh",
+      "Html.Parser.Arena.Linked.append",
+      "Html.Parser.Arena.Linked.modify",
+      "Html.Parser.Arena.Linked.put",
+      "Html.Parser.Arena.parent_none",
+      "Html.Parser.Arena.checkLinks_iff",
+      "Html.Parser.Builder.push_linked",
+      "Html.Parser.Builder.move_linked"
+    ],
+    "implementations": ["Html.Parser.Arena.checkLinks"],
+    "tests": [
+      {"suite": "wpt-html", "case": "adoption01.dat#1"},
+      {"suite": "wpt-html", "case": "scripted_foster01.dat#1"}
+    ]
+  },
+  {
+    "id": "html.tree.stack",
+    "subject": "tree builder",
+    "statement": "The scope search succeeds exactly when a target occurs with no barrier above it on the open-element stack.",
+    "scope": "Current node first. An element can itself be both a target and a barrier. Reparenting, formatting reconstruction and adoption use stable node indices. Their full DOM invariants remain outside the scope theorem.",
+    "example": "A table in table scope can be reached through a cell, even though the table itself is a scope boundary.",
+    "clauses": [
+      "html#the-stack-of-open-elements",
+      "html#the-list-of-active-formatting-elements",
+      "html#the-element-pointers",
+      "html#creating-and-inserting-nodes",
+      "html#parsing-main-inbody"
+    ],
+    "requires": ["html.tree.implied", "html.tree.links"],
+    "definitions": [
+      "Html.Parser.InScope",
+      "Html.Parser.Scope.barrier",
+      "Html.Parser.Builder.inScope",
+      "Html.Parser.Builder.place",
+      "Html.Parser.Builder.implied",
+      "Html.Parser.Builder.reconstruct",
+      "Html.Parser.Builder.adopt"
+    ],
+    "theorems": ["Html.Parser.reaches_iff"],
+    "implementations": ["Html.Parser.reaches"],
+    "tests": [
+      {"suite": "wpt-html", "case": "adoption01.dat#1"},
+      {"suite": "wpt-html", "case": "tables01.dat#1"}
+    ]
+  },
+  {
+    "id": "html.tree.foreign",
+    "subject": "tree builder",
+    "statement": "Inserting a self-closing foreign element restores the previous open-element stack.",
+    "scope": "HTML, MathML and SVG dispatch. Foreign attributes retain qualified spellings. The SVG adjustment tables are regenerated from the pinned source. No XML parser or script engine.",
+    "example": "Inside SVG, a self-closing path does not capture the following sibling.",
+    "clauses": [
+      "html#tree-construction",
+      "html#creating-and-inserting-nodes",
+      "html#parsing-main-inforeign",
+      "html#parsing-main-inbody",
+      "html#markup-declaration-open-state"
+    ],
+    "requires": [],
+    "definitions": [
+      "Html.Parser.useHtml",
+      "Html.Parser.adjust",
+      "Html.Parser.expandedName",
+      "Html.Parser.Svg.attrName",
+      "Html.Parser.Svg.tag",
+      "Html.Parser.Builder.foreignElement"
+    ],
+    "theorems": ["Html.Parser.Builder.foreign_closed_stack"],
+    "implementations": ["Html.Parser.Builder.foreignStep"],
+    "tests": [
+      {"suite": "wpt-html", "case": "svg.dat#1"},
+      {"suite": "wpt-html", "case": "math.dat#1"},
+      {"suite": "wpt-html", "case": "foreign-fragment.dat#1"}
+    ]
+  },
+  {
+    "id": "html.tree.modes",
+    "subject": "tree builder",
+    "statement": "Every reprocessing step strictly decreases a lexicographic rank. Handling a token terminates and agrees with the unique result of the retry relation.",
+    "scope": "The dispatcher uses the leading rules, HTML insertion modes and foreign content. The rank covers temporary modes, template and stack depths, and mode order. This certifies progress and determinism of these rules. It does not certify every parse error or DOM side effect in the standard.",
+    "example": "EOF can leave table text mode and close nested templates before the same EOF is finally consumed.",
+    "clauses": [
+      "html#the-insertion-mode",
+      "html#other-parsing-state-flags",
+      "html#tree-construction",
+      "html#parsing-elements-that-contain-only-text",
+      "html#parsing-main-inhtml",
+      "html#parsing-main-inhead",
+      "html#parsing-main-inheadnoscript",
+      "html#the-after-head-insertion-mode",
+      "html#parsing-main-inbody",
+      "html#parsing-main-incdata",
+      "html#parsing-main-intable",
+      "html#parsing-main-intabletext",
+      "html#parsing-main-incaption",
+      "html#parsing-main-incolgroup",
+      "html#parsing-main-intbody",
+      "html#parsing-main-intr",
+      "html#parsing-main-intd",
+      "html#parsing-main-intemplate",
+      "html#parsing-main-afterbody",
+      "html#parsing-main-inframeset",
+      "html#parsing-main-afterframeset",
+      "html#the-after-after-body-insertion-mode",
+      "html#the-after-after-frameset-insertion-mode"
+    ],
+    "requires": ["html.tree.initial", "html.tree.stack", "html.tree.foreign"],
+    "definitions": [
+      "Html.Parser.Builder.beginText",
+      "Html.Parser.Builder.endText",
+      "Html.Parser.Builder.htmlStep",
+      "Html.Parser.Builder.bodyStep",
+      "Html.Parser.Builder.flushTable",
+      "Html.Parser.Builder.templateStep",
+      "Html.Parser.Builder.dispatch",
+      "Html.Parser.Builder.rank",
+      "Html.Parser.Decreases",
+      "Html.Parser.Accepts"
+    ],
+    "theorems": [
+      "Html.Parser.Builder.text_restore",
+      "Html.Parser.Progress.dispatch_decreases",
+      "Html.Parser.Decreases.lex",
+      "Html.Parser.Handles.unique",
+      "Html.Parser.Accepts.unique",
+      "HtmlLean.Parser.handle_correct",
+      "HtmlLean.Parser.accept_iff"
+    ],
+    "implementations": ["HtmlLean.Parser.handle", "HtmlLean.Parser.accept"],
+    "tests": [
+      {"suite": "wpt-html", "case": "tests1.dat#1"},
+      {"suite": "wpt-html", "case": "noscript01.dat#1"},
+      {"suite": "wpt-html", "case": "template.dat#1"},
+      {"suite": "wpt-html", "case": "tables01.dat#1"}
+    ]
+  },
+  {
+    "id": "html.tree.selection",
+    "subject": "select and selectedcontent",
+    "statement": "In a single-select list with at least one explicitly selected option, the last such option wins.",
+    "scope": "The immutable projection uses a final snapshot of option attributes and children, including a fallback and a multiple-select path. No live selectedness, dirty state, user edits or mutation timing theorem.",
+    "example": "Given options X and Y, both marked selected, the single-select projection copies the children of Y.",
+    "clauses": [
+      "html#the-select-element",
+      "html#the-option-element",
+      "html#the-selectedcontent-element"
+    ],
+    "requires": [],
+    "definitions": [
+      "Html.Parser.Selection.options",
+      "Html.Parser.Selection.displaySize",
+      "Html.Parser.Selection.clones",
+      "Html.Parser.Selection.project"
+    ],
+    "theorems": ["Html.Parser.Selection.last_selected"],
+    "implementations": ["Html.Parser.Selection.single", "Html.Parser.Selection.finish"],
+    "tests": [
+      {"suite": "wpt-html", "case": "webkit02.dat#45"},
+      {"suite": "wpt-html", "case": "webkit02.dat#48"}
+    ]
+  },
+  {
+    "id": "html.parser.feedback",
+    "subject": "tokenizer and tree builder",
+    "statement": "The coupled parser returns exactly the unique result of its transition relation. Token delivery consumes no extra input. It clears the queue and sets the foreign-content bit from the adjusted current node. An HTML title start in head switches to RCDATA before the next scalar.",
+    "scope": "Finite decoded strings, with optional fragment context. Scripting controls noscript. Runs consume no host effects. The correspondence covers the modeled state and diagnostics. The checked DOM projection can fail for inconsistent links. No general well-formedness theorem for the arena.",
+    "example": "In <title><b>&amp;</title><b>x the first b spelling is text and the second b opens an element.",
+    "clauses": [
+      "html#tokenization",
+      "html#markup-declaration-open-state",
+      "html#tree-construction",
+      "html#parsing-html-fragments",
+      "html#parsing-elements-that-contain-only-text",
+      "html#parsing-main-inhead",
+      "html#parsing-main-incdata"
+    ],
+    "requires": ["html.tree.modes", "html.token.run", "html.tree.selection"],
+    "definitions": [
+      "Html.Parser.fragmentText",
+      "Html.Parser.Builder.initial",
+      "Html.Parser.Machine.initial",
+      "Html.Parser.Machine.collect",
+      "Html.Parser.Machine.ready",
+      "Html.Parser.Ready",
+      "Html.Parser.Parses",
+      "Html.Parser.forest",
+      "Html.Parser.Builder.dom",
+      "Html.Parser.Result.dom"
+    ],
+    "theorems": [
+      "Html.Parser.initial_ready",
+      "Html.Parser.before_delivery",
+      "Html.Parser.collect_ready",
+      "Html.Parser.collect_switch",
+      "Html.Parser.collect_keep",
+      "Html.Parser.Delivers.unique",
+      "Html.Parser.Delivers.ready",
+      "Html.Parser.Delivers.no_input",
+      "Html.Parser.Runs.unique",
+      "HtmlLean.Parser.deliver_correct",
+      "HtmlLean.Parser.deliver_ready",
+      "HtmlLean.Parser.title_feedback",
+      "HtmlLean.Parser.run_correct",
+      "HtmlLean.parse_iff"
+    ],
+    "implementations": ["HtmlLean.Parser.deliver", "HtmlLean.Parser.run", "HtmlLean.parse"],
+    "tests": [
+      {"suite": "wpt-html", "case": "scriptdata01.dat#1"},
+      {"suite": "wpt-html", "case": "tests_innerHTML_1.dat#1"},
+      {"suite": "wpt-html", "case": "foreign-fragment.dat#1"}
+    ]
+  },
+  {
+    "id": "html.parser.session",
+    "subject": "synchronous script host",
+    "statement": "Running to the next script boundary or EOF has a unique result. A script stop leaves a strictly shorter input suffix. Resuming without host changes preserves the uninterrupted parse.",
+    "scope": "Explicit HTML script end tags in scripting-enabled documents outside templates. The host can prepend normalized text, edit attributes or move nodes. No general JavaScript execution, event loop, resource loading or termination guarantee for a host that keeps writing.",
+    "example": "When a script writes 2 between 1 and 3, its continuation receives 2 before the unread 3.",
+    "clauses": [
+      "html#the-input-byte-stream",
+      "html#document-write-steps",
+      "html#parsing-main-incdata",
+      "html#the-list-of-active-formatting-elements"
+    ],
+    "requires": ["html.parser.feedback"],
+    "definitions": ["Html.Parser.Session.start", "Html.Parser.scriptEnd", "Html.Parser.Resumes", "Html.Parser.Node.replaceAttr"],
+    "theorems": [
+      "Html.Parser.Stops.unique",
+      "Html.Parser.Stops.suffix",
+      "Html.Parser.Stops.resume",
+      "Html.Parser.Session.write_suffix",
+      "Html.Parser.Session.write_order",
+      "Html.Parser.Session.write_machine",
+      "Html.Parser.Session.setAttr_linked",
+      "Html.Parser.Session.remove_linked",
+      "Html.Parser.Node.creation_preserved",
+      "HtmlLean.resume_correct",
+      "HtmlLean.resume_iff"
+    ],
+    "implementations": [
+      "Html.Parser.Session.write",
+      "Html.Parser.Session.setAttr",
+      "Html.Parser.Session.remove",
+      "Html.Parser.Session.appendRoot",
+      "HtmlLean.resume"
+    ],
+    "tests": [
+      {"suite": "wpt-html", "case": "scripted_webkit01.dat#1"},
+      {"suite": "wpt-html", "case": "scripted_foster01.dat#1"},
+      {"suite": "wpt-html", "case": "scripted_ark.dat#1"},
+      {"suite": "wpt-html", "case": "scripted_adoption01.dat#1"}
+    ]
   }
 ]

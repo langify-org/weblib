@@ -74,6 +74,7 @@
                 ./tests
                 ./tools/standards.py
                 ./tools/html_snapshot.py
+                ./tools/html_tree_cases.py
                 ./docs/standards/sources
                 ./docs/standards/claims
               ];
@@ -92,6 +93,14 @@
               }) (builtins.filter (name: name == "html" || pkgs.lib.hasPrefix "html-" name)
                 (builtins.attrNames (builtins.readDir ./tests)))
             );
+            WEBLIB_HTML_TREES =
+              let
+                pin = builtins.fromJSON (builtins.readFile ./tests/wpt-html/upstream.json);
+              in
+              pkgs.linkFarm "wpt-tree-construction" (pkgs.lib.mapAttrsToList (name: sha256: {
+                inherit name;
+                path = pkgs.fetchurl { url = pin.base + name; inherit sha256; };
+              }) pin.files);
             WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
               builtins.readFile ./tests/jsonschema/upstream.json
             ));
