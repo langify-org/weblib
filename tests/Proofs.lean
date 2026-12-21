@@ -1,0 +1,17 @@
+import JsonRpcLean
+import Lean.Util.CollectAxioms
+import Lean.Elab.Command
+
+open JsonRpc
+
+-- Audit the compiled declarations, including transitive proof dependencies.
+run_cmd do
+  for decl in [``Spec.request_unique, ``Spec.response_unique,
+      ``Compliant.correlated, ``Compliant.silent, ``Compliant.weaken,
+      ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
+      ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
+      ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms] do
+    let axioms ← Lean.collectAxioms decl
+    for ax in axioms do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError "{decl} depends on {ax}"

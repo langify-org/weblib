@@ -52,6 +52,7 @@
                 ./JsonRpcLean
                 ./JsonRpcLean.lean
                 ./Examples.lean
+                ./examples
                 ./lean-toolchain
                 ./lakefile.toml
                 ./lake-manifest.json
@@ -64,7 +65,7 @@
               lake build store
             '';
             doCheck = true;
-            checkPhase = "python3 tests/interop.py";
+            checkPhase = "bash tests/check.sh";
             installPhase = "install -Dm755 .lake/build/bin/store $out/bin/store";
             meta.mainProgram = "store";
           };
