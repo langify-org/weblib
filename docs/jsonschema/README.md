@@ -28,7 +28,7 @@ In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#sect
 
 `Schema` represents normalized conditions. For example, `.allOf []` expresses a condition every value satisfies. In a document, [§10.2.1.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.2.1.1) requires a nonempty array for `allOf`. The type `s.Valid` is `{v : Value // s.Satisfies v}`. Whether the schema document itself is valid is a separate question.
 
-`Value` uses `Rat` for numbers, so it can express `1/3` even though no finite JSON numeral denotes it. Objects are lists of fields. Relating these to the JSON Schema data model assumes unique names. The [JSON design note](../json/README.md) discusses the boundary between input and value.
+`Value` uses `Rat` for numbers, so it can express `1/3` even though no finite JSON numeral denotes it. Objects are lists of fields. Relating these to the JSON Schema data model assumes unique names. The [JSON chapter](../json/README.md) derives the conditions under which text denotes an instance.
 
 ## When no schema can tell two values apart
 
@@ -66,11 +66,11 @@ def city (v : profile.Valid) : cityName.Valid :=
 
 [`Conforms`](../../JsonSchema/Conformance.lean) requires `test s v = true ↔ s.Satisfies v` for every `s` and `v`. Then `Conforms.agree` gives equality of any two such functions, and `Conforms.congr` gives equal answers on equivalent values.
 
-The [reference implementation](implementation.md) proves this contract in [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean). Correct parsing of JSON text and preservation of meaning during schema normalization remain unproved. The implementation guide lists supported keywords and external checks.
+The [reference implementation](implementation.md) proves this contract in [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean). An [exact parser](../json/implementation.md) can supply instances under an explicit policy. Its proof does not cover the CLI’s `Lean.Json.parse` or schema document normalization. The implementation guide lists supported keywords and external checks.
 
 ## Open questions
 
-First relate [JSON](../json/README.md) grammar to values and specify what normalization from documents must preserve. Further questions follow.
+How should we specify the meaning of a schema document before normalization and prove that normalization preserves it?
 
 1. For `$defs` and local `$ref`, separate the rules for locating a target from the argument for termination. Acyclic references within one document offer a first step. Validation currently performs no network access.
 2. In [Core §11](https://json-schema.org/draft/2020-12/json-schema-core#section-11), `unevaluatedProperties` and `unevaluatedItems` need the locations evaluated by successful branches. How can we enrich the result while retaining the existing validity theorem?

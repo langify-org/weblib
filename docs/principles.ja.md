@@ -20,7 +20,7 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 **規格の自由を残す。** [§6](https://www.jsonrpc.org/specification#batch) ではバッチの応答順を選べる。同じ ID の要求が二つあれば応答も二つ要る。集合では重複が消え、リストの等式では順番まで決まる。[`Protocol.Batch`](../JsonRpc/Batch/Defs.lean) は対応する応答列の順列を許す。順番に処理する実装が示すリストの等式は、その実装の性質として残す。
 
-**規範の強さを保つ。** [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) の名前の一意性は推奨で、[I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) では必須になる。文法、版やプロファイルによる追加条件、運用上の選択を区別する。[JSON の設計案](json/README.ja.md)でこの違いを扱う。
+**規範の強さを保つ。** [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) の名前の一意性は推奨で、[I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) では必須になる。文法、版やプロファイルによる追加条件、運用上の選択を区別する。[JSON の章](json/README.ja.md)でこの違いを扱う。
 
 ## 定理から仕様を点検する
 
@@ -42,7 +42,7 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 リポジトリもこの依存関係に沿っている。
 
-- [`Weblib.lean`](../Weblib.lean) が独立した [`JsonRpc`](../JsonRpc.lean) と [`JsonSchema`](../JsonSchema.lean) を集める。各章は定義、そこから従う定理、実装の満たす条件を、その題材に自然な単位で公開する。
+- [`Weblib.lean`](../Weblib.lean) が [`JsonText`](../JsonText.lean)、[`JsonRpc`](../JsonRpc.lean)、[`JsonSchema`](../JsonSchema.lean) を集める。二つの理論を結ぶ [`JsonSchema.FromText`](../JsonSchema/FromText.lean) を独立させ、各理論は単独でも読めるようにする。各章は定義、そこから従う定理、実装の満たす条件を、その題材に自然な単位で公開する。
 - [`implementations/`](../implementations/) は各章を利用する任意の実装とその適合性証明を置く。具体的なデータ構造に必要な[再帰の補題](../implementations/JsonData/Recursion.lean)もここに置く。
 - [`examples/`](../examples/README.ja.md) で規格を組み合わせる。リクエストの ID を保つことは JSON-RPC の責務、空の名前を拒否することは挨拶メソッドの選択だ。将来 MCP を扱う際も、上流の選択は Gateway に残る。
 

@@ -1,35 +1,69 @@
 # JSON · RFC 8259
 
-[Weblib](../../README.md) · [日本語](README.ja.md) · [Design principles](../principles.md)
+[Weblib](../../README.md) · [日本語](README.ja.md) · [Source](https://www.rfc-editor.org/rfc/rfc8259.html) · [Reference parser](implementation.md)
 
-**Design proposal.** Weblib has no standalone formalization of RFC 8259 yet. This chapter asks what [JSON-RPC](../jsonrpc/README.md) and [JSON Schema](../jsonschema/README.md) could share.
-
-## A name occurs twice
+**Is this valid JSON?**
 
 ```json
-{"city":"Kyoto","city":"Nara"}
+{"city":"京都","\u0063ity":"奈良"}
 ```
 
-The grammar in [§4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) admits this form. The text recommends unique names and describes readers that reject duplicates or keep the last value. [Section 9](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) also requires parsers to accept texts conforming to the grammar. A model that rejects duplicates should say where it adds that condition. [I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) explicitly forbids duplicates.
+It follows the grammar in [§4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4). Yet `\u0063` denotes `c`, so the name occurs twice. RFC 8259 recommends unique names. [I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) requires them.
 
-Starting with a dictionary of unique keys loses the fact that the name occurred twice. This motivates separate questions.
+Building a dictionary immediately loses the evidence needed to make that judgment. Weblib first relates a text to a single tree. An object is a list in source order, preserving every name and value. A receiver can then choose which trees to accept.
 
-| Clauses | What to specify | Property to investigate |
-| --- | --- | --- |
-| [§§2–7](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) | Grammar and the content of each production | Having content coincides with grammaticality |
-| [§8](https://www.rfc-editor.org/rfc/rfc8259.html#section-8) | UTF-8 bytes, escapes and lone surrogates | Direct and escaped spellings of the same character give the same name |
-| [§§4, 6](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) | Choices about repeated names and numeric precision | When does fixing a policy determine a unique value? |
-| [§§9–10](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) | Parser and generator contracts with declared limits | Conditions for acceptance, rejection and preservation on round trips |
+## From a tree to an instance
 
-## Two current starting points
+For the [JSON Schema data model](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.1), Weblib rejects repeated names and interprets decimals as exact rationals. With this policy, two conditions characterize success at every depth.
 
-- [`JsonRpc.Spec.request`](../../JsonRpc/Request.lean) examines fields of a `Lean.Json`. It can distinguish an absent ID from an explicit `null`. How a reader parsed the original text lies outside the predicate.
-- [`JsonSchema.Value`](../../JsonSchema/Value.lean) uses `Rat` for numbers. Its [equality](../../JsonSchema/Equality.lean) ignores object key order. Lean can also construct a rational such as `1/3` with no finite JSON numeral, or a list of members with repeated keys.
+```lean
+import JsonSchema.FromText
 
-A claim that every value is representable by a JSON document therefore needs a precise domain.
+example (h : JsonText.Text s tree) :
+    (∃ v, JsonSchema.InstanceOf s v) ↔ tree.UniqueNames ∧ tree.ScalarStrings :=
+  JsonSchema.instance_iff h
+```
 
-## First milestone
+- [`UniqueNames`](../../JsonText/Interoperability.lean) requires distinct names in every object after unescaping.
+- `ScalarStrings` requires a sequence of Unicode scalar values for every name and string. For example, `"\uDEAD"` satisfies the grammar but fails this condition.
 
-Separate grammatical content, a value under a policy, and schema validity. For instance, distinguish the syntax error in `{"city":}`, rejection of the repeated name above under a uniqueness policy, and the failure of `{"city":""}` under a schema requiring at least one character. Then establish the conditions under which two inputs denoting the same value agree on schema validity.
+The [city proofs](../../examples/Json/City.lean) distinguish three judgments using the same field.
+
+| Text | Grammatical | Denotes an instance under this policy | Require a nonempty city |
+| --- | --- | --- | --- |
+| `{"city":}` | No | — | — |
+| Opening example | Yes | No | — |
+| `{"city":""}` | Yes | Yes | Fails |
+
+## Which changes in spelling matter?
+
+`[1,"𝄞"]` and `[ 1.0e+0, "\uD834\uDD1E" ]` differ in decimal notation, whitespace and the spelling of a non-BMP character. Every schema in the fragment gives the same answer on both texts. The [proof](../../examples/Json/Equality.lean) uses this general theorem.
+
+```lean
+import JsonSchema.FromText
+open JsonSchema
+
+example (a : InstanceOf s v) (b : InstanceOf t w) :
+    v.Equivalent w ↔ ∀ schema : Schema, schema.AcceptsText s ↔ schema.AcceptsText t :=
+  a.equivalent_iff b
+```
+
+[One direction](../../JsonSchema/FromText.lean) gives invariance under instance equality. Conversely, `const` can distinguish any two inequivalent values. Both inputs must denote instances.
+
+## Read by clause
+
+| [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.html) | What to inspect |
+| --- | --- |
+| [§§2–3](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) | [`Token.next`](../../JsonText/Token.lean) recognizes four whitespace characters. [`Text`](../../JsonText/Grammar.lean) requires a single value consuming the whole input, including top-level scalars |
+| [§§4–5](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) | `Reads`, `Members` and `Elements` describe objects and arrays. [`Text.unique`](../../JsonText/Uniqueness.lean) proves that a text determines its tree |
+| [§6](https://www.rfc-editor.org/rfc/rfc8259.html#section-6) | [`Number.read`](../../JsonText/Number.lean) retains a sign, coefficient and decimal exponent. `exactValue` expands the number later |
+| [§§7–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) | [`Units.decode_iff`](../../JsonText/Unicode.lean) relates decodable UTF-16 sequences to strings. [`Wire`](../../JsonText/Wire.lean) specifies UTF-8 interchange. `WithBOM` describes a receiver concession for a leading BOM |
+| [§§9–10](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) | [`AcceptsWithin` and `Generates`](../../JsonText/Conformance.lean) cover acceptance within declared limits and grammatical output. Round trips require stronger contracts, `ExactParser` without limits or extensions and `Encodes` for preservation of meaning |
+
+## Review boundary and prior work
+
+Humans must compare the Lean definitions to the published ABNF. In particular, the lexical rules are functions shared with the [reference parser](implementation.md). UTF-8 relies on Lean's correspondence between strings and bytes. Reviewers must also assess whether a proposed domain for `AcceptsWithin` describes permitted limits. Full I-JSON, media type registration and resource guarantees are outside this chapter.
+
+The [JSON Schema](../jsonschema/README.md) connection covers instance texts. Schema document normalization and the correspondence of `Lean.Json.parse` used by existing commands and [JSON-RPC](../jsonrpc/README.md) to this grammar remain open.
 
 The [clause map in faenuccio/lean_json_verif](https://github.com/faenuccio/lean_json_verif/blob/b349185dcb35f2e038c7ef6e9539cec9d0be047e/json_spec/RFC8259-COVERAGE.md) helps compare the text with an author's interpretation. [scidonia/jsonspec](https://github.com/scidonia/jsonspec/tree/2215d2120ef8cca18ecfc0ca6ad213f0c0eb6380) gives a different treatment of source positions and resource limits. Both are independent prior work. Weblib currently depends on neither.

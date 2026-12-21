@@ -28,7 +28,7 @@ example (s : Schema) : (Schema.property "city" s).Satisfies (.obj []) := by
 
 `Schema` は正規化済みの条件を表す。たとえば `.allOf []` はすべての値が満たす条件を表現できる。一方、[§10.2.1.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.2.1.1) で文書中の `allOf` は空でない配列を要求する。`s.Valid` は `{v : Value // s.Satisfies v}` で、スキーマ文書自体の妥当性は別の問いになる。
 
-`Value` の数は `Rat` なので、有限の JSON 数値では書けない `1/3` も表せる。オブジェクトはフィールドのリストで、JSON Schema のデータモデルとの対応を考える際は名前の一意性を仮定する。[JSON の設計案](../json/README.ja.md)で入力から値への境界を扱う。
+`Value` の数は `Rat` なので、有限の JSON 数値では書けない `1/3` も表せる。オブジェクトはフィールドのリストで、JSON Schema のデータモデルとの対応を考える際は名前の一意性を仮定する。[JSON の章](../json/README.ja.md)ではテキストから値が得られる条件を証明した。
 
 ## どんなスキーマでも区別できない二つの値
 
@@ -66,11 +66,11 @@ def city (v : profile.Valid) : cityName.Valid :=
 
 [`Conforms`](../../JsonSchema/Conformance.lean) は、すべての `s` と `v` で `test s v = true ↔ s.Satisfies v` を求める。`Conforms.agree` はこの条件を満たす二つの判定関数の一致を、`Conforms.congr` は等価な値に対する判定の一致を保証する。
 
-[参照実装](implementation.ja.md)の [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean) はこの条件の証明だ。JSON テキストの読み取りやスキーマ文書の正規化が意図した意味を保つことは未証明。対応するキーワードと外部検査の結果も参照実装の章にまとめた。
+[参照実装](implementation.ja.md)の [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean) はこの条件の証明だ。インスタンスの読み取りは [別の参照パーサー](../json/implementation.ja.md)と組み合わせて証明できる。既存の CLI の `Lean.Json.parse` とスキーマ文書の正規化にはその証明は及ばない。対応するキーワードと外部検査の結果も参照実装の章にまとめた。
 
 ## 次の研究課題
 
-まず [JSON](../json/README.ja.md) の文法と値の関係を定め、文書から正規化済みの条件への変換が何を保つべきかを述べたい。その先には次の問いがある。
+スキーマ文書そのものの意味をどう定め、正規化がその意味を保つことをどう示すか。
 
 1. `$defs` とローカル `$ref` では、参照先を決める規則と評価が停止する根拠を分けたい。まず文書内だけで完結する非循環の参照から始める。現在、検証中のネットワーク取得は一切行わない。
 2. [Core §11](https://json-schema.org/draft/2020-12/json-schema-core#section-11) の `unevaluatedProperties` と `unevaluatedItems` には、成功した枝がどの位置を評価したかという情報も要る。既存の合否の定理を保ったまま、結果をどう豊かにできるか。
