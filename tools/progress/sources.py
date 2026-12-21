@@ -88,6 +88,7 @@ def scaffold(name, edition, url, mode):
     data = fetch(url)
     ids = anchors(data, mode)
     return {"name": name, "edition": edition, "url": url, "format": mode,
+            "rights": {"terms": "", "use": "", "notice": None},
             "sha256": digest(data), "outline": outline_hash(ids),
             "sections": {key: {"pending": "Classify this section"} for key in ids},
             "operations": {}}

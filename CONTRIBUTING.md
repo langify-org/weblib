@@ -60,3 +60,9 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 Update [`lean-toolchain`](lean-toolchain) and the `lean-nixpkgs` revision in [`flake.nix`](flake.nix) together. Run `nix flake lock`, enter the new development shell and run `lake clean` once before checking the build.
 
 </details>
+
+## Contribution terms
+
+Unless explicitly stated otherwise, original contributions intentionally submitted for inclusion in Weblib are under [Apache License 2.0, section 5](LICENSE). Check your authority to contribute and flag different terms before submission.
+
+When copying or adapting grammars, examples or test data, [review the source terms](policy/README.md). Record the source, revision, location, modifications and required notices. Update the relevant [inventory](standards/README.md) and [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -2,6 +2,7 @@
   "name": "UTF-8",
   "edition": "RFC 3629 · November 2003",
   "url": "https://www.rfc-editor.org/rfc/rfc3629.html",
+  "rights": {"terms": "Internet Society copyright statement (2003)", "use": "Regrouped the §4 byte ranges for the UTF-8 grammar.", "notice": "rfc-3339-and-rfc-3629"},
   "format": "numbered",
   "sha256": "7907f1c879c4505d09497bb5b97609c72d7f995b60c41fa08e9e6174bcb8d6cd",
   "outline": "98d2db4a5ca0a1e8e8d7ae9eac32ffbe10bb38d0b730780021660e618960c710",

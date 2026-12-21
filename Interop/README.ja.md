@@ -60,6 +60,8 @@ WEBLIB_SEED=42 lake test -- JsonPointer
 - `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
 - `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較
 
+[外部テスト集のライセンス](../THIRD_PARTY_NOTICES.md#external-test-data)
+
 ## JSONTestSuite の手動実行
 
 [JSONTestSuite の固定版](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing)を使う任意の検査。Linux で深い入れ子の事例に対応するため、検査プロセスのスタック上限を 256 MiB とした。
@@ -69,7 +71,7 @@ suite=$(mktemp -d)
 rev=1ef36fa01286573e846ac449e8683f8833c5b26a
 git -C "$suite" init -q
 git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
-git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
+git -C "$suite" checkout -q FETCH_HEAD -- LICENSE test_parsing
 WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
 ```
 

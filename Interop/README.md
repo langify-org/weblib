@@ -60,6 +60,8 @@ WEBLIB_SEED=42 lake test -- JsonPointer
 - `WEBLIB_SCHEMA_SUITE` — Pinned archive. If unset, the runner downloads it with curl on first use and checks the hash
 - `WEBLIB_POINTER_PEER` — Path to the C++ peer executable. When unset only the JavaScript comparison runs
 
+[External test data licenses](../THIRD_PARTY_NOTICES.md#external-test-data)
+
 ## Running JSONTestSuite manually
 
 The optional check uses a [pinned JSONTestSuite revision](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). On Linux we used a 256 MiB stack limit for the test process to accommodate deep nesting.
@@ -69,7 +71,7 @@ suite=$(mktemp -d)
 rev=1ef36fa01286573e846ac449e8683f8833c5b26a
 git -C "$suite" init -q
 git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
-git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
+git -C "$suite" checkout -q FETCH_HEAD -- LICENSE test_parsing
 WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
 ```
 

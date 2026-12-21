@@ -2,6 +2,7 @@
   "name": "Timestamps · FullDate",
   "edition": "RFC 3339 · July 2002",
   "url": "https://www.rfc-editor.org/rfc/rfc3339.html",
+  "rights": {"terms": "Internet Society copyright statement (2002)", "use": "Adapted the full-date subset of §5.6.", "notice": "rfc-3339-and-rfc-3629"},
   "format": "numbered",
   "sha256": "c53b2d121b9f284e2cb28e2989c907470ae26a9db441bcd8a3236c6004a60bee",
   "outline": "21a04613497fc6e23a7b7e97ec5b68b4f21bbab82471ca7dc10e9f41b37c8fb8",

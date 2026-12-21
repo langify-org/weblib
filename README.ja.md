@@ -1,6 +1,6 @@
 # Weblib
 
-[English](README.md) · [ドキュメント](docs/README.ja.md)
+[English](README.md) · [ドキュメント](docs/README.ja.md) · [Apache-2.0](LICENSE)
 
 **Web 標準のための Mathlib**　*バイトからブラウザまで。*
 
@@ -117,3 +117,7 @@ import JsonText
 - [JSON Schema と JSON-RPC を組み合わせた実例](examples/README.ja.md)
 - [規格の形式化に参加する](CONTRIBUTING.ja.md)
 - [依存・還元・信頼性の方針](policy/README.ja.md)
+
+## ライセンス
+
+Weblib 独自の形式仕様・証明・実装・ツール・文書には [Apache License 2.0](LICENSE) を適用します。規格から取り込んだ文法や外部テストデータには、それぞれの条件が適用されます。[第三者の権利表示](THIRD_PARTY_NOTICES.md)と各文書の進捗レポートで出典を確認できます。

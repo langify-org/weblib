@@ -51,6 +51,14 @@ This example comes from an [isolated trial](reuse.md). See [lean.json](lean.json
 ]
 ```
 
+## Source material and third-party rights
+
+[Apache-2.0](../LICENSE) covers Weblib's original work. Distinguish independently written models from copied or adapted grammars, tables and examples. Check the publisher, edition and terms for each part. Keep required notices in source and distributions. Defer copying material when its origin or permissions are unclear.
+
+For example, the IETF lists [ABNF definitions](https://trustee.ietf.org/documents/trust-legal-provisions/code-components-list-3/) as code. Check the [publication date and terms](https://www.ietf-ipm.org/faq/) for each edition, as in [RFC 5234](../docs/progress/rfc5234.md) and [RFC 6901](../docs/progress/rfc6901.md). Review prose and other publishers' material under their own terms.
+
+Recheck licenses when changing test sources or revisions and update the [third-party notices](../THIRD_PARTY_NOTICES.md#external-test-data). Include the license and applicable notices when redistributing Weblib.
+
 ## Contribute upstream
 
 - Consider [Mathlib](https://leanprover-community.github.io/contribute/index.html) for mathematics, [CSLib](https://github.com/leanprover/cslib/blob/main/CONTRIBUTING.md) for formal languages and computer science, [Lean and Std](https://github.com/leanprover/lean4) or [Batteries](https://github.com/leanprover-community/batteries) for general data structure lemmas, and [Plausible](https://github.com/leanprover-community/plausible) for generators and shrinkers. Keep editions, interpretations, conformance and interop decisions in Weblib.

@@ -2,6 +2,7 @@
   "name": "URI",
   "edition": "RFC 3986 · January 2005",
   "url": "https://www.rfc-editor.org/rfc/rfc3986.html",
+  "rights": {"terms": "BCP 78 (RFC 3667)", "use": "Adapted Appendix A and the §5.4 resolution examples.", "notice": "rfc-3986"},
   "format": "numbered",
   "sha256": "28869fb6d1a48e86b4faaf03f9f1b1391ecd191cc619a51931a04cfaf328caac",
   "outline": "e6b7f0e559c7aec9e81fca4f8d6683e7fb5736648c10b769523bd18539956a25",

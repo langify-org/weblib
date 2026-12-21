@@ -10,6 +10,8 @@ RFC 6901 §4 permits the array indices `0` and `10` and excludes `01`. It states
 | Parse a typed syntax value | `codec` | Reachable references expand finitely |
 | Decide membership for every input | `check` | Prove a sufficient expansion bound with `Covered` |
 
+[License for the RFC 6901 code](../../THIRD_PARTY_NOTICES.md#rfc-6901)
+
 ## 1. Transcribe the rule and check two examples
 
 The examples use the array index from [RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4). Save each code block in a separate file and run `lake lean FileName.lean` from the repository root.

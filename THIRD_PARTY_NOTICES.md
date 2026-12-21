@@ -1,0 +1,99 @@
+# Third-party notices
+
+Weblib's [Apache License 2.0](LICENSE) covers its original contributions. The following
+notices apply to the identified source material. Keep applicable notices with excerpts
+and redistributions. Links to standards identify the editions used by Weblib.
+
+## RFC 3339 and RFC 3629
+
+[FullDate](Spec/FullDate.lean) selects the date rules from [RFC 3339 §5.6](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6).
+[Utf8](Spec/Utf8/Grammar.lean) regroups the byte ranges in [RFC 3629 §4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4).
+The following permission applies to each document under its respective copyright.
+
+RFC 3339 — Copyright (C) The Internet Society (2002).  All Rights Reserved.
+
+RFC 3629 — Copyright (C) The Internet Society (2003).  All Rights Reserved.
+
+This document and translations of it may be copied and furnished to others, and
+derivative works that comment on or otherwise explain it or assist in its
+implementation may be prepared, copied, published and distributed, in whole or in
+part, without restriction of any kind, provided that the above copyright notice and
+this paragraph are included on all such copies and derivative works. However, this
+document itself may not be modified in any way, such as by removing the copyright
+notice or references to the Internet Society or other Internet organizations, except
+as needed for the purpose of developing Internet standards in which case the
+procedures for copyrights defined in the Internet Standards process must be followed,
+or as required to translate it into languages other than English.
+
+## RFC 3986
+
+[Source](https://www.rfc-editor.org/rfc/rfc3986.html) · [Grammar](Spec/Uri/Grammar.lean) · [RFC 3667 §5.6](https://www.rfc-editor.org/rfc/rfc3667.html#section-5.6)
+
+Weblib adapts the grammar in Appendix A using numeric terminals. The [resolution examples](examples/Uri.lean) regroup the cases from §5.4.
+
+Copyright (C) The Internet Society 2005.  This version of this ABNF grammar is part of
+RFC 3986; see the RFC itself for full legal notices.
+
+## RFC 4122
+
+[Source](https://www.rfc-editor.org/rfc/rfc4122.html) · [Grammar](Spec/Uuid.lean) · [RFC 3978 §5.6](https://www.rfc-editor.org/rfc/rfc3978.html#section-5.6)
+
+Weblib expresses the layout in §3 with repeated hexadecimal octets. It does not include the implementation in Appendix A.
+
+Copyright (C) The Internet Society 2005.  This version of this ABNF grammar is part of
+RFC 4122; see the RFC itself for full legal notices.
+
+## RFC 5234
+
+[Source](https://www.rfc-editor.org/rfc/rfc5234.html) · [Grammar](Spec/Abnf/Notation.lean) · [RFC 3978 §5.6](https://www.rfc-editor.org/rfc/rfc3978.html#section-5.6) as updated by [RFC 4748 §2.8](https://www.rfc-editor.org/rfc/rfc4748.html#section-2.8)
+
+Weblib normalizes the core rules in Appendix B.1 for the ABNF reader.
+
+Copyright (C) The IETF Trust 2008.  This version of this ABNF grammar is part of RFC
+5234; see the RFC itself for full legal notices.
+
+## RFC 6901
+
+[JSON Pointer](Spec/JsonPointer/Grammar.lean) combines the pointer and index rules from
+[RFC 6901 §§3–4](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) with comments and spacing adjusted.
+The [English](docs/standards/abnf.md) and [Japanese](docs/standards/abnf.ja.md) guides also use the index rule.
+[IETF Trust Legal Provisions 4.0](https://trustee.ietf.org/wp-content/uploads/IETF-TLP-4.pdf)
+applied at publication. The source carries the §6.d notification using the name from that edition.
+The license in §4.c contains three conditions. The IETF Trust later [clarified the name](https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/).
+
+Copyright (c) 2013 IETF Trust and the persons identified as authors of the code. All
+rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, is
+permitted pursuant to, and subject to the license terms contained in, the Simplified
+BSD License set forth in Section 4.c of the IETF Trust’s Legal Provisions Relating to
+IETF Documents (http://trustee.ietf.org/license-info).
+
+## JSON-RPC
+
+[JSON-RPC 2.0](https://www.jsonrpc.org/specification) supplies the protocol rules modeled
+in [JsonRpc](Spec/JsonRpc.lean). The original document carries the following notice.
+
+Copyright (C) 2007-2010 by the JSON-RPC Working Group
+
+This document and translations of it may be used to implement JSON-RPC, it may be
+copied and furnished to others, and derivative works that comment on or otherwise
+explain it or assist in its implementation may be prepared, copied, published and
+distributed, in whole or in part, without restriction of any kind, provided that the
+above copyright notice and this paragraph are included on all such copies and
+derivative works. However, this document itself may not bemodified in any way.
+
+The limited permissions granted above are perpetual and will not be revoked.
+
+This document and the information contained herein is provided "AS IS" and ALL
+WARRANTIES, EXPRESS OR IMPLIED are DISCLAIMED, INCLUDING BUT NOT LIMITED TO ANY
+WARRANTY THAT THE USE OF THE INFORMATION HEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+
+## External test data
+
+Weblib fetches these corpora for comparison. The test files remain under their original
+terms. The checkout contains the pins and Weblib's own runners and case selections.
+
+- [JSONTestSuite](https://github.com/nst/JSONTestSuite/blob/1ef36fa01286573e846ac449e8683f8833c5b26a/LICENSE) (MIT, Nicolas Seriot). [Nix](flake.nix) extracts the parsing cases with their license.
+- [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/LICENSE) (MIT, Julian Berman). The [archive](Interop/JsonSchema/upstream.json) contains its license.

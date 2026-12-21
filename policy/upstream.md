@@ -12,7 +12,7 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 
 2026-12-21 に U1・U2 を Lean 4.37.1 で個別に試証し、使用公理は許可範囲内でした。上記の Lean・Batteries のソースと関連 PR の表題を調査しました。提案前に同等の成果がないか再確認します。外部への投稿はまだありません。
 
-**Before submission · 投稿前の確認**　The [reviewed revision](https://github.com/langify-org/weblib/tree/2969281101e9431a6a567db52b1c68ea98382ace) has no root LICENSE file. Confirm each contribution's provenance and permission to submit it under the recipient's terms. 調査時点の Weblib にはルートに LICENSE ファイルがありません。各成果の出所と、提案先の条件で投稿できるかを確認します。
+**Before submission · 投稿前の確認**　Check the [Weblib license](../LICENSE), [third-party notices](../THIRD_PARTY_NOTICES.md) and authority to submit each result under the recipient's terms. 提案する成果ごとに Weblib のライセンスと第三者の権利表示を確認し、提案先の条件で投稿できるかを確かめます。
 
 ## U1
 

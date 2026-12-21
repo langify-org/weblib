@@ -12,7 +12,8 @@
           lean = lean-nixpkgs.legacyPackages.${system}.lean4;
           toolchain = nixpkgs.lib.strings.trim (builtins.readFile ./lean-toolchain);
           spec = [
-            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./policy/lean.json ./Weblib.lean ./Spec
+            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./policy/lean.json ./LICENSE ./THIRD_PARTY_NOTICES.md
+            ./Weblib.lean ./Spec
             ./tools/WeblibTest.lean ./tools/WeblibAudit.lean ./tools/Audit.lean
           ];
           source = paths: pkgs.lib.fileset.toSource {
@@ -62,6 +63,7 @@
               };
             } ''
               mkdir "$out"
+              tar xzf "$archive" --strip-components=1 -C "$out" --wildcards --no-wildcards-match-slash '*/LICENSE'
               tar xzf "$archive" --strip-components=2 -C "$out" --wildcards '*/test_parsing/*'
             '';
           };
@@ -109,7 +111,7 @@
           # Keep Markdown edits out of the native build's inputs. Reuse only
           # evidence produced by the very same checked package.
           checks.progress = pkgs.runCommand "weblib-progress" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            cd ${source [ ./tools/progress ./standards ./docs/progress ./Spec ./Impl ./Interop ./README.md ./README.ja.md ]}
+            cd ${source [ ./tools/progress ./standards ./THIRD_PARTY_NOTICES.md ./docs/progress ./Spec ./Impl ./Interop ./README.md ./README.ja.md ]}
             python3 -m unittest discover -s tools/progress
             python3 tools/progress check --nix-evidence ${self.packages.${system}.default.evidence}
             touch "$out"
@@ -136,6 +138,7 @@
               cat "$evidence/suites.md"
             '';
             installPhase = ''
+              install -Dm644 -t "$out/share/doc/weblib" LICENSE THIRD_PARTY_NOTICES.md
               for name in store validate greet; do
                 install -Dm755 ".lake/build/bin/$name" "$out/bin/$name"
               done

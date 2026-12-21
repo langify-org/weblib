@@ -2,6 +2,7 @@
   "name": "JSON Schema Core",
   "edition": "Draft 2020-12 · Core",
   "url": "https://raw.githubusercontent.com/json-schema-org/website/0edae4d09eb4cff46be686f7361c3a6920dc184b/public/draft/2020-12/draft-bhutton-json-schema-01.html",
+  "rights": {"terms": "IETF Trust Legal Provisions", "use": "Modeled schema evaluation. The external test suite has separate terms.", "notice": null},
   "format": "numbered",
   "sha256": "9d3eca1cd631e524549e6e5be80780afccf0764a66669d29a4e26655b5d1080b",
   "outline": "f66154f6c9b89cc5064ddcd60f53df6f1618c5e019fb9df2a41db65eb3879d8c",

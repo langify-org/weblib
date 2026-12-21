@@ -60,3 +60,9 @@ LEAN
 [`lean-toolchain`](lean-toolchain) と [`flake.nix`](flake.nix) の `lean-nixpkgs` が同じ版の Lean を選ぶように変更します。`nix flake lock` を実行し、新しい開発環境で `lake clean` を一度実行してから検査します。
 
 </details>
+
+## 投稿のライセンス
+
+Weblib への組み込みを意図して提出する独自の貢献には、別段の明示がない限り [Apache License 2.0 第5条](LICENSE)が適用されます。投稿する権限を確認し、異なる条件があるときは提出前に相談してください。
+
+規格の文法・例・テストデータなどを転載または改変する場合は、[原典の条件](policy/README.ja.md)を確認します。出典・版・利用箇所・変更点と必要な表示を記録し、該当する[規格台帳](standards/README.ja.md)と[第三者の権利表示](THIRD_PARTY_NOTICES.md)を更新してください。

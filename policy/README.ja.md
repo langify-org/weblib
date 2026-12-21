@@ -51,6 +51,14 @@ nix store prefetch-file --unpack --json "https://github.com/$repo/archive/$rev.t
 ]
 ```
 
+## 原典と第三者の権利
+
+[Apache-2.0](../LICENSE) は Weblib 独自の成果に適用します。規格を読んで独自に記述した定義と、原典の文法・表・例を取り込んだ箇所を区別します。発行元、文書の版、対象部分の条件を確認し、必要な表示をソースや配布物に残します。出所や許諾範囲が不明な箇所の転載は保留します。
+
+たとえば [ABNF 定義](https://trustee.ietf.org/documents/trust-legal-provisions/code-components-list-3/)は IETF のコードに該当します。[発行時期と条件](https://www.ietf-ipm.org/faq/)を確認し、[RFC 5234](../docs/progress/rfc5234.md) と [RFC 6901](../docs/progress/rfc6901.md) のように個別に記録します。規格本文や別団体の文書はそれぞれの条件を確認します。
+
+テスト集の取得元や版を変えるときもライセンスを再確認し、[第三者の権利表示](../THIRD_PARTY_NOTICES.md#external-test-data)を更新します。Weblib の再配布時はライセンスと該当する表示を同梱します。
+
 ## 汎用的な成果を還元する
 
 - 数学的な結果は [Mathlib](https://leanprover-community.github.io/contribute/index.html)、形式言語や計算機科学の理論は [CSLib](https://github.com/leanprover/cslib/blob/main/CONTRIBUTING.md)、汎用データ構造の補題は [Lean・Std](https://github.com/leanprover/lean4) や [Batteries](https://github.com/leanprover-community/batteries)、テスト生成・縮小は [Plausible](https://github.com/leanprover-community/plausible) を検討します。規格の版、解釈、適合性や相互運用の判断は Weblib に残します。
