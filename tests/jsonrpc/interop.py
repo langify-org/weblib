@@ -7,7 +7,7 @@ import subprocess
 from decimal import Decimal
 from pathlib import Path
 
-store = Path(__file__).resolve().parents[1] / ".lake/build/bin/store"
+store = Path(__file__).resolve().parents[2] / ".lake/build/bin/store"
 
 
 def exchange(document):

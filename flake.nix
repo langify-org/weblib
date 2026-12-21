@@ -1,5 +1,5 @@
 {
-  description = "JSON-RPC 2.0 for Lean 4";
+  description = "Weblib — web standards in Lean 4";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   inputs.lean-nixpkgs.url = "github:NixOS/nixpkgs/67d0f2afb9ccc6780bb52a4c80872775477becc7";
 
@@ -51,7 +51,6 @@
                 ./JsonRpc.lean
                 ./JsonRpcLean
                 ./JsonRpcLean.lean
-                ./Examples.lean
                 ./examples
                 ./lean-toolchain
                 ./lakefile.toml
