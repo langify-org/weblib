@@ -1,6 +1,6 @@
 import JsonRpc.Response
 
-namespace JsonRpc.Spec
+namespace JsonRpc.Wire
 open Lean
 
 /-- A compact JSON document. Container rules check every nested value.
@@ -20,4 +20,4 @@ inductive Printed : Json → String → Prop where
       Printed (.obj kv) ("{" ++ String.intercalate "," (kv.toList.map fun p =>
         Json.renderString p.1 ++ ":" ++ f p.2) ++ "}")
 
-end JsonRpc.Spec
+end JsonRpc.Wire

@@ -1,5 +1,6 @@
+import JsonRpcLean.Server.Reply
 import JsonRpcLean.Codec
-import JsonRpcLean.Wire
+import JsonRpcLean.Wire.Render
 import JsonRpcLean.Server.Method
 
 namespace JsonRpc
@@ -35,14 +36,14 @@ def evaluate (c : Call) : F Outcome := do
   return .ofResult (← invoke c)
 
 /-- Run notifications for their effects and discard their outcome. -/
-def handle : (m : Message) → F (Reply m)
-  | .request _ c => evaluate invoke c
+def handle : (m : Request) → F (Reply m)
+  | .withId _ c => evaluate invoke c
   | .notification c => do
     let _ ← evaluate invoke c
     return ()
 
 def process (j : Json) : F (Option Json) := do
-  let some m := Message.decode j | return some (unidentified .invalidRequest)
+  let some m := Request.decode j | return some (unidentified .invalidRequest)
   return (respond m (← handle invoke m)).map Response.encode
 
 /-- Tail-recursive, left-to-right. Only actual responses enter the accumulator. -/

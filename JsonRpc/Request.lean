@@ -17,8 +17,9 @@ structure Call where
   method : String
   params : Option Json.Structured := none
 
-inductive Message where
-  | request (id : RequestId) (call : Call)
+/-- §§4–4.1. Both forms are Request objects. Only the first has an id member. -/
+inductive Request where
+  | withId (id : RequestId) (call : Call)
   | notification (call : Call)
 
 namespace Spec
@@ -34,8 +35,8 @@ def call (j : Json) (c : Call) : Prop :=
   member? j "params" = c.params.map Json.Structured.toJson
 
 /-- §4. A notification omits the ID entirely. -/
-def message (j : Json) : Message → Prop
-  | .request id c => call j c ∧ member? j "id" = some (identifier id)
+def request (j : Json) : Request → Prop
+  | .withId id c => call j c ∧ member? j "id" = some (identifier id)
   | .notification c => call j c ∧ member? j "id" = none
 
 private theorem call_unique (a : call j c) (b : call j d) : c = d := by
@@ -44,9 +45,9 @@ private theorem call_unique (a : call j c) (b : call j d) : c = d := by
   rcases c with ⟨_, _ | (_ | _)⟩ <;> rcases d with ⟨_, _ | (_ | _)⟩ <;>
     simp_all [Json.Structured.toJson]
 
-/-- §4 determines a unique message without committing to a decoding algorithm. -/
-theorem message_unique (a : message j m) (b : message j n) : m = n := by
-  cases m <;> cases n <;> unfold message at a b <;>
+/-- §4 determines a unique request without committing to a decoding algorithm. -/
+theorem request_unique (a : request j m) (b : request j n) : m = n := by
+  cases m <;> cases n <;> unfold request at a b <;>
     have same := call_unique a.1 b.1 <;> have ids := a.2.symm.trans b.2
   · rename_i i _ k _
     cases i <;> cases k <;> simp_all [identifier]
@@ -54,7 +55,7 @@ theorem message_unique (a : message j m) (b : message j n) : m = n := by
   · contradiction
   · rw [same]
 
-def notification (j : Json) : Prop := ∃ c, message j (.notification c)
+def notification (j : Json) : Prop := ∃ c, request j (.notification c)
 
 end Spec
 end JsonRpc

@@ -1,2 +1,2 @@
-import JsonRpc.Server.Basic
-import JsonRpc.Server.Extension
+import JsonRpc.Server.Laws
+import JsonRpc.Server.Extensions

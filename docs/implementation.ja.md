@@ -1,6 +1,6 @@
 # 参照実装
 
-[仕様](../README.ja.md)のバッチ応答は順不同。参照実装は入力順に処理し、同じ順序で応答を返す。この違いが [`Protocol.Batch.ids`](../JsonRpc/Batch/Permutation.lean) の順列と [`Spec.Batch.ids`](../JsonRpcLean/Server/Laws.lean) の等式に現れる。
+[仕様](../README.ja.md)のバッチ応答は順不同。参照実装は入力順に処理し、同じ順序で応答を返す。この違いが [`Protocol.Batch.ids`](../JsonRpc/Batch/Permutation.lean) の順列と [`Semantics.Batch.ids`](../JsonRpcLean/Server/Laws.lean) の等式に現れる。
 
 ## 通知の効果
 
@@ -50,12 +50,12 @@ def ping : Handler Id := fun call =>
 
 ## 証明の範囲
 
-- [コーデック](../JsonRpcLean/Correctness.lean)は要求と応答のデコードがフィールドの条件と同値であることを示す。
+- [コーデック](../JsonRpcLean/Codec/Correctness.lean)は要求と応答のデコードがフィールドの条件と同値であることを示す。
 - [`Server.compliant`](../JsonRpcLean/Conformance.lean) は純粋なハンドラを使ったサーバーの適合性を示す。通常メソッドの結果はハンドラが決める。参照実装は `rpc.` 拡張を持たず、予約名への要求には −32601 を返す。
 - [`serveIO_correct`](../JsonRpcLean/Server/IO.lean) は一つの実行履歴で状態遷移と出力の両方を説明する。`IO.Error` は呼び出しごとに捕捉し、状態を巻き戻さず次へ進む。
-- [`serveIO_conforms`](../JsonRpcLean/Conformance.lean) はその実行から規格が許す応答を取り出し、出力文字列との対応を [`Printed`](../JsonRpcLean/Specification.lean) で示す。拡張の差し替えに関する一般定理は許される応答を扱い、副作用の同一性までは主張しない。
+- [`serveIO_conforms`](../JsonRpcLean/Conformance.lean) はその実行から規格が許す応答を取り出し、出力文字列との対応を [`Printed`](../JsonRpcLean/Wire/Printed.lean) で示す。拡張の差し替えに関する一般定理は許される応答を扱い、副作用の同一性までは主張しない。
 
-規格の解釈と Lean の定義との対応は人が確認する。Lean の IO モデル、JSON パーサー、フィールド検索、文字列のエスケープ、整数の表示に依存する。[出力規則](../JsonRpcLean/Wire.lean)の証明は、再パースによる往復性を含まない。メソッドの業務仕様、外部処理の停止性、ネイティブ実行、通信と配送は保証の範囲外。
+規格の解釈と Lean の定義との対応は人が確認する。Lean の IO モデル、JSON パーサー、フィールド検索、文字列のエスケープ、整数の表示に依存する。[出力規則](../JsonRpcLean/Wire/Render.lean)の証明は、再パースによる往復性を含まない。メソッドの業務仕様、外部処理の停止性、ネイティブ実行、通信と配送は保証の範囲外。
 
 ## 検証
 

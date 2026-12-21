@@ -1,9 +1,9 @@
-import JsonRpcLean.Correctness
-import JsonRpcLean.Server.Protocol
-import JsonRpcLean.Server.Runs
+import JsonRpcLean.Codec.Correctness
+import JsonRpcLean.Server.Dispatch
+import JsonRpcLean.Semantics.Runs
 
 namespace JsonRpc
-open Lean Spec
+open Lean Semantics
 
 variable {F : Type → Type} [Monad F] (invoke : Handler F)
 
@@ -31,13 +31,13 @@ private theorem invalid_request :
 theorem process_correct (j : Json) :
     Runs invoke (Item j) (process invoke j) := by
   unfold process
-  cases h : Message.decode j with
+  cases h : Request.decode j with
   | none =>
-    exact .pure (.invalid ((Message.decode_none_iff j).mp h) invalid_request)
+    exact .pure (.invalid ((Request.decode_none_iff j).mp h) invalid_request)
   | some m =>
-    have input := (Message.decode_correct j m).mp h
+    have input := (Request.decode_correct j m).mp h
     cases m with
-    | request rid c =>
+    | withId rid c =>
       exact .bind (evaluate_correct invoke c) fun t o ev =>
         .pure (by simpa [respond] using Item.request input ev (Response.encode_correct ⟨rid, o⟩))
     | notification c =>

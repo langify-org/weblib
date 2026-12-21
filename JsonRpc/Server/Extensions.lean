@@ -6,7 +6,7 @@ open Lean
 /-- A system extension can alter a reply only for a reserved request.
 This concerns the set of allowed responses, not the effects of notifications. -/
 def ordinary (j : Json) : Prop :=
-  ∀ rid c, Spec.message j (.request rid c) → c.method.startsWith "rpc." = false
+  ∀ rid c, Spec.request j (.withId rid c) → c.method.startsWith "rpc." = false
 
 def ordinaryInput : Option Json → Prop
   | none => True

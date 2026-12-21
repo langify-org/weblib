@@ -64,16 +64,16 @@ theorem Response.decode_correct (j : Json) (r : Response) :
     rw [decode, ite_eq_iff] <;> simp [Option.bind_eq_some_iff, Option.map_eq_some_iff, text_iff,
       RequestId.decode_correct, outcome_iff, Spec.response]
 
-theorem Message.decode_correct (j : Json) (m : Message) :
-    decode j = some m ↔ Spec.message j m := by
+theorem Request.decode_correct (j : Json) (m : Request) :
+    decode j = some m ↔ Spec.request j m := by
   cases m <;> rename_i c <;> cases c <;> cases h : member? j "id" <;>
     rw [decode, ite_eq_iff] <;> simp [Option.bind_eq_some_iff, Option.map_eq_some_iff, text_iff,
-      params_iff, envelope, RequestId.decode_correct, Spec.message, Spec.call,
+      params_iff, envelope, RequestId.decode_correct, Spec.request, Spec.call,
       h, and_assoc]
   grind
 
-theorem Message.decode_none_iff (j : Json) :
-    decode j = none ↔ ∀ m, ¬ Spec.message j m := by
+theorem Request.decode_none_iff (j : Json) :
+    decode j = none ↔ ∀ m, ¬ Spec.request j m := by
   simp only [← decode_correct]
   cases decode j <;> simp
 
@@ -81,11 +81,11 @@ theorem Error.encode_correct (e : Error) : Spec.error (encode e) e := by
   rcases e with ⟨code, _, _ | _⟩ <;>
     exact ⟨⟨⟨code, 0⟩, rfl, by simp⟩, rfl, rfl⟩
 
-theorem Message.encode_correct (m : Message) : Spec.message (encode m) m := by
+theorem Request.encode_correct (m : Request) : Spec.request (encode m) m := by
   cases m with
   | notification c =>
     rcases c with ⟨_, _ | (_ | _)⟩ <;> exact ⟨⟨rfl, rfl, rfl⟩, rfl⟩
-  | request id c =>
+  | withId id c =>
     rcases c with ⟨_, _ | (_ | _)⟩ <;> cases id <;> exact ⟨⟨rfl, rfl, rfl⟩, rfl⟩
 
 theorem Response.encode_correct (r : Response) : Spec.response (encode r) r := by

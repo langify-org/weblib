@@ -27,14 +27,14 @@ theorem Compliant.silent (h : Compliant api server) (input) :
   (h input).silent
 
 theorem Compliant.notification_silent (h : Compliant api server)
-    (input : Spec.message j (.notification c)) : server (some j) = none := by
+    (input : Spec.request j (.notification c)) : server (some j) = none := by
   apply (h.silent _).mpr
   cases j with
   | arr => exact (by cases input.1.1)
   | _ => exact ⟨_, input⟩
 
 theorem Compliant.correlated (h : Compliant api server)
-    (input : Spec.message j (.request rid c)) :
+    (input : Spec.request j (.withId rid c)) :
     ∃ v o, server (some j) = some v ∧ api.permits c o ∧ Spec.response v ⟨rid, o⟩ := by
   have single : Protocol.Item api j (server (some j)) := by
     have ok := h (some j)

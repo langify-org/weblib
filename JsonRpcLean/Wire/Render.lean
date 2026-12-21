@@ -1,4 +1,4 @@
-import JsonRpcLean.Specification
+import JsonRpcLean.Wire.Printed
 
 /-!
 A number in Lean is an integer times 10^(-scale). Writing the two components
@@ -53,7 +53,7 @@ decreasing_by
   · simp; have := Array.sizeOf_lt_of_mem (Array.mem_toList_iff.mp x.property); omega
   · exact member_smaller _ _ p.property
 
-theorem render_correct (j : Json) : Spec.Printed j (render j) := by
+theorem render_correct (j : Json) : Printed j (render j) := by
   rw [render.eq_def]
   cases j with
   | null => exact .null

@@ -1,14 +1,14 @@
-import JsonRpc.Extension
+import JsonRpc.Extensions
 
 namespace JsonRpc.Protocol
 open Lean
 
 /-- One element, including malformed input. Silence concerns output only. -/
 inductive Item (api : Methods) (j : Json) : Option Json → Prop where
-  | request (input : Spec.message j (.request rid c)) (result : api.permits c o)
+  | request (input : Spec.request j (.withId rid c)) (result : api.permits c o)
       (output : Spec.response v ⟨rid, o⟩) : Item api j (some v)
-  | notification (input : Spec.message j (.notification c)) : Item api j none
-  | invalid (bad : ∀ m, ¬ Spec.message j m) (error : Spec.diagnosticFor (-32600) v) :
+  | notification (input : Spec.request j (.notification c)) : Item api j none
+  | invalid (bad : ∀ m, ¬ Spec.request j m) (error : Spec.diagnosticFor (-32600) v) :
       Item api j (some v)
 
 theorem Item.silent (item : Item api j out) : out = none ↔ Spec.notification j := by
@@ -18,15 +18,15 @@ theorem Item.silent (item : Item api j out) : out = none ↔ Spec.notification j
   | request input _ _ =>
     refine iff_of_false (by simp) ?_
     rintro ⟨_, h⟩
-    cases Spec.message_unique input h
+    cases Spec.request_unique input h
 
-theorem Item.correlated (item : Item api j out) (input : Spec.message j (.request rid c)) :
+theorem Item.correlated (item : Item api j out) (input : Spec.request j (.withId rid c)) :
     ∃ v o, out = some v ∧ api.permits c o ∧ Spec.response v ⟨rid, o⟩ := by
   cases item with
   | request h accepted response =>
-    cases Spec.message_unique input h
+    cases Spec.request_unique input h
     exact ⟨_, _, rfl, accepted, response⟩
-  | notification h => cases Spec.message_unique input h
+  | notification h => cases Spec.request_unique input h
   | invalid bad _ => exact (bad _ input).elim
 
 /-- Pair each input with its output, if any. This witness imposes no schedule. -/

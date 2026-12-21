@@ -1,14 +1,11 @@
-import JsonRpcLean.Basic
+import JsonRpc.Response
 
 namespace JsonRpc
 open Lean
 
 private def version := ("jsonrpc", Json.str "2.0")
 
-def RequestId.encode : RequestId → Json
-  | .string s => .str s
-  | .number n => .num n
-  | .null => .null
+def RequestId.encode := Spec.identifier
 
 def RequestId.decode : Json → Option RequestId
   | .str s => some (.string s)
@@ -25,8 +22,8 @@ private def fields (c : Call) :=
   [version, ("method", Json.str c.method)] ++
     c.params.toList.map fun p => ("params", p.toJson)
 
-def Message.encode : Message → Json
-  | .request id c => Json.mkObj (("id", id.encode) :: fields c)
+def Request.encode : Request → Json
+  | .withId id c => Json.mkObj (("id", id.encode) :: fields c)
   | .notification c => Json.mkObj (fields c)
 
 def Codec.text : Option Json → Option String
@@ -37,13 +34,13 @@ def Codec.parameters : Option Json → Option (Option Json.Structured)
   | none => some none
   | some p => (structured p).map some
 
-def Codec.envelope (c : Call) : Option Json → Option Message
+def Codec.envelope (c : Call) : Option Json → Option Request
   | none => some (.notification c)
-  | some v => (RequestId.decode v).map (.request · c)
+  | some v => (RequestId.decode v).map (.withId · c)
 
 open Codec
 
-def Message.decode (j : Json) : Option Message :=
+def Request.decode (j : Json) : Option Request :=
   if text (member? j "jsonrpc") = some "2.0" then
     (text (member? j "method")).bind fun method =>
     (parameters (member? j "params")).bind fun params =>

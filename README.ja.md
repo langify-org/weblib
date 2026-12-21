@@ -17,10 +17,10 @@ open JsonRpc
 
 | 条文 | 定義と定理 |
 | --- | --- |
-| §4 | [要求と通知](JsonRpc/Request.lean) · [ID の対応と無応答](JsonRpc/Server/Basic.lean) |
+| §4 | [要求と通知](JsonRpc/Request.lean) · [ID の対応と無応答](JsonRpc.Server.Laws.lean) |
 | §5 | [応答とエラー](JsonRpc/Response.lean) |
 | §6 | [バッチ](JsonRpc/Batch/Defs.lean) · [応答の順序と ID の重複](JsonRpc/Batch/Permutation.lean) |
-| §8 | [予約メソッド](JsonRpc/Extension.lean) · [拡張の差し替え](JsonRpc/Server/Extension.lean) |
+| §8 | [予約メソッド](JsonRpc/Extensions.lean) · [拡張の差し替え](JsonRpc/Server/Extensions.lean) |
 
 仕様と定理だけをビルドするには `lake build JsonRpc`。参照実装も使う場合は `import JsonRpcLean`。
 

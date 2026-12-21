@@ -10,7 +10,7 @@ def Server.isolate (invoke : Handler IO) : Handler BaseIO :=
 def serveIO (invoke : Handler IO) (wire : String) : BaseIO (Option String) :=
   serve (Server.isolate invoke) wire
 
-namespace Spec
+namespace Semantics
 
 /-- The state token used by Lean's IO model. -/
 abbrev World := ST.Internal.Void IO.RealWorld
@@ -47,12 +47,12 @@ theorem Runs.io_result {invoke : Handler IO} {x : BaseIO α} {post : Trace → �
     obtain ⟨u, hu, result⟩ := next _ _ pre _
     exact ⟨t ++ u, ht.append hu, result⟩
 
-end Spec
+end Semantics
 
 /-- One trace witnesses both the executed IO actions and the protocol exchange. -/
-theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Spec.World) :
+theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Semantics.World) :
     let out := serveIO invoke wire s
-    ∃ t, Spec.IOTrace invoke s t out.state ∧ Spec.exchange wire t out.val :=
+    ∃ t, Semantics.IOTrace invoke s t out.state ∧ Semantics.exchange wire t out.val :=
   (serve_correct (Server.isolate invoke) wire).io_result s
 
 end JsonRpc

@@ -8,7 +8,8 @@ The remaining behavior must be an exchange admitted by the independent theory.
 namespace JsonRpc
 open Lean
 
-namespace Spec
+namespace Semantics
+open Spec
 
 /-- The handler determines ordinary outcomes. This server has no system extensions. -/
 def contracts (results : Call → Result → Prop) : Methods where
@@ -77,7 +78,7 @@ theorem document_refines (h : document j t out) (valid : ∀ e ∈ t, results e.
 
 theorem exchange_refines (h : exchange wire t out) (valid : ∀ e ∈ t, results e.1 e.2) :
     ∃ payload, Protocol.Exchange (contracts results) (Json.parse wire).toOption payload ∧
-      Option.Rel Printed payload out := by
+      Option.Rel Wire.Printed payload out := by
   obtain ⟨payload, printed, doc⟩ := h
   refine ⟨payload, ?_, printed⟩
   cases eq : Json.parse wire <;> rw [eq] at doc
@@ -85,7 +86,7 @@ theorem exchange_refines (h : exchange wire t out) (valid : ∀ e ∈ t, results
     exact ⟨v, hv, diagnostic_valid err⟩
   · exact document_refines doc valid
 
-end Spec
+end Semantics
 
 namespace Server
 
@@ -95,21 +96,21 @@ def run (invoke : Handler Id) : Option Json → Option Json
   | some j => dispatch invoke j
 
 theorem compliant (invoke : Handler Id) :
-    Compliant (Spec.contracts fun c r => invoke c = r) (run invoke) := by
+    Compliant (Semantics.contracts fun c r => invoke c = r) (run invoke) := by
   intro input
   cases input with
   | none => exact ⟨_, rfl, .parseError, rfl, Response.encode_correct _⟩
   | some j =>
     obtain ⟨_, valid, doc⟩ := (dispatch_correct invoke j).pure_result
-    exact Spec.document_refines doc valid
+    exact Semantics.document_refines doc valid
 
 end Server
 
 /-- Results actually attainable by a method, accounting for caught IO errors. -/
-def Spec.ioResults (invoke : Handler IO) (c : Call) (r : Result) : Prop :=
+def Semantics.ioResults (invoke : Handler IO) (c : Call) (r : Result) : Prop :=
   ∃ s, (Server.isolate invoke c s).val = r
 
-private theorem Spec.IOTrace.valid (h : IOTrace invoke s t v) :
+private theorem Semantics.IOTrace.valid (h : IOTrace invoke s t v) :
     ∀ e ∈ t, ioResults invoke e.1 e.2 := by
   induction h with
   | nil => simp
@@ -124,11 +125,11 @@ private theorem Spec.IOTrace.valid (h : IOTrace invoke s t v) :
     · exact ⟨s, by simp [Server.isolate, EIO.catchExceptions, err]; rfl⟩
     · exact ih a ha
 
-theorem serveIO_conforms (invoke : Handler IO) (wire : String) (s : Spec.World) :
+theorem serveIO_conforms (invoke : Handler IO) (wire : String) (s : Semantics.World) :
     let out := serveIO invoke wire s
-    ∃ payload, Protocol.Exchange (Spec.contracts (Spec.ioResults invoke))
-      (Json.parse wire).toOption payload ∧ Option.Rel Spec.Printed payload out.val := by
+    ∃ payload, Protocol.Exchange (Semantics.contracts (Semantics.ioResults invoke))
+      (Json.parse wire).toOption payload ∧ Option.Rel Wire.Printed payload out.val := by
   obtain ⟨_, trace, ok⟩ := serveIO_correct invoke wire s
-  exact Spec.exchange_refines ok trace.valid
+  exact Semantics.exchange_refines ok trace.valid
 
 end JsonRpc

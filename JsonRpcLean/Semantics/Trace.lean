@@ -1,4 +1,4 @@
-import JsonRpcLean.Specification
+import JsonRpcLean.Wire.Printed
 import JsonRpcLean.Server.Method
 
 /-!
@@ -6,7 +6,7 @@ The server accepts one document. Each ordinary invocation contributes a call
 and its reply to a logical trace, even for notifications. No log is needed at runtime.
 -/
 
-namespace JsonRpc.Spec
+namespace JsonRpc.Semantics
 open Lean
 
 abbrev Trace := List (Call × Result)
@@ -32,15 +32,15 @@ inductive Evaluation (c : Call) : Trace → Outcome → Prop where
 
 /-- The server uses a null ID when it cannot identify a valid request. -/
 def diagnostic (code : Int) (j : Json) : Prop :=
-  ∃ o, standard code o ∧ response j ⟨.null, o⟩
+  ∃ o, standard code o ∧ Spec.response j ⟨.null, o⟩
 
 /-- One request, notification, or malformed element. No recursive batches. -/
 inductive Item (j : Json) : Trace → Option Json → Prop where
-  | request (input : message j (.request rid c)) (run : Evaluation c t o)
-      (output : response v ⟨rid, o⟩) : Item j t (some v)
-  | notification (input : message j (.notification c)) (run : Evaluation c t o) :
+  | request (input : Spec.request j (.withId rid c)) (run : Evaluation c t o)
+      (output : Spec.response v ⟨rid, o⟩) : Item j t (some v)
+  | notification (input : Spec.request j (.notification c)) (run : Evaluation c t o) :
       Item j t none
-  | invalid (bad : ∀ m, ¬ message j m) (error : diagnostic (-32600) v) :
+  | invalid (bad : ∀ m, ¬ Spec.request j m) (error : diagnostic (-32600) v) :
       Item j [] (some v)
 
 /-- §6 allows reordering. This implementation preserves input order, including
@@ -66,9 +66,9 @@ def document (j : Json) (t : Trace) (out : Option Json) : Prop :=
 /-- Exactly one input document. Parse errors produce a single diagnostic.
 `Option.Rel` relates silence to silence and a payload to its printed text. -/
 def exchange (wire : String) (t : Trace) (out : Option String) : Prop :=
-  ∃ payload, Option.Rel Printed payload out ∧
+  ∃ payload, Option.Rel Wire.Printed payload out ∧
     match Json.parse wire with
     | .error _ => t = [] ∧ ∃ v, payload = some v ∧ diagnostic (-32700) v
     | .ok j => document j t payload
 
-end JsonRpc.Spec
+end JsonRpc.Semantics

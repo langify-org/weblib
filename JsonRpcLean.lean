@@ -1,2 +1,2 @@
-import JsonRpcLean.Laws
+import JsonRpcLean.Codec.Laws
 import JsonRpcLean.Server.Laws

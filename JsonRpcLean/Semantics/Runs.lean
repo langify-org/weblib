@@ -1,6 +1,6 @@
-import JsonRpcLean.Server.Specification
+import JsonRpcLean.Semantics.Trace
 
-namespace JsonRpc.Spec
+namespace JsonRpc.Semantics
 
 variable {F : Type → Type} [Monad F]
 
@@ -35,4 +35,4 @@ theorem Runs.pure_result {invoke : Handler Id} {x : Id α} {post : Trace → α 
     obtain ⟨u, hu, post⟩ := next _ _ pre
     exact ⟨t ++ u, fun e h => (List.mem_append.mp h).elim (ht e) (hu e), post⟩
 
-end JsonRpc.Spec
+end JsonRpc.Semantics

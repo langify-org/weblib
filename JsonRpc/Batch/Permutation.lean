@@ -22,7 +22,7 @@ theorem Batch.silent (h : Batch api js vs) :
 /-- The expected ID comes from the fields themselves. Invalid items have a null ID. -/
 noncomputable def responseId (j : Json) : Option Json :=
   if Spec.notification j then none
-  else if ∃ m, Spec.message j m then member? j "id" else some .null
+  else if ∃ m, Spec.request j m then member? j "id" else some .null
 
 theorem Aligned.ids (h : Aligned api js vs) :
     vs.map (member? · "id") = (js.filterMap responseId).map some := by
@@ -32,7 +32,7 @@ theorem Aligned.ids (h : Aligned api js vs) :
     have silent := head.silent
     cases head with
     | request input _ output =>
-      have valid : ∃ m, Spec.message _ m := ⟨_, input⟩
+      have valid : ∃ m, Spec.request _ m := ⟨_, input⟩
       simp [responseId, ← silent, valid, input.2, output.2.1, ih]
     | notification input => simp [responseId, ← silent, ih]
     | invalid bad err =>
