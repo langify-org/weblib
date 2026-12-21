@@ -58,6 +58,50 @@ When neither proof succeeds, the question stays open. Every finite derivation ca
 
 **Trust boundary.** We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../tests/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF).
 
+### Derive a type, parser and printer
+
+Use the same rule directly from the [JSON Pointer grammar](../../JsonPointer/Grammar.lean). An index is either a single `0` or a nonzero leading digit followed by more digits, possibly none. The type exposes those two cases.
+
+```lean
+import Abnf.Codec
+import JsonPointer.Grammar
+open Abnf
+
+def index := codec JsonPointer.grammar "array-index"
+
+example : index.Value = Sum (Codec.Terminal 48 48)
+    (Codec.Terminal 49 57 × List (Codec.Terminal 48 57)) := rfl
+
+example (w) : (index.parse w).isSome ↔ Accepts JsonPointer.grammar "array-index" w :=
+  index.parse_iff
+
+example (w v) (h : index.parse w = some v) : index.render v = w :=
+  index.render_parse h
+
+#eval (index.parse [49, 48]).map index.render  -- some [49, 48]
+#eval (index.parse [48, 49]).isSome           -- false
+```
+
+[`codec`](../../Abnf/Codec.lean) interprets the grammar inside Lean. The `rfl` proof checks that the derived type reduces to the one written out by hand.
+
+| ABNF | Lean type |
+| --- | --- |
+| Empty word, numeric range | `Unit`, `Terminal lo hi` (a natural number with bounds) |
+| `a / b`, `a b` | `Sum A B`, `A × B` |
+| `[a]`, `*a`, `4a` | `Option A`, `List A`, `Vector A 4` |
+| Other repetitions | [`Series`](../../Abnf/Codec/Repetition.lean), a list with evidence about its length |
+| Reference | The type of the referenced production |
+
+Each [`Codec`](../../Abnf/Codec/Basic.lean) constructor combines the type, printer, prefix parser and proofs. Three consequences carry over to every rule.
+
+- `parse_iff` characterizes the accepted language. `render_iff` says that the printer's image is exactly that language.
+- `render_parse` recovers the original input, including letter case.
+- The converse `parse_render` needs an injective printer. In `%x41 / %x41` either branch prints the same word. The parser keeps competing prefixes for concatenation and chooses the first complete reading. Its order implies no priority in the standard.
+
+**What remains manual?** The [date example](../../examples/Porting/Date.lean) proves that field widths determine a unique split and passes three vectors to the calendar rules. The grammatical word `2025-02-29` denotes no date. [JSON Pointer](../../JsonPointer/Derived.lean) interprets branches as characters. For every Lean string, `Derived.agree` proves equality with the existing decoder, including rejections and the exact sequence of keys.
+
+**Scope.** Reachable references must expand finitely. A missing rule or reachable cycle causes `codec?` to return `none` at construction time. Once constructed, `parse` returns `none` exactly on invalid inputs. There is no fixed limit on unbounded repetitions. Ambiguous grammars can have very many candidates. The proofs give no resource bounds for untrusted input.
+
 ### Decide membership for all inputs
 
 When the reachable references expand finitely, a proof about the grammar suffices for all words. Try [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3).

@@ -23,7 +23,7 @@ JSON の木 ＋ 受信方針               → 値
 
 | 問い | 使える定義と定理 | どこから先が別の仕事か |
 | --- | --- | --- |
-| 何が一つの語か | [`Abnf.Derives`](../../Abnf.lean) は有限導出。[`derives_iff`](../../Abnf/Witness.lean) は、有限導出と探索を結ぶ。展開可能なら [`check_iff`](../../Abnf/Decision.lean) で全入力を判定できる | 原文と展開された規則の照合。指定した深さでの失敗から不適合は言えない |
+| 何が一つの語か | [`Abnf.Derives`](../../Abnf.lean) は有限導出。[`derives_iff`](../../Abnf/Witness.lean) は、有限導出と探索を結ぶ。展開可能なら [`check_iff`](../../Abnf/Decision.lean) で判定し、[`codec`](../../Abnf/Codec.lean) で型付きの構文も得られる | 原文と展開された規則の照合。指定した深さでの失敗から不適合は言えない |
 | バイト列が何を表すか | [`Wire.valid`](../../JsonText/Wire.lean) と [`validate_iff`](../../Utf8.lean) が JSON、RFC 3629 の文法、Lean の判定を結ぶ。[`Text`](../../JsonText/Grammar.lean) は重複や単独サロゲートを残して木を定める | 既存の JSON 文法と RFC 8259 の ABNF を機械的に突き合わせる証明 |
 | 同じ文字列で同じ場所を選ぶか | [`JsonPointer.Syntax`](../../JsonPointer/Grammar.lean)、[`Selects.unique` と `selects_append_iff`](../../JsonPointer.lean)。連結は選択の合成。[`static_pointer`](../../JsonSchema/Document/References.lean) は URI フラグメントの静的解決と直接の索引検索の一致 | 索引全体と木の走査が一致する定理はまだない |
 | 値にすると何が消えるか | [`Model.same_domain`](../../JsonText/Model.lean) は Schema と RPC が値を得られる入力範囲の一致を導ける。[`equivalent_iff`](../../JsonSchema/Invariance.lean) は正規化済みスキーマで観測できる差を特徴付ける | 名前の重複を拒否するなど、[受信方針](../json/README.ja.md)は明示する |

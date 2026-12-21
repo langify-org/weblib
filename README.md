@@ -38,7 +38,7 @@ JSON Schema and JSON-RPC share [one rule for interpreting JSON](JsonText/Model.l
 
 ## Port a standard to Lean
 
-The [porting guide](docs/standards/porting.md) reads RFC productions with `abnf%` and proves examples and counterexamples with `by prove_abnf`. For prose, choose a type from observable inputs and outputs. See [JSON Pointer](examples/JsonPointer.lean) and [JSON-RPC notifications](JsonRpc/Request.lean).
+The [porting guide](docs/standards/porting.md) reads RFC productions with `abnf%` and proves examples and counterexamples with `by prove_abnf`. For finitely expandable rules, [`Abnf.codec`](Abnf/Codec.lean) derives a syntax type, parser, printer and correctness proofs together. For prose, choose a type from observable inputs and outputs. See [JSON Pointer](examples/JsonPointer.lean) and [JSON-RPC notifications](JsonRpc/Request.lean).
 
 Use the [map of standards](docs/standards/README.md) to identify the next definition, [trace a citation](docs/standards/references.md) to check its edition, and [compare Std and Mathlib](docs/standards/reuse.md) for reusable parts.
 
@@ -50,10 +50,10 @@ Add this dependency to a Lean 4.37.1 project's `lakefile.toml` and run `lake upd
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "124dd62af0ce3e80f87e61ff6eb2c672d6f2534d"
+rev = "f317d6b65302e05e9cd5ee6d3ce2033886a13795"
 ```
 
-`import Weblib` loads the theories. You can also import `Abnf`, `Utf8`, `Uri`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`. Use `Abnf.Notation` for transcription, `Abnf.Witness` for proof search and `Abnf.Decision` for membership after finite expansion. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
+`import Weblib` loads the theories. You can also import `Abnf`, `Utf8`, `Uri`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`. Use `Abnf.Notation` for transcription, `Abnf.Witness` for proof search, `Abnf.Decision` for membership and `Abnf.Codec` for typed syntax. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
 
 ## Check the proofs
 
@@ -66,6 +66,8 @@ import Weblib
 #print axioms Utf8.validate_iff
 #print axioms Uri.resolve_iff
 #print axioms JsonSchema.Draft202012.static_pointer
+#print axioms Abnf.Codec.parse_iff
+#print axioms JsonPointer.Derived.agree
 #print axioms JsonPointer.isPointer_iff
 #print axioms JsonText.Text.unique
 #print axioms JsonText.Model.same_domain
@@ -76,4 +78,11 @@ LEAN
 
 Reference implementations of [JSON](docs/json/implementation.md), [JSON-RPC](docs/jsonrpc/implementation.md) and [JSON Schema](docs/jsonschema/implementation.md) are optional. The [greeting example](examples/README.md) combines JSON-RPC and JSON Schema.
 
-Run [`bash tests/check.sh`](tests/check.sh) for the proof audit, examples and external comparisons. The checks use Python 3.10+ and Node.js (tested with 24) and download a [pinned schema corpus](tests/jsonschema/upstream.json) on first use. The [JSONTestSuite comparison](docs/json/implementation.md) runs separately. On Linux you can also run `nix flake check`.
+Run [`bash tests/check.sh`](tests/check.sh) for both checks.
+
+| Command | What it checks |
+| --- | --- |
+| `bash tests/check.sh proofs` | Audit dependencies on axioms, check transcriptions and compile examples with Lean alone |
+| `bash tests/check.sh e2e 42` | Replay the JSON Pointer and JSON-RPC comparisons with seed 42, check CLI boundaries and run the schema corpus |
+
+External checks use Python 3.10+ and Node.js (tested with 24) and download a [pinned schema corpus](tests/jsonschema/upstream.json) on first use. The [JSONTestSuite comparison](docs/json/implementation.md) runs separately. On Linux you can also run `nix flake check`.

@@ -54,3 +54,9 @@ The repository follows these dependencies.
 4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../tests/interop.py) and [upstream fixtures](../tests/jsonschema/suite.py) help reveal discrepancies at these boundaries.
 
 A chapter can start with one definition and a small theorem when readers can already follow this path.
+
+## What to prove and what to run
+
+- **Inside Lean**, express properties over arbitrary inputs as theorems. For example [`Derived.agree`](../JsonPointer/Derived.lean) relates two decoders on every string. Keep examples that distinguish readings of a clause or check [transcription](../tests/Abnf.lean).
+- **At external boundaries**, [differential property tests](../tests/interop.py) compare native output on seeded inputs with independent Python models. Shrink failures one character at a time for pointers or one call at a time for batches. Reply order is specific to this sequential example.
+- **Against the source**, [pinned fixtures](../tests/jsonschema/suite.py) distinguish verdicts, unsupported inputs and failures of the comparison itself. In case of disagreement, use the reduced input or fixture name to check the clause, formalization, implementation and comparison method.

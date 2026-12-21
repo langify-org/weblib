@@ -38,7 +38,7 @@ JSON Schema と JSON-RPC は、文法に合う木から値を得るための[同
 
 ## 規格を Lean に移す
 
-[移植ガイド](docs/standards/porting.ja.md)では RFC の生成規則を `abnf%` で読み、`by prove_abnf` で正例と反例を証明する。文章で書かれた条件には、入力と出力から型を選ぶ。例は [JSON Pointer](examples/JsonPointer.lean) と [JSON-RPC の通知](JsonRpc/Request.lean)。
+[移植ガイド](docs/standards/porting.ja.md)では RFC の生成規則を `abnf%` で読み、`by prove_abnf` で正例と反例を証明する。参照を有限に展開できる規則には [`Abnf.codec`](Abnf/Codec.lean) で構文の型、パーサー、出力関数、正しさの証明をまとめて導ける。文章で書かれた条件には、入力と出力から型を選ぶ。例は [JSON Pointer](examples/JsonPointer.lean) と [JSON-RPC の通知](JsonRpc/Request.lean)。
 
 [規格と数学の地図](docs/standards/README.ja.md)で次の定義を探し、[引用調査](docs/standards/references.ja.md)で原典の版を確かめ、[Std と Mathlib](docs/standards/reuse.ja.md)で再利用できるものを調べられる。
 
@@ -50,10 +50,10 @@ Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加し、`lake update
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "124dd62af0ce3e80f87e61ff6eb2c672d6f2534d"
+rev = "f317d6b65302e05e9cd5ee6d3ce2033886a13795"
 ```
 
-`import Weblib` で仕様と定理を読み込む。`Abnf`、`Utf8`、`Uri`、`JsonText`、`JsonPointer`、`JsonRpc`、`JsonSchema` は個別にも import できる。規則の転記には `Abnf.Notation`、例の証明探索には `Abnf.Witness`、展開可能な文法の判定器には `Abnf.Decision` を使う。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
+`import Weblib` で仕様と定理を読み込む。`Abnf`、`Utf8`、`Uri`、`JsonText`、`JsonPointer`、`JsonRpc`、`JsonSchema` は個別にも import できる。規則の転記には `Abnf.Notation`、例の証明探索には `Abnf.Witness`、合否の判定には `Abnf.Decision`、型付き構文には `Abnf.Codec` を使う。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
 
 ## 証明を確かめる
 
@@ -66,6 +66,8 @@ import Weblib
 #print axioms Utf8.validate_iff
 #print axioms Uri.resolve_iff
 #print axioms JsonSchema.Draft202012.static_pointer
+#print axioms Abnf.Codec.parse_iff
+#print axioms JsonPointer.Derived.agree
 #print axioms JsonPointer.isPointer_iff
 #print axioms JsonText.Text.unique
 #print axioms JsonText.Model.same_domain
@@ -76,4 +78,11 @@ LEAN
 
 [JSON](docs/json/implementation.ja.md)、[JSON-RPC](docs/jsonrpc/implementation.ja.md)、[JSON Schema](docs/jsonschema/implementation.ja.md) の参照実装は任意で使える。[挨拶の例](examples/README.ja.md)では JSON-RPC と JSON Schema を組み合わせる。
 
-主要定理の公理依存、実例、外部テストとの照合は [`bash tests/check.sh`](tests/check.sh) で検査する。Python 3.10 以降と Node.js（24 で確認）を使い、初回に[固定したテスト集](tests/jsonschema/upstream.json)を取得する。[JSONTestSuite との照合](docs/json/implementation.ja.md)は別途実行する。Linux では `nix flake check` も利用できる。
+[`bash tests/check.sh`](tests/check.sh) で Lean の検査と外部検査をまとめて実行できる。
+
+| コマンド | 確かめること |
+| --- | --- |
+| `bash tests/check.sh proofs` | Lean だけで主要定理の公理依存、転記、実例を検査 |
+| `bash tests/check.sh e2e 42` | シード 42 で JSON Pointer と JSON-RPC の差分検査を再現し、CLI の境界と JSON Schema の事例を照合 |
+
+外部検査には Python 3.10 以降と Node.js（24 で確認）を使い、初回に[固定したテスト集](tests/jsonschema/upstream.json)を取得する。[JSONTestSuite との照合](docs/json/implementation.ja.md)は別途実行する。Linux では `nix flake check` も利用できる。

@@ -58,6 +58,50 @@ example : ¬Accepts grammar "array-index" ("01".toList.map Char.toNat) := by
 
 **信頼の境界**　ABNF の読取器は移植補助で、正しい転記を証明したパーサーではない。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../tests/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF) がある。
 
+### 文法から型とパーサーを得る
+
+上の規則を [JSON Pointer の文法](../../JsonPointer/Grammar.lean)から直接使ってみる。添字は単独の `0` か、非ゼロの先頭桁と残りの桁の組だ。`index.Value` を展開すると、その二通りがそのまま型になる。
+
+```lean
+import Abnf.Codec
+import JsonPointer.Grammar
+open Abnf
+
+def index := codec JsonPointer.grammar "array-index"
+
+example : index.Value = Sum (Codec.Terminal 48 48)
+    (Codec.Terminal 49 57 × List (Codec.Terminal 48 57)) := rfl
+
+example (w) : (index.parse w).isSome ↔ Accepts JsonPointer.grammar "array-index" w :=
+  index.parse_iff
+
+example (w v) (h : index.parse w = some v) : index.render v = w :=
+  index.render_parse h
+
+#eval (index.parse [49, 48]).map index.render  -- some [49, 48]
+#eval (index.parse [48, 49]).isSome           -- false
+```
+
+[`codec`](../../Abnf/Codec.lean) は定義を生成する外部ツールを使わず、Lean の関数として文法を解釈する。`rfl` は導いた型と手で書いた型が定義上同じことを確認する。
+
+| ABNF | Lean の型 |
+| --- | --- |
+| 空語、数値範囲 | `Unit`、`Terminal lo hi`（上下限の証拠を持つ自然数） |
+| `a / b`、`a b` | `Sum A B`、`A × B` |
+| `[a]`、`*a`、`4a` | `Option A`、`List A`、`Vector A 4` |
+| その他の反復 | [`Series`](../../Abnf/Codec/Repetition.lean)（長さの制約を満たすリスト） |
+| 規則名 | 参照先の型 |
+
+[`Codec`](../../Abnf/Codec/Basic.lean) の各構成子は型、出力、接頭辞の読み取り、証明を一緒に組み立てる。規則ごとに証明を書き直す必要はない。
+
+- `parse_iff` は受理と文法の一致、`render_iff` は出力できる語と文法の一致を全入力で保証する。
+- `render_parse` は読めた語を一字も変えず復元する。大小文字の違いも残る。
+- 逆向きの `parse_render` には出力の単射性が要る。`%x41 / %x41` は左右の枝が同じ語を出力できる。連接に必要な候補を残し、語全体を読めた候補の先頭を返す。規格上の優先順位をこの実装の順序から推論してはいけない。
+
+**自分で書く部分**　[日付](../../examples/Porting/Date.lean)では桁数から区切り方が一意だと示し、得られた三つのベクトルを暦の規則に渡す。`2025-02-29` は構文を満たしても日付を表さない。[JSON Pointer](../../JsonPointer/Derived.lean) では各枝を文字に解釈する。`Derived.agree` はすべての Lean 文字列で、既存の復号器とキー列も拒否も一致することを示す。
+
+**対象範囲**　開始規則から到達する参照が有限に展開できる場合に使う。`codec?` の `none` は規則の欠落や再帰で型を組み立てられなかったことを表す。構築後の `parse` の `none` はその入力の拒否を表す。反復の長さに固定上限はない。曖昧な文法では候補数が急増しうる。外部入力に対する時間・メモリ上限は証明に含まない。
+
 ### すべての入力を判定したいとき
 
 参照先を有限回で展開できる文法なら、例を一つずつ証明する手間も減らせる。[RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3) を例に取る。
