@@ -55,9 +55,9 @@ def cases():
             if not sep or not name.endswith(".json") or ("/" in name and name not in numeric):
                 continue
             groups = json.load(suite.extractfile(member), parse_float=Decimal)["tests"]
-            for group in groups:
+            for index, group in enumerate(groups):
                 if compatible(group.get("compatibility", "0")):
-                    yield name, group
+                    yield name, index, group
 
 
 def encode(value):
@@ -87,16 +87,18 @@ def cause(result):
 def compare(corpus):
     """Compare both Lean paths with upstream, never passing them the verdicts."""
     requests = [[g["schema"], [t["data"] for t in g["tests"]], g.get("externalSchemas", {})]
-                for _, g in corpus]
+                for _, _, g in corpus]
     cli = exchange([BIN / "validate"], ({"schema": s, "instances": xs} for s, xs, _ in requests))
     # Only the regex matches come back from Node. Decimal values stay in Python.
     tables = exchange(["node", Path(__file__).with_name("regex.mjs")], requests)
     docs = exchange([BIN / "documentSuite"],
                     (row + [table] for row, table in zip(requests, tables, strict=True)))
 
+    # Addresses in the pinned files, before filtering by dialect or tag.
+    known = json.loads(Path(__file__).with_name("unsupported.json").read_text())
     passed, skipped = Counter(), Counter()
     total = 0
-    for (name, group), result, verdicts in zip(corpus, cli, docs, strict=True):
+    for (name, index, group), result, verdicts in zip(corpus, cli, docs, strict=True):
         tests = group["tests"]
 
         def verify(source, actual):
@@ -112,6 +114,8 @@ def compare(corpus):
             reason = cause(result)
             if not isinstance(reason, dict) or "unsupported" not in reason:
                 raise AssertionError((name, group["description"], result))
+            if index not in known.get(name, []):
+                raise AssertionError(f"Lost CLI coverage: {name}#/tests/{index} {group['description']} {reason}")
             skipped[reason["unsupported"]] += len(tests)
         else:
             verify("validate", result["valid"])
@@ -120,15 +124,14 @@ def compare(corpus):
     print(f"Native CLI: {sum(passed.values())} passed in {len(passed)} files, "
           f"{sum(skipped.values())} outside the supported fragment")
     print("First unsupported feature per case:", dict(sorted(skipped.items())))
-    # Detect a partial corpus or a decrease in observed support on this pinned revision.
-    assert total == 1392 and sum(passed.values()) >= 920
+    assert total == 1392
 
 
 def formats(groups):
     expected = {"uri": 47, "uri-reference": 25, "json-pointer": 34}
     files = {f"format-{name}.json" for name in expected}
     rows = [(g["schema"]["format"], t["data"], t["valid"])
-            for file, g in groups if file in files and "format-assertion" in g.get("tags", [])
+            for file, _, g in groups if file in files and "format-assertion" in g.get("tags", [])
             for t in g["tests"]]
     answers = exchange([BIN / "formatSuite"], ([name, s] for name, s, _ in rows))
     counts = Counter()
@@ -158,5 +161,5 @@ def diagnostics():
 if __name__ == "__main__":
     diagnostics()
     groups = list(cases())
-    compare([(name, g) for name, g in groups if set(g.get("tags", [])) <= {"format-annotation"}])
+    compare([(file, i, g) for file, i, g in groups if set(g.get("tags", [])) <= {"format-annotation"}])
     formats(groups)
