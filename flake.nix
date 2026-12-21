@@ -67,7 +67,7 @@
             nativeBuildInputs = tools system;
             buildPhase = ''
               export HOME=$TMPDIR
-              lake build Weblib store validate
+              lake build Weblib store validate greet
             '';
             WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
               builtins.readFile ./tests/jsonschema/upstream.json
@@ -77,6 +77,7 @@
             installPhase = ''
               install -Dm755 .lake/build/bin/store $out/bin/store
               install -Dm755 .lake/build/bin/validate $out/bin/validate
+              install -Dm755 .lake/build/bin/greet $out/bin/greet
             '';
             meta.mainProgram = "store";
           };

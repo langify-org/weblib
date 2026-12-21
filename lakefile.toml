@@ -29,3 +29,8 @@ name = "Weblib"
 name = "validate"
 root = "Validate"
 srcDir = "examples/JsonSchema"
+
+[[lean_exe]]
+name = "greet"
+root = "Greeting"
+srcDir = "examples"
