@@ -79,9 +79,9 @@ rev = "f4b4eafa13915a3696cef470f179dc1151442934"
 | `lake build` | `import Weblib` で読める仕様と定理 |
 | `lake test -- spec` | 仕様だけで[依存関係と公理を検査](tools/WeblibAudit.lean)。実装や外部ツールは不要 |
 | `lake test -- proofs` | 参照実装も含む[公理依存の検査](tools/AuditAll.lean)と実例 |
-| `lake test -- interop > coverage.md` | 外部照合の実測結果を Markdown の表に保存 |
+| `nix run .#coverage > coverage.md` | 外部照合の実測結果を Markdown の表に保存 |
 | `lake test -- JsonSchema` | JSON Schema の外部照合だけ |
 | `WEBLIB_SEED=42 lake test -- JsonRpc` | 指定したシードでバッチの差分検査を再現 |
 | `lake test` | 証明とすべての外部照合。実行しなかった検査も表示 |
 
-[外部照合の手引き](Interop/README.ja.md)に必要なツール、データの取得、結果の読み方をまとめた。Linux では `nix flake check` でも検査できる。[挨拶の例](examples/README.ja.md)では JSON-RPC と JSON Schema を組み合わせる。
+[外部照合の手引き](Interop/README.ja.md)に必要なツール、データの取得、結果の読み方をまとめた。Linux では `nix develop .#spec` で Lean だけの環境に入り、`nix flake check` で仕様の単独検査と全照合を実行できる。[挨拶の例](examples/README.ja.md)では JSON-RPC と JSON Schema を組み合わせる。

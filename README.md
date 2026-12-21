@@ -79,9 +79,9 @@ Run from the repository root. The Lean toolchain suffices for the specifications
 | `lake build` | Specifications and theorems imported by `Weblib` |
 | `lake test -- spec` | Check [imports and axioms](tools/WeblibAudit.lean) with just the specifications and Lean |
 | `lake test -- proofs` | [Axiom audit](tools/AuditAll.lean) including the reference implementations, plus examples |
-| `lake test -- interop > coverage.md` | Save the external comparison report as a Markdown table |
+| `nix run .#coverage > coverage.md` | Save the external comparison report as a Markdown table |
 | `lake test -- JsonSchema` | External schema comparisons alone |
 | `WEBLIB_SEED=42 lake test -- JsonRpc` | Replay the batch comparison with a chosen seed |
 | `lake test` | Proofs and all external comparisons, reporting skipped suites separately |
 
-See the [interop guide](Interop/README.md) for dependencies, datasets and how to read results. On Linux you can also run `nix flake check`. The [greeting example](examples/README.md) combines JSON-RPC and JSON Schema.
+See the [interop guide](Interop/README.md) for dependencies, datasets and how to read results. On Linux, use `nix develop .#spec` for Lean alone and `nix flake check` for the isolated specification check and all comparisons. The [greeting example](examples/README.md) combines JSON-RPC and JSON Schema.

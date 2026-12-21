@@ -50,7 +50,7 @@ Follow a standard by name. For example, consider a JSON-RPC batch.
 | --- | --- | --- |
 | [Spec/JsonRpc](../Spec/JsonRpc/) | Concepts in the standard | [Permitted replies](../Spec/JsonRpc/Batch/Defs.lean) and [invariants under permutations](../Spec/JsonRpc/Batch/Permutation.lean) |
 | [Impl/JsonRpcLean](../Impl/JsonRpcLean/) | Algorithm and conformance proof | [Sequential dispatch](../Impl/JsonRpcLean/Server/Dispatch.lean) produces a [permitted reply](../Impl/JsonRpcLean/Conformance.lean) |
-| [Interop/JsonRpc](../Interop/JsonRpc/) | Observations and peers | Run the same batch and compare state changes and replies with an [independent model](../Interop/JsonRpc/store.py) |
+| [Interop/JsonRpc](../Interop/JsonRpc/) | Observations and peers | Run the same batch and compare state changes and replies with an [independent model](../Interop/JsonRpc/store.mjs) |
 
 **Place a definition where the choice is made.** A rule such as [pointer escaping](../Spec/JsonPointer/Token.lean) can live in Spec even when it computes directly. [Recursion lemmas](../Impl/JsonData/Recursion.lean) for a concrete representation belong in Impl. The [greeting example](../examples/Greeting.lean) combines standards. Preserving the request ID belongs to JSON-RPC. Rejecting empty names is application policy.
 
@@ -61,7 +61,7 @@ A standard can start with Spec alone. The [Lake configuration](../lakefile.toml)
 1. **Text and interpretation.** Identify the revision, clause, normative force and domain. Give a distinguishing example for each consequential choice. Credit prior work and distinguish borrowed definitions, local proofs and open correspondences.
 2. **Public types and definitions.** Inspect the predicates behind the names. Check for inputs excluded silently and assumptions that only one implementation needs.
 3. **Premises and conclusions.** Check whether a theorem covers every input or only successful runs. The Lean kernel checks the proof. Our [library audit](../tools/WeblibAudit.lean) permits `propext`, `Classical.choice` and `Quot.sound`.
-4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../Interop/pbt.py) and [upstream fixtures](../Interop/JsonSchema/suite.py) help reveal discrepancies at these boundaries.
+4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../Interop/WeblibInterop.lean) and [upstream fixtures](../Interop/JsonSchema/suite.mjs) help reveal discrepancies at these boundaries.
 
 A chapter can start with one definition and a small theorem when readers can already follow this path.
 

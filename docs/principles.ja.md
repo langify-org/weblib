@@ -52,7 +52,7 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 | --- | --- | --- |
 | [Spec/JsonRpc](../Spec/JsonRpc/) | 規格が定める概念 | [許される応答](../Spec/JsonRpc/Batch/Defs.lean)と[順列の下での不変性](../Spec/JsonRpc/Batch/Permutation.lean) |
 | [Impl/JsonRpcLean](../Impl/JsonRpcLean/) | アルゴリズムと適合性の証明 | [逐次処理](../Impl/JsonRpcLean/Server/Dispatch.lean)を選び、結果が[許された応答になる](../Impl/JsonRpcLean/Conformance.lean)と示す |
-| [Interop/JsonRpc](../Interop/JsonRpc/) | 観測する振る舞いと比較相手 | 同じ要求列を送り、状態の変化と応答を[独立なモデル](../Interop/JsonRpc/store.py)と比べる |
+| [Interop/JsonRpc](../Interop/JsonRpc/) | 観測する振る舞いと比較相手 | 同じ要求列を送り、状態の変化と応答を[独立なモデル](../Interop/JsonRpc/store.mjs)と比べる |
 
 **定義の置き場所は、誰がその選択をするかで決める。** 規格が定めた[エスケープ](../Spec/JsonPointer/Token.lean)のように、計算できる定義も Spec に置ける。特定のデータ表現のための[再帰の補題](../Impl/JsonData/Recursion.lean)は Impl に置く。複数の規格を組み合わせる[挨拶の例](../examples/Greeting.lean)では、要求 ID を保つことは JSON-RPC の責務で、空の名前を拒否することはアプリケーションの選択だ。
 
@@ -63,7 +63,7 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 1. **原典と解釈**　版、節、規範語、対象となる値の範囲を確認する。判断が分かれる入力と、選択の理由をガイドに残す。先行研究を使う場合は、借りた定義、Weblib で証明したこと、まだ確かめていない対応を区別する。
 2. **公開された型と定義**　入力を狭めすぎていないか、ある実装だけの都合が入り込んでいないかを調べる。型名の背後の述語まで読む。
 3. **定理の前提と結論**　全入力に対する保証か、成功時の保証かを確かめる。Lean カーネルが証明を検査する。[ライブラリの公理検査](../tools/WeblibAudit.lean)で許すのは `propext`、`Classical.choice`、`Quot.sound`。
-4. **実行との接点**　定理に登場する関数と実際に呼ぶ関数を照合する。未証明の変換、コンパイラ、ランタイム、外部 I/O を明記する。[差分検査](../Interop/pbt.py)と[規格の事例](../Interop/JsonSchema/suite.py)は、外部との食い違いを見つける手段になる。
+4. **実行との接点**　定理に登場する関数と実際に呼ぶ関数を照合する。未証明の変換、コンパイラ、ランタイム、外部 I/O を明記する。[差分検査](../Interop/WeblibInterop.lean)と[規格の事例](../Interop/JsonSchema/suite.mjs)は、外部との食い違いを見つける手段になる。
 
 この順序で読めるなら、新しい章は一つの定義と小さな定理から始められる。
 

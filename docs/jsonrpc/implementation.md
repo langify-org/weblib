@@ -75,8 +75,8 @@ LEAN
 lake test -- JsonRpc
 ```
 
-The [interop check](../../Interop/JsonRpc/store.py) reads native output in Python, covering decimals, Unicode and control characters.
+The [interop check](../../Interop/JsonRpc/store.mjs) reads native output in Node.js, covering decimals, Unicode and control characters.
 
-Run `lake test -- proofs` for the Ping proof and the library axiom audit. On a mismatch with the Python model the comparison reports a seed and a reduced batch. Replay with a seed such as `WEBLIB_SEED=42 lake test -- JsonRpc`.
+Run `lake test -- proofs` for the Ping proof and the library axiom audit. On a mismatch with the Node.js model the comparison reports a seed and a reduced batch. Replay with a seed such as `WEBLIB_SEED=42 lake test -- JsonRpc`.
 
 On Linux, use `nix develop` for the shell and `nix flake check` for the example and interoperability check. When upgrading Lean, update [lean-toolchain](../../lean-toolchain) and the `lean-nixpkgs` revision in [flake.nix](../../flake.nix), run `nix flake lock`, then run `lake clean` once in the new shell.

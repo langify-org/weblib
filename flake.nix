@@ -3,86 +3,92 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   inputs.lean-nixpkgs.url = "github:NixOS/nixpkgs/67d0f2afb9ccc6780bb52a4c80872775477becc7";
 
-  outputs =
-    {
-      self,
-      nixpkgs,
-      lean-nixpkgs,
-    }:
+  outputs = { self, nixpkgs, lean-nixpkgs }:
     let
-      each = nixpkgs.lib.genAttrs [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-      toolchain = nixpkgs.lib.strings.trim (builtins.readFile ./lean-toolchain);
-      leanFor =
-        system:
-        let
-          lean = lean-nixpkgs.legacyPackages.${system}.lean4;
-          actual = "leanprover/lean4:v${lean.version}";
-        in
-        assert nixpkgs.lib.assertMsg (
-          actual == toolchain
-        ) "lean-nixpkgs provides ${actual}, but lean-toolchain requires ${toolchain}";
-        lean;
-
-      tools = system: [
-        (leanFor system)
-        nixpkgs.legacyPackages.${system}.python3
-        nixpkgs.legacyPackages.${system}.nodejs
-      ];
-    in
-    {
-      devShells = each (system: {
-        default = nixpkgs.legacyPackages.${system}.mkShell { packages = tools system; };
-      });
-
-      packages = each (
-        system:
+      each = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ];
+      forSystem = system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          default = pkgs.stdenv.mkDerivation {
-            name = "weblib-examples";
-            src = pkgs.lib.fileset.toSource {
-              root = ./.;
-              fileset = pkgs.lib.fileset.unions [
-                ./Weblib.lean
-                ./Spec
-                ./Impl
-                ./examples
-                ./lean-toolchain
-                ./lakefile.toml
-                ./lake-manifest.json
-                ./Interop
-                ./tools/WeblibTest.lean
-                ./tools/Audit.lean
-                ./tools/AuditAll.lean
-                ./tools/WeblibAudit.lean
-              ];
-            };
-            nativeBuildInputs = tools system;
-            buildPhase = ''
-              export HOME=$TMPDIR
-              lake build Weblib store validate greet
+          lean = lean-nixpkgs.legacyPackages.${system}.lean4;
+          toolchain = nixpkgs.lib.strings.trim (builtins.readFile ./lean-toolchain);
+          spec = [
+            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./Weblib.lean ./Spec
+            ./tools/WeblibTest.lean ./tools/WeblibAudit.lean ./tools/Audit.lean
+          ];
+          source = paths: pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions paths;
+          };
+          tools = [ lean pkgs.nodejs pkgs.gnutar pkgs.gzip pkgs.bash ];
+          fixtures = {
+            WEBLIB_POINTER_PEER = pkgs.runCommandCC "pointer-keys" { } ''
+              $CXX -std=c++17 -I${pkgs.nlohmann_json}/include ${./Interop/JsonPointer/keys.cpp} -o "$out"
             '';
             WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
               builtins.readFile ./Interop/JsonSchema/upstream.json
             ));
+            WEBLIB_JSON_SUITE = pkgs.runCommand "json-test-suite" {
+              archive = pkgs.fetchurl {
+                name = "source";
+                url = "https://codeload.github.com/nst/JSONTestSuite/tar.gz/1ef36fa01286573e846ac449e8683f8833c5b26a";
+                hash = "sha256-Mqsvs3zCZnnb2RZNu3BTvO8QE0ZD1TywzvRd52gNzcw=";
+              };
+            } ''
+              mkdir "$out"
+              tar xzf "$archive" --strip-components=2 -C "$out" --wildcards '*/test_parsing/*'
+            '';
+          };
+          compare = subject: pkgs.writeShellApplication {
+            name = "weblib-${subject}";
+            runtimeInputs = tools;
+            runtimeEnv = if subject == "JsonSchema" then { inherit (fixtures) WEBLIB_SCHEMA_SUITE; } else fixtures;
+            text = ''exec lake test -- ${subject}'';
+          };
+        in
+        assert nixpkgs.lib.assertMsg ("leanprover/lean4:v${lean.version}" == toolchain)
+          "lean-nixpkgs provides ${lean.version}, but lean-toolchain requires ${toolchain}";
+        {
+          devShells.spec = pkgs.mkShell { packages = [ lean ]; };
+          devShells.default = pkgs.mkShell (fixtures // {
+            packages = tools ++ [ pkgs.curl pkgs.xmlstarlet ];
+          });
+
+          # A clean checkout with no implementation, example or interop sources.
+          checks.spec = pkgs.runCommand "weblib-spec" { nativeBuildInputs = [ lean ]; } ''
+            export HOME=$TMPDIR
+            cp -r ${source spec} work
+            chmod -R u+w work
+            cd work
+            lake test -- spec
+            touch "$out"
+          '';
+          checks.interop = self.packages.${system}.default;
+
+          packages.coverage = compare "interop";
+          packages.jsonschema = compare "JsonSchema";
+          packages.default = pkgs.stdenv.mkDerivation (fixtures // {
+            name = "weblib-examples";
+            src = source (spec ++ [ ./Impl ./examples ./Interop ./tools/AuditAll.lean ]);
+            nativeBuildInputs = tools;
+            buildPhase = ''
+              export HOME=$TMPDIR
+              lake build Weblib store validate greet
+            '';
             doCheck = true;
             checkPhase = "lake test";
             installPhase = ''
-              install -Dm755 .lake/build/bin/store $out/bin/store
-              install -Dm755 .lake/build/bin/validate $out/bin/validate
-              install -Dm755 .lake/build/bin/greet $out/bin/greet
+              for name in store validate greet; do
+                install -Dm755 ".lake/build/bin/$name" "$out/bin/$name"
+              done
             '';
             meta.mainProgram = "store";
-          };
-        }
-      );
-      checks = each (system: {
-        interop = self.packages.${system}.default;
-      });
+          });
+        };
+      systems = each forSystem;
+      output = name: each (system: systems.${system}.${name});
+    in {
+      devShells = output "devShells";
+      packages = output "packages";
+      checks = output "checks";
     };
 }

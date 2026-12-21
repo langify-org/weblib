@@ -1,2 +1,2 @@
-lake build pointerSuite
-python3 -EB -m Interop.JsonPointer.python
+lake build pointerSuite WeblibInterop
+lake env lean --run Interop/JsonPointer/Generate.lean

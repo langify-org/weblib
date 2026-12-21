@@ -96,3 +96,7 @@ srcDir = "tools"
 [[lean_lib]]
 name = "WeblibAudit"
 srcDir = "tools"
+
+[[lean_lib]]
+name = "WeblibInterop"
+srcDir = "Interop"

@@ -98,7 +98,7 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 lake test -- JsonSchema
 ```
 
-[公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](../../Interop/JsonSchema/suite.py)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。選んだ 1,392 件のうち 52 ファイルの 920 件で一致し、472 件は未対応として区別した。初回の取得時に [SHA-256](../../Interop/JsonSchema/upstream.json) を検査する。オフラインでは同じアーカイブのパスを `WEBLIB_SCHEMA_SUITE` に指定できる。
+[公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](../../Interop/JsonSchema/suite.mjs)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。選んだ 1,392 件のうち 52 ファイルの 920 件で一致し、472 件は未対応として区別した。初回の取得時に [SHA-256](../../Interop/JsonSchema/upstream.json) を検査する。オフラインでは同じアーカイブのパスを `WEBLIB_SCHEMA_SUITE` に指定できる。
 
 同じ事例を [文書の意味](document.ja.md)に直接照らすと、1,392 件すべてで一致した。[比較用の実行ファイル](../../Interop/JsonSchema/Document.lean)は `lower` を通さずに `read` と `run` を使う。二つの検査で対象の文書と入力は同じだが、後者で CLI の対応範囲が広がるわけではない。
 

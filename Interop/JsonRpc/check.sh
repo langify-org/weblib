@@ -1,2 +1,3 @@
-lake build store
-python3 -EB -m Interop.JsonRpc.store
+lake build store WeblibInterop
+node Interop/JsonRpc/store.mjs boundaries
+lake env lean --run Interop/JsonRpc/Generate.lean
