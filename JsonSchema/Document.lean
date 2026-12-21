@@ -12,11 +12,20 @@ namespace JsonSchema.Draft202012
 /-- A finite derivation. Stopping at a bound, an unavailable external
 resource or a malformed schema does not establish either verdict. -/
 def Evaluates (env : Environment) (uri : String) (d : Document) (v : Value) (r : Outcome) : Prop :=
-  ∃ depth, run env uri d v depth = .ok r
+  ∃ root index, prepare env uri d = .ok (root, index) ∧ Applies env index [] root v r
+
+theorem evaluates_iff :
+    Evaluates env uri d v r ↔ ∃ depth, run env uri d v depth = .ok r := by
+  unfold Evaluates run
+  cases prepare env uri d with
+  | error => simp [Bind.bind, Except.bind]
+  | ok pair =>
+    obtain ⟨site, index⟩ := pair
+    simp [Bind.bind, Except.bind, Applies.iff_evaluate, and_assoc]
 
 theorem Evaluates.unique (a : Evaluates env uri d v r) (b : Evaluates env uri d v t) : r = t := by
-  obtain ⟨n, h⟩ := a
-  obtain ⟨m, k⟩ := b
+  obtain ⟨n, h⟩ := evaluates_iff.mp a
+  obtain ⟨m, k⟩ := evaluates_iff.mp b
   have x := run_stable (Nat.le_max_left n m) h
   have y := run_stable (Nat.le_max_right n m) k
   cases x.symm.trans y
@@ -61,7 +70,8 @@ theorem judgment_iff {parse} (p : JsonText.ExactParser parse) :
     Judgment rules env uri schema input r ↔
       ∃ n, checkText parse rules env uri schema input n = some r := by
   constructor
-  · rintro ⟨d, v, ⟨raw, hs, hd⟩, hv, n, hr⟩
+  · rintro ⟨d, v, ⟨raw, hs, hd⟩, hv, ev⟩
+    obtain ⟨n, hr⟩ := evaluates_iff.mp ev
     refine ⟨n, ?_⟩
     simp [checkText, (instanceOf_iff p).mp hs, (instanceOf_iff p).mp hv, hd, hr,
       Except.toOption]
@@ -70,7 +80,8 @@ theorem judgment_iff {parse} (p : JsonText.ExactParser parse) :
     obtain ⟨d, hd, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨v, hv, hr⟩ := Option.bind_eq_some_iff.mp h
     exact ⟨d, v, ⟨raw, (instanceOf_iff p).mpr hs, toOption_some.mp hd⟩,
-      (instanceOf_iff p).mpr hv, n, toOption_some.mp hr⟩
+      (instanceOf_iff p).mpr hv,
+      evaluates_iff.mpr ⟨n, toOption_some.mp hr⟩⟩
 
 /-- The precise obligation for a normalization pass to the smaller language.
 It must give a verdict on *every* instance and preserve it in both directions. -/

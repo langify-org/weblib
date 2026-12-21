@@ -122,6 +122,21 @@ def plan (env : Environment) (index : Index) (scope : List String)
       | some dest => Plan.ask dest v Plan.done
     step env visit follow es v
 
+/-- A finite derivation at the current dynamic scope. Every query requires
+both a derivation for the child and a continuation using that very answer.
+There is no rule for `stop` and no depth parameter. -/
+inductive Derives (env : Environment) (index : Index) :
+    List String → Plan Outcome → Outcome → Prop where
+  | done : Derives env index scope (.done r) r
+  | ask :
+    Derives env index (scope ++ [site.base]) (plan env index scope site v) answer →
+    Derives env index scope (next answer) r →
+    Derives env index scope (.ask site v next) r
+
+def Applies (env : Environment) (index : Index) (scope : List String)
+    (site : Site) (v : Value) (r : Outcome) : Prop :=
+  Derives env index (scope ++ [site.base]) (plan env index scope site v) r
+
 /-- The bound measures nested schema applications. A recursive reference
 may be productive when it descends into an instance. -/
 def evaluate (env : Environment) (index : Index) (scope : List String)
@@ -142,6 +157,51 @@ theorem evaluate_stable (le : n ≤ m)
     | succ m =>
       rw [evaluate] at h ⊢
       exact Plan.stable (fun _ _ _ p => ih (by omega) p) _ h
+
+private theorem interpret_sound
+    (sound : ∀ site v r, answers site v = .ok r → Applies env index scope site v r)
+    (p : Plan Outcome) (h : Plan.interpret answers p = .ok r) :
+    Derives env index scope p r := by
+  induction p with
+  | done => cases h; exact .done
+  | stop => contradiction
+  | ask site v next ih =>
+    rw [Plan.interpret] at h
+    cases eq : answers site v with
+    | error => rw [eq] at h; contradiction
+    | ok answer =>
+      rw [eq] at h
+      exact .ask (sound site v answer eq) (ih answer h)
+
+theorem evaluate_sound (h : evaluate env index scope site v n = .ok r) :
+    Applies env index scope site v r := by
+  induction n generalizing scope site v r with
+  | zero => contradiction
+  | succ n ih =>
+    rw [evaluate] at h
+    exact interpret_sound (fun _ _ _ p => ih p) _ h
+
+private theorem Derives.bounded (h : Derives env index scope p r) :
+    ∃ n, Plan.interpret (fun s x => evaluate env index scope s x n) p = .ok r := by
+  induction h with
+  | done => exact ⟨0, rfl⟩
+  | @ask scope site v answer next r _ _ child rest =>
+    obtain ⟨a, ha⟩ := child
+    obtain ⟨b, hb⟩ := rest
+    have first : evaluate env index scope site v (a+1) = .ok answer := by
+      rw [evaluate]; exact ha
+    refine ⟨max (a+1) b, ?_⟩
+    rw [Plan.interpret, evaluate_stable (Nat.le_max_left _ b) first]
+    exact Plan.stable (fun _ _ _ h => evaluate_stable (Nat.le_max_right _ _) h) _ hb
+
+theorem Applies.iff_evaluate :
+    Applies env index scope site v r ↔ ∃ n, evaluate env index scope site v n = .ok r := by
+  constructor
+  · intro h
+    obtain ⟨n, p⟩ := Derives.bounded h
+    exact ⟨n+1, by rw [evaluate]; exact p⟩
+  · rintro ⟨_, h⟩
+    exact evaluate_sound h
 
 def prepare (env : Environment) (uri : String) (d : Document) :
     Except Problem (Site × Index) := do

@@ -54,6 +54,19 @@ theorem TextExchange.silent (h : TextExchange api s reply) (p : Input s input) :
   rw [← exchange.silent]
   cases reply <;> cases out <;> simp_all [Output]
 
+/-- The response text carries the request's ID and a permitted outcome. -/
+theorem TextExchange.correlated (h : TextExchange api s reply) (denotes : model.Denotes s j)
+    (request : Spec.request j (.withId rid c)) :
+    ∃ text v o, reply = some text ∧ model.Denotes text v ∧
+      api.permits c o ∧ Spec.response v ⟨rid, o⟩ := by
+  obtain ⟨input, out, q, exchange, result⟩ := h
+  have same := q.unique (show Input s (some j) from denotes)
+  subst input
+  obtain ⟨v, o, rfl, allowed, response⟩ := exchange.correlated request
+  cases reply with
+  | none => contradiction
+  | some text => exact ⟨text, v, o, rfl, result, allowed, response⟩
+
 theorem TextExchange.parse_error (h : TextExchange api s reply)
     (bad : ¬JsonText.Grammatical s) :
     ∃ text j, reply = some text ∧ model.Denotes text j ∧ Spec.diagnosticFor (-32700) j := by

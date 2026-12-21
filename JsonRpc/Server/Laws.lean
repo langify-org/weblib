@@ -33,14 +33,18 @@ theorem Compliant.notification_silent (h : Compliant api server)
   | arr => exact (by cases input.1.1)
   | _ => exact ⟨_, input⟩
 
-theorem Compliant.correlated (h : Compliant api server)
+theorem Protocol.Exchange.correlated (ok : Exchange api (some j) out)
     (input : Spec.request j (.withId rid c)) :
-    ∃ v o, server (some j) = some v ∧ api.permits c o ∧ Spec.response v ⟨rid, o⟩ := by
-  have single : Protocol.Item api j (server (some j)) := by
-    have ok := h (some j)
+    ∃ v o, out = some v ∧ api.permits c o ∧ Spec.response v ⟨rid, o⟩ := by
+  have single : Protocol.Item api j out := by
     cases j with
     | arr => exact (by cases input.1.1)
     | _ => exact ok
   exact single.correlated input
+
+theorem Compliant.correlated (h : Compliant api server)
+    (input : Spec.request j (.withId rid c)) :
+    ∃ v o, server (some j) = some v ∧ api.permits c o ∧ Spec.response v ⟨rid, o⟩ :=
+  (h _).correlated input
 
 end JsonRpc

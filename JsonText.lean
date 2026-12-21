@@ -13,5 +13,6 @@ import JsonText.Wire
 * `Wire` specifies UTF-8 interchange. `AcceptsWithin` and `Generates` describe
   acceptance and output obligations. `ExactParser` asks for more.
 
-The connection to JSON Schema lives in `JsonSchema.FromText`.
+* `Model` interprets trees for both `JsonSchema.FromText` and `JsonRpc.FromText`.
+* `representable` gives a text witness for every tree.
 -/
