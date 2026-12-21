@@ -1,0 +1,263 @@
+{
+  "name": "JSON Schema Validation",
+  "edition": "Draft 2020-12 · Validation",
+  "url": "https://raw.githubusercontent.com/json-schema-org/website/0edae4d09eb4cff46be686f7361c3a6920dc184b/public/draft/2020-12/draft-bhutton-json-schema-validation-01.html",
+  "format": "numbered",
+  "sha256": "c002e6a1509bc08d77b096d73ae81c79d403095e1a108a913dbf634709d373ef",
+  "outline": "29507936cc03921f6cf29d8cfcc42074af1fcdb86dc5e81c635b40e2ef4053be",
+  "modules": [
+    "JsonSchema",
+    "JsonSchemaLean",
+    "JsonData"
+  ],
+  "uses": [
+    "core",
+    "rfc8259",
+    "rfc3339",
+    "rfc4122",
+    "rfc6901",
+    "relative",
+    "rfc3986"
+  ],
+  "comparisons": {
+    "JsonSchema": "Published validation cases, CLI subset and separate format assertions. These are fixed examples, not PBT."
+  },
+  "sections": {
+    "section-1": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-2": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-3": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-4": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-4.1": {
+      "nul": {"text": "Strings can contain U+0000.", "spec": ["JsonSchema.Value.str", "JsonText.Units.decode"]}
+    },
+    "section-4.2": {
+      "precision": {"text": "Numbers use an unbounded mathematical representation.", "spec": ["JsonSchema.Value.num", "JsonSchema.number_instance_iff"]}
+    },
+    "section-4.3": {
+      "regex-engine": {"text": "Use interoperable regex syntax and Unicode behavior.", "spec": ["JsonSchema.Draft202012.Syntax.regex", "JsonSchema.Draft202012.Environment.search"], "gap": "Both functions are supplied externally."}
+    },
+    "section-5": {
+      "meta": {"text": "Validate against the published meta-schema.", "spec": ["JsonSchema.Draft202012.dialect", "JsonSchema.Draft202012.Syntax.metaSchemas"], "gap": "Vocabulary selection does not validate against a meta-schema."}
+    },
+    "section-6": {
+      "validation": {"text": "Identify and select the validation vocabulary.", "spec": ["JsonSchema.Draft202012.Vocabulary.uri", "JsonSchema.Draft202012.Vocabulary.enabled", "JsonSchema.Conforms"]}
+    },
+    "section-6.1": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-6.1.1": {
+      "type": {"text": "type — Accept the specified kind or a union of kinds.", "spec": ["JsonSchema.Assertion.type", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.1.2": {
+      "enum": {"text": "enum — Match a member by instance equality.", "spec": ["JsonSchema.Assertion.enum", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]},
+      "enum-guidance": {"text": "Prefer nonempty arrays with distinct elements for enum."}
+    },
+    "section-6.1.3": {
+      "const": {"text": "const — Match a single value by instance equality.", "spec": ["JsonSchema.Assertion.const", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.2": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-6.2.1": {
+      "multipleOf": {"text": "multipleOf — Require division by a positive number to be integral.", "spec": ["JsonSchema.Assertion.multipleOf", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.2.2": {
+      "maximum": {"text": "maximum — Inclusive upper bound.", "spec": ["JsonSchema.Assertion.maximum", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.2.3": {
+      "exclusiveMaximum": {"text": "exclusiveMaximum — Strict upper bound.", "spec": ["JsonSchema.Assertion.exclusiveMaximum", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.2.4": {
+      "minimum": {"text": "minimum — Inclusive lower bound.", "spec": ["JsonSchema.Assertion.minimum", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.2.5": {
+      "exclusiveMinimum": {"text": "exclusiveMinimum — Strict lower bound.", "spec": ["JsonSchema.Assertion.exclusiveMinimum", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.3": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-6.3.1": {
+      "maxLength": {"text": "maxLength — Upper bound on string length.", "spec": ["JsonSchema.Assertion.maxLength", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.3.2": {
+      "minLength": {"text": "minLength — Lower bound on string length.", "spec": ["JsonSchema.Assertion.minLength", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.3.3": {
+      "pattern": {"text": "Search a string without implicit anchors.", "spec": ["JsonSchema.Draft202012.atomic", "JsonSchema.Draft202012.step", "JsonSchema.Draft202012.Environment.search"], "gap": "Search oracle does not establish ECMA-262 semantics."}
+    },
+    "section-6.4": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-6.4.1": {
+      "maxItems": {"text": "maxItems — Upper bound on array length.", "spec": ["JsonSchema.Assertion.maxItems", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.4.2": {
+      "minItems": {"text": "minItems — Lower bound on array length.", "spec": ["JsonSchema.Assertion.minItems", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.4.3": {
+      "uniqueItems": {"text": "uniqueItems — No two items are equivalent when enabled.", "spec": ["JsonSchema.Assertion.uniqueItems", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.4.4": {
+      "maxContains": {"text": "Bound the number of contains matches from above when applicable.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.arrayRules", "JsonSchema.Draft202012.Applies"]}
+    },
+    "section-6.4.5": {
+      "minContains": {"text": "Lower bound with default one and optional zero.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.arrayRules"]}
+    },
+    "section-6.5": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-6.5.1": {
+      "maxProperties": {"text": "maxProperties — Upper bound on property count.", "spec": ["JsonSchema.Assertion.maxProperties", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.5.2": {
+      "minProperties": {"text": "minProperties — Lower bound on property count.", "spec": ["JsonSchema.Assertion.minProperties", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.5.3": {
+      "required": {"text": "required — Require all listed names.", "spec": ["JsonSchema.Assertion.required", "JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.leaf"]}
+    },
+    "section-6.5.4": {
+      "dependentRequired": {"text": "Require companion properties when the trigger is present.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.whenPresent", "JsonSchema.Schema.Satisfies"]}
+    },
+    "section-7": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-7.1": {
+      "format-name": {"text": "Require a string for the format attribute.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.read"]},
+      "format-types": {"text": "A standard format succeeds on instances of other types.", "spec": ["JsonSchema.Draft202012.step"]},
+      "default-vocabulary": {"text": "Include Format-Annotation in the standard vocabulary set.", "spec": ["JsonSchema.Draft202012.Vocabulary.standard"]}
+    },
+    "section-7.2": {
+      "format": {"text": "Select the format vocabulary and test strings only.", "spec": ["JsonSchema.Draft202012.Vocabulary.select", "JsonSchema.Draft202012.step", "JsonSchema.Draft202012.Entry.format"]}
+    },
+    "section-7.2.1": {
+      "annotation": {"text": "Collect format as an annotation, with assertion disabled by default.", "spec": ["JsonSchema.Draft202012.Vocabulary.standard", "JsonSchema.Draft202012.read", "JsonSchema.Draft202012.step"], "gap": "Value retained but annotation output is incomplete."},
+      "format-options": {"text": "The optional assertion mode must be switchable and disabled by default.", "spec": ["JsonSchema.Draft202012.Vocabulary.standard", "JsonSchema.Draft202012.read"], "gap": "No user-facing option for best-effort validation independent of the schema dialect."},
+      "best-effort": {"text": "Document the extent of best-effort format checking, including pass-through checks."}
+    },
+    "section-7.2.2": {
+      "provider": {"text": "Require support for all standard names and conformance to each format.", "spec": ["JsonSchema.Draft202012.Formats", "JsonSchema.Draft202012.Formats.Implements", "JsonSchema.Draft202012.standardFormats", "JsonSchema.Draft202012.StringFormat.implements"], "gap": "Individual proofs do not constitute a complete provider."},
+      "required-formats": {"text": "Reject a required Format-Assertion vocabulary without a complete provider.", "spec": ["JsonSchema.Draft202012.Vocabulary.select", "JsonSchema.Draft202012.Formats.complete"]},
+      "validate-format": {"text": "Apply a supplied format check to every string in assertion mode.", "spec": ["JsonSchema.Draft202012.Entry.format", "JsonSchema.Draft202012.step"]},
+      "collect-format": {"text": "Retain the format annotation even in assertion mode when annotations are collected."}
+    },
+    "section-7.2.3": {
+      "custom": {"text": "Custom format names and unknown-format policy.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.Formats.lookup"], "gap": "Only configured assertion providers."},
+      "unknown-format": {"text": "Fail on unknown attributes in assertion mode.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.Formats.lookup"]},
+      "unknown-annotation": {"text": "Preserve unknown formats as annotations in annotation mode.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.Entry.data"], "gap": "Storage without annotation collection."},
+      "custom-agreement": {"text": "Schema authors cannot assume custom format support without agreement.", "internal": "Peer agreement is an authoring constraint."}
+    },
+    "section-7.3": {"info": "Terminology, rationale and introductions to the following keyword groups."},
+    "section-7.3.1": {
+      "format-date-time": {"text": "String format date-time."},
+      "format-date": {"text": "String format date.", "spec": ["JsonSchema.Draft202012.provedFormats", "FullDate.Valid"]},
+      "format-time": {"text": "String format time."},
+      "format-duration": {"text": "String format duration."}
+    },
+    "section-7.3.2": {
+      "format-email": {"text": "String format email."},
+      "format-idn-email": {"text": "String format idn-email."}
+    },
+    "section-7.3.3": {
+      "format-hostname": {"text": "String format hostname."},
+      "format-idn-hostname": {"text": "String format idn-hostname."}
+    },
+    "section-7.3.4": {
+      "format-ipv4": {"text": "String format ipv4."},
+      "format-ipv6": {"text": "String format ipv6."}
+    },
+    "section-7.3.5": {
+      "format-uri": {"text": "String format uri.", "spec": ["JsonSchema.Draft202012.provedFormats", "Uri.Syntax"]},
+      "format-uri-reference": {"text": "String format uri-reference.", "spec": ["JsonSchema.Draft202012.provedFormats", "Uri.Reference"]},
+      "format-iri": {"text": "String format iri."},
+      "format-iri-reference": {"text": "String format iri-reference."},
+      "format-uuid": {"text": "String format uuid.", "spec": ["JsonSchema.Draft202012.provedFormats", "Uuid.Syntax"]}
+    },
+    "section-7.3.6": {
+      "format-uri-template": {"text": "String format uri-template."}
+    },
+    "section-7.3.7": {
+      "format-json-pointer": {"text": "String format json-pointer.", "spec": ["JsonSchema.Draft202012.provedFormats", "JsonPointer.Syntax"]},
+      "format-relative-json-pointer": {"text": "String format relative-json-pointer.", "spec": ["JsonSchema.Draft202012.provedFormats", "JsonPointer.Relative.Syntax"]}
+    },
+    "section-7.3.8": {
+      "format-regex": {"text": "String format regex."}
+    },
+    "section-8": {
+      "content": {"text": "Select the content vocabulary.", "spec": ["JsonSchema.Draft202012.Vocabulary.content", "JsonSchema.Draft202012.Vocabulary.enabled"]}
+    },
+    "section-8.1": {
+      "content-result": {"text": "Invalid embedded content must not invalidate the containing instance.", "spec": ["JsonSchema.Draft202012.step", "JsonSchema.Draft202012.position"]},
+      "default-content": {"text": "Include Content in the default vocabulary set.", "spec": ["JsonSchema.Draft202012.Vocabulary.standard"]}
+    },
+    "section-8.2": {
+      "no-decode": {"text": "Do not automatically decode or validate embedded content by default.", "spec": ["JsonSchema.Draft202012.position", "JsonSchema.Draft202012.step"]},
+      "explicit-decode": {"text": "An optional decoder must report embedded results separately."}
+    },
+    "section-8.3": {
+      "contentEncoding": {"text": "Interpret contentEncoding annotations.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.position", "JsonSchema.Draft202012.atomic"], "gap": "Only shape and storage, no annotation output."}
+    },
+    "section-8.4": {
+      "contentMediaType": {"text": "Interpret contentMediaType annotations.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.position", "JsonSchema.Draft202012.atomic"], "gap": "Only shape and storage, no annotation output."}
+    },
+    "section-8.5": {
+      "contentSchema": {"text": "Interpret contentSchema annotations.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.position", "JsonSchema.Draft202012.atomic"], "gap": "Only shape and storage, no annotation output."},
+      "content-media": {"text": "Ignore contentSchema if contentMediaType is absent."}
+    },
+    "section-8.6": {"info": "Illustrative content annotations."},
+    "section-9": {
+      "metadata": {"text": "Select the metadata vocabulary.", "spec": ["JsonSchema.Draft202012.Vocabulary.metadata", "JsonSchema.Draft202012.Vocabulary.enabled"]}
+    },
+    "section-9.1": {
+      "title": {"text": "Interpret title metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "description": {"text": "Interpret description metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "label-text": {"text": "Require string title and description.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"]}
+    },
+    "section-9.2": {
+      "default": {"text": "Interpret default metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "default-value": {"text": "Accept any JSON value as the default.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"]},
+      "default-merge": {"text": "Deduplicate collected defaults and prefer valid default instances."}
+    },
+    "section-9.3": {
+      "deprecated": {"text": "Interpret deprecated metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "deprecated-flag": {"text": "Require Boolean deprecated.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"]},
+      "deprecated-merge": {"text": "Combine multiple deprecated values by disjunction."}
+    },
+    "section-9.4": {
+      "readOnly": {"text": "Interpret readOnly metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "writeOnly": {"text": "Interpret writeOnly metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "access-flags": {"text": "Require Boolean readOnly and writeOnly.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"]},
+      "access-merge": {"text": "Combine each access annotation by disjunction and use false when absent."}
+    },
+    "section-9.5": {
+      "examples": {"text": "Interpret examples metadata including annotation behavior.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"], "gap": "Argument shape and storage only."},
+      "example-values": {"text": "Require an array of examples.", "spec": ["JsonSchema.Draft202012.leaf", "JsonSchema.Draft202012.atomic"]},
+      "example-merge": {"text": "Flatten examples across applicable schemas and allow defaults as additional examples."}
+    },
+    "section-10": {
+      "limits": {"text": "Control excessive validation cost and unsafe handling of untrusted content."}
+    },
+    "section-11": {"info": "Bibliography, moved keywords, credits, change log and addresses."},
+    "section-11.1": {"info": "Bibliography, moved keywords, credits, change log and addresses."},
+    "section-11.2": {"info": "Bibliography, moved keywords, credits, change log and addresses."},
+    "appendix-A": {
+      "definitions": {"text": "Preserve legacy definitions semantics where required by the default meta-schema."}
+    },
+    "appendix-B": {"info": "Bibliography, moved keywords, credits, change log and addresses."},
+    "appendix-C": {"info": "Bibliography, moved keywords, credits, change log and addresses."},
+    "appendix-D": {"info": "Bibliography, moved keywords, credits, change log and addresses."}
+  },
+  "operations": {
+    "test-date-time": {"text": "Test date-time.", "requirements": ["format-date-time"]},
+    "test-date": {"text": "Test date.", "requirements": ["format-date"], "function": "FullDate.isValid", "contract": "FullDate.Valid", "proof": "FullDate.isValid_iff"},
+    "test-time": {"text": "Test time.", "requirements": ["format-time"]},
+    "test-duration": {"text": "Test duration.", "requirements": ["format-duration"]},
+    "test-email": {"text": "Test email.", "requirements": ["format-email"]},
+    "test-idn-email": {"text": "Test idn-email.", "requirements": ["format-idn-email"]},
+    "test-hostname": {"text": "Test hostname.", "requirements": ["format-hostname"]},
+    "test-idn-hostname": {"text": "Test idn-hostname.", "requirements": ["format-idn-hostname"]},
+    "test-ipv4": {"text": "Test ipv4.", "requirements": ["format-ipv4"]},
+    "test-ipv6": {"text": "Test ipv6.", "requirements": ["format-ipv6"]},
+    "test-uri": {"text": "Test uri.", "requirements": ["format-uri"], "function": "Uri.isUri", "contract": "Uri.Syntax", "proof": "Uri.isUri_iff"},
+    "test-uri-reference": {"text": "Test uri-reference.", "requirements": ["format-uri-reference"], "function": "Uri.isReference", "contract": "Uri.Reference", "proof": "Uri.isReference_iff"},
+    "test-iri": {"text": "Test iri.", "requirements": ["format-iri"]},
+    "test-iri-reference": {"text": "Test iri-reference.", "requirements": ["format-iri-reference"]},
+    "test-uuid": {"text": "Test uuid.", "requirements": ["format-uuid"], "function": "Uuid.isUuid", "contract": "Uuid.Syntax", "proof": "Uuid.isUuid_iff"},
+    "test-uri-template": {"text": "Test uri-template.", "requirements": ["format-uri-template"]},
+    "test-json-pointer": {"text": "Test json-pointer.", "requirements": ["format-json-pointer"], "function": "JsonPointer.isPointer", "contract": "JsonPointer.Syntax", "proof": "JsonPointer.isPointer_iff"},
+    "test-relative-json-pointer": {"text": "Test relative-json-pointer.", "requirements": ["format-relative-json-pointer"], "function": "JsonPointer.Relative.isPointer", "contract": "JsonPointer.Relative.Syntax", "proof": "JsonPointer.Relative.isPointer_iff"},
+    "test-regex": {"text": "Test regex.", "requirements": ["format-regex"]},
+    "validate": {"text": "Validate an already normalized schema.", "requirements": ["validation", "type", "const", "required"], "function": "JsonSchema.Schema.validate", "contract": "JsonSchema.Conforms", "proof": "JsonSchema.Schema.validate_conforms"},
+    "document": {"text": "Evaluate document rules under a supplied environment at sufficient depth.", "requirements": ["maxContains", "minContains", "dependentRequired", "pattern"], "function": "JsonSchema.Draft202012.evaluate", "contract": "JsonSchema.Draft202012.Applies", "proof": "JsonSchema.Draft202012.Applies.iff_evaluate"},
+    "meta": {"text": "Validate keyword arguments against the complete meta-schema.", "requirements": ["meta"]},
+    "annotations": {"text": "Return collected annotations.", "requirements": ["metadata", "annotation", "content"]},
+    "content": {"text": "Report embedded content validation separately on request.", "requirements": ["explicit-decode", "contentSchema"]}
+  }
+}

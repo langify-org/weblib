@@ -50,7 +50,7 @@
         {
           devShells.spec = pkgs.mkShell { packages = [ lean ]; };
           devShells.default = pkgs.mkShell (fixtures // {
-            packages = tools ++ [ pkgs.curl pkgs.xmlstarlet ];
+            packages = tools ++ [ pkgs.curl pkgs.xmlstarlet pkgs.python3 ];
           });
 
           # A clean checkout with no implementation, example or interop sources.
@@ -68,11 +68,20 @@
             touch "$out"
           '';
           checks.interop = self.packages.${system}.default;
+          # Keep Markdown edits out of the native build's inputs. Reuse only
+          # evidence produced by the very same checked package.
+          checks.progress = pkgs.runCommand "weblib-progress" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            cd ${source [ ./tools/progress ./standards ./docs/progress ./Spec ./Impl ./Interop ./README.md ./README.ja.md ]}
+            python3 -m unittest discover -s tools/progress
+            python3 tools/progress check --nix-evidence ${self.packages.${system}.default.evidence}
+            touch "$out"
+          '';
 
           packages.coverage = compare "interop";
           packages.jsonschema = compare "JsonSchema";
           packages.default = pkgs.stdenv.mkDerivation (fixtures // {
             name = "weblib-examples";
+            outputs = [ "out" "evidence" ];
             src = source (spec ++ [ ./Impl ./examples ./Interop ./tools/AuditAll.lean ]);
             nativeBuildInputs = tools;
             buildPhase = ''
@@ -80,7 +89,13 @@
               lake build Weblib store validate greet
             '';
             doCheck = true;
-            checkPhase = "lake test";
+            checkPhase = ''
+              mkdir -p "$evidence"
+              WEBLIB_EVIDENCE="$evidence/lean.json" lake test -- proofs
+              WEBLIB_SEED=20261221 WEBLIB_OBSERVATIONS="$evidence/observations.jsonl" \
+                lake test -- interop > "$evidence/suites.md"
+              cat "$evidence/suites.md"
+            '';
             installPhase = ''
               for name in store validate greet; do
                 install -Dm755 ".lake/build/bin/$name" "$out/bin/$name"

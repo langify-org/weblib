@@ -2,7 +2,72 @@
 
 [日本語](README.ja.md) · [Documentation](docs/README.md)
 
-Weblib is a Lean 4 library of mathematical definitions and theorems for Web standards. Our aim is to build a Mathlib for the Web.
+**A Mathlib for the Web.** *From bytes to browsers.*
+
+Weblib is a Lean 4 library of definitions and theorems for Web standards. Our long-term goal is to formalize every standard that makes the Web work.
+
+<!-- progress:start -->
+## Milestones
+
+**12 of 269 documents inventoried** · 406 requirements · 96 operations
+
+<picture>
+  <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
+  <img src="docs/progress/dashboard.svg" width="800" alt="Documents started and coverage by document. Expand the tables below for values and links.">
+</picture>
+
+<details>
+<summary>Counts and reports by document</summary>
+
+| Document | Spec | Impl | Interop |
+| --- | ---: | ---: | ---: |
+| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 9/18 (50.0%) | 3/4 (75.0%) | 0/17 (0.0%) |
+| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 0/3 (0.0%) | 0/1 (0.0%) | 0/3 (0.0%) |
+| [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
+| [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
+| [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
+| [JSON Schema Validation](docs/progress/validation.md) | 45/88 (51.1%) | 8/24 (33.3%) | 0/87 (0.0%) |
+| [JSON-RPC](docs/progress/rpc.md) | 18/25 (72.0%) | 9/10 (90.0%) | 9/24 (37.5%) |
+| [Relative JSON Pointer](docs/progress/relative.md) | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
+| [Timestamps · FullDate · RFC 3339](docs/progress/rfc3339.md) | 3/15 (20.0%) | 2/6 (33.3%) | 0/15 (0.0%) |
+| [URI · RFC 3986](docs/progress/rfc3986.md) | 22/53 (41.5%) | 10/14 (71.4%) | 0/53 (0.0%) |
+| [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
+| [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
+
+</details>
+
+<details>
+<summary>All 18 collections by stage</summary>
+
+Each document has one current stage and may belong to several collections.
+
+| Collection | Not started | In progress | Formalized | Interop tested | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 5 | 0 | 0 | 126 |
+| [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
+| [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
+| [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
+| [IETF · CBOR](docs/progress/targets.md#cbor) | 12 | 0 | 0 | 0 | 12 |
+| [IETF · JSON · json](docs/progress/targets.md#json) | 2 | 0 | 0 | 0 | 2 |
+| [IETF · JSON · jsonbis](docs/progress/targets.md#jsonbis) | 0 | 1 | 0 | 0 | 1 |
+| [IETF · JSONPath](docs/progress/targets.md#jsonpath) | 2 | 0 | 0 | 0 | 2 |
+| [WHATWG · Living Standards](docs/progress/targets.md#whatwg) | 27 | 0 | 0 | 0 | 27 |
+| [W3C · CSS Snapshot 2024 §2.1](docs/progress/targets.md#css) | 24 | 0 | 0 | 0 | 24 |
+| [W3C · SVG, WebAssembly, WCAG](docs/progress/targets.md#w3c) | 3 | 0 | 0 | 0 | 3 |
+| [Ecma · ECMA-262 & ECMA-402](docs/progress/targets.md#ecma) | 2 | 0 | 0 | 0 | 2 |
+| [Unicode 17 · Core](docs/progress/targets.md#unicode) | 1 | 0 | 0 | 0 | 1 |
+| [Unicode 17 · Standard Annexes](docs/progress/targets.md#uax) | 15 | 0 | 0 | 0 | 15 |
+| [Dates, UUID & pointers](docs/progress/targets.md#formats) | 0 | 4 | 0 | 0 | 4 |
+| [JSON Schema 2020-12](docs/progress/targets.md#schema) | 0 | 2 | 0 | 0 | 2 |
+| [JSON-RPC 2.0](docs/progress/targets.md#rpc) | 0 | 1 | 0 | 0 | 1 |
+| [OpenAPI & GraphQL](docs/progress/targets.md#apis) | 2 | 0 | 0 | 0 | 2 |
+
+</details>
+
+Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements exercised by differential property tests. Each denominator comes from the document’s inventory.
+
+[Counting rules](standards/README.md) · [Comparison results and published cases](docs/progress/comparisons.md) · [All targets](docs/progress/targets.md)
+<!-- progress:end -->
 
 ## Design
 
@@ -24,26 +89,6 @@ Weblib gives shared concepts a common definition so that proofs carry across sta
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Derivations and, for finitely expandable rules, typed parsers |
-
-<details>
-<summary>External comparisons and differential property tests</summary>
-
-Counts show matches over cases compared. Differential property tests use generated inputs with the default seed.
-
-| Standard | Differential PBT | Published cases |
-| --- | ---: | ---: |
-| [JSON · RFC 8259](docs/json/README.md) | — | 283 / 283 |
-| [JSON Schema · 2020-12](docs/jsonschema/README.md) | — | Documents 1,392 / 1,392 |
-| [JSON-RPC 2.0](docs/jsonrpc/README.md) | [Sequential store · 48 / 48 batches](Interop/JsonRpc/) | — |
-| [JSON Pointer · RFC 6901](docs/standards/addresses.md) | [Decoding · 128 / 128 strings](Interop/JsonPointer/) | Syntax 34 / 34 |
-| [Relative JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | — | 29 / 29 |
-| [URI · RFC 3986](docs/standards/addresses.md) | — | Syntax 72 / 72 |
-| [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | — | 76 / 76 |
-| [UUID · RFC 4122](Spec/Uuid.lean) | — | 23 / 23 |
-
-[Scope and reproduction](Interop/README.md)
-
-</details>
 
 ## Use Weblib in Lean
 

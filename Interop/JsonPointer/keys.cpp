@@ -5,7 +5,11 @@
 using nlohmann::json;
 
 // The library names the last token first. Return the path from the root.
-int main() {
+int main(int argc, char **argv) {
+    if (argc == 2 && std::string(argv[1]) == "--version") {
+        std::cout << json::meta()["version"]["string"].get<std::string>() << '\n';
+        return 0;
+    }
     for (std::string line; std::getline(std::cin, line);) {
         const auto text = json::parse(line).get<std::string>();
         try {

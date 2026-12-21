@@ -1,0 +1,74 @@
+{
+  "name": "JSON-RPC",
+  "edition": "JSON-RPC 2.0 · 2013-01-04",
+  "url": "https://www.jsonrpc.org/specification",
+  "format": "headings",
+  "sha256": "8fe1edfdca511d309e712e47447457ea5159b728ec02071a84593aed692aefeb",
+  "outline": "b91e098e4e084488f81c6a44608a3984fd261bbad6e7310c49caaebd56e47fbe",
+  "modules": ["JsonRpc", "JsonRpcLean", "JsonData"],
+  "uses": [
+    "rfc8259"
+  ],
+  "comparisons": {
+    "JsonRpc": "Sequential store against an independent JS model. Fixed wire boundaries do not count as generated batches.",
+    "Greeting": "Fixed success, invalid-parameter and notification cases."
+  },
+  "sections": {
+    "overview": {"info": "Overview, 1.0 compatibility discussion and examples."},
+    "conventions": {
+      "case": {"text": "Case-sensitive protocol member names.", "spec": ["JsonRpc.member?", "JsonRpc.Spec.call", "JsonRpc.Spec.response"]}
+    },
+    "compatibility": {"info": "Overview, 1.0 compatibility discussion and examples."},
+    "request_object": {
+      "call": {"text": "A request has version 2.0 and a string method.", "spec": ["JsonRpc.Call", "JsonRpc.Spec.call", "JsonRpc.Spec.request_unique"]},
+      "args": {"text": "Optional params are structured values.", "spec": ["JsonRpc.Spec.call", "JsonRpc.Call"]},
+      "id": {"text": "Recognize number, string and null IDs. Distinguish absence.", "spec": ["JsonRpc.RequestId", "JsonRpc.Spec.identifier", "JsonRpc.Spec.request"], "pbt": ["JsonRpc.success", "JsonRpc.nullId", "JsonRpc.notification"]},
+      "recommended": {"text": "Discourage null and fractional numeric IDs.", "spec": ["JsonRpc.RequestId.Recommended"], "internal": "Client recommendation, independent of server acceptance."}
+    },
+    "notification": {
+      "notification": {"text": "Suppress responses for valid requests without ID.", "spec": ["JsonRpc.Spec.notification", "JsonRpc.Compliant.notification_silent"], "pbt": ["JsonRpc.notification"]}
+    },
+    "parameter_structures": {
+      "positional": {"text": "Preserve parameter order for positional calls.", "spec": ["JsonRpc.Call", "JsonRpc.Spec.call"], "gap": "Expected positions are supplied by a method contract."},
+      "named": {"text": "Match named arguments exactly against expected method parameters.", "spec": ["JsonRpc.Contract"], "gap": "The contract is a parameter, with no generic parameter-matching relation."}
+    },
+    "response_object": {
+      "response": {"text": "Reply with a 2.0 response object for an identified call.", "spec": ["JsonRpc.Spec.response", "JsonRpc.Compliant.correlated", "JsonRpc.Compliant", "JsonRpc.Protocol.Exchange"], "pbt": ["JsonRpc.success", "JsonRpc.mixed"]},
+      "exclusive": {"text": "Exactly one result or error member.", "spec": ["JsonRpc.Outcome", "JsonRpc.Spec.response", "JsonRpc.Spec.response_unique"], "pbt": ["JsonRpc.mixed"]},
+      "correlation": {"text": "Echo the identifier, using null for unidentifiable requests.", "spec": ["JsonRpc.Spec.diagnosticFor", "JsonRpc.Protocol.Exchange", "JsonRpc.Protocol.Batch.ids"], "pbt": ["JsonRpc.success", "JsonRpc.nullId", "JsonRpc.invalid"]}
+    },
+    "error_object": {
+      "error": {"text": "Use an integer code, string message and optional data.", "spec": ["JsonRpc.Spec.error", "JsonRpc.Spec.integer", "JsonRpc.Error"]},
+      "concise": {"text": "Prefer a concise, single-sentence message."},
+      "reserved": {"text": "Keep method errors out of reserved ranges except the assigned codes.", "spec": ["JsonRpc.Spec.methodCode", "JsonRpc.Spec.methodOutcome"]},
+      "parse": {"text": "Use -32700 for parse failure.", "spec": ["JsonRpc.Protocol.Exchange", "JsonRpc.Protocol.TextExchange.parse_error", "JsonRpc.Protocol.Input", "JsonRpc.Protocol.TextExchange"]},
+      "invalid": {"text": "Use -32600 for an invalid request.", "spec": ["JsonRpc.Protocol.Item", "JsonRpc.Spec.diagnosticFor"], "pbt": ["JsonRpc.invalid"]},
+      "method": {"text": "Use -32601 for an unavailable method.", "spec": ["JsonRpc.Spec.methodCode", "JsonRpc.Methods.permits"], "gap": "Application contract determines method availability.", "pbt": ["JsonRpc.method"]},
+      "params": {"text": "Use -32602 for invalid method parameters.", "spec": ["JsonRpc.Spec.methodCode", "JsonRpc.Methods.permits"], "gap": "Application contract determines parameter validity.", "pbt": ["JsonRpc.params"]},
+      "internal-error": {"text": "Use -32603 for internal errors.", "spec": ["JsonRpc.Spec.methodCode"], "gap": "No generic relation between internal faults and diagnostics."}
+    },
+    "batch": {
+      "array": {"text": "Process nonempty arrays item by item and return responses for non-notifications.", "spec": ["JsonRpc.Protocol.Batch", "JsonRpc.Protocol.array", "JsonRpc.Protocol.Batch.ids"], "pbt": ["JsonRpc.mixed", "JsonRpc.notification"]},
+      "empty": {"text": "Reject an empty array with a single invalid-request response.", "spec": ["JsonRpc.Protocol.array"]},
+      "silent": {"text": "Suppress the response entirely for an all-notification batch.", "spec": ["JsonRpc.Protocol.notificationsOnly", "JsonRpc.Protocol.Batch.silent", "JsonRpc.Compliant.silent"], "pbt": ["JsonRpc.silent"]},
+      "order": {"text": "Allow any permutation of batch replies, preserving multiplicities.", "spec": ["JsonRpc.Protocol.Batch", "JsonRpc.Protocol.Batch.permute"]},
+      "client": {"text": "Clients should correlate replies using IDs rather than order."}
+    },
+    "examples": {"info": "Overview, 1.0 compatibility discussion and examples."},
+    "extensions": {
+      "reserved-method": {"text": "Separate the rpc. extension namespace from application contracts.", "spec": ["JsonRpc.Methods.permits", "JsonRpc.Methods.reserved", "JsonRpc.Methods.ordinary"]}
+    }
+  },
+  "operations": {
+    "encode-request": {"text": "Encode a JSON request object.", "requirements": ["call", "args", "id"], "function": "JsonRpc.Request.encode", "contract": "JsonRpc.Spec.request", "proof": "JsonRpc.Request.encode_correct"},
+    "decode-request": {"text": "Decode a JSON request object.", "requirements": ["call", "args", "id"], "function": "JsonRpc.Request.decode", "contract": "JsonRpc.Spec.request", "proof": "JsonRpc.Request.decode_correct"},
+    "encode-response": {"text": "Encode a JSON response object.", "requirements": ["response", "exclusive"], "function": "JsonRpc.Response.encode", "contract": "JsonRpc.Spec.response", "proof": "JsonRpc.Response.encode_correct"},
+    "decode-response": {"text": "Decode a JSON response object.", "requirements": ["response", "exclusive"], "function": "JsonRpc.Response.decode", "contract": "JsonRpc.Spec.response", "proof": "JsonRpc.Response.decode_correct"},
+    "encode-error": {"text": "Encode a JSON error object.", "requirements": ["error"], "function": "JsonRpc.Error.encode", "contract": "JsonRpc.Spec.error", "proof": "JsonRpc.Error.encode_correct"},
+    "decode-error": {"text": "Decode a JSON error object.", "requirements": ["error"], "function": "JsonRpc.Error.decode", "contract": "JsonRpc.Spec.error", "proof": "JsonRpc.Error.decode_correct"},
+    "input": {"text": "Read protocol input given an exact parser.", "requirements": ["call", "parse"], "function": "JsonRpc.Protocol.readInput", "contract": "JsonRpc.Protocol.Input", "proof": "JsonRpc.Protocol.readInput_iff"},
+    "server": {"text": "Run a server on parsed input.", "requirements": ["response", "silent", "array", "parse", "invalid"], "function": "JsonRpc.Server.run", "contract": "JsonRpc.Compliant", "proof": "JsonRpc.Server.compliant"},
+    "io": {"text": "Serve using the platform parser and printing relation.", "requirements": ["response", "array"], "function": "JsonRpc.serveIO", "contract": "JsonRpc.Protocol.Exchange", "proof": "JsonRpc.serveIO_conforms"},
+    "client": {"text": "Match replies to calls.", "requirements": ["client"]}
+  }
+}

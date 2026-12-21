@@ -10,6 +10,12 @@
 2. [移植ガイド](docs/standards/porting.ja.md)に沿って規格が区別する例を選び、[Lean と Std の型](docs/standards/reuse.ja.md)で違いを表現できるか確かめる
 3. 文法が ABNF で与えられていれば[文法から型とパーサーを導く](docs/standards/abnf.ja.md)
 
+## カバレッジを記録する
+
+[対象文書](docs/progress/targets.md)と[棚卸しの規則](standards/README.ja.md)を確認します。Lean の宣言とともに未対応の要件も残します。証明付きの操作には契約・関数・定理を、差分 PBT で比較した要件には実際の観測条件を対応付けます。レビューでは残る課題と分母の変更点を伝えます。
+
+構造の確認には `python3 tools/progress lint` を使います。`nix develop -c python3 tools/progress write` で日英 README と詳細レポートを再生成し、生成結果も変更に含めます。[並列作業](AGENTS.md)では統合後に一度だけ再生成できます。
+
 ## レビューと検査
 
 1. **原典を読む**　版と節を確認し、必須条件と推奨を区別します。たとえば [JSON](docs/json/README.ja.md) での名前の一意性は受信方針に関わります。

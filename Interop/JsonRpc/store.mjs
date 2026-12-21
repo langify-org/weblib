@@ -1,3 +1,4 @@
+import { observations } from "../observations.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -48,9 +49,25 @@ function boundaries() {
 }
 
 if (process.argv[2] === "boundaries") boundaries();
-else for (const input of readFileSync(0, "utf8").split("\n")) {
-  const replies = expected(JSON.parse(input));
-  const output = exchange(input);
-  if (replies.length) assert.deepEqual(JSON.parse(output), replies);
-  else assert.equal(output, "");
+else {
+  const batches = [];
+  for (const input of readFileSync(0, "utf8").split("\n")) {
+    const batch = JSON.parse(input);
+    const replies = expected(batch);
+    const output = exchange(input);
+    if (replies.length) assert.deepEqual(JSON.parse(output), replies);
+    else assert.equal(output, "");
+    batches.push({ batch, replies });
+  }
+  const errorCode = code => ({ replies }) => replies.some(reply => reply.error?.code === code);
+  observations("JsonRpc", batches, {
+    notification: ({ batch }) => batch.some(r => r?.method && !("id" in r)),
+    silent: ({ replies }) => replies.length === 0,
+    nullId: ({ replies }) => replies.some(r => r.id === null && "result" in r),
+    success: ({ replies }) => replies.some(r => r.id !== null && "result" in r),
+    mixed: ({ replies }) => replies.some(r => r.error) && replies.some(r => "result" in r),
+    invalid: errorCode(-32600),
+    method: errorCode(-32601),
+    params: errorCode(-32602),
+  }, "JS sequential store");
 }

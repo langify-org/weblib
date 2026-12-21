@@ -1,0 +1,29 @@
+{
+  "name": "ABNF string literals",
+  "edition": "RFC 7405 · December 2014",
+  "url": "https://www.rfc-editor.org/rfc/rfc7405.html",
+  "format": "numbered",
+  "sha256": "b3d04ffaa0d278582364aa363b60d27ce12a21d4ff2f3bd0a08eb327721bcef3",
+  "outline": "fd972650685f553bbc3a9ed279795c40306b46a67faa138c958dee63ebe77809",
+  "modules": ["Abnf"],
+  "uses": [
+    "rfc5234"
+  ],
+  "comparisons": {},
+  "sections": {
+    "section-1": {"info": "Motivation and scope of updates."},
+    "section-2": {"info": "Motivation and scope of updates."},
+    "section-2.1": {
+      "exact": {"text": "Use %s for case-sensitive literal text.", "spec": ["Abnf.Reader.read"], "gap": "Implemented as a reader expansion only."},
+      "fold": {"text": "Use %i or no prefix for case-insensitive literals.", "spec": ["Abnf.Reader.read"], "gap": "Implemented as a reader expansion only."}
+    },
+    "section-2.2": {
+      "grammar": {"text": "Revised char-val grammar and quoted-string terminals.", "spec": ["Abnf.Reader.read"], "gap": "No independent metagrammar."}
+    },
+    "section-3": {"info": "Security discussion and bibliography."},
+    "section-4": {"info": "Security discussion and bibliography."}
+  },
+  "operations": {
+    "read": {"text": "Elaborate both kinds of literal.", "requirements": ["exact", "fold", "grammar"], "candidate": "Abnf.Reader.read"}
+  }
+}

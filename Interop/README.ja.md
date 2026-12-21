@@ -2,13 +2,13 @@
 
 [Weblib](../README.ja.md) · [English](README.md) · [何を証明するか](../docs/principles.ja.md)
 
-外部照合は Weblib の実行結果を別の実装や公開された事例と比較します。リポジトリのルートで次を実行すると、[README](../README.ja.md) の件数を再現できます。Linux の Nix 環境で比較相手とテスト集の版を固定しています。
+外部照合は Weblib の実行結果を別の実装や公開された事例と比較します。リポジトリのルートで次を実行すると、[比較事例の件数](../docs/progress/comparisons.md)を再現できます。Linux の Nix 環境で比較相手とテスト集の版を固定しています。
 
 ```sh
 nix run .#coverage > coverage.md
 ```
 
-`coverage.md` に比較ごとの結果と実行・未実行・失敗の集計が入ります。ビルドログと未対応の内訳は標準エラーに出ます。
+`coverage.md` に比較ごとの結果と実行・未実行・失敗の集計が入ります。[進捗レポート](../standards/README.ja.md)では、生成入力が満たした条件も別途数えます。ビルドログと未対応の内訳は標準エラーに出ます。
 
 | 名前 | 比較するもの | 外部の依存先 |
 | --- | --- | --- |

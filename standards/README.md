@@ -1,0 +1,88 @@
+# Measuring standards coverage
+
+[Milestones](../README.md#milestones) · [日本語](README.ja.md) · [Targets](../docs/progress/targets.md) · [Comparisons](../docs/progress/comparisons.md)
+
+Weblib tracks a document at a specific edition. A percentage describes the **reviewed inventory of rules** for that document. It measures neither lines of prose nor the likelihood that an implementation is correct. Review the inventory alongside the source. A missing rule, a misleading translation or a weak contract can pass the mechanical checks.
+
+## Read a result
+
+The README shows how many Internet Standards and WHATWG documents have reached **In Progress** or a later stage. The chart below those counts shows up to 12 documents, ordered by Spec coverage. Expand the tables for exact fractions, links to every inventory and the breakdown by collection. The same command generates the English and Japanese charts for desktop and mobile.
+
+For [JSON Pointer](../docs/progress/rfc6901.md), the generated tests compare decoded keys against JavaScript and nlohmann/json. A pointer to a missing member can decode perfectly. Those tests give no credit for selecting a value from a document.
+
+| Column | Numerator | Denominator |
+| --- | --- | --- |
+| Spec | Requirements with audited Spec declarations and no outstanding gap | All requirements, including partial and uncovered ones |
+| Impl | Operations with a function, a specification and an audited conformance theorem | All identified implementation tasks, including open ones |
+| Interop | Requirements whose listed observations all occurred in a successful differential property test | Requirements with observable behavior, including ones without a test |
+
+One requirement has one vote within its inventory. One operation may cover several requirements and vice versa. Reused operations count in each relevant document. Do not add groups together. The inventories use different granularities and are not a score for the entire Web.
+
+- **Not Started** has no recorded evidence. Creating an inventory alone gives no credit.
+- **In Progress** has evidence, including partial work, but some specification work remains.
+- **Formalized** has a nonempty, fully covered Spec inventory with no pending sections.
+- **Interop Tested** is Formalized with all listed operations proved and all comparable requirements exercised. Both denominators must be positive. This is evidence for the named peers and inputs only.
+
+An unclassified section makes all three fractions unknown (`?`). An empty denominator displays as `—`. A fixed corpus, an example, a test that only checks one implementation, and a branch that the generator never reached do not earn Interop credit. Failed or skipped suites prevent publication of a new report. Read the separate [case counts](../docs/progress/comparisons.md) for matched, discretionary and unsupported inputs.
+
+## Add or revise a document
+
+1. Find its ID in [the catalog](catalog.json) or [the additional selections](selected.json). Preserve the ID across changes to the same target. Treat separately referenced editions as distinct documents. Keep obsolete editions cited by other standards in a named collection. For example, Validation uses RFC 4122, which RFC 9562 supersedes.
+2. Pick an immutable source. Capture a commit snapshot for WHATWG. For a new document, extract an outline into a temporary file and inspect it first.
+
+```sh
+python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
+  https://www.rfc-editor.org/rfc/rfc9110.html numbered > /tmp/rfc9110.json
+```
+
+3. Compare the outline with the original table of contents. `numbered` reads HTML section and appendix IDs, `headings` reads explicit HTML heading IDs and `draft` reads numbered headings in plain text. Check unnumbered material, continuation paragraphs, algorithms, notes, tables and normative appendices. For another layout, extend [the extractor](../tools/progress/sources.py) and add a small fixture test **before** classifying the source. A successful extraction alone cannot establish completeness.
+4. Create `inventory/<id>.json`. Name the top-level Lean module families in `modules`, the other adopted documents used by the model in `uses`, and the scope of each external suite in `comparisons`. Shared families and cyclic references are allowed. The [bibliography](../docs/standards/references.md) tracks citations and edition changes independently. Weblib can choose a newer dependency, for example RFC 8259 for JSON-RPC.
+5. Classify the whole source, including untouched requirements. Use stable IDs local to the document. Split distinct behaviors so a passing branch cannot hide an unmodeled one. Preserve actor, modality, inputs, exceptions and observable result. Include grammar, semantics and failure rules even without uppercase keywords. A SHOULD is a recommendation and a MAY grants permission. Keep both distinct from validity.
+6. Register evidence and regenerate. Review changes to the denominators separately from code changes. Record the reason for every dropped, split or excluded rule in the change description. Never delete an uncovered rule to improve the ratio.
+
+### Record format
+
+Each section contains named requirement objects, or exactly one of `info` (explanatory material), `exclude` (out of scope with justification) and `pending` (classification outstanding). The value of each classification is a nonempty explanation. For mixed sections keep the requirements. See [RFC 6901](inventory/rfc6901.json) for a complete example.
+
+```json
+{
+  "syntax": {
+    "text": "Recognize the root and slash-separated tokens.",
+    "spec": ["JsonPointer.Syntax", "JsonPointer.syntax_iff"],
+    "pbt": ["JsonPointer.root", "JsonPointer.nested", "JsonPointer.rejected"]
+  }
+}
+```
+
+- `text` alone is uncovered. `spec` lists fully qualified declarations from Spec, including a definition. Add `gap` describing missing work to mark partial evidence. A definition can specify a relation directly. Prove claimed consequences separately.
+- `pbt` names observed conditions as `Suite.condition`. The default is comparable and untested. Use `internal` with a reason only for a requirement without an external observation. Inputs can overlap conditions. The [observation helper](../Interop/observations.mjs) records hit counts after comparisons succeed. Use a fresh run and keep the default seed stable. See [Interop](../Interop/README.md) for replay, peer versions and counterexamples.
+- Each operation has `text` and a nonempty `requirements` list. A `candidate` identifies unproved code and gets no credit. Credit requires `function`, `contract` and `proof` together. The theorem type must mention both the function and the Spec contract. Include that contract in the Spec evidence for a listed requirement. Functions can be from Impl, executable definitions in Spec, or the three Lean UTF-8 primitives explicitly recognized by the checker. Check hypotheses and the precise direction of the theorem. For example, a left inverse alone does not establish both directions of a codec.
+- Artifacts are indexed by [Lean’s audit](../tools/WeblibAudit.lean). It checks all project declarations in the audited modules for disallowed axiom dependencies. A recorded name, its source location and a type reference cannot establish that the reviewer selected the right theorem.
+
+### Check and update
+
+Run from the repository root. Use Linux with Nix for the pinned comparisons. The inventory tools use only Python’s standard library.
+
+```sh
+python3 tools/progress lint
+python3 tools/progress find JsonPointer.Derived.parse
+python3 tools/progress find rfc6901/unescape
+python3 tools/progress find JsonRpc.silent
+python3 tools/progress verify
+python3 -m unittest discover -s tools/progress
+nix develop -c python3 tools/progress write
+nix flake check -L
+```
+
+`find` also accepts a document ID. `verify` downloads each adopted source, checks its SHA-256 and compares the set of section IDs. JSON Schema uses the publisher’s commit-pinned HTML to avoid variation in delivery markup. The relative pointer draft uses archived text with links to the same numbered sections in the HTML edition. Review the full diff and affected dependencies before replacing a source pin. Do not accept a new hash just to clear a failure.
+
+`write` runs the proof audit, examples and all comparisons before updating both READMEs and [the reports](../docs/progress/). Use `check` in place of `write` to detect drift without editing. Stage new files or use `git add -N` on them before running Nix checks in a Git checkout. CI recomputes the reports from the same Nix build as the proofs and suites, then compares fractions with the base revision. Online source verification runs separately.
+
+## Refresh milestones
+
+Run `python3 tools/progress refresh` only to propose a new [catalog](catalog.json). Review additions, removals, the selection rules and hashes before adoption. Keep active inventories reachable through the explicit selections if they leave an index. Refreshing the catalog does not update any adopted edition.
+
+- [RFC Index](https://www.rfc-editor.org/rfc-index.xml) — omit entries with `obsoleted-by`. The STD group uses current Internet Standard status and counts RFCs. WG groups use `wg_acronym` and current Internet, Draft or Proposed Standard status. JSON and JSONbis are separate groups.
+- [WHATWG](https://spec.whatwg.org/) — one document per published entry.
+- [CSS Snapshot 2024 §2.1](https://www.w3.org/TR/css-2024/#css-official) and [Unicode 17 §G](https://www.unicode.org/versions/Unicode17.0.0/#UAX_Changes) — the official CSS definition list and the version’s Unicode Standard Annexes.
+- [Selected targets](selected.json) — named editions and additional goals. These lists make no claim to cover every publication by those organizations.

@@ -2,6 +2,8 @@
 
 [Weblib](../README.ja.md) · [English](README.md) · [設計方針](principles.ja.md) · [開発に参加する](../CONTRIBUTING.ja.md)
 
+[マイルストーンの対象](progress/targets.md) · [カバレッジの読み方](../standards/README.ja.md) · [比較結果](progress/comparisons.md)
+
 ## 規格別ガイド
 
 - [JSON](json/README.ja.md) — テキストの文法、構文木、値への変換

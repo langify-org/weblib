@@ -2,6 +2,8 @@
 
 [Weblib](../README.md) · [日本語](README.ja.md) · [Design principles](principles.md) · [Contributing](../CONTRIBUTING.md)
 
+[Milestone targets](progress/targets.md) · [How to read coverage](../standards/README.md) · [External comparisons](progress/comparisons.md)
+
 ## Guides by standard
 
 - [JSON](json/README.md) — Grammar, syntax trees and interpretation

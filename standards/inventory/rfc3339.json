@@ -1,0 +1,74 @@
+{
+  "name": "Timestamps · FullDate",
+  "edition": "RFC 3339 · July 2002",
+  "url": "https://www.rfc-editor.org/rfc/rfc3339.html",
+  "format": "numbered",
+  "sha256": "c53b2d121b9f284e2cb28e2989c907470ae26a9db441bcd8a3236c6004a60bee",
+  "outline": "21a04613497fc6e23a7b7e97ec5b68b4f21bbab82471ca7dc10e9f41b37c8fb8",
+  "modules": [
+    "FullDate"
+  ],
+  "uses": [
+    "rfc5234"
+  ],
+  "comparisons": {
+    "JsonSchema": "Published date assertions only. No time or offset comparison."
+  },
+  "sections": {
+    "section-1": {"info": "Introduction or section overview."},
+    "section-2": {
+      "timestamp": {"text": "Relate a Gregorian date, time and UTC offset to an instant."}
+    },
+    "section-3": {
+      "four-digit": {"text": "Require four digits for the year in the Internet profile.", "spec": ["FullDate.grammar"]},
+      "legacy": {"text": "Legacy two- and three-digit year handling and generation guidance."}
+    },
+    "section-4": {"info": "Introduction or section overview."},
+    "section-4.1": {
+      "utc": {"text": "Use UTC as the reference for time exchange."}
+    },
+    "section-4.2": {
+      "offset": {"text": "Interpret the signed local offset in hours and minutes."}
+    },
+    "section-4.3": {
+      "unknown": {"text": "Distinguish an unknown local offset from known UTC."}
+    },
+    "section-4.4": {
+      "qualified": {"text": "Avoid unqualified local times in exchanges."}
+    },
+    "section-5": {"info": "Introduction or section overview."},
+    "section-5.1": {"info": "Ordering properties and design rationale for the chosen profile."},
+    "section-5.2": {
+      "display": {"text": "Clients should localize dates for human readers."}
+    },
+    "section-5.3": {"info": "Ordering properties and design rationale for the chosen profile."},
+    "section-5.4": {"info": "Ordering properties and design rationale for the chosen profile."},
+    "section-5.5": {"info": "Ordering properties and design rationale for the chosen profile."},
+    "section-5.6": {
+      "date": {"text": "Year, month and day separated by hyphens.", "spec": ["FullDate.Shape", "FullDate.grammar", "FullDate.parse_iff", "FullDate.unambiguous"]},
+      "time": {"text": "Hour, minute, second and optional fractional part."},
+      "zone": {"text": "Numeric offset or UTC designator."},
+      "datetime": {"text": "Combine full date, separator and full time with case rules."},
+      "write-case": {"text": "Generators should use uppercase separator and UTC designator."}
+    },
+    "section-5.7": {
+      "calendar": {"text": "Month and day must denote an actual date in the proleptic Gregorian calendar.", "spec": ["FullDate.Valid", "FullDate.Represents", "FullDate.calendar", "FullDate.unique"]},
+      "time-bounds": {"text": "Clock ranges and leap second exceptions at the correct UTC instant."}
+    },
+    "section-5.8": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."},
+    "section-6": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."},
+    "section-7": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."},
+    "appendix-A": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."},
+    "appendix-B": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."},
+    "appendix-C": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."},
+    "appendix-D": {"info": "Examples, bibliography, disclosure discussion and explanatory algorithms outside the profile grammar."}
+  },
+  "operations": {
+    "parse-date": {"text": "Parse fixed-width date fields.", "requirements": ["date"], "function": "FullDate.parse", "contract": "FullDate.Shape", "proof": "FullDate.parse_iff"},
+    "check-date": {"text": "Decide calendar validity.", "requirements": ["calendar"], "function": "FullDate.isValid", "contract": "FullDate.Valid", "proof": "FullDate.isValid_iff"},
+    "parse": {"text": "Parse a complete timestamp.", "requirements": ["time", "zone", "datetime", "time-bounds"]},
+    "convert": {"text": "Convert to a UTC instant while retaining offset information.", "requirements": ["timestamp", "offset", "unknown", "utc"]},
+    "write": {"text": "Generate a timestamp.", "requirements": ["qualified", "four-digit", "datetime"]},
+    "display": {"text": "Format a date for local display.", "requirements": ["display"]}
+  }
+}

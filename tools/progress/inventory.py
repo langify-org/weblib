@@ -1,0 +1,213 @@
+"""Check human-reviewed scope against pins, Lean's environment and executed suites."""
+import re
+from datetime import date
+from urllib.parse import urlsplit
+
+from sources import ROOT, STANDARDS, INDEXES, outline_hash, read, require
+
+GROUPS = {
+    "std": "Internet Standards (STD)",
+    "httpbis": "HTTP · httpbis",
+    "httpapi": "HTTP APIs · httpapi",
+    "quic": "QUIC",
+    "cbor": "CBOR",
+    "json": "JSON · json",
+    "jsonbis": "JSON · jsonbis",
+    "jsonpath": "JSONPath",
+    "whatwg": "WHATWG · Living Standards",
+    "css": "W3C · CSS Snapshot 2024 §2.1",
+    "w3c": "W3C · SVG, WebAssembly, WCAG",
+    "ecma": "Ecma · ECMA-262 & ECMA-402",
+    "unicode": "Unicode 17 · Core",
+    "uax": "Unicode 17 · Standard Annexes",
+    "formats": "Dates, UUID & pointers",
+    "schema": "JSON Schema 2020-12",
+    "rpc": "JSON-RPC 2.0",
+    "apis": "OpenAPI & GraphQL",
+}
+CLASSIFICATIONS = {"info", "exclude", "pending"}
+STATES = ["Not Started", "In Progress", "Formalized", "Interop Tested"]
+
+
+def label(text):
+    return isinstance(text, str) and bool(text.strip()) and "\n" not in text
+
+
+def identifier(key):
+    return label(key) and re.fullmatch("[a-z][a-zA-Z0-9-]*", key)
+
+
+def https(url):
+    if not label(url):
+        return False
+    parsed = urlsplit(url)
+    return parsed.scheme == "https" and parsed.hostname and not parsed.fragment and not re.search(r"[\s()]", url)
+
+
+def names(values):
+    return isinstance(values, list) and all(map(label, values)) and len(values) == len(set(values))
+
+
+def pin(data, key):
+    require(https(data["url"]) and re.fullmatch("[a-f0-9]{64}", data["sha256"]), f"{key}: invalid pin")
+
+
+def load():
+    catalog = read(STANDARDS / "catalog.json")
+    date.fromisoformat(catalog["retrieved"])
+    require(catalog["indexes"].keys() == INDEXES.keys(), "missing catalog index")
+    for key, index in catalog["indexes"].items():
+        pin(index, key)
+        require(index["url"] == INDEXES[key], f"{key}: wrong index")
+    targets = catalog["targets"]
+    selected = read(STANDARDS / "selected.json")
+    require(not selected.keys() & targets.keys(), "duplicate milestone target")
+    targets = targets | selected
+    groups = set()
+    for key, target in targets.items():
+        require(identifier(key) and label(target["title"]) and https(target["url"]), f"{key}: invalid target")
+        require(names(target["groups"]) and target["groups"], f"{key}: invalid groups")
+        groups.update(target["groups"])
+    require(groups == GROUPS.keys(), f"unknown or empty groups: {groups ^ GROUPS.keys()}")
+    docs = {p.stem: read(p) for p in sorted((STANDARDS / "inventory").glob("*.json"))}
+    require(docs and docs.keys() <= targets.keys(), f"check inventory targets: {docs.keys() - targets.keys()}")
+    for key, doc in docs.items():
+        validate(key, doc, docs)
+    # A module family can serve several standards. Owning it does not earn
+    # coverage. New families and suites must have an inventory entry.
+    families = {p.relative_to(ROOT / root).parts[0].removesuffix(".lean")
+                for root in ("Spec", "Impl") for p in (ROOT / root).rglob("*.lean")}
+    owners = {name for doc in docs.values() for name in doc["modules"]}
+    require(families == owners, f"check module ownership: {families ^ owners}")
+    suites = {p.parent.name for p in (ROOT / "Interop").glob("*/check.sh")}
+    comparisons = {suite for doc in docs.values() for suite in doc["comparisons"]}
+    require(suites == comparisons, f"check suite ownership: {suites ^ comparisons}")
+    return catalog, targets, docs
+
+
+def requirements(doc):
+    return {name: row for rows in doc["sections"].values() for name, row in rows.items()
+            if name not in CLASSIFICATIONS}
+
+
+def validate(key, doc, docs):
+    require(set(doc) == {"name", "edition", "url", "format", "sha256", "outline",
+                         "modules", "uses", "comparisons", "sections", "operations"}, f"{key}: invalid document fields")
+    pin(doc, key)
+    require(label(doc["name"]) and label(doc["edition"]), f"{key}: missing name or edition")
+    require(doc["format"] in {"headings", "numbered", "draft"}, f"{key}: unknown source format")
+    if key.startswith("whatwg-"):
+        host = re.escape(key.removeprefix("whatwg-") + ".spec.whatwg.org")
+        require(re.fullmatch(rf"https://{host}/commit-snapshots/[0-9a-f]{{40}}/", doc["url"]),
+                f"{key}: pin a WHATWG snapshot from the same standard")
+    if re.fullmatch(r"rfc\d+", key):
+        require(doc["url"] == f"https://www.rfc-editor.org/rfc/{key}.html", f"{key}: wrong RFC")
+    require(names(doc["modules"]), f"{key}: invalid module names")
+    require(names(doc["uses"]) and set(doc["uses"]) <= docs.keys() - {key}, f"{key}: unknown dependency")
+    for suite, scope in doc["comparisons"].items():
+        require(re.fullmatch("[A-Za-z0-9-]+", suite) and (ROOT / "Interop" / suite / "check.sh").is_file()
+                and label(scope), f"{key}: unknown or unexplained comparison {suite}")
+    sections = doc["sections"]
+    require(sections and doc["outline"] == outline_hash(sections), f"{key}: source section list changed")
+    seen = set()
+    for section, rows in sections.items():
+        where = f"{key}#{section}"
+        require(label(section) and not re.search(r"\s", section) and isinstance(rows, dict) and rows,
+                f"{where}: empty or invalid section")
+        if rows.keys() & CLASSIFICATIONS:
+            require(len(rows) == 1 and label(next(iter(rows.values()))), f"{where}: give a single reason")
+            continue
+        for name, row in rows.items():
+            ref = f"{where}/{name}"
+            require(identifier(name) and name not in seen, f"{ref}: duplicate or invalid requirement")
+            seen.add(name)
+            require(set(row) <= {"text", "spec", "gap", "internal", "pbt"} and label(row.get("text")),
+                    f"{ref}: expected a requirement")
+            for field in ("spec", "pbt"):
+                if field in row:
+                    require(names(row[field]) and row[field], f"{ref}: empty or duplicate {field}")
+            if "gap" in row:
+                require("spec" in row and label(row["gap"]), f"{ref}: explain partial evidence")
+            if "internal" in row:
+                require("pbt" not in row and label(row["internal"]), f"{ref}: explain exclusion from PBT")
+            for test in row.get("pbt", []):
+                suite, _, observation = test.partition(".")
+                require(suite in doc["comparisons"] and identifier(observation), f"{ref}: unknown test {test}")
+    for name, op in doc["operations"].items():
+        ref = f"{key}/{name}"
+        fields = set(op) - {"text", "requirements"}
+        require(identifier(name) and label(op["text"]) and names(op["requirements"])
+                and op["requirements"] and set(op["requirements"]) <= seen, f"{ref}: unknown requirement")
+        require(fields in (set(), {"candidate"}, {"function", "contract", "proof"})
+                and all(label(op[k]) for k in fields), f"{ref}: incomplete operation evidence")
+
+
+def check_evidence(key, doc, symbols):
+    def resolve(name, kind=None):
+        symbol = symbols.get(name)
+        require(symbol and (kind is None or symbol["theorem"] == (kind == "theorem")),
+                f"{key}: missing Lean {kind or 'declaration'} {name}")
+        if kind == "contract":
+            require(symbol["file"].startswith("Spec/"), f"{key}: contract outside Spec: {name}")
+        return symbol
+
+    rules = requirements(doc)
+    for name, row in rules.items():
+        if "spec" in row:
+            evidence = [resolve(n) for n in row["spec"]]
+            require(all(d["file"].startswith("Spec/") for d in evidence) and any(not d["theorem"] for d in evidence),
+                    f"{key}/{name}: include a definition and use only Spec evidence")
+    for name, op in doc["operations"].items():
+        if "candidate" in op:
+            resolve(op["candidate"], "function")
+        if "proof" not in op:
+            continue
+        proof = resolve(op["proof"], "theorem")
+        fn, contract = op["function"], op["contract"]
+        resolve(contract, "contract")
+        require(any(contract in rules[rid].get("spec", []) for rid in op["requirements"]),
+                f"{key}/{name}: contract {contract} is not linked to a listed requirement")
+        # Lean's built-in UTF-8 operations are named directly in audited theorem types.
+        if fn not in {"String.toUTF8", "String.fromUTF8?", "ByteArray.validateUTF8"}:
+            resolve(fn, "function")
+        require(fn != contract and {fn, contract} <= set(proof["typeRefs"]),
+                f"{key}/{name}: theorem type must mention both {fn} and {contract}")
+
+
+def hits_by_test(observations):
+    hits = {}
+    suites = set()
+    for row in observations:
+        suite = row["suite"]
+        n = row["samples"]
+        require(suite not in suites and label(row["peer"]) and label(row["node"]) and type(n) is int
+                and n > 0 and row["hits"], f"invalid or duplicate run for {suite}")
+        suites.add(suite)
+        for name, hit in row["hits"].items():
+            require(type(hit) is int and 0 <= hit <= n, f"{suite}.{name}: invalid sample count")
+            hits[f"{suite}.{name}"] = hit
+    return hits
+
+
+def measure(key, doc, symbols, hits):
+    check_evidence(key, doc, symbols)
+    rules = requirements(doc)
+    ops = doc["operations"]
+    pending = sum("pending" in section for section in doc["sections"].values())
+    spec = sum("spec" in r and "gap" not in r for r in rules.values())
+    partial = sum("gap" in r for r in rules.values())
+    proved = sum("proof" in op for op in ops.values())
+    comparable = sum("internal" not in row for row in rules.values())
+    covered = 0
+    for name, row in rules.items():
+        tests = row.get("pbt", [])
+        require(set(tests) <= hits.keys(), f"{key}/{name}: observations missing: {set(tests) - hits.keys()}")
+        if tests and all(hits[t] > 0 for t in tests):
+            covered += 1
+    state = 1 if spec or partial or proved or covered else 0
+    if not pending and spec == len(rules) and spec:
+        state = 2
+        if proved == len(ops) and proved and covered == comparable and covered:
+            state = 3
+    return dict(status=STATES[state], pending=pending, partial=partial, spec=[spec, len(rules)],
+                impl=[proved, len(ops)], interop=[covered, comparable])

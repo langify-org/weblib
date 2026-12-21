@@ -10,6 +10,12 @@ A contribution can start with one clause. Identify the edition and section, then
 2. Follow the [porting guide](docs/standards/porting.md) to select contrasting examples and [choose suitable Lean types](docs/standards/reuse.md).
 3. For ABNF rules, [derive types and parsers from the grammar](docs/standards/abnf.md).
 
+## Record coverage
+
+Find the [target document](docs/progress/targets.md) and follow the [inventory rules](standards/README.md). Record unmodeled obligations alongside the Lean declarations. Link each proved operation to its contract, function and theorem. Attach observed conditions to the requirements tested by differential PBT. Describe remaining gaps and changes to the denominator in the review.
+
+Run `python3 tools/progress lint` for a quick structural check. Use `nix develop -c python3 tools/progress write` to regenerate both READMEs and the detailed reports. Include the generated changes. [Parallel assignments](AGENTS.md) can share one regeneration after integration.
+
 ## Review and verification
 
 1. **Read the source.** Check the edition, clause and strength of each requirement. For example, [JSON](docs/json/README.md) recommends unique names and receivers can differ in how they handle duplicates.

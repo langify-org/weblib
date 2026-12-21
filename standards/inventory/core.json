@@ -1,0 +1,407 @@
+{
+  "name": "JSON Schema Core",
+  "edition": "Draft 2020-12 · Core",
+  "url": "https://raw.githubusercontent.com/json-schema-org/website/0edae4d09eb4cff46be686f7361c3a6920dc184b/public/draft/2020-12/draft-bhutton-json-schema-01.html",
+  "format": "numbered",
+  "sha256": "9d3eca1cd631e524549e6e5be80780afccf0764a66669d29a4e26655b5d1080b",
+  "outline": "f66154f6c9b89cc5064ddcd60f53df6f1618c5e019fb9df2a41db65eb3879d8c",
+  "modules": [
+    "JsonSchema",
+    "JsonSchemaLean",
+    "JsonData"
+  ],
+  "uses": [
+    "rfc8259",
+    "rfc6901",
+    "rfc3986",
+    "rfc3629",
+    "validation"
+  ],
+  "comparisons": {
+    "JsonSchema": "Document and CLI verdicts on the same validation fixtures. Known resources, Node regex search and a bounded evaluator."
+  },
+  "sections": {
+    "section-1": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-2": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-3": {
+      "applicator-profile": {"text": "Support the recommended applicator vocabulary in the standard dialect.", "spec": ["JsonSchema.Draft202012.Vocabulary.standard", "JsonSchema.Draft202012.Vocabulary.applicator"]}
+    },
+    "section-4": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-4.1": {
+      "json": {"text": "A document contains a single JSON value.", "spec": ["JsonSchema.InstanceOf", "JsonSchema.InstanceOf.unique"]}
+    },
+    "section-4.2": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-4.2.1": {
+      "instance": {"text": "JSON data model with scalar strings, exact numbers and unique object keys.", "spec": ["JsonSchema.Value", "JsonSchema.InstanceOf", "JsonSchema.instance_iff", "JsonSchema.number_instance_iff"]}
+    },
+    "section-4.2.2": {
+      "equivalence": {"text": "Compare by type and value, ignoring object field order.", "spec": ["JsonSchema.Value.Equivalent", "JsonSchema.Value.equivalent_iff"]}
+    },
+    "section-4.2.3": {
+      "other": {"text": "Extension to non-JSON instance types.", "internal": "Outside the JSON data model. Requires an extension contract."}
+    },
+    "section-4.3": {
+      "document": {"text": "Read a schema as a Boolean or an object.", "spec": ["JsonSchema.Draft202012.Describes", "JsonSchema.Draft202012.Document", "JsonSchema.Draft202012.Describes.unique", "JsonSchema.Draft202012.Judgment", "JsonSchema.Draft202012.Judgment.unique"]}
+    },
+    "section-4.3.1": {
+      "keyword": {"text": "Distinguish keywords, unknown data and nested schemas.", "spec": ["JsonSchema.Draft202012.Entry", "JsonSchema.Draft202012.read", "JsonSchema.Draft202012.position"], "gap": "Unknown data retained without general annotation output."}
+    },
+    "section-4.3.2": {
+      "boolean": {"text": "Boolean schemas always accept or always reject.", "spec": ["JsonSchema.Draft202012.Document.boolean", "JsonSchema.Draft202012.plan"]}
+    },
+    "section-4.3.3": {
+      "vocabulary": {"text": "Group keywords into identified vocabularies.", "spec": ["JsonSchema.Draft202012.Vocabulary", "JsonSchema.Draft202012.Vocabulary.enabled", "JsonSchema.Draft202012.Vocabulary.uri"]}
+    },
+    "section-4.3.4": {
+      "meta": {"text": "Check a schema against its meta-schema.", "spec": ["JsonSchema.Draft202012.Syntax.metaSchemas"], "gap": "Preselected vocabulary sets stand in for full meta-schema validation."}
+    },
+    "section-4.3.5": {
+      "resource": {"text": "Distinguish root, embedded resources and subschemas.", "spec": ["JsonSchema.Draft202012.Site", "JsonSchema.Draft202012.discover", "JsonSchema.Draft202012.enter"]}
+    },
+    "section-5": {
+      "fragment": {"text": "Resolve JSON Pointer and plain-name fragments.", "spec": ["JsonSchema.Draft202012.Identifies", "JsonSchema.Draft202012.resolveAddress", "JsonSchema.Draft202012.Identifies.pointer", "JsonSchema.Draft202012.static_pointer"], "gap": "No correspondence of every index entry to direct tree traversal."}
+    },
+    "section-6": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-6.1": {
+      "range": {"text": "Avoid fixed numeric range or precision in the value model.", "spec": ["JsonSchema.Value", "JsonSchema.number_instance_iff"]}
+    },
+    "section-6.2": {"info": "Guidance on avoiding assumptions about host languages."},
+    "section-6.3": {
+      "integer": {"text": "Identify numbers with zero fractional part.", "spec": ["JsonSchema.Kind.accepts"]}
+    },
+    "section-6.4": {
+      "regex": {"text": "Use interoperable regular expression syntax and unanchored matching.", "spec": ["JsonSchema.Draft202012.Syntax.regex", "JsonSchema.Draft202012.Environment.search"], "gap": "Regex syntax and search are assumptions."},
+      "unicode-mode": {"text": "Prefer Unicode semantics and portable patterns."}
+    },
+    "section-6.5": {
+      "extension": {"text": "Allow extension keywords and treat unknown ones as annotations.", "spec": ["JsonSchema.Draft202012.Entry.annotation", "JsonSchema.Draft202012.read"], "gap": "Full annotation collection is absent."},
+      "extension-agreement": {"text": "Require agreement before relying on peer support for extensions.", "internal": "Authoring constraint across independent deployments."}
+    },
+    "section-7": {
+      "extension-behavior": {"text": "Recommendations for classifying extension keyword behavior.", "internal": "Vocabulary design guideline."}
+    },
+    "section-7.1": {
+      "scope": {"text": "Separate lexical base scope from dynamic reference scope.", "spec": ["JsonSchema.Draft202012.Site", "JsonSchema.Draft202012.plan", "JsonSchema.Draft202012.Derives", "JsonSchema.Draft202012.target"]}
+    },
+    "section-7.2": {
+      "interaction": {"text": "Control keyword dependencies without relying on member order.", "spec": ["JsonSchema.Draft202012.step"], "gap": "No general independence theorem for document evaluation."}
+    },
+    "section-7.3": {
+      "default": {"text": "Omitted keywords introduce no constraints or annotations.", "spec": ["JsonSchema.Draft202012.step", "JsonSchema.Draft202012.Outcome"], "gap": "Only evaluated locations are collected."},
+      "no-evaluation": {"text": "An absent keyword must not cause validation failure or subschema evaluation.", "spec": ["JsonSchema.Draft202012.step", "JsonSchema.Draft202012.branches", "JsonSchema.Draft202012.arrayRules", "JsonSchema.Draft202012.objectRules"]}
+    },
+    "section-7.4": {
+      "identifier": {"text": "Identifiers affect addressing, not instance assertions.", "spec": ["JsonSchema.Draft202012.discover", "JsonSchema.Draft202012.enter", "JsonSchema.Draft202012.step"]}
+    },
+    "section-7.5": {
+      "apply": {"text": "Apply subschemas and combine assertions.", "spec": ["JsonSchema.Draft202012.Applies", "JsonSchema.Draft202012.Derives", "JsonSchema.Draft202012.step", "JsonSchema.Draft202012.Evaluates", "JsonSchema.Draft202012.Evaluates.unique"]}
+    },
+    "section-7.5.1": {
+      "adjacent": {"text": "Apply referenced schemas alongside adjacent constraints.", "spec": ["JsonSchema.Draft202012.step", "JsonSchema.Draft202012.plan"]}
+    },
+    "section-7.6": {
+      "assert": {"text": "Combine assertions into a validation result.", "spec": ["JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.Outcome.assertion", "JsonSchema.Draft202012.step"]}
+    },
+    "section-7.6.1": {
+      "types": {"text": "Type-specific assertions do not reject other instance types.", "spec": ["JsonSchema.Assertion.Holds", "JsonSchema.Draft202012.step"]}
+    },
+    "section-7.7": {
+      "annotations": {"text": "Collect annotation results in addition to validation.", "spec": ["JsonSchema.Draft202012.Outcome.coverage"], "gap": "Only evaluated locations."}
+    },
+    "section-7.7.1": {
+      "details": {"text": "Include keyword, instance and schema locations with values."}
+    },
+    "section-7.7.1.1": {
+      "multiple": {"text": "Preserve distinct contributions of annotation values."}
+    },
+    "section-7.7.1.2": {
+      "failed": {"text": "Discard annotations from failing evaluations.", "spec": ["JsonSchema.Draft202012.Outcome.failed_branch", "JsonSchema.Draft202012.Outcome.combine"], "gap": "Only evaluated locations."}
+    },
+    "section-7.7.1.3": {
+      "propagate": {"text": "Carry contributions of successful applicators to the parent.", "spec": ["JsonSchema.Draft202012.Outcome.combine", "JsonSchema.Draft202012.Outcome.covered_iff"], "gap": "Only evaluated locations."}
+    },
+    "section-7.8": {
+      "reserved": {"text": "Do not directly evaluate subschemas in reserved locations.", "spec": ["JsonSchema.Draft202012.position", "JsonSchema.Draft202012.step"]}
+    },
+    "section-7.9": {
+      "data": {"text": "Treat embedded instance data as data rather than schemas.", "spec": ["JsonSchema.Draft202012.Entry.data", "JsonSchema.Draft202012.position"]}
+    },
+    "section-8": {
+      "core": {"text": "Core vocabulary is always required.", "spec": ["JsonSchema.Draft202012.Vocabulary.select"]},
+      "declaration": {"text": "Meta-schemas declaring vocabularies must explicitly require Core.", "spec": ["JsonSchema.Draft202012.Vocabulary.select"], "gap": "Rejects false, but Core is made implicit when missing."},
+      "extension-prefix": {"text": "Extension authors should avoid dollar-prefixed keywords.", "internal": "Authoring recommendation."}
+    },
+    "section-8.1": {
+      "dialect": {"text": "Choose the dialect and vocabulary set at resource roots.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.dialect", "JsonSchema.Draft202012.Vocabulary.select"], "gap": "Only known meta-schemas."}
+    },
+    "section-8.1.1": {
+      "schema": {"text": "Recognize $schema and enforce dialect constraints.", "spec": ["JsonSchema.Draft202012.Syntax.metaSchemas", "JsonSchema.Draft202012.read"], "gap": "No full URI normalization or meta-schema validation."},
+      "dialect-location": {"text": "Permit $schema at resource roots only.", "spec": ["JsonSchema.Draft202012.read"]},
+      "dialect-validation": {"text": "Validate the resource against its declared meta-schema."}
+    },
+    "section-8.1.2": {
+      "vocab": {"text": "Require vocabulary flags and refuse unsupported required vocabularies.", "spec": ["JsonSchema.Draft202012.Vocabulary.select", "JsonSchema.Draft202012.atomic"]},
+      "vocab-keys": {"text": "Vocabulary declarations use normalized URI keys.", "spec": ["JsonSchema.Draft202012.atomic"], "gap": "Checks syntax but does not establish normalization."},
+      "vocab-optional": {"text": "Continue when an optional vocabulary is unknown.", "spec": ["JsonSchema.Draft202012.Vocabulary.select"]},
+      "vocab-location": {"text": "Restrict $vocabulary to meta-schema roots and ignore it outside meta-schema processing."}
+    },
+    "section-8.1.2.1": {
+      "fallback": {"text": "Use default vocabularies without a declaration.", "spec": ["JsonSchema.Draft202012.Vocabulary.standard", "JsonSchema.Draft202012.read"]}
+    },
+    "section-8.1.2.2": {
+      "inherit": {"text": "Do not inherit vocabulary declarations through meta-schema references."}
+    },
+    "section-8.1.3": {
+      "revisions": {"text": "Recognize corrected meta-schema or vocabulary URIs."}
+    },
+    "section-8.2": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-8.2.1": {
+      "id": {"text": "Resolve $id and reject nonempty fragments.", "spec": ["JsonSchema.Draft202012.atomic", "JsonSchema.Draft202012.enter", "JsonSchema.Draft202012.Identifies"]},
+      "canonical": {"text": "Prefer normalized identifiers and discourage the empty fragment."}
+    },
+    "section-8.2.1.1": {
+      "root": {"text": "Prefer an absolute identifier for the root schema."}
+    },
+    "section-8.2.2": {
+      "anchor": {"text": "Recognize static and dynamic anchors and index them by resource.", "spec": ["JsonSchema.Draft202012.anchor", "JsonSchema.Draft202012.atomic", "JsonSchema.Draft202012.discover"]},
+      "anchor-choice": {"text": "Prefer a static anchor when no dynamic behavior is needed.", "internal": "Authoring guidance."}
+    },
+    "section-8.2.3": {
+      "references": {"text": "Use URI references to apply a schema.", "spec": ["JsonSchema.Draft202012.atomic", "JsonSchema.Draft202012.plan", "JsonSchema.Draft202012.target"]}
+    },
+    "section-8.2.3.1": {
+      "ref": {"text": "Resolve a static $ref against the lexical base.", "spec": ["JsonSchema.Draft202012.target", "JsonSchema.Draft202012.static_target_iff"]}
+    },
+    "section-8.2.3.2": {
+      "dynamic": {"text": "Rebind eligible dynamic anchors using the outermost match.", "spec": ["JsonSchema.Draft202012.dynamic", "JsonSchema.Draft202012.target", "JsonSchema.Draft202012.outermost"]}
+    },
+    "section-8.2.4": {
+      "defs": {"text": "Read $defs as named subschemas without applying them automatically.", "spec": ["JsonSchema.Draft202012.read", "JsonSchema.Draft202012.position", "JsonSchema.Draft202012.discover", "JsonSchema.Draft202012.step"]}
+    },
+    "section-8.3": {
+      "comment": {"text": "Treat $comment as a string without assertion effects.", "spec": ["JsonSchema.Draft202012.atomic", "JsonSchema.Draft202012.step"], "gap": "No restrictions on exposing comments to end users."},
+      "comment-output": {"text": "Do not present comments to end users or collect them as annotations."},
+      "comment-tools": {"text": "Support developer tooling and optional removal of comments."}
+    },
+    "section-9": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-9.1": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-9.1.1": {
+      "initial": {"text": "Establish initial base at the retrieval URI.", "spec": ["JsonSchema.Draft202012.prepare"], "gap": "Retrieval URI supplied externally."}
+    },
+    "section-9.1.2": {
+      "load": {"text": "Use preloaded resources for resolution.", "spec": ["JsonSchema.Draft202012.Environment.external", "JsonSchema.Draft202012.prepare"], "gap": "Network and loading policy remain external."},
+      "aliases": {"text": "Support multiple retrieval URIs and diagnose collisions.", "spec": ["JsonSchema.Draft202012.Index.Unambiguous", "JsonSchema.Draft202012.prepare"], "gap": "Duplicate addresses are checked. General alias provisioning is external."}
+    },
+    "section-9.1.3": {
+      "detect": {"text": "Detect meta-schemas from their processing context."}
+    },
+    "section-9.2": {
+      "lookup": {"text": "Resolve identifiers to unique resources.", "spec": ["JsonSchema.Draft202012.Index.Unambiguous", "JsonSchema.Draft202012.prepare", "JsonSchema.Draft202012.target"]}
+    },
+    "section-9.2.1": {
+      "pointer": {"text": "Resolve pointer fragments in the presence of embedded resources.", "spec": ["JsonSchema.Draft202012.discover", "JsonSchema.Draft202012.static_pointer"], "gap": "Index equivalence to document traversal remains open."}
+    },
+    "section-9.3": {
+      "individual": {"text": "Treat each embedded resource as an independent resource.", "spec": ["JsonSchema.Draft202012.enter", "JsonSchema.Draft202012.discover"], "gap": "Resource indexing is modeled. Separate meta-validation is missing."}
+    },
+    "section-9.3.1": {
+      "bundle": {"text": "Bundle resources preserving identifiers and references."},
+      "bundle-id": {"text": "Embedded resources must identify themselves and should prefer absolute identifiers."},
+      "bundle-ref": {"text": "Keep referring schema objects and preserve external reference spellings."},
+      "bundle-location": {"text": "Prefer placing bundled resources under $defs."}
+    },
+    "section-9.3.2": {
+      "dialects": {"text": "Handle different dialects within a compound document.", "spec": ["JsonSchema.Draft202012.read"], "gap": "Only configured meta-schemas."}
+    },
+    "section-9.3.3": {
+      "validate-bundle": {"text": "Validate each bundled resource against its own meta-schema."}
+    },
+    "section-9.4": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-9.4.1": {
+      "recursive": {"text": "Guard against infinite recursive evaluation.", "spec": ["JsonSchema.Draft202012.Derives", "JsonSchema.Draft202012.evaluate", "JsonSchema.Draft202012.evaluate_sound"], "gap": "Finite derivations and a depth bound, no general cycle classification."}
+    },
+    "section-9.4.2": {
+      "bad-target": {"text": "Distinguish schema positions from non-schema reference targets.", "spec": ["JsonSchema.Draft202012.discover", "JsonSchema.Draft202012.position", "JsonSchema.Draft202012.target"]}
+    },
+    "section-9.5": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-9.5.1": {
+      "association": {"text": "Associate schemas using hypermedia."}
+    },
+    "section-9.5.1.1": {
+      "link": {"text": "Use describedby links for schema discovery."}
+    },
+    "section-9.5.1.2": {
+      "http": {"text": "Use long-lived schema cache headers and honor freshness across clients."},
+      "client-contact": {"text": "Identify the HTTP client and support a contact header."}
+    },
+    "section-10": {
+      "applicator": {"text": "Select the applicator vocabulary.", "spec": ["JsonSchema.Draft202012.Vocabulary.enabled", "JsonSchema.Draft202012.Vocabulary.uri"]}
+    },
+    "section-10.1": {
+      "independent": {"text": "Applicators operate independently except for specified interactions.", "spec": ["JsonSchema.Draft202012.step"], "gap": "No global order-independence result."}
+    },
+    "section-10.2": {
+      "siblings": {"text": "Sibling in-place subschema results must be independent.", "spec": ["JsonSchema.Draft202012.branches"], "gap": "Direct evaluations use the same input. There is no general non-interference result."}
+    },
+    "section-10.2.1": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-10.2.1.1": {
+      "allOf": {"text": "allOf requires all successful subschema(s).", "spec": ["JsonSchema.Draft202012.branches", "JsonSchema.Draft202012.Outcome.all"]}
+    },
+    "section-10.2.1.2": {
+      "anyOf": {"text": "anyOf requires at least one successful subschema(s).", "spec": ["JsonSchema.Draft202012.branches", "JsonSchema.Draft202012.Outcome.any"]}
+    },
+    "section-10.2.1.3": {
+      "oneOf": {"text": "oneOf requires exactly one successful subschema(s).", "spec": ["JsonSchema.Draft202012.branches", "JsonSchema.Draft202012.Outcome.one"]}
+    },
+    "section-10.2.1.4": {
+      "not": {"text": "not requires no successful subschema(s).", "spec": ["JsonSchema.Draft202012.branches", "JsonSchema.Draft202012.Outcome.assertion"]}
+    },
+    "section-10.2.2": {
+      "adjacency": {"text": "Conditionals interact within the same schema object.", "spec": ["JsonSchema.Draft202012.branches"]}
+    },
+    "section-10.2.2.1": {
+      "if": {"text": "Choose the branch without asserting the condition.", "spec": ["JsonSchema.Draft202012.branches"]}
+    },
+    "section-10.2.2.2": {
+      "then": {"text": "Apply then only when if succeeds.", "spec": ["JsonSchema.Draft202012.branches"]}
+    },
+    "section-10.2.2.3": {
+      "else": {"text": "Apply else only when if fails.", "spec": ["JsonSchema.Draft202012.branches"]}
+    },
+    "section-10.2.2.4": {
+      "dependentSchemas": {"text": "Apply dependent schemas to the object when their triggers are present.", "spec": ["JsonSchema.Draft202012.objectRules"]}
+    },
+    "section-10.3": {
+      "children": {"text": "Do not leak evaluated locations from a child instance.", "spec": ["JsonSchema.Draft202012.Outcome.atChild", "JsonSchema.Draft202012.Outcome.child_scope"]}
+    },
+    "section-10.3.1": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-10.3.1.1": {
+      "prefixItems": {"text": "Apply positional schemas to corresponding elements.", "spec": ["JsonSchema.Draft202012.arrayRules", "JsonSchema.Draft202012.Outcome.atChild"]}
+    },
+    "section-10.3.1.2": {
+      "items": {"text": "Apply the items schema beyond the prefix.", "spec": ["JsonSchema.Draft202012.arrayRules", "JsonSchema.Draft202012.Outcome.atChild"]}
+    },
+    "section-10.3.1.3": {
+      "contains": {"text": "Count every match and retain matched indices.", "spec": ["JsonSchema.Draft202012.arrayRules", "JsonSchema.Draft202012.Outcome.atChild"]},
+      "contains-annotation": {"text": "Produce the specified contains annotation even for an empty set of successful indices.", "spec": ["JsonSchema.Draft202012.Outcome.coverage", "JsonSchema.Draft202012.arrayRules"], "gap": "Internal location sets do not expose the specified annotation values."}
+    },
+    "section-10.3.2": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-10.3.2.1": {
+      "properties": {"text": "Apply declarations for matching property names.", "spec": ["JsonSchema.Draft202012.objectRules"]}
+    },
+    "section-10.3.2.2": {
+      "patternProperties": {"text": "Apply all matching patterns given a search oracle.", "spec": ["JsonSchema.Draft202012.objectRules"]}
+    },
+    "section-10.3.2.3": {
+      "additionalProperties": {"text": "Apply to keys outside adjacent declarations and patterns.", "spec": ["JsonSchema.Draft202012.objectRules"]}
+    },
+    "section-10.3.2.4": {
+      "propertyNames": {"text": "Validate each name as a string.", "spec": ["JsonSchema.Draft202012.objectRules"]}
+    },
+    "section-11": {
+      "unevaluated": {"text": "Select the vocabulary for unevaluated locations.", "spec": ["JsonSchema.Draft202012.Vocabulary.enabled", "JsonSchema.Draft202012.Vocabulary.uri"]}
+    },
+    "section-11.1": {
+      "after": {"text": "Run after adjacent applicators, including references.", "spec": ["JsonSchema.Draft202012.step", "JsonSchema.Draft202012.unevaluated"]}
+    },
+    "section-11.2": {
+      "remaining-items": {"text": "Apply unevaluatedItems to remaining indices.", "spec": ["JsonSchema.Draft202012.unevaluated", "JsonSchema.Draft202012.Outcome.coverage"]},
+      "extension-items": {"text": "Extensions must not require running a new in-place applicator after unevaluatedItems.", "internal": "Vocabulary design requirement."}
+    },
+    "section-11.3": {
+      "remaining-keys": {"text": "Apply unevaluatedProperties to remaining keys.", "spec": ["JsonSchema.Draft202012.unevaluated", "JsonSchema.Draft202012.Outcome.coverage"]},
+      "extension-keys": {"text": "Extensions must not require running a new in-place applicator after unevaluatedProperties.", "internal": "Vocabulary design requirement."}
+    },
+    "section-12": {
+      "output": {"text": "Produce a structured evaluation result.", "spec": ["JsonSchema.Draft202012.Flag", "JsonSchema.Draft202012.flag"], "gap": "Flag form only."}
+    },
+    "section-12.1": {
+      "output-shape": {"text": "Support JSON output conforming to the prescribed shape.", "spec": ["JsonSchema.Draft202012.flag"], "gap": "Flag form only."}
+    },
+    "section-12.2": {
+      "choices": {"text": "Offer the applicable output formats.", "spec": ["JsonSchema.Draft202012.Flag"], "gap": "Flag form only."},
+      "formats": {"text": "Provide flag output when offering richer forms and document the available forms."}
+    },
+    "section-12.3": {
+      "units": {"text": "Report minimum information per output unit and allow additional metadata."}
+    },
+    "section-12.3.1": {
+      "field-1": {"text": "Report relative keyword location."}
+    },
+    "section-12.3.2": {
+      "field-2": {"text": "Report absolute keyword location."},
+      "absolute-location": {"text": "Use canonical absolute keyword URIs, omitting nonterminal reference hops."}
+    },
+    "section-12.3.3": {
+      "field-3": {"text": "Report instance location."}
+    },
+    "section-12.3.4": {
+      "field-4": {"text": "Report errors and annotations."}
+    },
+    "section-12.3.5": {
+      "field-5": {"text": "Report nested results."}
+    },
+    "section-12.4": {
+      "valid": {"text": "Output an object with a Boolean validity field.", "spec": ["JsonSchema.Draft202012.flag", "JsonSchema.Draft202012.Flag", "JsonSchema.Draft202012.Flag.iff_judgment"]},
+      "output-data": {"text": "Include errors or annotations for non-flag output and tailor messages for the audience."}
+    },
+    "section-12.4.1": {
+      "flag": {"text": "Report the Boolean validity field.", "spec": ["JsonSchema.Draft202012.Flag", "JsonSchema.Draft202012.flag", "JsonSchema.Draft202012.Flag.iff_judgment"]}
+    },
+    "section-12.4.2": {
+      "basic": {"text": "Support basic output requirements."}
+    },
+    "section-12.4.3": {
+      "detailed": {"text": "Support detailed output requirements."}
+    },
+    "section-12.4.4": {
+      "verbose": {"text": "Support verbose output requirements."}
+    },
+    "section-12.4.5": {
+      "output-schema": {"text": "Support output-schema output requirements."}
+    },
+    "section-13": {
+      "security": {"text": "Limit untrusted resources and processing costs.", "spec": ["JsonSchema.Draft202012.evaluate"], "gap": "Depth bounds alone do not cover resource controls."},
+      "comments-security": {"text": "Ignore comments during evaluation and never execute their contents.", "spec": ["JsonSchema.Draft202012.atomic", "JsonSchema.Draft202012.step"]},
+      "immutability": {"text": "Servers must prevent unauthorized changes to published schema functionality."}
+    },
+    "section-14": {"info": "Overview, terminology or introduction to the clauses below."},
+    "section-14.1": {
+      "schema-media": {"text": "Interpret application/schema+json and its fragments."}
+    },
+    "section-14.2": {
+      "instance-media": {"text": "Interpret application/schema-instance+json and its parameters."}
+    },
+    "section-15": {"info": "References, examples, author guidance, history and addresses."},
+    "section-15.1": {"info": "References, examples, author guidance, history and addresses."},
+    "section-15.2": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-A": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-B": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-B.1": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-B.2": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-C": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-D": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-D.1": {
+      "meta-guidance": {"text": "Provide a meta-schema that permits extension keywords and never forbids Core keywords.", "internal": "Constraint on vocabulary authors."}
+    },
+    "appendix-D.2": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-E": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-F": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-G": {"info": "References, examples, author guidance, history and addresses."},
+    "appendix-H": {"info": "References, examples, author guidance, history and addresses."}
+  },
+  "operations": {
+    "read": {"text": "Read a schema with the configured dialect.", "requirements": ["document", "keyword"], "candidate": "JsonSchema.Draft202012.read"},
+    "address": {"text": "Resolve syntax and fragment under the address model.", "requirements": ["id", "fragment"], "function": "JsonSchema.Draft202012.resolveAddress", "contract": "JsonSchema.Draft202012.Identifies", "proof": "JsonSchema.Draft202012.resolveAddress_iff"},
+    "run": {"text": "Check a document at sufficient depth for a finite result.", "requirements": ["apply", "recursive"], "function": "JsonSchema.Draft202012.run", "contract": "JsonSchema.Draft202012.Evaluates", "proof": "JsonSchema.Draft202012.evaluates_iff"},
+    "text": {"text": "Evaluate text given an exact parser and environment.", "requirements": ["json", "document"], "function": "JsonSchema.Draft202012.checkText", "contract": "JsonSchema.Draft202012.Judgment", "proof": "JsonSchema.Draft202012.judgment_iff"},
+    "flag": {"text": "Construct a validity flag for a judgment.", "requirements": ["flag"], "function": "JsonSchema.Draft202012.flag", "contract": "JsonSchema.Draft202012.Flag", "proof": "JsonSchema.Draft202012.Flag.iff_judgment"},
+    "compile": {"text": "Normalize a schema document with a correctness proof.", "requirements": ["document", "assert"], "candidate": "JsonSchema.Draft202012.compile"},
+    "meta": {"text": "Validate against a meta-schema.", "requirements": ["meta"]},
+    "bundle": {"text": "Bundle resources.", "requirements": ["bundle"]},
+    "annotations": {"text": "Collect full annotations.", "requirements": ["details", "multiple"]},
+    "output": {"text": "Produce structured result trees.", "requirements": ["basic", "detailed", "verbose"]},
+    "meta-declarations": {"text": "Check dialect and vocabulary declaration locations and required vocabularies.", "requirements": ["declaration", "dialect-location", "vocab-location"]},
+    "cache": {"text": "Fetch and cache schemas over HTTP.", "requirements": ["http", "client-contact"]}
+  }
+}

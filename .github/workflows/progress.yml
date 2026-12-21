@@ -1,0 +1,27 @@
+name: Weblib
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Build, audit proofs, run comparisons and check progress
+        run: nix flake check -L --no-update-lock-file
+      - name: Compare coverage with the base revision
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          args=()
+          if git show "$BASE:docs/progress/summary.json" > "$RUNNER_TEMP/before.json" 2>/dev/null; then
+            args+=(--before "$RUNNER_TEMP/before.json")
+          fi
+          python3 tools/progress summary "${args[@]}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify document hashes and section references against the pinned editions
+        run: python3 tools/progress verify
