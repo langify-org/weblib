@@ -1,8 +1,8 @@
-# ある規格から別の規格へたどる
+# 規格の引用をたどる
 
 [ドキュメント](../README.ja.md) · [地図](README.ja.md) · [English](references.md) · [参照データ](references.json) · [生成と検索](../../tools/References.lean)
 
-JSON Schema の仕様書から UTF-8 の定義まで、どの文書を経由するかを調べられる。以下は保存済みの引用データを検査し、最短経路を表示して、その途中にある RFC 6901 を開く例だ。
+JSON Schema Core から UTF-8 の定義までの引用を、保存済みのデータでたどる。次のコマンドはリポジトリのルートで実行する。ネットワーク接続は不要だ。
 
 ```sh
 lean --run tools/References.lean check
@@ -10,7 +10,15 @@ lean --run tools/References.lean core rfc3629
 lean --run tools/References.lean rfc6901
 ```
 
-二つ目のコマンドは JSON Schema Core から JSON Pointer を経て UTF-8 へ至る最短経路の一つを表示する。三つ目は JSON Pointer の直接の参照と更新情報を表示する。引数に使う ID は `rpc`、`core`、`validation`、`rfc8259` など。通常の検索はオフラインで動く。
+最初のコマンドでデータを検査する。次のコマンドは最短経路の一つを表示する。
+
+```text
+core JSON Schema Core 2020-12 §15
+norm → rfc6901 JavaScript Object Notation (JSON) Pointer
+norm → rfc3629 UTF-8, a transformation format of ISO 10646
+```
+
+`norm` は規範参照を表す。最後のコマンドで中継点の RFC 6901 の参照先と更新情報が分かる。ほかに `rpc`、`validation`、`rfc8259` などを指定できる。
 
 ## 調査範囲
 
@@ -23,7 +31,7 @@ lean --run tools/References.lean rfc6901
 | `series` | [RFC Index](https://www.rfc-editor.org/rfc/rfc-index.xml) による取得時点の STD・BCP の構成 51 本。原文がすべての構成文書を引用したという意味にはならない |
 | `info`、`updated-by`、`obsoleted-by` | 参考文献、更新、廃止は記録だけ。自動ではたどらない |
 
-上の最初の三種を、未訪問の節点がなくなるまでたどった。**222 節点（RFC 185 件）、707 本**。循環や重複する別名を含む。たとえば RFC 6530 と RFC 6531 は互いを参照する。参照関係をそのまま Lean の import に写すと循環してしまう。
+最初の 3 種類を新しい参照先がなくなるまでたどった結果は **222 項目（うち RFC 185 件）と 707 本の関係** だった。循環や重複する別名を含む。たとえば RFC 6530 と RFC 6531 は互いを参照する。参照関係をそのまま Lean の import に写すと循環してしまう。
 
 RFC 以外の規格は上記の手で確認した範囲で止めた。古い RFC の一括した参考文献が `refinfo` に分類される場合や、条文が暗黙に必要とする概念もある。たとえば RFC 3339 §5.6 の ABNF は参考側にある。経路がなくても意味上の依存はありうる。反対に、出版手続きまでたどれることは、その形式化が日付の判定に必要だという意味ではない。
 

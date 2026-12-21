@@ -1,12 +1,14 @@
-# From ABNF to a Lean type and a checker
+# Derive a type and parser from ABNF
 
 [Documentation](../README.md) · [Porting guide](porting.md) · [日本語](abnf.ja.md) · [Grammar definitions](../../Spec/Abnf.lean)
 
-ABNF describes which characters or bytes may appear and in what order. For example, an array index may be `0` or `10`, but never `01`.
+RFC 6901 §4 permits the array indices `0` and `10` and excludes `01`. It states this rule in ABNF, a notation for grammars. Weblib uses one grammar for three tasks.
 
-Use section 1 to check a transcription, section 2 to extract components such as digits, or section 3 to decide membership for arbitrary inputs.
-
-In the first rule, `%x30` is the code for `0` and `%x31-39` covers `1` through `9`. The slash separates alternatives. The star repeats the following element zero or more times.
+| Goal | Tool | Scope |
+| --- | --- | --- |
+| Prove a claim about one input | `prove_abnf` | Works with recursion. Search can be inconclusive |
+| Parse a typed syntax value | `codec` | Reachable references expand finitely |
+| Decide membership for every input | `check` | Prove a sufficient expansion bound with `Covered` |
 
 ## 1. Transcribe the rule and check two examples
 
@@ -28,14 +30,16 @@ example : ¬Accepts grammar "array-index" ("01".toList.map Char.toNat) := by
   prove_abnf
 ```
 
+In the first rule, `%x30` is the code for `0` and `%x31-39` covers `1` through `9`. The slash separates alternatives. The star repeats the following element zero or more times.
+
 - **Transcription.** [`abnf%`](../../Spec/Abnf/Notation.lean) elaborates a block into ordinary data. Inspect the result with `#print grammar`. Remove page breaks, headers and surrounding prose. Common indentation is removed. Additional indentation marks continuations.
 - **Terminals.** [`Derives`](../../Spec/Abnf.lean) relates an expression to a `List Nat`. Use `Char.toNat` for character codes or read the octets of a `ByteArray`. The character `京` is one scalar and three UTF-8 octets. [`Matches`](../../Spec/Abnf/Characters.lean) supports proofs about characters.
 - **Evidence.** [`prove_abnf`](../../Spec/Abnf/Witness.lean) handles both membership and nonmembership. The default search depth is 16. Change it with `prove_abnf 24`. The specification has no such bound.
-- **Surrounding text.** ABNF string literals ignore ASCII case by default. `%s` selects exact case. Replacing the numeric sequence for `true` in RFC 8259 §3 with `"true"` would accidentally accept `TRUE`.
+- **Letter case.** ABNF string literals ignore ASCII case by default. `%s` selects exact case. Replacing the numeric sequence for `true` in RFC 8259 §3 with `"true"` would accidentally accept `TRUE`.
 
-The reader handles [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.html#section-2) and [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) rule names, forward and recursive references, alternatives, concatenation, groups, options, repeats, numeric sequences and ranges, literals, comments and `=/` in one block. It supplies referenced core rules from Appendix B.1. Unresolved names, duplicates, descending ranges and `<prose-val>` fail at elaboration. Include external rules in the block or compose separate predicates. HTTP's `#` extension requires its own interpretation.
+### Proving rejection with bounded search
 
-**How can it prove rejection?** Give branches cut off at the depth bound two extreme interpretations in the same search.
+The search has two ways to treat branches cut off at the depth bound. Each can certify one kind of answer.
 
 | Goal | Assumption at the bound | Conclusion |
 | --- | --- | --- |
@@ -43,8 +47,6 @@ The reader handles [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.h
 | Nonmembership | Any prefix, even an empty one, can be consumed | If we still cannot consume the whole word, there is no derivation (`reject`) |
 
 When neither proof succeeds, the question stays open. Every finite derivation can be found at some depth (`derives_iff`). Conversely [`x = x`](../../examples/Abnf.lean) has no finite derivations, yet the overestimate retains the empty word at every depth. Such cases call for induction or a characterization such as `arrayIndex_iff`.
-
-**Trust boundary.** We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../examples/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF).
 
 ## 2. Derive a type, parser and printer
 
@@ -86,9 +88,13 @@ Each [`Codec`](../../Spec/Abnf/Codec/Basic.lean) constructor combines the type, 
 - `render_parse` recovers the original input, including letter case.
 - The converse `parse_render` needs an injective printer. In `%x41 / %x41` either branch prints the same word. The parser keeps competing prefixes for concatenation and chooses the first complete reading. Its order implies no priority in the standard.
 
-**What remains manual?** The [date definition](../../Spec/FullDate.lean) proves that field widths determine a unique split and passes three vectors to the calendar rules. The grammatical word `2025-02-29` denotes no date. [JSON Pointer](../../Spec/JsonPointer/Derived.lean) interprets branches as characters. For every Lean string, `Derived.agree` proves equality with the existing decoder, including rejections and the exact sequence of keys.
+### Interpreting a syntax value
 
-**Scope.** Reachable references must expand finitely. A missing rule or reachable cycle causes `codec?` to return `none` at construction time. Once constructed, `parse` returns `none` exactly on invalid inputs. There is no fixed limit on unbounded repetitions. Ambiguous grammars can have very many candidates. The proofs give no resource bounds for untrusted input.
+The [date definition](../../Spec/FullDate.lean) proves that field widths determine a unique split and passes three vectors to the calendar rules. The grammatical word `2025-02-29` denotes no date. [JSON Pointer](../../Spec/JsonPointer/Derived.lean) interprets branches as characters. For every Lean string, `Derived.agree` proves equality with the existing decoder, including rejections and the exact sequence of keys.
+
+### Construction and parsing failures
+
+Reachable references must expand finitely. A missing rule or reachable cycle causes `codec?` to return `none` at construction time. Once constructed, `parse` returns `none` exactly on invalid inputs. There is no fixed limit on unbounded repetitions. Ambiguous grammars can have very many candidates. The proofs give no resource bounds for untrusted input.
 
 ## 3. Decide membership for all inputs
 
@@ -112,3 +118,9 @@ Here 8 bounds grammar expansion. In `prove_abnf 8` it would bound search on an i
 The body of a repetition may derive the empty word. Once its minimum count is satisfied, further empty occurrences can be dropped. Each remaining occurrence consumes a terminal, giving a bound from the minimum count and input length. For recursive references beyond finite expansion, `Derives` and `prove_abnf` still apply.
 
 [The URI grammar](../../Spec/Uri/Grammar.lean) uses this method. [`excludes_sound`](../../Spec/Abnf/Alphabet.lean) also uses the grammar to prove that `#` never occurs in an `absolute-URI`. Continue to [the schema location example](addresses.md).
+
+## Supported notation and review scope
+
+The reader handles [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.html#section-2) and [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) rule names, forward and recursive references, alternatives, concatenation, groups, options, repeats, numeric sequences and ranges, literals, comments and `=/` in one block. It supplies referenced core rules from Appendix B.1. Unresolved names, duplicates, descending ranges and `<prose-val>` fail at elaboration. Include external rules in the block or compose separate predicates. HTTP's `#` extension requires its own interpretation.
+
+We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../examples/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF).

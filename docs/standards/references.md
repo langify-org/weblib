@@ -1,8 +1,8 @@
-# Trace a citation
+# Trace citations between standards
 
 [Documentation](../README.md) · [Map](README.md) · [日本語](references.ja.md) · [Snapshot](references.json) · [Generator and search](../../tools/References.lean)
 
-Trace the references from JSON Schema to UTF-8. These commands check the local snapshot, show a shortest path and inspect RFC 6901 along that path.
+Trace citations from JSON Schema Core to UTF-8 in the local snapshot. Run the following at the repository root. All three commands work offline.
 
 ```sh
 lean --run tools/References.lean check
@@ -10,7 +10,15 @@ lean --run tools/References.lean core rfc3629
 lean --run tools/References.lean rfc6901
 ```
 
-The second command finds a shortest path from Schema Core through JSON Pointer to UTF-8. The third shows the direct references and version metadata of JSON Pointer. Use IDs such as `rpc`, `core`, `validation` and `rfc8259`. Queries work offline.
+The first command checks the snapshot. The second prints a shortest path.
+
+```text
+core JSON Schema Core 2020-12 §15
+norm → rfc6901 JavaScript Object Notation (JSON) Pointer
+norm → rfc3629 UTF-8, a transformation format of ISO 10646
+```
+
+Each `norm` denotes a normative reference. The last command lists references and version metadata for the intermediate document, RFC 6901. Other IDs include `rpc`, `validation` and `rfc8259`.
 
 ## Scope
 

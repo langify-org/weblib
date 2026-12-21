@@ -4,7 +4,14 @@
 
 JSON のオブジェクトを辞書で表すと、同じキーが二度現れたという情報が失われる。既存の型を選ぶ前に、規格が区別する入力を二つ選び、その違いを残せるか確かめる。Lean と Mathlib は v4.37.1 で確認した。Weblib 本体は Lean の同梱モジュールだけでビルドできる。
 
-## 同梱の定義を使う
+## 値に変換する前に確かめること
+
+- [RFC 3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6) の `2024-02-29` と `2025-02-29` はどちらも `full-date` の生成規則を満たす。暦の条件を追加すると後者だけに対応する日がない。両方を [Lean で証明](../../examples/Porting/Date.lean)した。
+- [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3) の `port = *DIGIT` は `65536` を含む。[ポートの例](../../examples/Porting/Port.lean)では文法への所属と `UInt16` の範囲外であることを証明した。`Std.Http.URIReference.parse?` が `x://example.com:65535/` を受理し `x://example.com:65536/` を拒否することは `#guard` で観測した。
+
+ポート番号では変換前の構文に `UInt16` を使うと、文法が許す入力を取りこぼす。一方、日付では暦で無効な値を区別できることが `Valid` に必要だ。
+
+## 用途別に選ぶ Lean と Std の型
 
 | 必要なもの | 使える定義 | 適用範囲 |
 | --- | --- | --- |
@@ -16,12 +23,9 @@ JSON のオブジェクトを辞書で表すと、同じキーが二度現れた
 | IP アドレス | [`Std.Net.IPv4Addr.ofParts` と `IPv6Addr.ofParts`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Net/Addr.lean) | 4 個の `UInt8` または 8 個の `UInt16` に変換した後の値に使える。入力の綴りやゼロ圧縮の正しさは別に示す |
 | URI | [`Std.Http.URI.Port`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Http/Data/URI/Basic.lean) | ポート番号を持つ場合は `UInt16`。汎用 URI の構文をそのまま表すには範囲が狭い |
 
-### 同じ入力を二通りに読む
-
-- [RFC 3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6) の `2024-02-29` と `2025-02-29` はどちらも `full-date` の生成規則を満たす。暦の条件を追加すると後者だけに対応する日がない。両方を [Lean で証明](../../examples/Porting/Date.lean)した。
-- [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3) の `port = *DIGIT` は `65536` を含む。[ポートの例](../../examples/Porting/Port.lean)では文法への所属と `UInt16` の範囲外であることを証明した。`Std.Http.URIReference.parse?` が `x://example.com:65535/` を受理し `x://example.com:65536/` を拒否することは `#guard` で観測した。この差は、汎用の構文を扱うか接続先を表すかで型を選び分ける理由になる。
-
 ## Mathlib と接続する
+
+別のプロジェクトで Mathlib と組み合わせた例を紹介する。
 
 [Mathlib の `Language Nat`](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Computability/Language.lean) は自然数の列の集合。式 `e` に対して `{xs | Derives g e xs}` を取る。[接続の証明](../../examples/Mathlib/Language.lean)は、文法 `g` を任意に固定すれば、再帰を含んでも次の三つが成り立つと示す。
 
@@ -35,7 +39,7 @@ JSON のオブジェクトを辞書で表すと、同じキーが二度現れた
 
 ### 証明を手元で検査する
 
-リポジトリのルートから実行する。`/path/to/mathlib4` は [Mathlib v4.37.1 のこのコミット](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) の作業ディレクトリに置き換える。通常の `lake build` と `lake test` はこのファイルを検査しない。
+リポジトリのルートから実行する。`/path/to/mathlib4` は [Mathlib v4.37.1 のこのコミット](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf)の作業ディレクトリに置き換える。通常の `lake build` と `lake test` はこのファイルを検査しない。
 
 ```sh
 lake build Abnf

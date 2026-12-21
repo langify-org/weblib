@@ -4,7 +4,14 @@
 
 A dictionary can hide the fact that an object contained a key twice. Before choosing a library type, take two inputs the standard distinguishes and check that the type preserves the difference. The comparisons below used Lean and Mathlib v4.37.1. Weblib builds with the Lean distribution alone.
 
-## Bundled definitions
+## Check what a conversion preserves
+
+- Both `2024-02-29` and `2025-02-29` match the `full-date` production in [RFC 3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6). With calendar constraints, only the former denotes a date. Both cases have [Lean proofs](../../examples/Porting/Date.lean).
+- In [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3), `port = *DIGIT` admits `65536`. The [port example](../../examples/Porting/Port.lean) proves membership and that the number is outside `UInt16`. We observed with `#guard` that `Std.Http.URIReference.parse?` accepts `x://example.com:65535/` and rejects `x://example.com:65536/`. Choose the type according to whether the question concerns generic syntax or a connection endpoint.
+
+A `UInt16` would exclude some legal port spellings at the syntax stage. For dates, checking calendar constraints is precisely what `Valid` requires. The intended judgment determines when to convert.
+
+## Types and functions in Lean and Std
 
 | Need | Definition | Scope |
 | --- | --- | --- |
@@ -16,12 +23,9 @@ A dictionary can hide the fact that an object contained a key twice. Before choo
 | IP addresses | [`Std.Net.IPv4Addr.ofParts` and `IPv6Addr.ofParts`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Net/Addr.lean) | Useful after obtaining four `UInt8` or eight `UInt16` components. Spelling and zero compression need separate proofs |
 | URIs | [`Std.Http.URI.Port`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Http/Data/URI/Basic.lean) | Numeric ports use `UInt16`. The generic URI grammar permits a wider range |
 
-### Read the same input in two ways
-
-- Both `2024-02-29` and `2025-02-29` match the `full-date` production in [RFC 3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6). With calendar constraints, only the former denotes a date. Both cases have [Lean proofs](../../examples/Porting/Date.lean).
-- In [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3), `port = *DIGIT` admits `65536`. The [port example](../../examples/Porting/Port.lean) proves membership and that the number is outside `UInt16`. We observed with `#guard` that `Std.Http.URIReference.parse?` accepts `x://example.com:65535/` and rejects `x://example.com:65536/`. Choose the type according to whether the question concerns generic syntax or a connection endpoint.
-
 ## Relating ABNF to Mathlib
+
+This optional example connects Weblib to Mathlib in a separate checkout. Using Weblib alone requires only Lean.
 
 [Mathlib's `Language Nat`](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Computability/Language.lean) is a set of lists of natural numbers. Map an expression `e` to `{xs | Derives g e xs}`. The [bridge](../../examples/Mathlib/Language.lean) proves these equations for arbitrary grammars `g`, including recursive ones.
 

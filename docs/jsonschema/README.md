@@ -1,14 +1,29 @@
 # JSON Schema Draft 2020-12
 
-[Documentation](../README.md) · [日本語](README.ja.md) · [Design principles](../principles.md)
+[Documentation](../README.md) · [日本語](README.ja.md) · [Design principles](../principles.md) · [Document evaluation](document.md) · [Reference implementation](implementation.md)
 
-JSON Schema describes requirements on JSON values, such as which fields must be present, using JSON itself.
+JSON Schema expresses constraints on JSON values using JSON itself. A requirement as simple as “the object must have a string field called `city`” combines three separate rules.
 
-## Why does the empty object pass?
+## Presence and type
 
-Consider `{"properties":{"city":false}}`. If `city` occurs, every value for it fails. Yet `{}` passes. In fact, replace `false` with **any schema** and the empty object still passes.
+```json
+{
+  "type": "object",
+  "required": ["city"],
+  "properties": {"city": {"type": "string"}}
+}
+```
 
-To require a string field, use `{"type":"object","required":["city"],"properties":{"city":{"type":"string"}}}`. The proof below takes an arbitrary condition `s` for `city`.
+| Instance | Verdict | Reason |
+| --- | --- | --- |
+| `{"city":"京都"}` | Valid | All three conditions hold |
+| `{}` | Invalid | `required` demands the field |
+| `{"city":5}` | Invalid | The `type` inside `properties` requires a string |
+| `0` | Invalid | The outer `type` requires an object |
+
+In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.3.2.1), `properties` constrains only names shared by the schema and the instance. The separate `required` assertion in [Validation §6.5.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-6.5.3) demands presence. Both apply only to objects, so requiring an object also takes a `type` assertion.
+
+Isolate the `properties` rule. The empty object satisfies it for **every** condition `s` on `city`.
 
 ```lean
 import JsonSchema
@@ -18,16 +33,12 @@ example (s : Schema) : (Schema.property "city" s).Satisfies (.obj []) := by
   simp [Schema.Satisfies]
 ```
 
-In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.3.2.1), `properties` constrains only names shared by the schema and the instance. The separate `required` assertion in [Validation §6.5.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-6.5.3) demands presence. Both apply only to objects, so requiring an object also takes a `type` assertion.
+Here `.obj []` is the empty object. The theorem still holds if `s` rejects every value.
 
-## Two ways to use a schema
+## Documents and values
 
-**Fix a schema and you have a predicate on JSON values.** [Core](https://json-schema.org/draft/2020-12/json-schema-core) defines the data model and how schemas apply. [Validation](https://json-schema.org/draft/2020-12/json-schema-validation) defines assertions such as type and length.
-
-- Given two JSON texts, start with [document evaluation](document.md). `Draft202012.Judgment` accounts for references and evaluated locations.
-- To constrain values directly in Lean, use `Schema.Satisfies` in this chapter. Normalized predicates contain no references and give a verdict on every value.
-
-## Read by clause
+- **Evaluate a document.** [`Draft202012.Judgment`](document.md) relates two texts, a schema and an instance, to an outcome. References and evaluated locations matter. A verdict may be absent.
+- **Constrain a Lean value.** [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) relates a normalized, reference-free condition to a value. Each such condition has a verdict on every value.
 
 | Source | Definition | Question |
 | --- | --- | --- |
@@ -39,22 +50,7 @@ In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#sect
 
 `Value` uses `Rat` for numbers, so it can express `1/3` even though no finite JSON numeral denotes it. Objects are lists of fields. Relating these to the JSON Schema data model assumes unique names. The [JSON chapter](../json/README.md) derives the conditions under which text denotes an instance.
 
-## When no normalized schema can tell two values apart
-
-```lean
-import JsonSchema
-open JsonSchema
-
-example (v w : Value) :
-    v.Equivalent w ↔ ∀ s : Schema, s.Satisfies v ↔ s.Satisfies w :=
-  Value.equivalent_iff
-```
-
-[This theorem](../../Spec/JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal.
-
-This extends to texts. For example, `1` and `1.0` denote the same number. [`acceptsText_iff_const`](../../Spec/JsonSchema/FromText.lean) shows that whenever a normalized schema distinguishes two texts, a single `const` test suffices.
-
-## Carry evidence into the next layer
+## Read the city from a validated profile
 
 ```lean
 import JsonSchema
@@ -73,6 +69,21 @@ def city (v : profile.Valid) : cityName.Valid :=
 
 `field` uses the guarantee that the member exists and satisfies its declared subschema. Each `by simp` establishes only membership in the declaration list. Once a profile is checked, reading its address and city needs no further validation. The theorem `lookup_field` ties the returned value to the original instance.
 
+## When no normalized schema can tell two values apart
+
+```lean
+import JsonSchema
+open JsonSchema
+
+example (v w : Value) :
+    v.Equivalent w ↔ ∀ s : Schema, s.Satisfies v ↔ s.Satisfies w :=
+  Value.equivalent_iff
+```
+
+[This theorem](../../Spec/JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal.
+
+This extends to texts. For example, `1` and `1.0` denote the same number. [`acceptsText_iff_const`](../../Spec/JsonSchema/FromText.lean) shows that whenever a normalized schema distinguishes two texts, a single `const` test suffices.
+
 ## What a validator must prove
 
 [`Conforms`](../../Spec/JsonSchema/Conformance.lean) requires `test s v = true ↔ s.Satisfies v` for every `s` and `v`. Then `Conforms.agree` gives equality of any two such functions, and `Conforms.congr` gives equal answers on equivalent values.
@@ -83,4 +94,4 @@ The [reference implementation](implementation.md) proves this contract in [`vali
 
 [Document evaluation](document.md) tracks reference targets and locations covered by successful branches. [`Normalizes`](../../Spec/JsonSchema/Document.lean) states the obligation for replacing a document with a `Schema`. Every input value must have a verdict, and acceptance must agree in both directions. `Normalizes.correct` lifts that proof to texts.
 
-Which recursive references always have a verdict? [A bare self-reference](../../examples/JsonSchema/References.lean) has no finite derivation on any input. Recursive references that descend through the instance raise a different question. What decreases along every cycle?
+For example, in the [local reference example](../../examples/JsonSchema/References.lean), the document `{"$ref":"#"}` has no finite verdict on any input. Replacing it with a `Schema` that always decides would lose that distinction.

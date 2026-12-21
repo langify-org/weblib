@@ -2,7 +2,13 @@
 
 [Documentation](../README.md) · [Specification](README.md) · [日本語](implementation.ja.md)
 
-Run `validate` with two similar schemas. The first constrains the length of a city name. The second also requires the field to exist and contain a string.
+The `validate` command converts a JSON schema document into a Lean `Schema` and uses it to check several values. **The correctness theorem starts after conversion.**
+
+| Step | Function | Proof scope |
+| --- | --- | --- |
+| Read text and convert values | `Lean.Json.parse`, [`Value.ofJson`](../../Impl/JsonSchemaLean/Value.lean) | Agreement with the grammar and receiver policy remains open |
+| Normalize the document | [`Draft202012.compile`](../../Impl/JsonSchemaLean/Compile.lean) | Preservation of meaning as defined by [`Normalizes`](../../Spec/JsonSchema/Document.lean) remains open |
+| Check a value | `Schema.validate` | [`validate_iff`](../../Impl/JsonSchemaLean/Correctness.lean) proves equivalence with `Satisfies` |
 
 Run these commands from the repository root. To use the implementation directly in Lean, first run `lake build JsonSchemaLean`.
 
@@ -69,7 +75,7 @@ A successful `s.check v : Option s.Valid` returns the same value with evidence. 
 - [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../Impl/JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
 - Values in `properties` are subschemas. Values of `const` and `default` are data. The shared function [`position`](../../Spec/JsonSchema/Document/Syntax.lean) identifies where to recurse.
 
-## Coverage
+## Keywords supported by the CLI
 
 `Draft202012.ofJson` accepts boolean and object schemas. Omit `$schema` or set it to `https://json-schema.org/draft/2020-12/schema`. These are the supported keywords from [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) and Core.
 
@@ -92,16 +98,16 @@ The compiler recognizes `title`, `description`, `default`, `examples`, `readOnly
 
 The CLI also reports unknown keywords as `unsupported` to make its coverage explicit. [Core §4.3](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3) allows unrecognized keywords as annotations. An unsupported document may be perfectly valid. The compiler does not perform full meta-schema validation.
 
-## Trust and checks
-
-`validate_iff` starts with a Lean `Schema` and `Value`. Its scope excludes interpretation of the standard, `Lean.Json.parse` and its handling of repeated keys, correctness of `Value.ofJson` and `Draft202012.compile`, and native execution.
+## Compare both paths on the same inputs
 
 ```sh
 lake test -- JsonSchema
 ```
 
-The [runner](../../Interop/JsonSchema/suite.mjs) selects 2020-12 cases from the top-level validation files and selected numeric cases in a [pinned upstream suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation). It permits untagged groups and the `format-annotation` tag. Decimal precision is preserved in the requests to the native executable. Of the 1,392 selected instances, 920 across 52 files matched expectations and 472 were reported separately as unsupported. The first run downloads the archive and checks its [SHA-256](../../Interop/JsonSchema/upstream.json). For offline use set `WEBLIB_SCHEMA_SUITE` to the same archive's path.
+The [runner](../../Interop/JsonSchema/suite.mjs) selects 2020-12 cases from the top-level validation files and selected numeric cases in a [pinned upstream suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation). It permits untagged groups and the `format-annotation` tag. Decimal precision is preserved in the requests to the native executable. Of the 1,392 selected instances, 920 matched expectations and 472 were reported separately as unsupported. The first run downloads the archive and checks its [SHA-256](../../Interop/JsonSchema/upstream.json). For offline use set `WEBLIB_SCHEMA_SUITE` to the same archive's path.
 
 The [document judgment](document.md) matched all 1,392 cases on those same inputs. The [comparison executable](../../Interop/JsonSchema/Document.lean) uses `read` and `run` directly, bypassing `lower`. The CLI still accepts the smaller fragment described above.
+
+### Updating the fixtures
 
 [Known CLI gaps](../../Interop/JsonSchema/unsupported.json) are file names and zero-based indices into the pinned files' original `/tests` arrays, before filtering. All selected cases run. A newly unsupported group fails with its location. New support passes when it matches upstream. Remove that index from the list to protect the improvement against future regressions. Review the indices when changing the upstream revision.

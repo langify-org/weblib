@@ -2,9 +2,11 @@
 
 [ドキュメント](../README.ja.md) · [仕様](README.ja.md) · [English](implementation.md)
 
-このパーサーは入力を木に変換する。オブジェクトのキーが重複していても、値を上書きせず両方を残す。次の例では、その木を JSON Schema の判定に渡す。
+`JsonText.parse` は文字列から JSON の構文木を作る。重複した名前の項目もすべて残す。
 
 [`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) は、任意の文字列 `s` と木 `v` について `parse s = some v ↔ Text s v` を証明する。バイト列から読む `parseBytes_iff` は `Wire` との同値を示す。どちらも入力全体を扱う。
+
+この [`ExactParser`](../../Spec/JsonText/Conformance.lean) という条件は RFC 8259 §9 の受理義務より強い。受け入れる入力が文法にちょうど一致し、返す木も文法で定まる。
 
 ## JSON Schema と組み合わせる
 
@@ -24,12 +26,20 @@ example (s : Schema) (input : String) :
   (acceptsText_iff JsonText.parse_exact Schema.validate_conforms).symm
 
 def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 1)]
+#eval checkText name r#"{"a":0,"a":1}"#  -- none
 #eval checkText name "?"          -- none
 #eval checkText name r#""""#      -- some false
 #eval checkText name r#""京""#    -- some true
 ```
 
-`none` は構文または解釈の段階で値が得られなかった場合。`some false` は値を得てから条件に合わなかった場合。[合成の定理](../../Spec/JsonSchema/FromText.lean)は、上のパーサーと判定器を同じ契約の別の関数に置き換えても使える。ここで与える `s` は既に正規化されたスキーマである。既存の `lake exe validate` は引き続き `Lean.Json.parse` を使う。
+| 入力 | 結果 | どこで決まるか |
+| --- | --- | --- |
+| `{"a":0,"a":1}` | `none` | 構文木は作れるが `fromTree` が名前の重複を拒否 |
+| `?` | `none` | パーサーが文法違反を検出 |
+| `""` | `some false` | 文字列は空なので `minLength` を満たさない |
+| `"京"` | `some true` | 1 文字以上の文字列 |
+
+証明が特徴づけるのは `some true` になる条件だ。`none` の原因はこの返り値だけでは区別できない。`acceptsText_iff` は同じ条件を満たす別のパーサーや判定器にも使える。スキーマ `s` は Lean の値として渡している。[`validate`](../jsonschema/implementation.ja.md) で JSON のスキーマ文書を読む経路はこの例と異なる。
 
 ## 証明を読む
 
@@ -40,6 +50,8 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 この実装は小さな入力と証明に向けている。処理系のスタックやメモリは有限であり、深い入れ子や長い文字列で使い切りうる。さらに `fromTree` は指数を展開するため、短い数値でも非常に大きな有理数になりうる。外部入力に使うには資源上限と中断の扱いが別途必要になる。
 
 ## 外部との照合
+
+Nix では `nix develop -c lake test -- JsonText` で実行できる。手動でデータを指定する場合は次の手順を使う。
 
 [JSONTestSuite の固定版](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing)を使う任意の検査。Linux で深い入れ子の事例に対応するため、検査プロセスのスタック上限を 256 MiB とした。
 

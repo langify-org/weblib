@@ -2,7 +2,13 @@
 
 [ドキュメント](../README.ja.md) · [仕様](README.ja.md) · [English](implementation.md)
 
-この章では `validate` に同じように見える二つのスキーマを渡す。都市名の長さだけを検査した場合と、都市名の存在や型も要求した場合で、合格する入力がどう変わるかを確かめる。
+`validate` は JSON で書いたスキーマを Lean の `Schema` に変換し、同じ条件で複数の値を判定する。**全入力について証明したのは変換後の判定** だ。
+
+| 段階 | 関数 | 証明の範囲 |
+| --- | --- | --- |
+| テキストと値の変換 | `Lean.Json.parse`, [`Value.ofJson`](../../Impl/JsonSchemaLean/Value.lean) | 文法や受信方針との一致は未証明 |
+| スキーマの正規化 | [`Draft202012.compile`](../../Impl/JsonSchemaLean/Compile.lean) | [`Normalizes`](../../Spec/JsonSchema/Document.lean) が要求する意味の保存は未証明 |
+| 値の判定 | `Schema.validate` | [`validate_iff`](../../Impl/JsonSchemaLean/Correctness.lean) が `Satisfies` との同値を証明 |
 
 リポジトリのルートで実行する。Lean で直接参照実装を使う場合は、先に `lake build JsonSchemaLean` を実行する。
 
@@ -69,7 +75,7 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 - [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) では同じオブジェクト内のキーワード同士が影響する。[変換器](../../Impl/JsonSchemaLean/Compile.lean)は `items` に `prefixItems` の長さを、`additionalProperties` にその場の `properties` のキーを渡す。`allOf` の別の枝にある宣言は混ぜない。
 - 同じ JSON オブジェクトでも、`properties` の各値は子スキーマで、`const` や `default` の値はデータ。この違いを [`position`](../../Spec/JsonSchema/Document/Syntax.lean) に集めている。
 
-## 実装範囲
+## CLI が扱うキーワード
 
 `Draft202012.ofJson` は真偽値とオブジェクトのスキーマを受け取る。`$schema` は省略するか `https://json-schema.org/draft/2020-12/schema` を指定する。以下は [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) と Core のうち現在扱えるもの。
 
@@ -83,7 +89,7 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 
 `title`、`description`、`default`、`examples`、`readOnly`、`writeOnly`、`deprecated`、`$comment`、`format`、`contentEncoding`、`contentMediaType` を認識する。インスタンスの合否に影響させず、注釈の収集や既定値の挿入は行わない。
 
-| 例 | 意味 |
+| スキーマや数値の例 | CLI の扱い |
 | --- | --- |
 | `false` | 有効なスキーマ。すべての値を拒否する |
 | `{"multipleOf":0}` | `invalid`。キーワードの引数に誤りがある |
@@ -92,16 +98,16 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 
 この CLI は未知のキーワードも `unsupported` にする。これは対応範囲を利用者に知らせる Weblib 側の判断。[Core §4.3](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3) には未知の語を注釈として扱う規則があり、未対応の文書が規格違反とは限らない。メタスキーマによる文書全体の妥当性検査も未実装。
 
-## 信頼の前提と検査
-
-`validate_iff` の出発点は Lean の `Schema` と `Value`。原文の解釈、`Lean.Json.parse` による読み取りと重複キーの扱い、`Value.ofJson` と `Draft202012.compile` の変換の正しさ、ネイティブ実行はこの定理に含まれない。
+## 同じテスト集で二つの経路を比較する
 
 ```sh
 lake test -- JsonSchema
 ```
 
-[公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](../../Interop/JsonSchema/suite.mjs)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。選んだ 1,392 件のうち 52 ファイルの 920 件で一致し、472 件は未対応として区別した。初回の取得時に [SHA-256](../../Interop/JsonSchema/upstream.json) を検査する。オフラインでは同じアーカイブのパスを `WEBLIB_SCHEMA_SUITE` に指定できる。
+[公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](../../Interop/JsonSchema/suite.mjs)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。選んだ 1,392 件のうち 920 件で一致し、472 件は未対応として区別した。初回の取得時に [SHA-256](../../Interop/JsonSchema/upstream.json) を検査する。オフラインでは同じアーカイブのパスを `WEBLIB_SCHEMA_SUITE` に指定できる。
 
-同じ事例を [文書の意味](document.ja.md)に直接照らすと、1,392 件すべてで一致した。[比較用の実行ファイル](../../Interop/JsonSchema/Document.lean)は `lower` を通さずに `read` と `run` を使う。二つの検査で対象の文書と入力は同じだが、後者で CLI の対応範囲が広がるわけではない。
+同じ事例を[文書の意味](document.ja.md)に直接照らすと、1,392 件すべてで一致した。[比較用の実行ファイル](../../Interop/JsonSchema/Document.lean)は `lower` を通さずに `read` と `run` を使う。二つの検査で対象の文書と入力は同じだが、後者で CLI の対応範囲が広がるわけではない。
+
+### テスト集を更新するとき
 
 [CLI の既知の未対応箇所](../../Interop/JsonSchema/unsupported.json)は固定版のファイル名と、絞り込み前の `/tests` 配列の添字で表す。全件を実行し、これまで判定できた箇所が未対応に変われば、その位置を報告する。新たに判定できた箇所は公式の期待値と照合したうえで成功とし、以後も保護するにはその添字を一覧から外す。テスト集の版を変えるときは添字も見直す。

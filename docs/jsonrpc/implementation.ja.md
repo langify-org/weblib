@@ -26,11 +26,7 @@ JSON
 
 `put` は通知なので応答を返さない。次の `get` からは書き込んだ値が見える。状態の寿命はこの文書一つ分。
 
-## 別のプロジェクトから使う
-
-[Weblib の導入手順](../../README.ja.md#導入)に沿って依存先を変更する。従来の `jsonrpc` パッケージと同じ import 名を使える。
-
-旧版からの移行では、`Message.request` を `Request.withId` に、`Message.notification` を `Request.notification` に変更する。パターンマッチの `.request` も `.withId` に変わる。名前空間は `JsonRpc` のまま。
+## 状態を持たないハンドラを書く
 
 | 用途 | import |
 | --- | --- |
@@ -54,12 +50,16 @@ def ping : Handler Id := fun call =>
 
 最初の要求は ID が `null`。次の通知は ID がなく、返り値は `none`。この場合は何も送信しない。
 
-## 証明の範囲
+[Ping の証明](../../examples/JsonRpc/Ping.lean)では、このハンドラに期待する結果を `api` で独立に定義している。
+
+## 各定理が扱う範囲
 
 - [コーデック](../../Impl/JsonRpcLean/Codec/Correctness.lean)は要求と応答のデコードがフィールドの条件と同値であることを示す。
-- [`Server.compliant`](../../Impl/JsonRpcLean/Conformance.lean) は純粋なハンドラを使ったサーバーの適合性を示す。通常メソッドの結果はハンドラが決める。参照実装は `rpc.` 拡張を持たず、予約名への要求には −32601 を返す。
+- [`Server.compliant`](../../Impl/JsonRpcLean/Conformance.lean) は純粋なハンドラの結果から作った契約に対して `Server.run` の適合性を示す。参照実装は `rpc.` 拡張を持たず、予約名への要求には −32601 を返す。
 - [`serveIO_correct`](../../Impl/JsonRpcLean/Server/IO.lean) は一つの実行履歴で状態遷移と出力の両方を説明する。`IO.Error` は呼び出しごとに捕捉し、状態を巻き戻さず次へ進む。
 - [`serveIO_conforms`](../../Impl/JsonRpcLean/Conformance.lean) はその実行から規格が許す応答を取り出し、出力文字列との対応を [`Printed`](../../Impl/JsonRpcLean/Wire/Printed.lean) で示す。拡張の差し替えに関する一般定理は許される応答を扱い、副作用の同一性までは主張しない。
+
+`serveIO_conforms` の入力は `(Lean.Json.parse wire).toOption` で、契約はハンドラが何らかの状態で返しうる結果から作る。たとえばこの定理だけでは `put` の直後の `get` が同じ値を返すことまでは言えない。その性質には [Store](../../examples/JsonRpc/Store.lean) の状態に関する証明が要る。
 
 規格の解釈と Lean の定義との対応は人が確認する。Lean の IO モデル、JSON パーサー、フィールド検索、文字列のエスケープ、整数の表示に依存する。[出力規則](../../Impl/JsonRpcLean/Wire/Render.lean)の証明は、再パースによる往復性を含まない。メソッドの業務仕様、外部処理の停止性、ネイティブ実行、通信と配送は保証の範囲外。
 
@@ -81,4 +81,8 @@ lake test -- JsonRpc
 
 `lake test -- proofs` で Ping の証明とライブラリの公理依存も検査できる。生成したバッチが Node.js のモデルと異なる場合はシードと縮小した入力を表示する。`WEBLIB_SEED=42 lake test -- JsonRpc` のようにシードを指定して再現できる。
 
-Linux では `nix develop` で環境を開き、`nix flake check` で実行例と相互運用性を検査できる。Lean の更新時は [lean-toolchain](../../lean-toolchain) と [flake.nix](../../flake.nix) の `lean-nixpkgs` を合わせ、`nix flake lock` を実行し、新しい環境で `lake clean` を一度実行する。
+## 旧 `jsonrpc` パッケージからの移行
+
+[Weblib の導入手順](../../README.ja.md#lean-で使う)に沿って依存先を変更する。従来の `jsonrpc` パッケージと同じ import 名を使える。
+
+`Message.request` を `Request.withId` に、`Message.notification` を `Request.notification` に変更する。パターンマッチの `.request` も `.withId` に変わる。名前空間は `JsonRpc` のまま。

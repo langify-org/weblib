@@ -1,8 +1,8 @@
-# JSON-RPC と JSON Schema を組み合わせる
+# JSON-RPC の引数を JSON Schema で検査する
 
-[Weblib](../README.ja.md) · [English](README.md)
+[Weblib](../README.ja.md) · [English](README.md) · [Greeting.lean](Greeting.lean)
 
-Lean 4.37.1 でリポジトリのルートから実行する。
+`greet` は `name` を受け取って挨拶を返すメソッドです。ここでは次の 3 件を一つのバッチにして送ります。リポジトリのルートで実行してください。
 
 ```sh
 lake exe greet <<'JSON'
@@ -21,12 +21,28 @@ JSON
 ]
 ```
 
-**なぜ応答は二つで、挨拶は一つなのか。** JSON-RPC は ID のない通知に応答しない。このメソッドの入力スキーマは空の名前を拒否する。[挨拶のコード](Greeting.lean)は、名前が存在し一文字以上あると証明できた値だけを受け取る。
+| 要求 | 応答 | 理由 |
+| --- | --- | --- |
+| `id: 1` | `Hello, Shin` | `name` は空でない文字列 |
+| `id: 2` | `-32602` | `greet` は空の名前を受け付けない |
+| `id` なし | なし | 引数に誤りがあっても通知には応答しない |
+
+## 挨拶を作る関数の型
+
+[`Greeting.lean`](Greeting.lean) から関数を一つ抜き出すと、入力は `input.Valid` です。
 
 ```lean
 def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
 ```
 
-この例では入力の仕様を Lean で直接定義する。手元の JSON Schema を試すには [`lake exe validate`](../docs/jsonschema/implementation.ja.md) を使う。
+1. `input` は `name` だけを持つオブジェクトを要求します。値は長さ 1 以上の文字列です。
+2. `handle` が引数を [`Value`](../Spec/JsonSchema/Value.lean) に変換して `input.check` に渡します。成功時に得られる `input.Valid` は値と条件を満たす証明の組です。
+3. `name v` は文字列と、その文字列が入力の `name` にあり長さが 1 以上である証明を返します。`greet` は `.val` で文字列を取り出します。
 
-[Ping](JsonRpc/Ping.lean) はメソッドの契約を先に定める例。[Store](JsonRpc/Store.lean) は通知による状態の更新を示す。[証明の範囲](../docs/jsonrpc/implementation.ja.md)も参照。
+この条件を選んだのはアプリケーションです。ID の対応と通知の扱いは [JSON-RPC](../docs/jsonrpc/README.ja.md) が決めます。`Greeting.hasName` が対象にするのは検査済みの値です。受信したテキストの読み取りやサーバー全体については[参照実装の証明範囲](../docs/jsonrpc/implementation.ja.md)を参照してください。
+
+## 関連する例
+
+- [Ping](JsonRpc/Ping.lean) — メソッドの契約を先に定義してハンドラが満たすことを証明する
+- [Store](JsonRpc/Store.lean) — 通知による書き込みを次の要求で読み出す
+- [`lake exe validate`](../docs/jsonschema/implementation.ja.md) — JSON で書いたスキーマを試す

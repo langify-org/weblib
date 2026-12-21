@@ -1,8 +1,8 @@
-# Combining JSON-RPC and JSON Schema
+# Check JSON-RPC arguments with JSON Schema
 
-[Weblib](../README.md) · [日本語](README.ja.md)
+[Weblib](../README.md) · [日本語](README.ja.md) · [Greeting.lean](Greeting.lean)
 
-Run from the repository root with Lean 4.37.1.
+The `greet` method takes a name and returns a greeting. Run this batch of three requests from the repository root.
 
 ```sh
 lake exe greet <<'JSON'
@@ -21,12 +21,28 @@ JSON
 ]
 ```
 
-**Why two replies and only one greeting?** JSON-RPC keeps notifications silent. The input schema for this method rejects the empty name. The [greeting function](Greeting.lean) accepts a value with evidence that a name exists and has at least one character.
+| Request | Reply | Reason |
+| --- | --- | --- |
+| `id: 1` | `Hello, Shin` | `name` is a nonempty string |
+| `id: 2` | `-32602` | `greet` rejects an empty name |
+| No `id` | None | A notification stays silent even when its arguments fail validation |
+
+## The type of the greeting function
+
+This excerpt from [`Greeting.lean`](Greeting.lean) shows the input type `input.Valid`.
 
 ```lean
 def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
 ```
 
-This example defines the input schema directly in Lean. To try a JSON Schema document, run [`lake exe validate`](../docs/jsonschema/implementation.md).
+1. `input` requires an object containing just one field, `name`, whose value is a string of length at least one.
+2. `handle` converts the parameters to a [`Value`](../Spec/JsonSchema/Value.lean) and calls `input.check`. Success yields an `input.Valid`, a pair of the value and a proof that it satisfies the schema.
+3. `name v` returns a string with evidence of the original lookup and the length bound. `greet` extracts the string through `.val`.
 
-[Ping](JsonRpc/Ping.lean) starts from an independent method contract. [Store](JsonRpc/Store.lean) shows a notification changing state. See the [proof boundaries](../docs/jsonrpc/implementation.md).
+The application chooses the name constraint. [JSON-RPC](../docs/jsonrpc/README.md) governs IDs and notifications. `Greeting.hasName` concerns a value that has passed validation. See the [server proof boundaries](../docs/jsonrpc/implementation.md) for text input and the rest of the server.
+
+## Related examples
+
+- [Ping](JsonRpc/Ping.lean) — Prove a handler meets an independently defined method contract
+- [Store](JsonRpc/Store.lean) — Read the effect of a notification in a later call
+- [`lake exe validate`](../docs/jsonschema/implementation.md) — Try a schema written in JSON

@@ -1,8 +1,8 @@
-# From a clause to Lean
+# From a clause to Lean definitions and proofs
 
 [Documentation](../README.md) · [Map](README.md) · [日本語](porting.ja.md) · [Review principles](../principles.md)
 
-This guide translates one clause into definitions and proofs. Start by trying the same JSON Pointer, `/01`, in three situations.
+A JSON Pointer is a string identifying a value in a JSON document. For example, `/city` selects the member named `city` in an object. What `/01` selects depends on the document.
 
 | Situation | Result | Rule |
 | --- | --- | --- |
@@ -31,7 +31,47 @@ example : ¬ArrayIndex "01" := by
 
 Save the example as `PointerExample.lean` and run `lake lean PointerExample.lean`. To transcribe your own rule, follow the [ABNF tutorial](abnf.md).
 
-## 2. When there is only prose
+## 2. From syntax to selection
+
+The first proof only needs a string. Use [`Step`](../../Spec/JsonPointer.lean) to state a separate result about traversal.
+
+```lean
+import JsonPointer
+open JsonPointer
+
+example (xs : List JsonText.Value) (child : JsonText.Value) :
+    ¬Step (.arr xs) "01" child := by
+  intro h
+  have bad : ¬ArrayIndex "01" := by
+    rw [arrayIndex_iff]
+    simp
+  exact bad h.1
+```
+
+A step `h` would include evidence `h.1` that `01` is an array index. This contradicts `bad` regardless of the array’s length or contents.
+
+| Clause | Definition and proof | Boundary |
+| --- | --- | --- |
+| [§3](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | [`Syntax` and `syntax_iff`](../../Spec/JsonPointer/Grammar.lean) | A Unicode scalar string matches the grammar iff it encodes a list of keys |
+| [§4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) | [`decode_iff`](../../Spec/JsonPointer/Token.lean) | Split on `/` and unescape each token once. `~01` becomes `~1` |
+| §4 and [§7](https://www.rfc-editor.org/rfc/rfc6901.html#section-7) | `Step`, `Follows`, `Selects.unique`, `selects_append_iff` | Exactly one matching name in an object. A canonical in-bounds decimal index in an array. A dash selects no existing array element. Applications choose how to report errors |
+| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) and [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | Check decoded JSON string contents. No target has to exist. [URI fragment decoding in §6](../../Spec/JsonPointer/Fragment.lean) is a separate step |
+
+### Reuse just the syntax in JSON Schema
+
+```lean
+import JsonPointer
+import JsonSchema.Document.Vocabulary
+
+example (provider : JsonSchema.Draft202012.Formats)
+    (h : provider.lookup "json-pointer" = some JsonPointer.isPointer) :
+    provider.Implements "json-pointer" JsonPointer.Syntax :=
+  ⟨_, h, fun _ => JsonPointer.isPointer_iff⟩
+```
+
+The lookup hypothesis identifies the checker used by `provider`. The conclusion is agreement with `Syntax` for the `json-pointer` format. See the [format inventory](formats.md) for the other names.
+
+## 3. Formalize an obligation written in prose
 
 [JSON-RPC §4.1](https://www.jsonrpc.org/specification#notification) gives a condition for recognizing a notification and an obligation on the server. The first `none` below means a missing member. The second means silence. In contrast `some .null` is a present value.
 
@@ -48,32 +88,9 @@ example (serverOk : Compliant api server)
   serverOk.notification_silent input
 ```
 
-[Section 6](https://www.jsonrpc.org/specification#batch) permits reordering batch replies. Use [`List.Perm`](../../Spec/JsonRpc/Batch/Permutation.lean). A set would hide the loss of one of two identical replies. **Use the first counterexample to choose the definition.**
+[Section 6](https://www.jsonrpc.org/specification#batch) permits reordering batch replies. Use [`List.Perm`](../../Spec/JsonRpc/Batch/Permutation.lean). A set would hide the loss of one of two identical replies.
 
 Read normative words according to the cited edition. See [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174.html). For MUST identify the actor and conditions. For MUST NOT name the forbidden observation. For SHOULD separate the recommendation from the treatment of exceptions. For MAY keep the allowed choice. Keep recommendations on unique JSON names and numeric RPC IDs outside the grammar.
-
-## 3. Join grammar and prose
-
-[JSON Pointer](../../Spec/JsonPointer.lean) exercises both in the same standard.
-
-| Clause | Definition and proof | Boundary |
-| --- | --- | --- |
-| [§3](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | [`Syntax` and `syntax_iff`](../../Spec/JsonPointer/Grammar.lean) | A Unicode scalar string matches the grammar iff it encodes a list of keys |
-| [§4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) | [`decode_iff`](../../Spec/JsonPointer/Token.lean) | Split on `/` and unescape each token once. `~01` becomes `~1` |
-| §4 and [§7](https://www.rfc-editor.org/rfc/rfc6901.html#section-7) | `Step`, `Follows`, `Selects.unique`, `selects_append_iff` | Exactly one matching name in an object. A canonical in-bounds decimal index in an array. A dash selects no existing array element. Applications choose how to report errors |
-| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) and [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | Check decoded JSON string contents. No target has to exist. [URI fragment decoding in §6](../../Spec/JsonPointer/Fragment.lean) is a separate step |
-
-```lean
-import JsonPointer
-import JsonSchema.Document.Vocabulary
-
-example (provider : JsonSchema.Draft202012.Formats)
-    (h : provider.lookup "json-pointer" = some JsonPointer.isPointer) :
-    provider.Implements "json-pointer" JsonPointer.Syntax :=
-  ⟨_, h, fun _ => JsonPointer.isPointer_iff⟩
-```
-
-The example proves a property of a single format given a lookup equation. [Six formats](../../Spec/JsonSchema/Formats.lean) share this structure. We have no complete provider for all 19 formats. In [the date example](../../examples/Porting/Date.lean) two words pass the same grammar and only the calendar distinguishes them.
 
 ## 4. Choosing types for other clauses
 
@@ -89,7 +106,7 @@ The example proves a property of a single format given a lookup equation. [Six f
 | Several permissible replies | `Permitted : Request → Reply → Prop` | Invariance under the choices the standard allows |
 | A check delegated to another standard | A separate `Meaning : α → Prop` and `∀ a, test a = true ↔ Meaning a` | Agreement across implementations |
 
-Keep small theorems near their definitions. Extract a shared rule when another chapter needs it. For example the [schema index](../../Spec/JsonSchema/Document/References.lean) only needs [escaping for one key](../../Spec/JsonPointer/Token.lean).
+Keep theorems near their definitions and share rules that other subjects need. For instance, the [schema index](../../Spec/JsonSchema/Document/References.lean) uses [`JsonPointer.segment`](../../Spec/JsonPointer/Token.lean) to extend each path by one step.
 
 ## 5. Leave a review trail
 
@@ -97,3 +114,7 @@ Keep small theorems near their definitions. Extract a shared rule when another c
 2. Show two cases the definition must distinguish. Identify which claims are computations and which are theorems.
 3. Expose the definitions and theorems clients need. For an implementation, check both acceptance and rejection.
 4. Distinguish unresolved references, external rules and exhausted budgets from invalid inputs. Identify what a reviewer must check against the source.
+
+### Publish a new module
+
+For a standalone subject `Foo`, create `Spec/Foo.lean`. Register its library with `srcDir = "Spec"` in [`lakefile.toml`](../../lakefile.toml), add `import Foo` to [`Weblib.lean`](../../Weblib.lean) and run `lake test -- spec` from the root. If you add a reference implementation, import it in [`AuditAll.lean`](../../tools/AuditAll.lean) and run `lake test -- proofs`.

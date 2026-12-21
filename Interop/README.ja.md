@@ -1,8 +1,54 @@
-# 外部との照合
+# 外部照合の実行と読み方
 
 [Weblib](../README.ja.md) · [English](README.md) · [何を証明するか](../docs/principles.ja.md)
 
-リポジトリのルートで `lake test -- interop` を実行すると、利用できる照合と未実行の照合が分かる。一つだけ選ぶ場合は下表の名前を指定する。
+外部照合は Weblib の実行結果を別の実装や公開された事例と比較します。リポジトリのルートで次を実行すると、[README](../README.ja.md) の件数を再現できます。Linux の Nix 環境で比較相手とテスト集の版を固定しています。
+
+```sh
+nix run .#coverage > coverage.md
+```
+
+`coverage.md` に比較ごとの結果と実行・未実行・失敗の集計が入ります。ビルドログと未対応の内訳は標準エラーに出ます。
+
+| 名前 | 比較するもの | 外部の依存先 |
+| --- | --- | --- |
+| [Greeting](Greeting/batch.mjs) | 応答 ID、挨拶、引数エラー、通知への無応答 | Node.js |
+| [JsonPointer](JsonPointer/keys.mjs) | ABNF から導出した復号器と独立に求めたキー列。空の経路と拒否も区別する | Node.js と任意の [C++](JsonPointer/keys.cpp) |
+| [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
+| [JsonSchema](JsonSchema/suite.mjs) | 同じ公式事例を文書評価と CLI に渡す。形式ごとの検査は別に集計する | Node.js の正規表現、[固定したテスト集](JsonSchema/upstream.json) |
+| [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](../docs/json/implementation.ja.md) |
+
+## 差分 PBT の対象と再現方法
+
+[入力生成と縮小](WeblibInterop.lean)は Lean で行います。Node.js が入力を実行ファイルへ渡し、結果を比較します。
+
+- [JsonPointer](JsonPointer/Generate.lean) は 128 個の文字列を生成します。復号したキー列、ルートを表す空の列、構文エラーを区別します。Nix では [nlohmann/json](JsonPointer/keys.cpp) にも同じ入力を渡します。文書内に参照先が存在するかは調べません。
+- [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
+
+各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
+
+```sh
+nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
+nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
+```
+
+## 公開テスト集で数えているもの
+
+[JSONTestSuite](../docs/json/implementation.ja.md) には受理・拒否が指定された 283 件と、どちらも認める 35 件があります。後者は結果だけを記録します。
+
+[JSON Schema](JsonSchema/suite.mjs) では同じ 1,392 件を 2 通りに評価します。さらに `format` の判定器を独立に調べます。
+
+| 対象 | 一致 | 未対応 |
+| --- | ---: | ---: |
+| [文書評価](../docs/jsonschema/document.ja.md) | 1,392 | 0 |
+| [`validate`](../docs/jsonschema/implementation.ja.md) | 920 | 472 |
+| [`format`](../docs/standards/formats.ja.md) | 234 | 576 |
+
+[形式の照合](JsonSchema/Formats.lean)で `false` は文字列の拒否、`null` は判定器がないことを表します。[`provedFormats`](../Spec/JsonSchema/Formats.lean) に判定器と証明を追加すると、次回からその形式も照合できます。
+
+## Nix を使わずに実行する
+
+Lean 4.37.1、Bash、Node.js 24、GNU tar、gzip を使います。表の名前を指定すると一つの対象だけを実行できます。
 
 ```sh
 lake test -- interop > coverage.md
@@ -10,43 +56,9 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
-| 名前 | 比較するもの | 外部の依存先 |
-| --- | --- | --- |
-| [Greeting](Greeting/batch.mjs) | 応答 ID、挨拶、引数エラー、通知への無応答 | Node.js |
-| [JsonPointer](JsonPointer/keys.mjs) | ABNF から導出した復号器と独立に求めたキー列。空の経路と拒否も区別する | Node.js + [C++](JsonPointer/keys.cpp) |
-| [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
-| [JsonSchema](JsonSchema/suite.mjs) | 同じ公式事例を文書評価と CLI に渡す。形式ごとの検査は別に集計する | Node.js の正規表現、[固定したテスト集](JsonSchema/upstream.json) |
-| [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](../docs/json/implementation.ja.md) |
-
-Linux ではリポジトリのルートで次のコマンドを使える。Nix は両方のテスト集と比較相手を固定する。
-
-```sh
-nix run .#coverage > coverage.md
-nix run .#jsonschema
-nix develop -c lake test -- JsonPointer
-```
-
-[Lean](WeblibInterop.lean) がポインターとバッチを生成し、不一致の入力を縮小する。Node.js が実行ファイルを呼び出して結果を比較する。Nix 環境では [nlohmann/json のアダプター](JsonPointer/keys.cpp) にも同じ入力を渡す。根を表す空の経路、各トークンの復号、構文の拒否を区別する。照合対象はポインターの構文で、文書内の参照先の探索は含まない。
-
-Nix を使わない場合は Bash、Node.js 24、GNU tar、gzip を利用する。JsonSchema は初回に curl でテスト集を取得しハッシュを確認する。オフラインでは同じアーカイブを `WEBLIB_SCHEMA_SUITE` で指定する。JsonText は `WEBLIB_JSON_SUITE` に `test_parsing` ディレクトリを指定すると実行する。C++ との照合は `WEBLIB_POINTER_PEER` に実行ファイルを指定した場合に加わる。
-
-## 結果の読み方
-
-表は実行のたびに生成する。標準出力には表と集計、標準エラーにはビルドログと未対応の内訳が出る。規格ごとに分母が違うので総合点は付けない。
-
-例えば [JSON Schema の format](../Spec/JsonSchema/Formats.lean) を見ると、三つの問いを区別できる。
-
-| 問い | この版での答え |
-| --- | --- |
-| 何を証明したか | 各判定器の成功と対応する定義が同値。証明は `StringFormat.correct` にある |
-| どの形式を提供しているか | 固定したテスト集で出題された 19 種類のうち 6 種類。日付、UUID、URI、URI 参照、JSON Pointer、相対 JSON Pointer |
-| 何件を照合できたか | 810 件中 234 件で一致。残り 576 件は未対応 |
-
-[照合用の実行ファイル](JsonSchema/Formats.lean)は全 `format-assertion` 事例を受け取り、未対応なら `null` を返す。これで不正な文字列を正しく拒否した `false` と区別できる。`provedFormats` に判定器と証明を追加すると次回から対応する事例が照合対象になる。
-
-- 件数は各比較で観測した範囲を表す。例えば JSON Schema の文書評価は 1,392 件を判定し、CLI はそのうち 920 件を判定する。残り 472 件は CLI の未対応。これを規格全体の形式化率には換算しない。
-- [差分 PBT](WeblibInterop.lean) は対象ごとに乱数を初期化する。相違があればシードと縮小した入力を表示する。同じリビジョンと Lean と Node.js の環境で `WEBLIB_SEED` を指定して再現する。
-- 食い違いは調査の出発点になる。原典がどの観測を要求しているかを確認する。例えばバッチの応答順序はこの逐次実行例の性質で、[JSON-RPC の契約](../Spec/JsonRpc/Batch/Defs.lean)は順序の違いを許す。
+- `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ
+- `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
+- `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較
 
 ## 照合を増やす
 

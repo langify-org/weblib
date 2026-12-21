@@ -1,8 +1,8 @@
-# Design decisions
+# JSON-RPC types and method contracts
 
 [Documentation](../README.md) · [日本語](design.ja.md) · [Specification index](README.md)
 
-Two calls with the same ID may receive replies in either order. Collapsing the two replies into one loses information. This chapter explains how the types express that distinction and which choices the server makes.
+The application decides that `ping` returns `pong`. JSON-RPC determines which requests get replies and which information those replies preserve.
 
 ## A notification is a request
 
@@ -10,7 +10,7 @@ Two calls with the same ID may receive replies in either order. Collapsing the t
 
 | JSON id | Lean | Server behavior |
 | --- | --- | --- |
-| Absent | `Request.notification c` | Keep the effects and discard the result |
+| Absent | `Request.notification c` | Send no reply for this call |
 | `null` | `Request.withId .null c` | Reply with a null ID |
 | String or number | `Request.withId id c` | Reply with the same ID |
 
@@ -21,6 +21,8 @@ In [Response](../../Spec/JsonRpc/Response.lean), `Outcome` selects exactly one o
 ## Why two batch relations?
 
 Consider two requests with the same ID and a notification in a [batch](https://www.jsonrpc.org/specification#batch). A set of IDs would hide a missing reply.
+
+For instance, calls with IDs `[7, 9, 7]` may receive replies in the order `[7, 7, 9]`. Returning only `[7, 9]` loses a reply.
 
 - [Protocol.Batch](../../Spec/JsonRpc/Batch/Defs.lean) pairs each element with its optional reply and allows a final permutation. Its ID theorem preserves multiplicities.
 - [Semantics.Batch](../../Impl/JsonRpcLean/Semantics/Trace.lean) records invocations in input order, including ordinary notifications. Its ID theorem proves list equality.
@@ -35,3 +37,5 @@ Parameterizing the protocol by traces would require readers to understand a hand
 [Ping](../../examples/JsonRpc/Ping.lean) independently requires a pong when ping has no parameters. Prove that the handler's permitted outcomes satisfy this contract for each call. [Compliant.weaken](../../Spec/JsonRpc/Server/Extensions.lean) lifts that proof to every input.
 
 `serveIO_correct` relates a trace to state transitions. `serveIO_conforms` keeps only the outcomes attainable by each invocation. Read-after-write consistency requires a separate proof about the particular store.
+
+Compare `api` and `handle` in [`Ping.compliant`](../../examples/JsonRpc/Ping.lean). For a `ping` with parameters, `api` requires error code `-32602`. The handler returns `invalidParams`. The proof must connect that result to the specified code.

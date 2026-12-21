@@ -2,7 +2,7 @@
 
 [ドキュメント](../README.ja.md) · [English](addresses.md) · [規格の地図](README.ja.md) · [ABNF を移す](porting.ja.md)
 
-JSON のキーに `/` が入っていると、パスの区切りと区別する必要がある。さらに、そのキーを URL の中に書くと文字の表し方も変わる。この章では `京/a` を一段ずつ復元する。
+JSON のキーに `/` が入っていると、パスの区切りと区別する必要がある。さらに、そのキーを URI の中に書くと文字の表し方も変わる。この章では `京/a` を一段ずつ復元する。
 
 ```json
 {
@@ -22,6 +22,8 @@ JSON のキーに `/` が入っていると、パスの区切りと区別する�
 | ポインターをキー列として読む | `["$defs", "京/a"]` | [RFC 6901 §§4, 6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) |
 
 最後の行はポインターの意味を説明している。実際の [Schema の索引](../../Spec/JsonSchema/Document/References.lean)はあらかじめエスケープしたパスをキーとするため、参照するたびに木をたどる必要はない。
+
+この順番には意味がある。`%7E1` を先に `~1` に戻すからこそ、ポインターの規則で `/` が一つのキーに含まれる。最初から `/` に置き換えると `京` と `a` の 2 階層を指してしまう。
 
 ## 1　UTF-8 の二つの定義は一致するか
 
@@ -45,7 +47,9 @@ example (b : ByteArray) :
 
 ## 2　URI の何を検査するか
 
-[汎用文法](../../Spec/Uri/Grammar.lean)では三つの述語を使い分ける。§4.3 の `absolute-URI` はフラグメントを持たない。
+[汎用文法](../../Spec/Uri/Grammar.lean)では三つの述語を使い分ける。
+
+`Reference` は相対参照も含む。`Syntax` はスキームを要求する。そこからフラグメントを除いたものが §4.3 の `Absolute` だ。
 
 | 文字列 | `Reference` | `Syntax` | `Absolute` |
 | --- | --- | --- | --- |
@@ -77,7 +81,7 @@ example (abs : Uri.Absolute base) (path : List String)
 
 ここで `false` は静的参照を表す。定理は索引に該当項目がない場合にも成立する。索引そのものが任意の JSON の走査と等しいか、動的アンカーがどこへ再束縛されるかは別の問いだ。一般の JSON 文書にこのフラグメントの解釈を一律に適用することもできない。
 
-## 検査と前提
+## 例と一般定理の範囲
 
 ```sh
 lake build Weblib JsonTextLean JsonSchemaLean
@@ -87,6 +91,9 @@ lake env lean examples/JsonPointer.lean
 lake env lean examples/JsonSchema/References.lean
 ```
 
-- [§5.4 の42例](../../examples/Uri.lean)と[URI・URI 参照・JSON Pointer の106件](../../Interop/JsonSchema/suite.mjs)は外部との照合。一般定理は転記後の文法と Lean の定義に対するもの。原文の版、転記、分割とパス処理の定義は人が照合する。`render_split` は元の文字列に戻ることを示す。ABNF の導出から五つの成分を抽出する独立の証明は残っている。
-- Schema の既定の索引はリソース URI を文字列で比較する。[RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) の比較方法すべて、スキーム固有の規則、DNS、ネットワーク取得、IRI への拡張は扱わない。再合成で構成要素が変わる場合は索引に使わない。たとえば基底 `x:/a` と参照 `/.//new-host` の組では、パス `//new-host` を authority と読み替える危険がある。
-- Lean カーネルはモデル上の証明を検査する。実行ファイルにはコンパイラとランタイムが関わる。ABNF の探索はすべての候補を残し、長さに対する実行資源の上限は保証していない。
+- [RFC 3986 §5.4 の 42 例](../../examples/Uri.lean)は参照解決の結果を `#guard` で確認する。
+- [JSON Schema の公開事例](../../Interop/JsonSchema/suite.mjs)は URI 47 件、URI 参照 25 件、JSON Pointer 34 件の構文を照合する。こちらは `nix run .#jsonschema` で実行する。
+
+`render_split` は分割した成分を元の文字列に戻せることを示す。ABNF の導出から同じ 5 成分が得られるかは未証明だ。
+
+Schema の既定の索引はリソース URI を文字列で比較する。[RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) の比較方法すべて、スキーム固有の規則、DNS、ネットワーク取得、IRI への拡張は扱わない。再合成で構成要素が変わる場合は索引に使わない。たとえば基底 `x:/a` と参照 `/.//new-host` の組では、パス `//new-host` を authority と読み替える危険がある。

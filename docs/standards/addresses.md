@@ -23,6 +23,8 @@ It names a single key `京/a` inside `$defs`. The [working example](../../exampl
 
 The last row explains what the pointer denotes. The [schema index](../../Spec/JsonSchema/Document/References.lean) stores escaped paths ahead of time, so lookup need not walk the tree on each reference.
 
+Order matters. Decoding `%7E1` first produces `~1`. Pointer decoding then places `/` inside one key. Replacing it directly with a slash before splitting would select two levels, `京` and `a`.
+
 ## 1. Do the two definitions of UTF-8 agree?
 
 [The grammar](../../Spec/Utf8/Grammar.lean) groups bytes into sequences of one to four octets. The first byte alone is insufficient. After `ED`, the second cannot exceed `9F` without entering the surrogate range. After `F4`, a second byte above `8F` would exceed U+10FFFF. Other restrictions exclude overlong spellings.
@@ -45,7 +47,9 @@ example (b : ByteArray) :
 
 ## 2. Which URI do we mean?
 
-The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates. Section 4.3 excludes fragments from `absolute-URI`.
+The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates.
+
+`Reference` includes relative references. `Syntax` requires a scheme. Section 4.3 also excludes fragments from `Absolute`.
 
 | Text | `Reference` | `Syntax` | `Absolute` |
 | --- | --- | --- | --- |
@@ -77,7 +81,7 @@ example (abs : Uri.Absolute base) (path : List String)
 
 Here `false` selects static resolution. The result covers missing entries too. It leaves separate questions about the correspondence of indexing to generic tree traversal and the rebinding of dynamic anchors. The fragment interpretation also depends on the media type.
 
-## Verification and assumptions
+## Examples and proof scope
 
 ```sh
 lake build Weblib JsonTextLean JsonSchemaLean
@@ -87,6 +91,9 @@ lake env lean examples/JsonPointer.lean
 lake env lean examples/JsonSchema/References.lean
 ```
 
-- [42 examples from §5.4](../../examples/Uri.lean) and [106 assertions for URIs, URI references and JSON Pointers](../../Interop/JsonSchema/suite.mjs) compare against external cases. The theorems quantify over the transcribed grammars and Lean definitions. Reviewers check editions, transcription, component splitting and path handling against the text. `render_split` recovers the original spelling. An independent derivation of the five components from an ABNF parse remains open.
-- The default schema index uses string equality for resources. It does not cover all [RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) comparison strategies, scheme-specific rules, DNS, retrieval or IRIs. The index declines a rendering that would change the components. For example `x:/a` with `/.//new-host` would turn the path `//new-host` into an authority on reparsing.
-- The Lean kernel checks proofs about the model. Executables rely on the compiler and runtime. The ABNF search retains alternatives and comes with no practical resource guarantee.
+- The [42 cases in RFC 3986 §5.4](../../examples/Uri.lean) check resolution results with `#guard`.
+- The [published JSON Schema cases](../../Interop/JsonSchema/suite.mjs) exercise syntax for 47 URIs, 25 URI references and 34 JSON Pointers. Run these separately with `nix run .#jsonschema`.
+
+The theorem `render_split` recovers the original string from its components. Showing that an ABNF derivation yields the same five components remains open.
+
+The default schema index uses string equality for resources. It does not cover all [RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) comparison strategies, scheme-specific rules, DNS, retrieval or IRIs. The index declines a rendering that would change the components. For example `x:/a` with `/.//new-host` would turn the path `//new-host` into an authority on reparsing.

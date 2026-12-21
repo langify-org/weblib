@@ -2,9 +2,11 @@
 
 [Documentation](../README.md) · [Specification](README.md) · [日本語](implementation.ja.md)
 
-The parser produces a tree that preserves both entries when an object repeats a key. This chapter passes that tree to a JSON Schema validator.
+`JsonText.parse` reads a JSON text into a tree. It preserves all entries, including repeated names.
 
 [`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) proves `parse s = some v ↔ Text s v` for every string and tree. The corresponding byte theorem `parseBytes_iff` gives equivalence to `Wire`. Both cover the whole input.
+
+The [`ExactParser`](../../Spec/JsonText/Conformance.lean) contract is stronger than the acceptance obligation in RFC 8259 §9. It specifies the exact input language and the returned tree.
 
 ## Compose with JSON Schema
 
@@ -24,12 +26,20 @@ example (s : Schema) (input : String) :
   (acceptsText_iff JsonText.parse_exact Schema.validate_conforms).symm
 
 def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 1)]
+#eval checkText name r#"{"a":0,"a":1}"#  -- none
 #eval checkText name "?"          -- none
 #eval checkText name r#""""#      -- some false
 #eval checkText name r#""京""#    -- some true
 ```
 
-`none` means that syntax or interpretation failed to yield an instance. `some false` means that the instance failed validation. The [composition theorem](../../Spec/JsonSchema/FromText.lean) allows any parser and validator satisfying the same contracts. Here `s` is already a normalized schema. The existing `lake exe validate` command still uses `Lean.Json.parse`.
+| Input | Result | Deciding step |
+| --- | --- | --- |
+| `{"a":0,"a":1}` | `none` | `fromTree` rejects duplicate names in a grammatical tree |
+| `?` | `none` | The parser rejects the syntax |
+| `""` | `some false` | The empty string fails `minLength` |
+| `"京"` | `some true` | The string has at least one character |
+
+The proof characterizes exactly when the result is `some true`. The return value alone cannot distinguish the two causes of `none`. The theorem `acceptsText_iff` also applies to other parsers and validators satisfying the same contracts. Here `s` is already a Lean value. The [`validate` command](../jsonschema/implementation.md) reads a schema document through a different path.
 
 ## Read the proofs
 
@@ -40,6 +50,8 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 This implementation is for small inputs and proofs. Deep nesting and long strings can exhaust runtime stack or memory. Also, `fromTree` expands decimal exponents, so even a short numeral can represent a huge rational. Untrusted inputs need a separate resource policy and a way to report exhaustion.
 
 ## External comparison
+
+Run `nix develop -c lake test -- JsonText` with Nix, or use the commands below to supply the dataset manually.
 
 The optional check uses a [pinned JSONTestSuite revision](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). On Linux we used a 256 MiB stack limit for the test process to accommodate deep nesting.
 
