@@ -3,8 +3,8 @@ import JsonTextLean
 import JsonSchema.Document
 import JsonSchemaLean.Correctness
 
-/-! External comparison on published valid schemas. URI resolution and regex
-search are finite tables supplied by the test harness, never expected verdicts. -/
+/-! Published schemas use the same Lean URI checks and resolution as the
+document model. Only regex search uses an externally supplied table. -/
 open JsonSchema JsonSchema.Draft202012
 
 private def strings (v : Value) : List String :=
@@ -13,22 +13,18 @@ private def strings (v : Value) : List String :=
   | _ => []
 
 private def compareGroup (line : String) : Except String (List Bool) := do
-  let some (.arr [schema, .arr instances, .obj resources, .arr uris, .arr patterns]) :=
+  let some (.arr [schema, .arr instances, .obj resources, .arr patterns]) :=
     (JsonText.parse line).bind fromTree | throw "invalid fixture"
-  let rules : Syntax := ⟨fun _ => true, fun _ => true, fun _ => true, resources, none⟩
+  let rules : Syntax := { regex := fun _ => true, metaSchemas := resources }
   let decode := fun v => (read rules v).mapError (fun e => reprStr e)
-  let resolve : Resolve := fun base ref =>
-    uris.findSome? fun row => match strings row with
-    | [b, r, uri, name] => if b == base && r == ref then some (uri, name) else none
-    | _ => none
   let search := fun pattern subject =>
     patterns.any fun row => strings row == [pattern, subject]
   let remote ← resources.mapM fun (uri, raw) => do
     let doc ← decode raw
-    let some index := discover resolve uri [(uri, "")] doc | throw "unresolved remote"
+    let some index := discover resolveAddress uri [(uri, "")] doc | throw "unresolved remote"
     return index
   let env : Environment := {
-    resolve, search, test := Schema.validate,
+    search, test := Schema.validate,
     correct := Schema.validate_conforms, external := remote.flatten }
   let d ← decode schema
   instances.mapM fun v => do

@@ -1,12 +1,13 @@
+import Uri.Grammar
 import JsonSchema.Document.Vocabulary
 import JsonSchema.FromText
 
 namespace JsonSchema.Draft202012
 
-/-- Syntax delegated to the URI and regular expression standards. -/
+/-- The URI checks default to the generic RFC 3986 productions. -/
 structure Syntax where
-  uri : String → Bool
-  uriReference : String → Bool
+  uri : String → Bool := Uri.isUri
+  uriReference : String → Bool := Uri.isReference
   regex : String → Bool
   /-- Preloaded meta-schemas, keyed by dialect URI. No network lookup. -/
   metaSchemas : Fields := []

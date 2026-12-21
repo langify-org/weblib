@@ -62,10 +62,10 @@ inductive Problem where
 
 abbrev Evaluation := Except Problem Outcome
 
-/-- One external interpretation of URI references and unanchored ECMA-262
-search. The primitive assertion evaluator must satisfy the existing contract. -/
+/-- Reference resolution defaults to RFC 3986 with decoded UTF-8 fragments.
+Search, the assertion evaluator and external resources come from the caller. -/
 structure Environment where
-  resolve : Resolve
+  resolve : Resolve := resolveAddress
   search : String → String → Bool
   test : Schema → Value → Bool
   correct : Conforms test

@@ -1,11 +1,8 @@
+import JsonSchema.Document.Address
 import JsonSchema.Document.Syntax
 import JsonPointer.Token
 
 namespace JsonSchema.Draft202012
-
-/-- URI resolution (RFC 3986) supplies an absolute resource URI and the decoded
-fragment, with no leading '#'. External resources must be supplied by the caller. -/
-abbrev Resolve := String → String → Option (String × String)
 
 structure Site where
   base : String
@@ -19,7 +16,6 @@ def enter (resolve : Resolve) (base : String) (doc : Document) : Option Site := 
     guard fragment.isEmpty
     return ⟨uri, doc⟩
 
-abbrev Address := String × String
 abbrev Index := List (Address × Site)
 
 /-- A schema index uses the same escaped segments as generic JSON pointers. -/
@@ -92,6 +88,13 @@ theorem static_target :
   cases resolve base ref with
   | none => rfl
   | some a => cases a; simp
+
+/-- Static resolution with the RFC 3986 model and one decoding pass. -/
+theorem static_target_iff :
+    target resolveAddress index scope base ref false = some site ↔
+      ∃ addr, Identifies base ref addr ∧ index.lookup addr = some site := by
+  rw [static_target, Option.bind_eq_some_iff]
+  simp only [resolveAddress_iff]
 
 theorem outermost (uriOk : resolve base ref = some (uri, name))
     (start : dynamic index name uri = some initial)

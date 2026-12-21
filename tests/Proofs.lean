@@ -1,4 +1,5 @@
 import Abnf.Decision
+import JsonSchema.Formats
 import Uri
 import JsonPointer
 import JsonTextLean
@@ -35,7 +36,7 @@ run_cmd do
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
-      ``Describes.unique, ``static_target, ``outermost, ``JsonSchema.Draft202012.Outcome.covered_iff,
+      ``StringFormat.implements, ``resolveAddress_iff, ``static_target_iff, ``Describes.unique, ``static_target, ``outermost, ``JsonSchema.Draft202012.Outcome.covered_iff,
       ``JsonSchema.Draft202012.Outcome.failed_branch, ``Plan.stable, ``run_stable,
       ``Applies.iff_evaluate, ``evaluates_iff, ``Judgment.unique,
       ``Judgment.invalid, ``judgment_iff, ``Normalizes.correct,

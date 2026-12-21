@@ -11,10 +11,10 @@ def compare():
     requests = [[group["schema"], [test["data"] for test in group["tests"]],
                  group.get("externalSchemas", {})] for _, group in corpus]
     data = "".join(encode(req) + "\n" for req in requests)
-    # Preserve the original number tokens. Node only supplies strings to the model.
-    tables = subprocess.check_output(["node", ROOT / "tests/jsonschema/tables.mjs"],
+    # Preserve the original number tokens. Node only supplies positive regex matches.
+    tables = subprocess.check_output(["node", ROOT / "tests/jsonschema/regex.mjs"],
                                      text=True, input=data, timeout=60)
-    lines = [raw[:-1] + "," + row[1:] for raw, row in
+    lines = [raw[:-1] + "," + row + "]" for raw, row in
              zip(data.split("\n")[:-1], tables.split("\n")[:-1], strict=True)]
     output = subprocess.check_output([ROOT / ".lake/build/bin/documentSuite"], text=True,
                                      input="\n".join(lines) + "\n", timeout=60)

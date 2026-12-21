@@ -17,3 +17,4 @@ python3 tests/jsonrpc/interop.py "$@"
 python3 tests/boundaries.py
 python3 tests/jsonschema/suite.py
 python3 -B tests/jsonschema/document.py
+python3 -B tests/jsonschema/formats.py

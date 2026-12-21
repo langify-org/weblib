@@ -2,22 +2,14 @@ import JsonSchema.Document
 import JsonTextLean
 import JsonSchemaLean.Correctness
 
-/-! One local resource. No relative paths, external schemas or regular expressions. -/
+/-! Local references use the standard URI rules. No external resources or regexes. -/
 namespace References
 open JsonSchema JsonSchema.Draft202012
 
 def uri := "https://example.org/schema"
-def rules : Syntax := {
-  uri := (· == uri)
-  uriReference := (·.startsWith "#")
-  regex := fun _ => false
-}
+def rules : Syntax := { regex := fun _ => false }
 
 def env : Environment := {
-  resolve := fun base ref =>
-    match ref.toList with
-    | '#' :: fragment => some (base, String.ofList fragment)
-    | _ => none
   search := fun _ _ => false
   test := Schema.validate
   correct := Schema.validate_conforms
@@ -43,6 +35,24 @@ def verdict (schema input : String) (n := 8) :=
 #guard verdict named r#"{"name":"Ada"}"# 1 == none
 #guard verdict r##"{"$ref":"#/missing"}"## "{}" == none
 
+-- UTF-8, a percent-encoded tilde, and then a JSON Pointer escape.
+-- "/京~1a" is one step into the key "京/a", not two steps.
+def unicodeKey := r##"{
+  "$defs": { "京/a": { "type": "integer" } },
+  "$ref": "#/$defs/%E4%BA%AC%7E1a"
+}"##
+
+#guard verdict unicodeKey "1" == some true
+#guard verdict unicodeKey "false" == some false
+#guard verdict r##"{"$ref":"#/%FF"}"## "1" == none
+
+example : Identifies "x:/b/a" "../g#/%E4%BA%AC%7E1a" ("x:/g", "/京~1a") :=
+  resolveAddress_iff.mp (by decide +kernel)
+
+-- Do not interpret an escaped slash twice or silently introduce an authority.
+#guard resolveAddress uri "#/%252F" == some (uri, "/%2F")
+#guard resolveAddress "x:/a" "/.//new-host" == none
+
 /-- A direct self-reference has no finite derivation for any instance.
 The failure to obtain a verdict holds at every depth. -/
 def loop : Document := .object [("$ref", .data (.str "#"))]
@@ -56,7 +66,7 @@ theorem no_verdict (v : Value) (r : Outcome) : ¬Evaluates env uri loop v r := b
     rfl
   have again (scope : List String) :
       ∃ next, plan env index scope root v = .ask root v next := by
-    unfold plan
+    simp only [plan, root, loop, step, static_target]
     exact ⟨_, rfl⟩
   have diverges (n : Nat) (scope : List String) :
       evaluate env index scope root v n = .error .depth := by

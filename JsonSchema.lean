@@ -1,4 +1,5 @@
 import JsonSchema.Output
+import JsonSchema.Formats
 import JsonSchema.Conformance
 import JsonSchema.Object
 
