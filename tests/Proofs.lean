@@ -1,4 +1,5 @@
 import Abnf.Decision
+import Uri
 import JsonPointer
 import JsonTextLean
 import JsonSchema.FromText
@@ -16,6 +17,9 @@ run_cmd do
   for decl in [``Abnf.check_iff, ``Abnf.derives_iff, ``Abnf.reject, ``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
       ``JsonPointer.decode_iff, ``JsonPointer.isPointer_iff, ``JsonPointer.syntax_iff, ``JsonPointer.roundtrip, ``JsonPointer.encode_injective,
       ``JsonPointer.arrayIndex_iff, ``JsonPointer.Selects.unique, ``JsonPointer.selects_append_iff,
+      ``Uri.isUri_iff, ``Uri.isAbsolute_iff, ``Uri.isReference_iff, ``Uri.render_split,
+      ``Uri.Path.normal, ``Uri.Path.idempotent, ``Uri.resolve_iff, ``Uri.Resolves.unique,
+      ``Uri.Percent.decode_iff, ``Uri.Percent.roundtrip, ``Uri.Percent.invalid,
       ``Utf8.character, ``Utf8.valid_iff_encodes, ``Utf8.validate_iff, ``Utf8.invalid_iff,
       ``JsonText.Wire.valid, ``JsonText.wire_iff, ``JsonText.Text.unique, ``JsonText.Units.decode_iff,
       ``JsonText.Wire.unique, ``JsonText.WithBOM.disjoint, ``JsonText.WithBOM.unique,
@@ -25,7 +29,7 @@ run_cmd do
       ``Protocol.TextExchange.silent, ``Protocol.TextExchange.parse_error,
       ``Protocol.TextExchange.correlated, ``Compliant.textExchange,
       ``JsonText.ExactParser.roundtrip, ``JsonText.ExactParser.agree,
-      ``JsonText.parse_exact, ``JsonText.parseBytes_iff,
+      ``JsonText.parse_exact, ``JsonText.parseBytes_iff, ``JsonText.parseBytes_invalid,
       ``Spec.request_unique, ``Spec.response_unique,
       ``Compliant.correlated, ``Compliant.silent, ``Compliant.weaken,
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,

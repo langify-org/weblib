@@ -52,6 +52,8 @@
                 ./Weblib.lean
                 ./Abnf.lean
                 ./Abnf
+                ./Uri.lean
+                ./Uri
                 ./Utf8.lean
                 ./Utf8
                 ./JsonPointer.lean

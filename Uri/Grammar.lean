@@ -1,0 +1,93 @@
+import Abnf.Notation
+import Abnf.Decision
+
+/-! RFC 3986 §§2–4, Appendix A. The generic grammar has no port bound
+and is independent of each scheme's additional restrictions. Common
+pieces are factored out. An empty literal spells the empty path. -/
+namespace Uri
+open Abnf
+
+def grammar : Grammar := abnf% r##"
+  URI-reference = URI / relative-ref
+  URI           = absolute-URI [ "#" fragment ]
+  absolute-URI  = scheme ":" hier-part [ "?" query ]
+  relative-ref  = relative-part [ "?" query ] [ "#" fragment ]
+  hier-part     = network / path-absolute / path-rootless / path-empty
+  relative-part = network / path-absolute / path-noscheme / path-empty
+  network       = "//" authority path-abempty
+
+  scheme    = ALPHA *(ALPHA / DIGIT / %x2B / %x2D-2E)
+  authority = [userinfo "@"] host [":" port]
+  userinfo  = *(name-char / ":")
+  host      = IP-literal / IPv4address / reg-name
+  reg-name  = *name-char
+  port      = *DIGIT
+
+  IP-literal  = "[" ( IPv6address / IPvFuture ) "]"
+  IPvFuture   = "v" 1*HEXDIG "." 1*(safe / ":")
+  IPv6address = 6block low32
+              / "::" 5block low32
+              / [h16] "::" 4block low32
+              / [*1block h16] "::" 3block low32
+              / [*2block h16] "::" 2block low32
+              / [*3block h16] "::" block low32
+              / [*4block h16] "::" low32
+              / [*5block h16] "::" h16
+              / [*6block h16] "::"
+  block       = h16 ":"
+  h16         = 1*4HEXDIG
+  low32       = block h16 / IPv4address
+  IPv4address = dec-octet 3("." dec-octet)
+  dec-octet   = DIGIT / %x31-39 DIGIT / %x31 2DIGIT / %x32 %x30-34 DIGIT / %x32.35 %x30-35
+
+  path          = path-abempty / path-absolute / path-noscheme / path-rootless / path-empty
+  path-abempty  = *("/" segment)
+  path-absolute = "/" [segment-nz path-abempty]
+  path-noscheme = segment-nz-nc path-abempty
+  path-rootless = segment-nz path-abempty
+  path-empty    = ""
+  segment       = *pchar
+  segment-nz    = 1*pchar
+  segment-nz-nc = 1*(name-char / "@")
+  pchar         = name-char / ":" / "@"
+  query         = *(pchar / "/" / "?")
+  fragment      = query
+
+  name-char   = safe / pct-encoded
+  safe        = unreserved / sub-delims
+  pct-encoded = "%" 2HEXDIG
+  unreserved  = ALPHA / DIGIT / %x2D-2E / %x5F / %x7E
+  reserved    = gen-delims / sub-delims
+  gen-delims  = %x3A / %x2F / %x3F / %x23 / %x5B / %x5D / %x40
+  sub-delims  = %x21 / %x24 / %x26-2C / %x3B / %x3D
+"##
+
+/-- §3. A URI has a scheme and may have a fragment. -/
+def Syntax (s : String) : Prop := Accepts grammar "URI" (s.toList.map Char.toNat)
+
+/-- §4.1. Includes the empty reference and relative paths. -/
+def Reference (s : String) : Prop := Accepts grammar "URI-reference" (s.toList.map Char.toNat)
+
+/-- §4.3. An absolute URI excludes a fragment, including an empty one. -/
+def Absolute (s : String) : Prop := Accepts grammar "absolute-URI" (s.toList.map Char.toNat)
+
+-- These certificates depend only on the grammar. They put no limit on
+-- the length of a URI or on the number of path segments.
+private theorem ref_ok : Covered grammar "URI-reference" 64 := by decide +kernel
+private theorem uri_ok : Covered grammar "URI" 64 := by decide +kernel
+private theorem abs_ok : Covered grammar "absolute-URI" 64 := by decide +kernel
+
+def isReference (s : String) : Bool :=
+  check grammar "URI-reference" 64 ref_ok (s.toList.map Char.toNat)
+
+def isUri (s : String) : Bool :=
+  check grammar "URI" 64 uri_ok (s.toList.map Char.toNat)
+
+def isAbsolute (s : String) : Bool :=
+  check grammar "absolute-URI" 64 abs_ok (s.toList.map Char.toNat)
+
+theorem isUri_iff : isUri s = true ↔ Syntax s := check_iff
+theorem isAbsolute_iff : isAbsolute s = true ↔ Absolute s := check_iff
+theorem isReference_iff : isReference s = true ↔ Reference s := check_iff
+
+end Uri
