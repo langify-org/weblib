@@ -50,6 +50,9 @@
               fileset = pkgs.lib.fileset.unions [
                 ./implementations
                 ./Weblib.lean
+                ./Interop/Html
+                ./Spec
+                ./Impl
                 ./Abnf.lean
                 ./Abnf
                 ./Uri.lean
@@ -79,6 +82,9 @@
               export HOME=$TMPDIR
               lake build Weblib store validate greet
             '';
+            WEBLIB_HTML_SUITE = pkgs.fetchurl (builtins.fromJSON (
+              builtins.readFile ./tests/html/upstream.json
+            ));
             WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
               builtins.readFile ./tests/jsonschema/upstream.json
             ));

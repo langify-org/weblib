@@ -2,9 +2,9 @@
 
 [Map](README.md) · [日本語](registry.ja.md) · [Review template](../../.github/PULL_REQUEST_TEMPLATE/standard.md)
 
-Take `<div id=a ID=b></div>`. The author has written two attributes with matching names. A tokenizer continuing after the error keeps the first value. Inspecting the resulting tree alone loses the distinction between a duplicate and a single attribute. These are two separate [claims](claims/html.json), each with its own source clauses. Neither has a Lean proof here.
+Take `<div id=a ID=b></div>`. The author has written two attributes with matching names. A tokenizer continuing after the error keeps the first value. Inspecting the resulting tree alone loses the distinction between a duplicate and a single attribute. These are two separate [claims](claims/html.json), each with its own source clauses. [The agreement theorem](../html/README.md) connects the two rules under a spelling assumption.
 
-The [UTF-8 claim](claims/utf8.json) has a different kind of evidence. [Utf8.validate_iff](../../Utf8.lean) relates a specific function to [Utf8.Valid](../../Utf8/Grammar.lean) for all byte arrays. It says nothing about HTML encoding detection. These three records exercise the registry. They do not measure coverage of the standards.
+The [UTF-8 claim](claims/utf8.json) has a different kind of evidence. [Utf8.validate_iff](../../Utf8.lean) relates a specific function to [Utf8.Valid](../../Utf8/Grammar.lean) for all byte arrays. It says nothing about HTML encoding detection. These records exercise the registry. They do not measure coverage of the standards.
 
 ## Inspect locally
 

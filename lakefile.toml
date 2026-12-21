@@ -79,3 +79,11 @@ srcDir = "tests/json"
 name = "formatSuite"
 root = "Formats"
 srcDir = "tests/jsonschema"
+
+[[lean_lib]]
+name = "Html"
+srcDir = "Spec"
+
+[[lean_lib]]
+name = "HtmlLean"
+srcDir = "Impl"

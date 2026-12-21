@@ -1,4 +1,5 @@
 import Abnf
+import Html
 import JsonPointer
 import JsonPointer.Derived
 import JsonRpc
@@ -12,6 +13,7 @@ import Utf8
 
 Formal specifications and theorems for Web standards in Lean 4.
 
+* `Html.Resolves` relates attribute occurrences on one tag to kept attributes and duplicate errors.
 * `Abnf.Derives` gives finite derivations for grammar rules.
 * `Abnf.Codec.parse_iff` relates typed parsing to those derivations.
 * `JsonPointer.Derived.agree` connects generated syntax to decoded keys.

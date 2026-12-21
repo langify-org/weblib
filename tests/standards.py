@@ -21,7 +21,8 @@ class RegistryTests(unittest.TestCase):
         self.assertTrue({"html.attr.unique", "html.token.duplicate"} <=
                         registry.impact(self.claims, {"infra"}).keys())
         self.assertEqual(registry.impact(self.claims, {"html#parse-error-duplicate-attribute"}),
-                         {"html.token.duplicate": ["html#parse-error-duplicate-attribute"]})
+                         {"html.token.duplicate": ["html#parse-error-duplicate-attribute"],
+                          "html.attr.agreement": ["html.token.duplicate"]})
 
     def load_rows(self, rows):
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,7 +81,8 @@ class RegistryTests(unittest.TestCase):
             result = registry.compare("html", self.sources["html"], self.claims, candidate)
         self.assertEqual(result["sections"], {"html#attributes-2": "changed",
                                              "html#parse-error-duplicate-attribute": "missing"})
-        self.assertEqual(set(result["review"]), {"html.attr.unique", "html.token.duplicate"})
+        self.assertEqual(set(result["review"]), {"html.attr.name", "html.attr.unique",
+                                                 "html.token.duplicate", "html.attr.agreement"})
 
     def test_hash_mismatch(self):
         with patch.object(registry, "fetch", return_value=b"changed"):

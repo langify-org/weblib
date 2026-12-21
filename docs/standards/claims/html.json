@@ -1,5 +1,18 @@
 [
   {
+    "id": "html.attr.name",
+    "subject": "author",
+    "statement": "A name is nonempty and excludes controls, noncharacters and the six forbidden punctuation or space characters.",
+    "scope": "The spelling constraint on a string of Unicode scalars, independent of element-specific rules and parse errors.",
+    "example": "A name can pass this local check and still trigger an unexpected-character-in-attribute-name error on <.",
+    "clauses": ["html#attributes-2", "infra#control", "infra#noncharacter"],
+    "requires": [],
+    "definitions": ["Html.NameChar", "Html.ValidName"],
+    "theorems": ["HtmlLean.validName_iff"],
+    "implementations": ["HtmlLean.validName"],
+    "tests": []
+  },
+  {
     "id": "html.attr.unique",
     "subject": "author",
     "statement": "Attribute names on a single start tag must be distinct under ASCII case-insensitive comparison.",
@@ -7,22 +20,48 @@
     "example": "On <div id=a ID=b> the two names collide. On separate start tags this rule does not compare them.",
     "clauses": ["html#attributes-2", "infra#ascii-case-insensitive"],
     "requires": [],
-    "definitions": [],
-    "theorems": [],
-    "implementations": [],
+    "definitions": ["Html.AsciiMatch", "Html.Unique"],
+    "theorems": ["Html.lower_code", "Html.unique_iff", "HtmlLean.unique_iff"],
+    "implementations": ["HtmlLean.unique"],
+    "tests": []
+  },
+  {
+    "id": "html.token.name",
+    "subject": "tokenizer",
+    "statement": "The attribute name state consumes through an equals sign or stops before a delimiter or EOF. An ASCII uppercase letter is converted to lowercase and NUL to U+FFFD.",
+    "scope": "The remaining preprocessed input on entry. Only this state’s name contribution and errors are tracked. Duplicate resolution operates on the completed name.",
+    "example": "ID=v contributes id and leaves v for the value state. ID/> leaves /> for the after-name state.",
+    "clauses": ["html#attribute-name-state", "infra#ascii-upper-alpha"],
+    "requires": [],
+    "definitions": ["Html.NameState.Result.name", "Html.NameState.Result.errors", "Html.tokenKey"],
+    "theorems": ["Html.NameState.Reads.reconstruct", "Html.NameState.Reads.unique", "Html.tokenKey_fixed", "HtmlLean.readName_iff"],
+    "implementations": ["HtmlLean.readName"],
     "tests": []
   },
   {
     "id": "html.token.duplicate",
     "subject": "tokenizer",
     "statement": "Leaving the attribute name state with a duplicate name is a parse error. Continuing tokenization removes the new attribute.",
-    "scope": "Compare the names on the token after converting ASCII uppercase letters to lowercase. The resulting tree alone cannot witness the error.",
+    "scope": "Completed names on a single tag, including NUL replacement. Values are supplied separately. Only duplicate errors are reported by recovery.",
     "example": "On <div id=a ID=b> report duplicate-attribute and keep id=a.",
-    "clauses": ["html#attribute-name-state", "html#parse-error-duplicate-attribute", "infra#ascii-upper-alpha"],
-    "requires": [],
-    "definitions": [],
-    "theorems": [],
-    "implementations": [],
+    "clauses": ["html#attribute-name-state", "html#parse-error-duplicate-attribute"],
+    "requires": ["html.token.name"],
+    "definitions": ["Html.Recovery", "Html.kept", "Html.duplicates"],
+    "theorems": ["Html.Resolves.unique", "Html.Resolves.count", "Html.Resolves.distinct", "Html.Resolves.first", "Html.Resolves.clean", "Html.Recovery.decision", "Html.Recovery.stable", "HtmlLean.recover_iff", "HtmlLean.stable"],
+    "implementations": ["HtmlLean.recover"],
     "tests": [{"suite": "html", "case": "Duplicate different-case attributes"}]
+  },
+  {
+    "id": "html.attr.agreement",
+    "subject": "author and tokenizer",
+    "statement": "On a tag with well-spelled names, continuing recovery reports no duplicates exactly when the author uniqueness condition holds.",
+    "scope": "One ordered list of occurrences. Other parse errors and document validity are independent.",
+    "example": "A NUL and a literal replacement character are distinct before tokenization but can collide during recovery.",
+    "clauses": ["html#attributes-2", "html#attribute-name-state"],
+    "requires": ["html.attr.unique", "html.token.duplicate", "html.attr.name"],
+    "definitions": ["Html.Unique", "Html.Recovery"],
+    "theorems": ["Html.tokenKey_eq", "HtmlLean.readName_value", "Html.Recovery.clean_iff", "HtmlLean.agree"],
+    "implementations": ["HtmlLean.unique", "HtmlLean.recover"],
+    "tests": []
   }
 ]
