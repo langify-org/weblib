@@ -114,3 +114,4 @@ import JsonText
 - [Module and theorem index](docs/README.md)
 - [Using JSON Schema with JSON-RPC](examples/README.md)
 - [Contributing a specification](CONTRIBUTING.md)
+- [Dependencies, upstream contributions and trust](policy/README.md)

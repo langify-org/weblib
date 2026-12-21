@@ -1,0 +1,15 @@
+## Change and scope
+
+<!-- Describe the behavior or clause, its edition and any change to coverage denominators. -->
+
+## Reuse and trust
+
+<!-- Keep only relevant prompts. See policy/README.md or policy/README.ja.md. -->
+
+- Existing definitions checked, decision and a distinguishing example
+- Dependency changes, including transitive revisions, licenses, affected layers and rollback
+- General results worth sharing upstream and their IDs in policy/upstream.md
+
+## Verification
+
+<!-- Give commands and results. Separate proved statements and assumptions from observed cases. Include skips, unsupported behavior and remaining gaps. -->

@@ -12,13 +12,40 @@
           lean = lean-nixpkgs.legacyPackages.${system}.lean4;
           toolchain = nixpkgs.lib.strings.trim (builtins.readFile ./lean-toolchain);
           spec = [
-            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./Weblib.lean ./Spec
+            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./policy/lean.json ./Weblib.lean ./Spec
             ./tools/WeblibTest.lean ./tools/WeblibAudit.lean ./tools/Audit.lean
           ];
           source = paths: pkgs.lib.fileset.toSource {
             root = ./.;
             fileset = pkgs.lib.fileset.unions paths;
           };
+          # Lake normally clones Git dependencies. In a sandbox, give it writable
+          # copies of the reviewed sources and keep the committed lock intact.
+          reviewed = builtins.fromJSON (builtins.readFile ./policy/lean.json);
+          manifest = builtins.fromJSON (builtins.readFile ./lake-manifest.json);
+          overrides = pkgs.writeText "package-overrides.json" (builtins.toJSON {
+            inherit (manifest) version;
+            packages = map (pkg: {
+              inherit (pkg) name inherited configFile;
+              type = "path";
+              dir = ".lake/packages/${pkg.name}";
+            }) manifest.packages;
+          });
+          prepareLake = pkgs.lib.optionalString (reviewed != []) (''
+            mkdir -p .lake/packages
+            cp ${overrides} .lake/package-overrides.json
+          '' + pkgs.lib.concatMapStrings (pkg:
+            let
+              parts = pkgs.lib.splitString "/" pkg.repo;
+              src = pkgs.fetchFromGitHub {
+                owner = builtins.head parts;
+                repo = builtins.elemAt parts 1;
+                inherit (pkg) rev hash;
+              };
+            in ''
+              cp -r ${src} .lake/packages/${pkgs.lib.escapeShellArg pkg.name}
+              chmod -R u+w .lake/packages/${pkgs.lib.escapeShellArg pkg.name}
+            '') reviewed);
           tools = [ lean pkgs.nodejs pkgs.gnutar pkgs.gzip pkgs.bash ];
           fixtures = {
             WEBLIB_POINTER_PEER = pkgs.runCommandCC "pointer-keys" { } ''
@@ -59,6 +86,7 @@
             cp -r ${source spec} work
             chmod -R u+w work
             cd work
+            ${prepareLake}
             lake test -- spec
             touch "$out"
           '';
@@ -68,6 +96,16 @@
             touch "$out"
           '';
           checks.interop = self.packages.${system}.default;
+          checks.policy = pkgs.runCommand "weblib-policy" { nativeBuildInputs = [ lean pkgs.python3 ]; } ''
+            export HOME=$TMPDIR
+            cd ${source [
+              ./tools/policy ./tools/WeblibAudit.lean ./policy/lean.json ./lakefile.toml ./lake-manifest.json
+              (pkgs.lib.fileset.maybeMissing ./lakefile.lean)
+            ]}
+            python3 tools/policy/check.py
+            python3 -m unittest discover -s tools/policy
+            touch "$out"
+          '';
           # Keep Markdown edits out of the native build's inputs. Reuse only
           # evidence produced by the very same checked package.
           checks.progress = pkgs.runCommand "weblib-progress" { nativeBuildInputs = [ pkgs.python3 ]; } ''
@@ -86,6 +124,7 @@
             nativeBuildInputs = tools;
             buildPhase = ''
               export HOME=$TMPDIR
+              ${prepareLake}
               lake build Weblib store validate greet
             '';
             doCheck = true;

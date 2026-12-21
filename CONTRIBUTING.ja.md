@@ -4,6 +4,8 @@
 
 新しい規格は一つの条文から始められます。対象の版と節を明記し、規則を表す定義とそこから導ける定理を `Spec` に置きます。参照実装や外部照合は必要に応じて追加します。
 
+定義を追加する前に、[依存・還元・信頼性の方針](policy/README.ja.md)と[再利用の棚卸し](policy/reuse.ja.md)を確認します。再利用の判断と[上流への還元候補](policy/upstream.md)を該当する PR に記載します。
+
 ## 条文の形式化
 
 1. [引用関係](docs/standards/references.ja.md)から対象の版を特定し、[既存の定義](docs/standards/README.ja.md)を探す
@@ -34,7 +36,7 @@ import JsonSchemaLean
 LEAN
 ```
 
-- `lake test -- spec` は [Weblib](Weblib.lean) と Spec の各モジュールを監査します。直接の依存先を仕様と Lean 同梱の `Init`・`Std`・`Lean` に限ります。
+- `lake test -- spec` は [Weblib](Weblib.lean) と Spec の各モジュールを監査します。仕様、Lean 同梱の `Init`・`Std`・`Lean`、[Spec 向けに審査した外部モジュール](policy/lean.json)を直接 import できます。
 - `lake test -- proofs` は [監査対象](tools/AuditAll.lean)に Impl と Greeting を加え、任意の Mathlib 連携を除く実例も Lean で検査します。
 
 [公理の監査](tools/WeblibAudit.lean)は両方で行います。対象の宣言から推移的に使える公理は `propext`、`Classical.choice`、`Quot.sound` の 3 つです。Lean カーネルが検査するのは定義からの証明です。原文をその定義に移した判断は人が確認します。
@@ -47,6 +49,7 @@ LEAN
 | --- | --- |
 | 仕様と定理を検査する | `lake test -- spec` |
 | 参照実装と実例も検査する（任意の Mathlib 連携を除く） | `lake test -- proofs` |
+| 依存先・固定版・審査記録を Python 3.11 以上で照合する | `python3 tools/policy/check.py` |
 | 仕様だけの開発環境に入る | `nix develop .#spec` |
 | 外部照合の結果を表にする | `nix run .#coverage > coverage.md` |
 | 仕様の単独ビルドから外部照合まで一通り検査する | `nix flake check` |

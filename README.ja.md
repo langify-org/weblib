@@ -116,3 +116,4 @@ import JsonText
 - [モジュールと定理の索引](docs/README.ja.md)
 - [JSON Schema と JSON-RPC を組み合わせた実例](examples/README.ja.md)
 - [規格の形式化に参加する](CONTRIBUTING.ja.md)
+- [依存・還元・信頼性の方針](policy/README.ja.md)
