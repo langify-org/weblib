@@ -17,13 +17,26 @@ import FullDate
 
 Weblib calls the spelling rule `Shape` and the calendar condition `Valid`. [Leap days](docs/standards/date.md) explains how to read these results and prove that every valid date has the required shape.
 
-## Explore the standards
+## Standards and external comparisons
 
-- **[JSON](docs/json/README.md)** · What does the parser preserve when two keys have the same name?
-- **[JSON Schema](docs/jsonschema/README.md)** · Why can an object pass validation when a field listed in `properties` is missing?
-- **[JSON-RPC](docs/jsonrpc/README.md)** · How many replies does a batch containing notifications require?
+Follow a standard to explore its definitions. **Differential property-based testing (PBT)** compares results on generated inputs with another implementation or model. The last two columns show matches out of cases compared. A dash means there is no dedicated check of that kind.
 
-The [subject index](docs/README.md) links each topic to the clauses covered, the Lean definitions and proofs, and any reference implementations. Each chapter describes the assumptions and limits of the results.
+| Standard | Scope in Lean | Differential PBT | Published cases |
+| --- | --- | --- | --- |
+| [JSON · RFC 8259](docs/json/README.md) | Text grammar, trees and value interpretation | — | 283 / 283 |
+| [JSON Schema · 2020-12](docs/jsonschema/README.md) | Document evaluation and value validation | — | Documents 1,392 / 1,392 |
+| [JSON-RPC 2.0](docs/jsonrpc/README.md) | Permitted replies to calls, notifications and batches | [Sequential store · 48 / 48 batches](Interop/JsonRpc/) | — |
+| [JSON Pointer · RFC 6901](docs/standards/addresses.md) | Decoding keys and selecting values | [Decoding · 128 / 128 strings](Interop/JsonPointer/) | 34 / 34 |
+| [Relative JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | Level count and suffix syntax | — | 29 / 29 |
+| [URI · RFC 3986](docs/standards/addresses.md) | URI and reference syntax, relative resolution | — | Syntax 72 / 72 |
+| [Dates · RFC 3339](docs/standards/date.md) | Calendar dates and their spelling | — | 76 / 76 |
+| [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling | — | 23 / 23 |
+| [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding | — | — |
+| [ABNF · RFC 5234](docs/standards/abnf.md) | Productions, derivations, type and parser generation | — | — |
+
+**Reading the counts.** PBT shows one run with the default seed. JSON counts cases with a required outcome. The reference CLI handles 920 of the 1,392 JSON Schema document cases. The separate `format` checks across the pointer, URI, date and UUID rows cover **6 of 19 formats and 234 of 810 cases**. These counts do not measure the percentage of a standard formalized.
+
+[Definitions, proofs and implementations](docs/README.md) · [Comparison scope and replay](Interop/README.md) · Run `nix run .#coverage` from a checkout to see local results.
 
 ## Get started
 

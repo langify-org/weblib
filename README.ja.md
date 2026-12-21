@@ -17,13 +17,26 @@ import FullDate
 
 Weblib では「書式に合う」を `Shape`、「暦に存在する」を `Valid` と書き分けます。[うるう日の解説](docs/standards/date.ja.md)では、判定結果の読み方から、実在する日付は必ず書式にも合うという証明までを追えます。
 
-## 何が読めるか
+## 形式化した規格と外部照合
 
-- **[JSON](docs/json/README.ja.md)**　同じ名前のキーが二つあるとき、パーサーは何を残すか。
-- **[JSON Schema](docs/jsonschema/README.ja.md)**　`properties` に書いた項目がなくても、なぜ検査を通るのか。
-- **[JSON-RPC](docs/jsonrpc/README.ja.md)**　通知を含むバッチに、サーバーは何件応答するか。
+規格名から各章を読めます。**差分 PBT** はランダムに生成した入力を別の実装やモデルにも渡し、結果を比べる検査です。右の二列は「一致した件数 / 照合した件数」です。「—」は専用の検査がないことを示します。
 
-[全分野の一覧](docs/README.ja.md)から、扱っている条文、Lean の定義と証明、利用できる参照実装をたどれます。各章に証明の前提と対象外の範囲を記しています。
+| 規格 | Lean で定義した範囲 | 差分 PBT | 公開テスト集 |
+| --- | --- | --- | --- |
+| [JSON · RFC 8259](docs/json/README.ja.md) | テキストの文法、構文木、値の解釈 | — | 283 / 283 |
+| [JSON Schema · 2020-12](docs/jsonschema/README.ja.md) | 文書の評価と値の検証 | — | 文書評価 1,392 / 1,392 |
+| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | 要求、通知、バッチで許される応答 | [逐次処理 48 / 48 バッチ](Interop/JsonRpc/) | — |
+| [JSON Pointer · RFC 6901](docs/standards/addresses.ja.md) | キー列への復号と値の選択 | [復号 128 / 128 件](Interop/JsonPointer/) | 34 / 34 |
+| [相対 JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | 階層数とその後に続く構文 | — | 29 / 29 |
+| [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と URI 参照の構文、相対参照の解決 | — | 構文 72 / 72 |
+| [日付 · RFC 3339](docs/standards/date.ja.md) | 年月日の書式と暦の条件 | — | 76 / 76 |
+| [UUID · RFC 4122](Spec/Uuid.lean) | ハイフンで区切った十六進表記 | — | 23 / 23 |
+| [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 | — | — |
+| [ABNF · RFC 5234](docs/standards/abnf.ja.md) | 文法規則、導出、型とパーサーの生成 | — | — |
+
+**数字の読み方**　PBT は既定のシードでの一回分です。JSON は期待結果が指定された事例を数えています。JSON Schema の文書評価と同じ事例のうち、コマンドライン版が扱えるのは 920 / 1,392 件です。別集計の `format` は、上表のポインター・URI・日付・UUID にまたがる **6 / 19 形式、234 / 810 件**に対応しています。いずれも規格全体の形式化率は表しません。
+
+[定義・証明・実装の一覧](docs/README.ja.md) · [照合の範囲と再現方法](Interop/README.ja.md) · リポジトリで `nix run .#coverage` を実行すると手元の結果を確認できます。
 
 ## 使い始める
 
