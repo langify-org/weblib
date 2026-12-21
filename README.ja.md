@@ -9,7 +9,7 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 <!-- progress:start -->
 ## マイルストーン
 
-**全 269 文書のうち 12 文書を棚卸し済み** · 406 要件 · 96 操作
+**全 269 文書のうち 12 文書を棚卸し済み** · 406 要件 · 98 操作
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.ja.compact.svg">
@@ -21,8 +21,8 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 
 | 文書 | Spec | Impl | Interop |
 | --- | ---: | ---: | ---: |
-| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 9/18 (50.0%) | 3/4 (75.0%) | 0/17 (0.0%) |
-| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 0/3 (0.0%) | 0/1 (0.0%) | 0/3 (0.0%) |
+| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 18/18 (100.0%) | 6/6 (100.0%) | 17/17 (100.0%) |
+| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -43,7 +43,7 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 
 | 規格群 | 未着手 | 着手 | 形式化済み | 相互運用テスト済み | 計 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 5 | 0 | 0 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 3 | 0 | 2 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -90,7 +90,7 @@ Spec は形式化した要件、Impl は証明付きの操作、Interop は差�
 | [日付 · RFC 3339 §§5.6–5.7](docs/standards/date.ja.md) | 年月日の書式と暦の条件 |
 | [UUID · RFC 4122](Spec/Uuid.lean) | ハイフンで区切った十六進表記 |
 | [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
-| [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 文法規則と導出、型付きパーサーの構成 |
+| [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
 
 ## Lean で使う
 

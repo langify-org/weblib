@@ -47,6 +47,10 @@ roots = []
 globs = ["Weblib"]
 
 [[lean_lib]]
+name = "AbnfLean"
+srcDir = "Impl"
+
+[[lean_lib]]
 name = "JsonTextLean"
 srcDir = "Impl"
 
@@ -77,6 +81,11 @@ srcDir = "examples/JsonSchema"
 name = "greet"
 root = "Greeting"
 srcDir = "examples"
+
+[[lean_exe]]
+name = "abnfSuite"
+root = "Read"
+srcDir = "Interop/Abnf"
 
 [[lean_exe]]
 name = "jsonSuite"

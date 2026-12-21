@@ -12,6 +12,7 @@ The [progress report](../standards/README.md) also counts which conditions the g
 
 | Name | What is observed | External dependencies |
 | --- | --- | --- |
+| [Abnf](Abnf/compare.mjs) | Source acceptance and word membership under generated grammars | [Python abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) |
 | [Greeting](Greeting/batch.mjs) | IDs, greeting, argument errors and silence on notification | Node.js |
 | [JsonPointer](JsonPointer/keys.mjs) | Keys from the ABNF decoder and an independent model, distinguishing the empty path from rejection | Node.js and optional [C++](JsonPointer/keys.cpp) |
 | [JsonRpc](JsonRpc/store.mjs) | The [sequential store](../examples/JsonRpc/Store.lean) and a state transition model, including updates by notifications | Node.js |
@@ -22,12 +23,14 @@ The [progress report](../standards/README.md) also counts which conditions the g
 
 [Lean generates and shrinks inputs](WeblibInterop.lean). Node.js sends them to the executable and compares the results.
 
+- [Abnf](Abnf/Generate.lean) generates 640 inputs. Compare raw rulelists without newline repair, including prose, recursion and invalid syntax. For closed, finitely expandable grammars compare distinguishing words too. The Python visitor misreads a comment next to `=` as an extension, so that form is compared at the syntax layer. Folds inside expressions exercise word membership.
 - [JsonPointer](JsonPointer/Generate.lean) generates 128 strings. The comparison distinguishes decoded key sequences, the empty path for the root and invalid syntax. Nix adds [nlohmann/json](JsonPointer/keys.cpp) as a peer. This comparison stops before looking up a document location.
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
 
 Each suite starts at seed `20261221` by default. For a mismatch that reproduces in isolation, the runner removes characters or requests while the failure persists. Replay the reported seed on the same commit.
 
 ```sh
+nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 ```
@@ -56,6 +59,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
+- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf skips when unset
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset
 - `WEBLIB_SCHEMA_SUITE` — Pinned archive. If unset, the runner downloads it with curl on first use and checks the hash
 - `WEBLIB_POINTER_PEER` — Path to the C++ peer executable. When unset only the JavaScript comparison runs

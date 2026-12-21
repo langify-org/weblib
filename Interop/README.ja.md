@@ -12,6 +12,7 @@ nix run .#coverage > coverage.md
 
 | 名前 | 比較するもの | 外部の依存先 |
 | --- | --- | --- |
+| [Abnf](Abnf/compare.mjs) | 文法そのものの受理と、生成した文法での入力の合否 | [Python abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) |
 | [Greeting](Greeting/batch.mjs) | 応答 ID、挨拶、引数エラー、通知への無応答 | Node.js |
 | [JsonPointer](JsonPointer/keys.mjs) | ABNF から導出した復号器と独立に求めたキー列。空の経路と拒否も区別する | Node.js と任意の [C++](JsonPointer/keys.cpp) |
 | [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
@@ -22,12 +23,14 @@ nix run .#coverage > coverage.md
 
 [入力生成と縮小](WeblibInterop.lean)は Lean で行います。Node.js が入力を実行ファイルへ渡し、結果を比較します。
 
+- [Abnf](Abnf/Generate.lean) は 640 件を生成します。改行を補正せず、prose-val、再帰、構文エラーは構文だけを比較します。閉じた有限展開の文法には受理と拒否を区別する語を渡します。Python 側が `=` 前後のコメントを拡張定義と誤認するため、その場合は構文だけを比較し、式内の継続行では合否まで比較します。
 - [JsonPointer](JsonPointer/Generate.lean) は 128 個の文字列を生成します。復号したキー列、ルートを表す空の列、構文エラーを区別します。Nix では [nlohmann/json](JsonPointer/keys.cpp) にも同じ入力を渡します。文書内に参照先が存在するかは調べません。
 - [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
 
 各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
 
 ```sh
+nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 ```
@@ -56,6 +59,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
+- `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf をスキップ
 - `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ
 - `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
 - `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較

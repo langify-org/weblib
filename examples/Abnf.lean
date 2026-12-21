@@ -4,7 +4,28 @@ import Abnf.Decision
 
 open Abnf
 
--- Independent expected expansions for the unverified transcription step.
+-- Cross-check the hand-written core table and selected expansions.
+/- Copyright (C) The IETF Trust 2008. This version of this ABNF grammar is part of RFC
+5234; see the RFC itself for full legal notices. -/
+example : (abnf% r#"
+ALPHA = %x41-5A / %x61-7A
+BIT = "0" / "1"
+CHAR = %x01-7F
+CR = %x0D
+CRLF = CR LF
+CTL = %x00-1F / %x7F
+DIGIT = %x30-39
+DQUOTE = %x22
+HEXDIG = DIGIT / "A" / "B" / "C" / "D" / "E" / "F"
+HTAB = %x09
+LF = %x0A
+LWSP = *(WSP / CRLF WSP)
+OCTET = %x00-FF
+SP = %x20
+VCHAR = %x21-7E
+WSP = SP / HTAB
+"#) = Source.core := rfl
+
 example : (abnf% r#"A = "x" / %i"x"
 a =/ %s"x""#) =
     [("a", .alt (.alt (.alt (.range 88 88) (.range 120 120))

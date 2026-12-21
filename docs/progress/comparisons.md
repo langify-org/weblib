@@ -7,6 +7,7 @@ Only a successful run with all suites available is published. A mismatch fails t
 
 | Comparison | Result | Scope |
 | --- | --- | --- |
+| ABNF (Python abnf) | 640 matched | generated · seed 20261221 |
 | Greeting (Node.js) | 1 batch | 1 success, 2 invalid params, 1 silent notification |
 | JSON Pointer keys (JS + C++) | 128 matched | generated · seed 20261221 |
 | JSON-RPC batches | 48 matched | generated · seed 20261221 |
@@ -22,11 +23,41 @@ Only a successful run with all suites available is published. A mismatch fails t
 | Schema · uuid | 23 matched | published format cases |
 | JSONTestSuite | 283 required cases matched | discretionary · 21 accepted, 14 rejected |
 
-Interop suites: 5 passed, 0 skipped, 0 failed
+Interop suites: 6 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
 Counts overlap. Zero means the generator did not reach this condition for the reported seed.
+
+### [Abnf](../../Interop/Abnf/)
+
+Python abnf 2.5.1 · Node v24.22.3 · 640 samples
+
+| Observation | Hits |
+| --- | ---: |
+| `Abnf.names` | 48 |
+| `Abnf.invalidName` | 11 |
+| `Abnf.badEnding` | 7 |
+| `Abnf.invalidLiteral` | 3 |
+| `Abnf.foldedDefinition` | 20 |
+| `Abnf.binary` | 20 |
+| `Abnf.decimal` | 25 |
+| `Abnf.hex` | 21 |
+| `Abnf.rejected` | 64 |
+| `Abnf.folded` | 18 |
+| `Abnf.prose` | 55 |
+| `Abnf.default` | 26 |
+| `Abnf.sensitive` | 56 |
+| `Abnf.insensitive` | 43 |
+| `Abnf.extension` | 48 |
+| `Abnf.series` | 66 |
+| `Abnf.range` | 70 |
+| `Abnf.bounded` | 45 |
+| `Abnf.exact` | 64 |
+| `Abnf.option` | 64 |
+| `Abnf.group` | 64 |
+| `Abnf.precedence` | 42 |
+| `Abnf.core` | 61 |
 
 ### [JsonPointer](../../Interop/JsonPointer/)
 

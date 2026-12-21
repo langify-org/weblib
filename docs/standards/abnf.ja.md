@@ -121,8 +121,18 @@ example (word : List Nat) :
 
 [URI の文法](../../Spec/Uri/Grammar.lean)はこの手順で判定器を得た。[`excludes_sound`](../../Spec/Abnf/Alphabet.lean) も同じ文法を使い、`absolute-URI` 全体に `#` が現れないことを示す。続きは[バイト列から参照先まで](addresses.ja.md)へ。
 
-## 転記できる記法とレビューの範囲
+## 厳密な構文と抜粋の扱い
 
-対応するのは [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.html#section-2) と [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) の規則名、前方・再帰参照、選択、連接、グループ、省略、反復、数値の列と範囲、文字列、コメント、同一ブロック内の `=/`。付録 B.1 の基本規則は必要な分だけ補う。参照未解決、重複、逆転した範囲、`<prose-val>` は展開時に拒否する。外部規則はブロックに含めるか、別の命題として合成する。HTTP 固有の `#` 拡張も別途解釈が要る。
+[原文の文法](../../Spec/Abnf/Source/Syntax.lean) は [RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4) に対応します。`.rfc7405` では [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) の接頭辞も使えます。たとえば末尾が CRLF の `x = %s"A"` は新版だけが受理し、大文字の A だけに一致します。接頭辞を省略した場合と `%i` の場合は位置ごとに ASCII の大小文字を無視します。
 
-ABNF の読み取りは転記を助ける機能だ。原文から Lean の文法への変換が正しいかは人が確認する。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../examples/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://github.com/acl2/acl2/blob/27780f131da24df83524306f75f92d671f8adacc/books/projects/abnf/grammar-definer/defgrammar-doc.lisp) がある。
+| 入口 | 保証 |
+| --- | --- |
+| [Source.read](../../Spec/Abnf/Source.lean) | `read_iff` により結果に含まれる定義列と、入力全体に対する `Reads` の解釈が一致します。空行とコメント行は定義を追加しません。入力は 1 行以上で、最終行にも CRLF が必要です |
+| [Source.compile](../../Impl/AbnfLean.lean) | `compile_iff` により初期環境に定義を順に適用し、`=/` と基本規則を処理した結果が `Compiles` と一致します。閉じた文法では未解決の名前、定義の重複、逆転した範囲を認めません |
+| [abnf%](../../Spec/Abnf/Notation.lean) | 初期環境は空です。`Reader.read_sound` は共通の字下げを除いて改行を補正した**後**のソースについて、選んだ展開が仕様を満たすことを保証します |
+
+`<date as text>` などの prose-val は括弧を含む名前への外部参照として保存します。意味を知る側が初期環境にその名前と式を渡します。構文解析だけならこの束縛は不要です。
+
+[探索の完全性](../../Spec/Abnf/Source/Form.lean) は入れ子ごとに区切り文字が必要なことを使います。入力長で十分なのは原文の括弧の深さです。記述された文法の再帰にはこの制限を置きません。規格の転記や抜粋の選び方は人が確認します。[付録 B.1 の照合](../../examples/Abnf.lean) と [Python との比較](../../Interop/README.ja.md) も参照してください。
+
+先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://github.com/acl2/acl2/blob/27780f131da24df83524306f75f92d671f8adacc/books/projects/abnf/grammar-definer/defgrammar-doc.lisp) がある。
