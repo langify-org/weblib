@@ -10,6 +10,7 @@ structure Syntax where
   regex : String → Bool
   /-- Preloaded meta-schemas, keyed by dialect URI. No network lookup. -/
   metaSchemas : Fields := []
+  formats : Option Formats := none
 
 private def vocabularies (rules : Syntax) (inherited : List Vocabulary)
     (fields : Fields) (root : Bool) : Result (List Vocabulary) := do
@@ -20,13 +21,13 @@ private def vocabularies (rules : Syntax) (inherited : List Vocabulary)
   unless rules.uri uri do throw (.invalid "invalid dialect URI")
   let some (.obj metaFields) := rules.metaSchemas.lookup uri | throw (.unsupported uri)
   let some (.obj declarations) := metaFields.lookup "$vocabulary" | throw (.unsupported uri)
-  Vocabulary.select declarations
+  Vocabulary.select rules.formats declarations
 
 /-- An annotation records its original value. A checked assertion uses the
-existing language of constraints. Only applicators introduce schema positions. -/
+existing language of constraints. Schema positions are distinct from ordinary keyword data. -/
 inductive Entry (S : Type) where
   | check (s : Schema)
-  | format (name : String)
+  | format (name : String) (check : String → Bool)
   | annotation (value : Value)
   | data (value : Value)
   | child (s : S)
@@ -128,7 +129,9 @@ private def readAt (rules : Syntax) (active : List Vocabulary) (root : Bool) : V
           unless Vocabulary.enabled current key do return .annotation x
           if key == "format" && current.contains .formatAssertion then
             let .str name := x | throw (.invalid "expected format name")
-            return .format name
+            let some check := rules.formats.bind (·.lookup name)
+              | throw (.unsupported name)
+            return .format name check
           match position key with
           | .single => return .child (← readAt rules current false x)
           | .array =>

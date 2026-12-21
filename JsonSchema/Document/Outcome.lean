@@ -59,7 +59,6 @@ inductive Problem where
   | unresolved (uri : String)
   | collision
   | invalidId
-  | unknownFormat (name : String)
 
 abbrev Evaluation := Except Problem Outcome
 
@@ -70,7 +69,6 @@ structure Environment where
   search : String → String → Bool
   test : Schema → Value → Bool
   correct : Conforms test
-  format : String → Value → Option Bool := fun _ _ => none
   external : Index := []
 
 end JsonSchema.Draft202012

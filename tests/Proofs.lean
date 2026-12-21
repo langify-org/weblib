@@ -29,6 +29,7 @@ run_cmd do
       ``JsonSchema.Draft202012.Outcome.failed_branch, ``Plan.stable, ``run_stable,
       ``Applies.iff_evaluate, ``evaluates_iff, ``Judgment.unique,
       ``Judgment.invalid, ``judgment_iff, ``Normalizes.correct,
+      ``Flag.positive, ``Flag.negative,
       ``JsonSchema.instance_iff, ``JsonSchema.InstanceOf.unique,
       ``JsonSchema.InstanceOf.equivalent_iff, ``JsonSchema.acceptsText_iff,
       ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Value.equivalent_iff,

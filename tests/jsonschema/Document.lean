@@ -15,7 +15,7 @@ private def strings (v : Value) : List String :=
 private def compareGroup (line : String) : Except String (List Bool) := do
   let some (.arr [schema, .arr instances, .obj resources, .arr uris, .arr patterns]) :=
     (JsonText.parse line).bind fromTree | throw "invalid fixture"
-  let rules : Syntax := ⟨fun _ => true, fun _ => true, fun _ => true, resources⟩
+  let rules : Syntax := ⟨fun _ => true, fun _ => true, fun _ => true, resources, none⟩
   let decode := fun v => (read rules v).mapError (fun e => reprStr e)
   let resolve : Resolve := fun base ref =>
     uris.findSome? fun row => match strings row with
@@ -37,7 +37,6 @@ private def compareGroup (line : String) : Except String (List Bool) := do
     | .error .depth => throw "depth"
     | .error .invalidId => throw "invalid id"
     | .error .collision => throw "address collision"
-    | .error (.unknownFormat name) => throw s!"unknown format {name}"
     | .error (.unresolved ref) => throw s!"unresolved {ref}"
 
 def main : IO Unit := do

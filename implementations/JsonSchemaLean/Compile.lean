@@ -72,7 +72,7 @@ decreasing_by
 /-- The small compiler rejects all keys requiring a URI or regex engine.
 Leave their lexical checks to the full document reader. -/
 def compile (v : Value) : Result Schema :=
-  (read ⟨fun _ => true, fun _ => true, fun _ => true, []⟩ v).bind lower
+  (read ⟨fun _ => true, fun _ => true, fun _ => true, [], none⟩ v).bind lower
 
 def ofJson (j : Lean.Json) : Except CompileError Schema := do
   compile (← (Value.ofJson j).mapError .resource)

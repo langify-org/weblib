@@ -88,10 +88,10 @@ def step (env : Environment) (visit : Visit) (follow : String → Bool → Plan 
   let rules ← es.mapM fun (key, entry) => do
     match key, entry with
     | _, .check s => return Outcome.assertion (env.test s v)
-    | _, .format name =>
-      match env.format name v with
-      | some b => return .assertion b
-      | none => .stop (.unknownFormat name)
+    | _, .format _ check =>
+      match v with
+      | .str s => return .assertion (check s)
+      | _ => return .valid []
     | "$ref", .data (.str ref) => follow ref false
     | "$dynamicRef", .data (.str ref) => follow ref true
     | "pattern", .data (.str pat) =>

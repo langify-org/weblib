@@ -1,12 +1,15 @@
-import JsonSchema.Document
+import JsonSchema.Output
 import JsonSchema.Conformance
 import JsonSchema.Object
 
 /-!
 # JSON Schema Draft 2020-12
 
-Start with `Draft202012.Judgment` for two JSON texts and with `JsonSchema.Schema.Satisfies` for the
-predicate on instances and `JsonSchema.Value.equivalent_iff` for the observations
-it permits. `JsonSchema.Conforms` specifies a total Boolean validator over
-normalized schemas. The optional implementation is in `JsonSchemaLean`.
+* `Draft202012.Judgment` relates schema and instance texts to a verdict.
+* `Draft202012.Flag` describes a minimal JSON output for that verdict.
+* `Schema.Satisfies` is the normalized predicate on instances.
+* `Value.equivalent_iff` characterizes its observations.
+* `Conforms` specifies a total Boolean validator over normalized schemas.
+
+The optional implementation is in `JsonSchemaLean`.
 -/

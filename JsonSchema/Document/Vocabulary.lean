@@ -2,6 +2,19 @@ import JsonSchema.Document.Keywords
 
 namespace JsonSchema.Draft202012
 
+/-- Validation §§7.2.2–7.3. All standard formats apply to strings. -/
+def standardFormats : List String :=
+  ["date-time", "date", "time", "duration", "email", "idn-email", "hostname",
+   "idn-hostname", "ipv4", "ipv6", "uri", "uri-reference", "iri", "iri-reference",
+   "uuid", "uri-template", "json-pointer", "relative-json-pointer", "regex"]
+
+/-- A provider must cover every standard name and reject some string for
+each recognized format. Agreement with the individual RFCs is external. -/
+structure Formats where
+  lookup : String → Option (String → Bool)
+  complete : ∀ name ∈ standardFormats, (lookup name).isSome
+  rejects : ∀ name check, lookup name = some check → ∃ s, check s = false
+
 /-- Core §8.1. Vocabularies in the 2020-12 family supported by the model. -/
 inductive Vocabulary where
   | core | applicator | unevaluated | validation | metadata | formatAnnotation
@@ -26,8 +39,8 @@ def uri (v : Vocabulary) : String :=
 
 /-- Unsupported required vocabularies prevent processing. Unknown optional
 ones are ignored. Core is implicit when omitted and may not be optional. -/
-def select (fs : Fields) : Result (List Vocabulary) := do
-  let known := .formatAssertion :: standard
+def select (formats : Option Formats) (fs : Fields) : Result (List Vocabulary) := do
+  let known := if formats.isSome then .formatAssertion :: standard else standard
   let selected ← fs.mapM fun (id, v) => do
     let .boolean required := v | throw (.invalid "expected vocabulary flag")
     if id == uri .core && !required then throw (.invalid "core must be required")
