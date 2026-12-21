@@ -65,7 +65,7 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 
 - [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) の等しさでは、数は数学的な値で比較し、配列の順序は保ち、オブジェクトのキー順は無視する。[変換](../../implementations/JsonSchemaLean/Value.lean)は十進数を有理数にする。`1` と `1.0` は同じ整数で、`multipleOf` に二進浮動小数点の近似は入らない。`equivalent_of_perm` は重複のないキーを並べ替えても等しいことを示す。Lean で直接 `.obj` を書くときもキーは一意とする。
 - [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) では同じオブジェクト内のキーワード同士が影響する。[変換器](../../implementations/JsonSchemaLean/Compile.lean)は `items` に `prefixItems` の長さを、`additionalProperties` にその場の `properties` のキーを渡す。`allOf` の別の枝にある宣言は混ぜない。
-- 同じ JSON オブジェクトでも、`properties` の各値は子スキーマで、`const` や `default` の値はデータ。この違いを `position` に集めている。
+- 同じ JSON オブジェクトでも、`properties` の各値は子スキーマで、`const` や `default` の値はデータ。この違いを [`position`](../../JsonSchema/Document/Syntax.lean) に集めている。
 
 ## 実装範囲
 
@@ -88,7 +88,7 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 | `{"anyOf":[true,{"$ref":"#"}]}` | `unsupported`。結果を返す前に未対応の機能を報告する |
 | 十進数のスケールが 100000 を超える | 値の変換を中断する。スキーマ側では `resource` |
 
-未知のキーワードも `unsupported` にする。これは対応範囲を利用者に知らせる Weblib 側の判断。[Core §4.3](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3) には未知の語を注釈として扱う規則があり、未対応の文書が規格違反とは限らない。メタスキーマによる文書全体の妥当性検査も未実装。
+この CLI は未知のキーワードも `unsupported` にする。これは対応範囲を利用者に知らせる Weblib 側の判断。[Core §4.3](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3) には未知の語を注釈として扱う規則があり、未対応の文書が規格違反とは限らない。メタスキーマによる文書全体の妥当性検査も未実装。
 
 ## 信頼の前提と検査
 
@@ -97,6 +97,10 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 ```sh
 lake build validate
 python3 tests/jsonschema/suite.py
+lake build documentSuite
+python3 -B tests/jsonschema/document.py
 ```
 
 [公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](../../tests/jsonschema/suite.py)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。選んだ 1,392 件のうち 52 ファイルの 920 件で一致し、472 件は未対応として区別した。初回の取得時に [SHA-256](../../tests/jsonschema/upstream.json) を検査する。オフラインでは同じアーカイブのパスを `WEBLIB_SCHEMA_SUITE` に指定できる。
+
+同じ事例を [文書の意味](document.ja.md)に直接照らすと、1,392 件すべてで一致した。[比較用の実行ファイル](../../tests/jsonschema/Document.lean)は `lower` を通さずに `read` と `run` を使う。二つの検査で対象の文書と入力は同じだが、後者で CLI の対応範囲が広がるわけではない。

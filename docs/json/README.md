@@ -37,7 +37,7 @@ The [city proofs](../../examples/Json/City.lean) distinguish three judgments usi
 
 ## Which changes in spelling matter?
 
-`[1,"𝄞"]` and `[ 1.0e+0, "\uD834\uDD1E" ]` differ in decimal notation, whitespace and the spelling of a non-BMP character. Every schema in the fragment gives the same answer on both texts. The [proof](../../examples/Json/Equality.lean) uses this general theorem.
+`[1,"𝄞"]` and `[ 1.0e+0, "\uD834\uDD1E" ]` differ in decimal notation, whitespace and the spelling of a non-BMP character. Every normalized schema gives the same answer on both texts. The [proof](../../examples/Json/Equality.lean) uses this general theorem.
 
 ```lean
 import JsonSchema.FromText
@@ -49,6 +49,22 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
 ```
 
 [One direction](../../JsonSchema/FromText.lean) gives invariance under instance equality. Conversely, `const` can distinguish any two inequivalent values. Both inputs must denote instances.
+
+## Which values have a text?
+
+[`representable`](../../JsonText/Representation.lean) gives every grammar tree a text, including repeated names and isolated surrogate escapes. `encoder_exists` uses classical choice. The theorem promises existence without prescribing a rendering algorithm.
+
+After interpretation, the answer depends on the target value. [`number_instance_iff`](../../JsonSchema/FromText.lean) says exactly which rationals have a JSON spelling. They are the numbers `m / 10^k` for an integer `m` and a natural number `k`. For example, `1/8` has a spelling and `1/3` has none.
+
+The two receivers accept exactly the same texts. [`Model.same_domain`](../../JsonText/Model.lean) makes this independent of how they store numbers or objects.
+
+```lean
+import Weblib
+
+example (s : String) :
+    (∃ v, JsonSchema.InstanceOf s v) ↔ ∃ j, JsonRpc.model.Denotes s j :=
+  JsonSchema.model.same_domain JsonRpc.model
+```
 
 ## Read by clause
 
@@ -64,6 +80,6 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
 
 Humans must compare the Lean definitions to the published ABNF. In particular, the lexical rules are functions shared with the [reference parser](implementation.md). UTF-8 relies on Lean's correspondence between strings and bytes. Reviewers must also assess whether a proposed domain for `AcceptsWithin` describes permitted limits. Full I-JSON, media type registration and resource guarantees are outside this chapter.
 
-The [JSON Schema](../jsonschema/README.md) connection covers instance texts. Schema document normalization and the correspondence of `Lean.Json.parse` used by existing commands and [JSON-RPC](../jsonrpc/README.md) to this grammar remain open.
+The [schema and instance](../jsonschema/document.md) and [RPC input and reply](../jsonrpc/README.md) all use this grammar. The existing commands use `Lean.Json.parse`. Its agreement with the grammar and the correctness of schema normalization remain open.
 
 The [clause map in faenuccio/lean_json_verif](https://github.com/faenuccio/lean_json_verif/blob/b349185dcb35f2e038c7ef6e9539cec9d0be047e/json_spec/RFC8259-COVERAGE.md) helps compare the text with an author's interpretation. [scidonia/jsonspec](https://github.com/scidonia/jsonspec/tree/2215d2120ef8cca18ecfc0ca6ad213f0c0eb6380) gives a different treatment of source positions and resource limits. Both are independent prior work. Weblib currently depends on neither.

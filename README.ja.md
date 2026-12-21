@@ -6,7 +6,7 @@
 
 同じ規格に従う二つの実装は、どこまで同じ振る舞いをするだろうか。
 
-JSON Schema の判定器なら、同じスキーマと値に対する合否は一致する。Weblib が扱う範囲では、この主張をそのまま Lean で書ける。
+JSON Schema の判定器なら、同じ正規化済みスキーマと値に対する合否は一致する。この主張をそのまま Lean で書ける。
 
 ```lean
 import Weblib
@@ -25,9 +25,11 @@ example {f g : Schema → Value → Bool}
 
 | 規格 | Weblib での問い | 現在の範囲 |
 | --- | --- | --- |
-| [JSON · RFC 8259](docs/json/README.ja.md) | 文法に合う入力からどの値を得るか | 文法、UTF-8 での交換、受信側の選択、パーサーの契約 |
-| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | どの要求にどの応答が許されるか | パース結果、通知、エラー、バッチ、メソッド契約 |
-| [JSON Schema Draft 2020-12](docs/jsonschema/README.ja.md) | 二つの値をスキーマで区別できるか | 参照を含まない部分の正規化済みスキーマと値 |
+| [JSON · RFC 8259](docs/json/README.ja.md) | 文法に合う入力からどの値を得るか | 文法、UTF-8 での交換、表現可能性、受信側の選択 |
+| [JSON Schema Draft 2020-12](docs/jsonschema/README.ja.md) | どの条件で入力がスキーマを満たすか | [文書の意味](docs/jsonschema/document.ja.md)、参照、評価済みの位置、正規化した述語 |
+| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | どの要求にどの応答が許されるか | 要求と応答のテキスト、通知、エラー、バッチ、メソッド契約 |
+
+JSON Schema と JSON-RPC は、文法に合う木から値を得るための[同じ規則](JsonText/Model.lean)を使う。その値について何を問うかは、各規格が決める。両者の間に直接の依存はない。
 
 各ガイドから原典の節、公開する定義、そこから導いた定理、証明の及ばない範囲へ進める。[設計思想](docs/principles.ja.md)では、新しい規格の書き方とレビューの観点を説明する。
 
@@ -39,10 +41,10 @@ Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加し、`lake update
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "50cc4d3ab6a83c35c05e3c2d770e4f7497d02323"
+rev = "acf84d964d8ffd2f933f21f14ee26f7761392b5c"
 ```
 
-`import Weblib` は三つの理論と [JSON テキストをスキーマの値に結ぶ定義](JsonSchema/FromText.lean)を読み込む。`JsonText`、`JsonRpc`、`JsonSchema` は個別にも import できる。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
+`import Weblib` は三つの理論を読み込む。`JsonText`、`JsonRpc`、`JsonSchema` は個別にも import できる。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
 
 ## 証明を確かめる
 
@@ -53,10 +55,12 @@ lake build
 lake env lean --stdin <<'LEAN'
 import Weblib
 #print axioms JsonText.Text.unique
-#print axioms JsonSchema.instance_iff
-#print axioms JsonSchema.Conforms.agree
-#print axioms JsonRpc.Compliant.silent
+#print axioms JsonText.Model.same_domain
+#print axioms JsonSchema.Draft202012.judgment_iff
+#print axioms JsonRpc.Protocol.TextExchange.correlated
 LEAN
 ```
 
-[JSON](docs/json/implementation.ja.md)、[JSON-RPC](docs/jsonrpc/implementation.ja.md)、[JSON Schema](docs/jsonschema/implementation.ja.md) の参照実装は任意で使える。[挨拶の例](examples/README.ja.md)では JSON-RPC と JSON Schema を組み合わせる。実装の適合性証明と外部検査は [`bash tests/check.sh`](tests/check.sh) で行う。Python 3.10 以降を使い、初回に[固定したテスト集](tests/jsonschema/upstream.json)を取得する。[JSONTestSuite との照合](docs/json/implementation.ja.md)は別途実行する。Linux では `nix flake check` も利用できる。
+[JSON](docs/json/implementation.ja.md)、[JSON-RPC](docs/jsonrpc/implementation.ja.md)、[JSON Schema](docs/jsonschema/implementation.ja.md) の参照実装は任意で使える。[挨拶の例](examples/README.ja.md)では JSON-RPC と JSON Schema を組み合わせる。
+
+主要定理の公理依存、実例、外部テストとの照合は [`bash tests/check.sh`](tests/check.sh) で検査する。Python 3.10 以降と Node.js（24 で確認）を使い、初回に[固定したテスト集](tests/jsonschema/upstream.json)を取得する。[JSONTestSuite との照合](docs/json/implementation.ja.md)は別途実行する。Linux では `nix flake check` も利用できる。

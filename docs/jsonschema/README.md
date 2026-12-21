@@ -2,7 +2,10 @@
 
 [Weblib](../../README.md) · [日本語](README.ja.md) · [Design principles](../principles.md)
 
-**Fix a schema and you have a predicate on JSON values.** [Core](https://json-schema.org/draft/2020-12/json-schema-core) defines the data model and how schemas apply. [Validation](https://json-schema.org/draft/2020-12/json-schema-validation) defines assertions such as type and length. Weblib formalizes a reference-free fragment of these specifications.
+**Fix a schema and you have a predicate on JSON values.** [Core](https://json-schema.org/draft/2020-12/json-schema-core) defines the data model and how schemas apply. [Validation](https://json-schema.org/draft/2020-12/json-schema-validation) defines assertions such as type and length.
+
+- Given two JSON texts, start with [document evaluation](document.md). `Draft202012.Judgment` accounts for references and evaluated locations.
+- To constrain values directly in Lean, use `Schema.Satisfies` in this chapter. Normalized predicates contain no references and give a verdict on every value.
 
 ## Why does the empty object pass?
 
@@ -30,7 +33,7 @@ In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#sect
 
 `Value` uses `Rat` for numbers, so it can express `1/3` even though no finite JSON numeral denotes it. Objects are lists of fields. Relating these to the JSON Schema data model assumes unique names. The [JSON chapter](../json/README.md) derives the conditions under which text denotes an instance.
 
-## When no schema can tell two values apart
+## When no normalized schema can tell two values apart
 
 ```lean
 import JsonSchema
@@ -68,10 +71,8 @@ def city (v : profile.Valid) : cityName.Valid :=
 
 The [reference implementation](implementation.md) proves this contract in [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean). An [exact parser](../json/implementation.md) can supply instances under an explicit policy. Its proof does not cover the CLI’s `Lean.Json.parse` or schema document normalization. The implementation guide lists supported keywords and external checks.
 
-## Open questions
+## What normalization must preserve
 
-How should we specify the meaning of a schema document before normalization and prove that normalization preserves it?
+[Document evaluation](document.md) tracks reference targets and locations covered by successful branches. [`Normalizes`](../../JsonSchema/Document.lean) states the obligation for replacing a document with a `Schema`. Every input value must have a verdict, and acceptance must agree in both directions. `Normalizes.correct` lifts that proof to texts.
 
-1. For `$defs` and local `$ref`, separate the rules for locating a target from the argument for termination. Acyclic references within one document offer a first step. Validation currently performs no network access.
-2. In [Core §11](https://json-schema.org/draft/2020-12/json-schema-core#section-11), `unevaluatedProperties` and `unevaluatedItems` need the locations evaluated by successful branches. How can we enrich the result while retaining the existing validity theorem?
-3. `pattern` and `patternProperties` need a choice of regular expression semantics and resource bounds. Before handling untrusted inputs at scale, plan for depth and work limits with an explicit outcome for resource exhaustion.
+Which recursive references always have a verdict? [A bare self-reference](../../examples/JsonSchema/References.lean) has no finite derivation on any input. Recursive references that descend through the instance raise a different question. What decreases along every cycle?

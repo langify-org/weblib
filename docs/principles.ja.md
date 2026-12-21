@@ -10,7 +10,7 @@
 
 Weblib の成果物は、公開された規格の特定の版について書いた **定義と定理** である。規格を形式化した範囲と、参照実装が動く範囲は別々に記録する。実装のない章にも、規則どうしの関係を調べたり、別のライブラリの正しさを述べたりする用途がある。
 
-たとえば [JSON Schema の値の等しさ](../JsonSchema/Invariance.lean)は、どのスキーマでも二つの値を区別できないことと同値になる。利用者はこの結果を自分の証明に持ち込める。検証器の実行手順を知る必要はない。
+たとえば [JSON Schema の値の等しさ](../JsonSchema/Invariance.lean)は、どの正規化済みスキーマでも二つの値を区別できないことと同値になる。利用者はこの結果を自分の証明に持ち込める。検証器の実行手順を知る必要はない。
 
 人が書いた実装にも、AI が生成した実装にも、同じ公開された契約を使う。実装を変更したら、その契約を新しい関数が満たすことを示す。契約自体を変える変更には、どの入力で何が変わるかを示す具体例と、根拠となる条文を添えたい。
 
@@ -42,9 +42,9 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 リポジトリもこの依存関係に沿っている。
 
-- [`Weblib.lean`](../Weblib.lean) が [`JsonText`](../JsonText.lean)、[`JsonRpc`](../JsonRpc.lean)、[`JsonSchema`](../JsonSchema.lean) を集める。二つの理論を結ぶ [`JsonSchema.FromText`](../JsonSchema/FromText.lean) を独立させ、各理論は単独でも読めるようにする。各章は定義、そこから従う定理、実装の満たす条件を、その題材に自然な単位で公開する。
+- [`JsonText.Model`](../JsonText/Model.lean) で名前と文字列の扱いを定め、[Schema](../JsonSchema/FromText.lean) と [RPC](../JsonRpc/FromText.lean) はそれぞれ数とオブジェクトの表現を選ぶ。`same_domain` は、どちらの表現でも値が得られるテキストの範囲が同じだと保証する。
 - [`implementations/`](../implementations/) は各章を利用する任意の実装とその適合性証明を置く。具体的なデータ構造に必要な[再帰の補題](../implementations/JsonData/Recursion.lean)もここに置く。
-- [`examples/`](../examples/README.ja.md) で規格を組み合わせる。リクエストの ID を保つことは JSON-RPC の責務、空の名前を拒否することは挨拶メソッドの選択だ。将来 MCP を扱う際も、上流の選択は Gateway に残る。
+- [`examples/`](../examples/README.ja.md) で規格を組み合わせる。リクエストの ID を保つことは JSON-RPC の責務、空の名前を拒否することは挨拶メソッドの選択だ。
 
 ## レビューの順序
 

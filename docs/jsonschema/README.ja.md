@@ -2,7 +2,10 @@
 
 [Weblib](../../README.ja.md) · [English](README.md) · [設計思想](../principles.ja.md)
 
-**スキーマを一つ固定すると、JSON の値についての命題が一つ決まる。** [Core](https://json-schema.org/draft/2020-12/json-schema-core) は値とスキーマの適用方法を、[Validation](https://json-schema.org/draft/2020-12/json-schema-validation) は型や長さなどの条件を定める。Weblib はこのうち参照を含まない一部を定式化している。
+**スキーマを一つ固定すると、JSON の値についての命題が一つ決まる。** [Core](https://json-schema.org/draft/2020-12/json-schema-core) は値とスキーマの適用方法を、[Validation](https://json-schema.org/draft/2020-12/json-schema-validation) は型や長さなどの条件を定める。
+
+- 手元に二つの JSON テキストがあるなら、[文書と入力の関係](document.ja.md)から読む。`Draft202012.Judgment` は参照や評価済みの位置も扱う。
+- Lean の値に条件を課したいなら、この章の `Schema.Satisfies` を使う。正規化済みの条件には参照がなく、すべての値について合否が決まる。
 
 ## なぜ空のオブジェクトが通るのか
 
@@ -30,7 +33,7 @@ example (s : Schema) : (Schema.property "city" s).Satisfies (.obj []) := by
 
 `Value` の数は `Rat` なので、有限の JSON 数値では書けない `1/3` も表せる。オブジェクトはフィールドのリストで、JSON Schema のデータモデルとの対応を考える際は名前の一意性を仮定する。[JSON の章](../json/README.ja.md)ではテキストから値が得られる条件を証明した。
 
-## どんなスキーマでも区別できない二つの値
+## 正規化済みのどのスキーマでも区別できない二つの値
 
 ```lean
 import JsonSchema
@@ -68,10 +71,8 @@ def city (v : profile.Valid) : cityName.Valid :=
 
 [参照実装](implementation.ja.md)の [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean) はこの条件の証明だ。インスタンスの読み取りは [別の参照パーサー](../json/implementation.ja.md)と組み合わせて証明できる。既存の CLI の `Lean.Json.parse` とスキーマ文書の正規化にはその証明は及ばない。対応するキーワードと外部検査の結果も参照実装の章にまとめた。
 
-## 次の研究課題
+## 正規化の前に何を証明するか
 
-スキーマ文書そのものの意味をどう定め、正規化がその意味を保つことをどう示すか。
+[文書の意味](document.ja.md)は `$ref` の参照先や成功した枝が検査した位置を含む。[`Normalizes`](../../JsonSchema/Document.lean) は、文書をこの章の `Schema` に置き換える条件を明示する。すべての入力値で文書の判定が存在し、合否が一致することだ。`Normalizes.correct` はその証明を使ってテキストの判定を導く。
 
-1. `$defs` とローカル `$ref` では、参照先を決める規則と評価が停止する根拠を分けたい。まず文書内だけで完結する非循環の参照から始める。現在、検証中のネットワーク取得は一切行わない。
-2. [Core §11](https://json-schema.org/draft/2020-12/json-schema-core#section-11) の `unevaluatedProperties` と `unevaluatedItems` には、成功した枝がどの位置を評価したかという情報も要る。既存の合否の定理を保ったまま、結果をどう豊かにできるか。
-3. `pattern` と `patternProperties` には正規表現の意味と実行資源の検討が要る。将来の外部入力では、深さや計算量にも上限を設け、制限による中断と不適合を区別したい。
+残る問いの一つは、どんな再帰参照なら、必ず判定が存在すると言えるか。[自分自身だけを参照する文書](../../examples/JsonSchema/References.lean)では、どんな入力にも有限の判定が存在しない。子の値へ降りる再帰を扱うには、参照のたびに何が小さくなるかを調べる必要がある。

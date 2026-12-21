@@ -65,7 +65,7 @@ A successful `s.check v : Option s.Valid` returns the same value with evidence. 
 
 - [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../implementations/JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
 - [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../implementations/JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
-- Values in `properties` are subschemas. Values of `const` and `default` are data. The function `position` identifies where to recurse.
+- Values in `properties` are subschemas. Values of `const` and `default` are data. The shared function [`position`](../../JsonSchema/Document/Syntax.lean) identifies where to recurse.
 
 ## Coverage
 
@@ -88,7 +88,7 @@ The compiler recognizes `title`, `description`, `default`, `examples`, `readOnly
 | `{"anyOf":[true,{"$ref":"#"}]}` | `unsupported` before returning any validity results |
 | Decimal scale greater than 100000 | Conversion stops. The schema compiler reports `resource` |
 
-Weblib also reports unknown keywords as `unsupported` to make its coverage explicit. [Core §4.3](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3) allows unrecognized keywords as annotations. An unsupported document may be perfectly valid. The compiler does not perform full meta-schema validation.
+The CLI also reports unknown keywords as `unsupported` to make its coverage explicit. [Core §4.3](https://json-schema.org/draft/2020-12/json-schema-core#section-4.3) allows unrecognized keywords as annotations. An unsupported document may be perfectly valid. The compiler does not perform full meta-schema validation.
 
 ## Trust and checks
 
@@ -97,6 +97,10 @@ Weblib also reports unknown keywords as `unsupported` to make its coverage expli
 ```sh
 lake build validate
 python3 tests/jsonschema/suite.py
+lake build documentSuite
+python3 -B tests/jsonschema/document.py
 ```
 
 The [runner](../../tests/jsonschema/suite.py) selects 2020-12 cases from the top-level validation files and selected numeric cases in a [pinned upstream suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation). It permits untagged groups and the `format-annotation` tag. Decimal precision is preserved in the requests to the native executable. Of the 1,392 selected instances, 920 across 52 files matched expectations and 472 were reported separately as unsupported. The first run downloads the archive and checks its [SHA-256](../../tests/jsonschema/upstream.json). For offline use set `WEBLIB_SCHEMA_SUITE` to the same archive's path.
+
+The [document judgment](document.md) matched all 1,392 cases on those same inputs. The [comparison executable](../../tests/jsonschema/Document.lean) uses `read` and `run` directly, bypassing `lower`. The CLI still accepts the smaller fragment described above.

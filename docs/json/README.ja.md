@@ -37,7 +37,7 @@ example (h : JsonText.Text s tree) :
 
 ## どこまで書き方を変えられるか
 
-`[1,"𝄞"]` と `[ 1.0e+0, "\uD834\uDD1E" ]` は、数値の表記、空白、補助平面の文字の書き方が違う。Weblib が扱うどのスキーマに対しても合否は一致する。[この例の証明](../../examples/Json/Equality.lean)には次の一般定理を使う。
+`[1,"𝄞"]` と `[ 1.0e+0, "\uD834\uDD1E" ]` は、数値の表記、空白、補助平面の文字の書き方が違う。どの正規化済みスキーマでも合否は一致する。[この例の証明](../../examples/Json/Equality.lean)には次の一般定理を使う。
 
 ```lean
 import JsonSchema.FromText
@@ -49,6 +49,22 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
 ```
 
 [順方向](../../JsonSchema/FromText.lean)は等価な値を区別できないこと。逆方向は、値が異なれば `const` を使って区別できること。両方の入力から値を得られるという前提が重要になる。
+
+## どの値にテキストが存在するか
+
+[`representable`](../../JsonText/Representation.lean) は、重複した名前や単独のサロゲートを含め、文法上のすべての木にテキストがあると示す。`encoder_exists` は選択公理を使った存在証明で、具体的な出力手順は定めない。
+
+値に変換すると、今度は表現先の型が効いてくる。[`number_instance_iff`](../../JsonSchema/FromText.lean) によると、JSON テキストを持つ有理数は、整数 `m` と自然数 `k` で `m / 10^k` と書けるものにちょうど一致する。たとえば `1/8` は書けるが `1/3` は書けない。
+
+数やオブジェクトをどう格納しても、両者が値を得られるテキストの範囲は一致する。[`Model.same_domain`](../../JsonText/Model.lean) を使えば一行で証明できる。
+
+```lean
+import Weblib
+
+example (s : String) :
+    (∃ v, JsonSchema.InstanceOf s v) ↔ ∃ j, JsonRpc.model.Denotes s j :=
+  JsonSchema.model.same_domain JsonRpc.model
+```
 
 ## 条文から Lean へ
 
@@ -64,6 +80,6 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
 
 原典の ABNF と Lean の対応は人が照合する。特に字句規則は関数で定義し、[参照パーサー](implementation.ja.md)と共有している。UTF-8 は Lean の文字列とバイト列の対応に依存する。`AcceptsWithin` に与えた範囲が規格上許される制限かどうかも個別に吟味する。I-JSON 全体、メディア型登録、実行資源の保証は扱っていない。
 
-[JSON Schema](../jsonschema/README.ja.md) への接続はインスタンス側を扱う。スキーマ文書の正規化、既存の CLI や [JSON-RPC](../jsonrpc/README.ja.md) の `Lean.Json.parse` とこの文法の対応は未証明。
+[スキーマ文書と入力](../jsonschema/document.ja.md)も [RPC の要求と応答](../jsonrpc/README.ja.md)も、この文法から出発する。既存の CLI で使う `Lean.Json.parse` とこの文法の対応、スキーマ文書の正規化の正しさは未証明。
 
 [faenuccio/lean_json_verif の条文対応表](https://github.com/faenuccio/lean_json_verif/blob/b349185dcb35f2e038c7ef6e9539cec9d0be047e/json_spec/RFC8259-COVERAGE.md)は、原文と著者の解釈を照合する参考になる。[scidonia/jsonspec](https://github.com/scidonia/jsonspec/tree/2215d2120ef8cca18ecfc0ca6ad213f0c0eb6380) は入力の位置と資源上限を扱う別の定式化。どちらも外部の先行研究で、現時点の Weblib に依存として加えていない。

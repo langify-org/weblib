@@ -34,8 +34,22 @@ example {api : Methods} {server : Option Lean.Json → Option Lean.Json}
 
 [`Compliant.correlated`](../../JsonRpc/Server/Laws.lean) は、ID 付きの単独の要求に、同じ ID と契約に沿った結果が返ることを保証する。何を正しい結果とするかは呼び出すメソッドによる。[Ping](../../examples/JsonRpc/Ping.lean) は「引数を省略した ping は pong を返す」という契約を先に決める例だ。
 
+## テキストのまま何が言えるか
+
+[`Protocol.TextExchange api s reply`](../../JsonRpc/FromText.lean) は、入力テキスト `s` と応答の有無・内容を結ぶ。`TextExchange.silent` は無応答の条件を、`TextExchange.correlated` は単独の要求と応答の ID が一致し、結果が契約に従うことを保証する。
+
+[JSON の受信方針](../json/README.ja.md)を共有するので、`readInput` は次の三つを区別する。`readInput_iff` は正確なパーサーを使ったときの入力の意味を保証する。
+
+| 入力 | `readInput` | 意味 |
+| --- | --- | --- |
+| `{` | `some none` | 文法違反。`TextExchange.parse_error` により `-32700` |
+| `{"id":1,"id":2}` | `none` | 文法に合うが受信方針の範囲外。エラー番号は定めない |
+| `null` | `some (some .null)` | JSON の値を得る。要求の形に合わず `-32600` |
+
+[§4](https://www.jsonrpc.org/specification#request_object) の ID の推奨条件は `RequestId.Recommended` に分けた。`null` や小数部のある数も ID として表現できる。Weblib は数値 ID の `JsonNumber` 表現も保つため、`1` と `1.0` を区別する。これは Weblib 側で強めた条件だ。`decimal_exact` は数値の保存、`number_denotes` は任意の `JsonNumber` に対応するテキストの存在を示す。元の字面の一致までは要求しない。
+
 ## 証明の範囲
 
-入力の `none` はパース失敗、出力の `none` は無応答。JSON の `null` は両側で値として扱う。出発点は [`Lean.Json` に変換した後](../json/README.ja.md)で、数値 ID は `JsonNumber` の表現まで保つ。元のバイト列、パーサーの正しさ、ネットワーク上の配送はこの関係の外にある。
+`Exchange` の入力の `none` はパース失敗、出力の `none` は無応答。JSON の `null` は両側で値として扱う。[`Compliant.textExchange`](../../JsonRpc/FromText.lean) は、正確なパーサー、入力の解釈、応答の意味を保つ出力を前提にサーバーの証明をテキストへ持ち上げる。既存のサーバーで使う `Lean.Json.parse` と出力関係 `Printed` がこの前提を満たすことや、ネットワーク上の配送は未証明。
 
 無応答でも状態は変わりうる。`Exchange` が制約するのは入力と応答の対応で、実行順序や状態遷移については別の主張が要る。[参照実装](implementation.ja.md)で、通知による書き込みが次の応答を変える例と、その証明の前提を読める。
