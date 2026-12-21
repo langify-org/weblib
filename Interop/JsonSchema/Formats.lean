@@ -12,6 +12,6 @@ def main : IO Unit := do
     if line.isEmpty then break
     let .ok (.arr #[.str name, .str text]) := Lean.Json.parse line
       | throw (IO.userError "invalid format fixture")
-    let some fmt := provedFormats.find? (·.name == name)
-      | throw (IO.userError s!"unknown format {name}")
-    IO.println (fmt.test text)
+    match provedFormats.find? (·.name == name) with
+    | some fmt => IO.println (fmt.test text)
+    | none => IO.println "null"

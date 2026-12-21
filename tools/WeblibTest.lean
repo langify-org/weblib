@@ -16,6 +16,7 @@ def main (args : List String) : IO UInt32 := do
     proofs
     if !args.isEmpty then return 0
   let entries ← (FilePath.mk "Interop").readDir
+  let mut rows := #[]
   let mut passed := 0
   let mut failed := 0
   let mut skipped := 0
@@ -23,15 +24,28 @@ def main (args : List String) : IO UInt32 := do
     let script := entry.path / "check.sh"
     unless args.isEmpty || args == ["interop"] || args == [entry.fileName] do continue
     unless ← script.pathExists do continue
-    IO.println s!"\n{entry.path}"
-    match ← run "bash" #["-euo", "pipefail", script.toString] with
-    | 0 => passed := passed + 1
-    | 77 => skipped := skipped + 1
+    IO.eprintln s!"\n{entry.path}"
+    let result ← IO.Process.output {cmd := "bash", args := #["-euo", "pipefail", script.toString]}
+    IO.eprint result.stderr
+    let start := rows.size
+    for line in result.stdout.splitOn "\n" do
+      if result.exitCode == 0 && line.startsWith "|" && line.endsWith "|" then rows := rows.push line
+      else if !line.isEmpty then IO.eprintln line
+    match result.exitCode with
+    | 0 =>
+      passed := passed + 1
+      if rows.size == start then rows := rows.push s!"| {entry.fileName} | passed | — |"
+    | 77 =>
+      skipped := skipped + 1
+      rows := rows.push s!"| {entry.fileName} | skipped | — |"
     | code =>
-      IO.eprintln s!"{entry.path} exited with {code}"
+      rows := rows.push s!"| {entry.fileName} | failed | exit {code} |"
       failed := failed + 1
   if passed + failed + skipped == 0 then
     IO.eprintln "No matching suite. Use lake test [-- proofs | interop | <Interop directory>]."
     return 2
+  IO.println "| Comparison | Result | Scope |"
+  IO.println "| --- | --- | --- |"
+  for row in rows do IO.println row
   IO.println s!"\nInterop suites: {passed} passed, {skipped} skipped, {failed} failed"
   return if failed == 0 then 0 else 1

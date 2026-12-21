@@ -33,4 +33,4 @@ def check(label, count, generate, observe, minimum=0):
             else:
                 sample, failure, i = smaller, result, 0
         raise AssertionError(f"{label}, WEBLIB_SEED={seed}, reduced input={sample!r}, {failure}")
-    print(f"{label}: {count} matched (seed {seed})")
+    print(f"| {label} | {count} matched | generated · seed {seed} |")

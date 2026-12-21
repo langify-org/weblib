@@ -70,6 +70,7 @@ rev = "f4b4eafa13915a3696cef470f179dc1151442934"
 | --- | --- |
 | `lake build` | `import Weblib` で読める仕様と定理 |
 | `lake test -- proofs` | 参照実装も含む[公理依存の検査](tools/Audit.lean)と実例 |
+| `lake test -- interop > coverage.md` | 外部照合の実測結果を Markdown の表に保存 |
 | `lake test -- JsonSchema` | JSON Schema の外部照合だけ |
 | `WEBLIB_SEED=42 lake test -- JsonRpc` | 指定したシードでバッチの差分検査を再現 |
 | `lake test` | 証明とすべての外部照合。実行しなかった検査も表示 |

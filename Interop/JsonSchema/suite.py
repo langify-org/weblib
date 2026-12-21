@@ -84,6 +84,10 @@ def cause(result):
     return error
 
 
+def coverage(label, matched, total, unit="cases"):
+    print(f"| {label} | {matched:,} / {total:,} ({matched / total:.1%}) | {total - matched:,} unsupported {unit} |")
+
+
 def compare(corpus):
     """Compare both Lean paths with upstream, never passing them the verdicts."""
     requests = [[g["schema"], [t["data"] for t in g["tests"]], g.get("externalSchemas", {})]
@@ -96,7 +100,7 @@ def compare(corpus):
 
     # Addresses in the pinned files, before filtering by dialect or tag.
     known = json.loads(Path(__file__).with_name("unsupported.json").read_text())
-    passed, skipped = Counter(), Counter()
+    skipped = Counter()
     total = 0
     for (name, index, group), result, verdicts in zip(corpus, cli, docs, strict=True):
         tests = group["tests"]
@@ -119,28 +123,33 @@ def compare(corpus):
             skipped[reason["unsupported"]] += len(tests)
         else:
             verify("validate", result["valid"])
-            passed[name] += len(tests)
-    print(f"Draft 2020-12 document semantics: {total} matched")
-    print(f"Native CLI: {sum(passed.values())} passed in {len(passed)} files, "
-          f"{sum(skipped.values())} outside the supported fragment")
-    print("First unsupported feature per case:", dict(sorted(skipped.items())))
     assert total == 1392
+    coverage("Schema · document", total, total)
+    coverage("Schema · CLI", total - skipped.total(), total)
+    print("First unsupported feature per case:", dict(sorted(skipped.items())))
 
 
 def formats(groups):
-    expected = {"uri": 47, "uri-reference": 25, "json-pointer": 34}
-    files = {f"format-{name}.json" for name in expected}
+    # Send every assertion to Lean. Only provedFormats decides what can run.
     rows = [(g["schema"]["format"], t["data"], t["valid"])
-            for file, _, g in groups if file in files and "format-assertion" in g.get("tags", [])
+            for _, _, g in groups if "format-assertion" in g.get("tags", [])
             for t in g["tests"]]
     answers = exchange([BIN / "formatSuite"], ([name, s] for name, s, _ in rows))
-    counts = Counter()
+    available = Counter(name for name, _, _ in rows)
+    matched = Counter()
     for (name, text, valid), answer in zip(rows, answers, strict=True):
+        if answer is None:
+            continue
         if answer is not valid:
             raise AssertionError((name, text, valid, answer))
-        counts[name] += 1
-    print(f"Individual format assertions: {dict(counts)}")
-    assert counts == expected
+        matched[name] += 1
+    # A supported format must answer every case, including negative ones.
+    assert matched >= Counter({"uri": 47, "uri-reference": 25, "json-pointer": 34})
+    assert all(n == available[name] for name, n in matched.items())
+    coverage("Schema · format", matched.total(), len(rows))
+    coverage("Schema · format names", len(matched), len(available), "names")
+    print("Formats checked:", dict(sorted(matched.items())))
+    print("Formats pending:", dict(sorted((available - matched).items())))
 
 
 def diagnostics():

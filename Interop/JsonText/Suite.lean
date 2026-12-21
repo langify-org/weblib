@@ -18,4 +18,4 @@ def main (args : List String) : IO Unit := do
         throw (IO.userError s!"unexpected result for {name}, accepted = {ok}")
       passed := passed + 1
   if passed == 0 then throw (IO.userError "no y_/n_ fixtures")
-  IO.println s!"JSONTestSuite {passed} matched. i_ cases {accepted} accepted, {rejected} rejected."
+  IO.println s!"| JSONTestSuite | {passed} required cases matched | discretionary · {accepted} accepted, {rejected} rejected |"
