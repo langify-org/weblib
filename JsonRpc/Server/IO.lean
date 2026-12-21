@@ -12,10 +12,13 @@ def serveIO (invoke : Handler IO) (wire : String) : BaseIO (Option String) :=
 
 namespace Spec
 
+/-- The state token used by Lean's IO model. -/
+abbrev World := ST.Internal.Void IO.RealWorld
+
 /-- Sequential execution in Lean's model of IO. An exception keeps the state
 reached by that method. Its private diagnostic is never part of the reply. -/
 inductive IOTrace (invoke : Handler IO) :
-    Void IO.RealWorld → Trace → Void IO.RealWorld → Prop where
+    World → Trace → World → Prop where
   | nil : IOTrace invoke s [] s
   | returned (ok : invoke c s = .ok r u) (tail : IOTrace invoke u t v) :
       IOTrace invoke s ((c, r) :: t) v
@@ -30,7 +33,7 @@ theorem IOTrace.append {invoke : Handler IO} (a : IOTrace invoke s t u)
   | threw err _ ih => exact .threw err (ih b)
 
 theorem Runs.io_result {invoke : Handler IO} {x : BaseIO α} {post : Trace → α → Prop}
-    (run : Runs (Server.isolate invoke) post x) (s : Void IO.RealWorld) :
+    (run : Runs (Server.isolate invoke) post x) (s : World) :
     ∃ t, IOTrace invoke s t (x s).state ∧ post t (x s).val := by
   induction run generalizing s with
   | pure ok => exact ⟨[], .nil, ok⟩
@@ -47,7 +50,7 @@ theorem Runs.io_result {invoke : Handler IO} {x : BaseIO α} {post : Trace → �
 end Spec
 
 /-- One trace witnesses both the executed IO actions and the protocol exchange. -/
-theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Void IO.RealWorld) :
+theorem serveIO_correct (invoke : Handler IO) (wire : String) (s : Spec.World) :
     let out := serveIO invoke wire s
     ∃ t, Spec.IOTrace invoke s t out.state ∧ Spec.exchange wire t out.val :=
   (serve_correct (Server.isolate invoke) wire).io_result s

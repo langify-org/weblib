@@ -99,7 +99,7 @@ theorem serve_pure_correct (invoke : Handler Id) (wire : String) :
     ∃ t, (∀ e ∈ t, invoke e.1 = e.2) ∧ Spec.exchange wire t (serve invoke wire) :=
   (serve_correct invoke wire).pure_result
 
-theorem serveIO_silent (invoke : Handler IO) (wire : String) (s : Void IO.RealWorld) :
+theorem serveIO_silent (invoke : Handler IO) (wire : String) (s : Spec.World) :
     (serveIO invoke wire s).val = none ↔
       ∃ j, Json.parse wire = .ok j ∧ Spec.notificationsOnly j := by
   obtain ⟨_, _, ok⟩ := serveIO_correct invoke wire s
