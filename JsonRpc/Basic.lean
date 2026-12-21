@@ -3,6 +3,9 @@ import Lean.Data.Json
 namespace JsonRpc
 open Lean
 
+/-- Look up a JSON member without collapsing an explicit null into absence. -/
+def member? (j : Json) (key : String) := (j.getObjVal? key).toOption
+
 /-- §4. Even a null ID is present. Only an absent ID denotes a notification. -/
 inductive RequestId where
   | string (value : String)
