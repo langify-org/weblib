@@ -1,37 +1,41 @@
 # JSON-RPC 2.0
 
-[Weblib](../../README.md) · **English** · [日本語](README.ja.md)
+[Weblib](../../README.md) · [日本語](README.ja.md) · [Design decisions](design.md) · [Reference implementation](implementation.md)
 
-A formalization of [JSON-RPC 2.0](https://www.jsonrpc.org/specification) in Lean 4.
+**When does a server send no response at all?** Together, [§4.1](https://www.jsonrpc.org/specification#notification) and [§6](https://www.jsonrpc.org/specification#batch) give an exact answer. The input must be a single notification or a nonempty batch consisting entirely of notifications.
 
 ```lean
 import JsonRpc
 open JsonRpc
 
-#check Request.withId
-#check Request.notification
-#check Protocol.Exchange
-#check Compliant
-#check Compliant.notification_silent
+example {api : Methods} {server : Option Lean.Json → Option Lean.Json}
+    (h : Compliant api server) (input : Option Lean.Json) :
+    server input = none ↔ Protocol.notificationsOnly input :=
+  h.silent input
 ```
 
-An exchange relates an input to an allowed reply. A server is [compliant](../../JsonRpc/Server/Defs.lean) if its reply is allowed for every input.
+[`Protocol.Exchange`](../../JsonRpc/Server/Defs.lean) relates inputs and permitted outputs under a method contract `api`. A server is `Compliant` if this relation holds for every input. The [theorem](../../JsonRpc/Server/Laws.lean) above applies without inspecting how the server runs.
 
-| Section | Definitions and theorems |
+| Input | Permitted output |
 | --- | --- |
-| §4 | [Requests and notifications](../../JsonRpc/Request.lean) · [ID correlation and silence](../../JsonRpc/Server/Laws.lean) |
-| §5 | [Responses and errors](../../JsonRpc/Response.lean) |
-| §6 | [Batches](../../JsonRpc/Batch/Defs.lean) · [Permutations and repeated IDs](../../JsonRpc/Batch/Permutation.lean) |
-| §8 | [Reserved methods](../../JsonRpc/Extensions.lean) · [Changing extensions](../../JsonRpc/Server/Extensions.lean) |
+| `{"jsonrpc":"2.0","method":"ping"}` | Silence, since this is a notification |
+| `{"jsonrpc":"2.0","method":"ping","id":null}` | A response with `id` equal to `null` |
+| `{}` or `[]` | Error `-32600`. A missing ID alone does not make a notification |
+| Parse failure | Error `-32700` |
 
-Build the theory alone with `lake build JsonRpc`. For the reference server, use `import JsonRpcLean`.
+## Read by clause
 
-## Try it
+| [Specification](https://www.jsonrpc.org/specification) | Definition | Consequence |
+| --- | --- | --- |
+| §4 Request, §4.1 Notification | [`Spec.request`](../../JsonRpc/Request.lean) | `request_unique` gives at most one interpretation of a request |
+| §5 Response, §5.1 Error | [`Spec.response`](../../JsonRpc/Response.lean) | Result and error are exclusive. `response_unique` gives at most one interpretation |
+| §6 Batch | [`Protocol.Batch`](../../JsonRpc/Batch/Defs.lean) | [`Batch.permute` and `Batch.ids`](../../JsonRpc/Batch/Permutation.lean) allow reordering while preserving ID multiplicities |
+| §8 Extensions | [`Methods.permits`](../../JsonRpc/Extensions.lean) | [Conditions for replacing extensions](../../JsonRpc/Server/Extensions.lean) |
 
-With Lean 4.37.1, run `bash tests/check.sh` to check the proofs and compare the native server with an independent model.
+[`Compliant.correlated`](../../JsonRpc/Server/Laws.lean) guarantees that a single request with an ID receives a reply with that same ID and a permitted outcome. Each method needs its own contract. [Ping](../../examples/JsonRpc/Ping.lean) starts with the requirement that ping without parameters return pong.
 
-- [Ping](../../examples/JsonRpc/Ping.lean) specifies the expected reply first, then proves server conformance.
-- [Store](../../examples/JsonRpc/Store.lean) runs a notification that changes a later reply.
-- [Design decisions](design.md) explains why the theory and reference server each define a batch relation.
+## Scope of the proof
 
-[Installation, migration and proof boundaries](implementation.md) · [Conformance proof](../../implementations/JsonRpcLean/Conformance.lean)
+Input `none` represents a parse failure. Output `none` represents silence. JSON `null` is a value on either side. The model starts [after conversion to `Lean.Json`](../json/README.md) and preserves the `JsonNumber` representation of numeric IDs. The original bytes, parser correctness and network delivery lie outside this relation.
+
+A silent server can still update state. `Exchange` constrains the input and reply. Execution order and state transitions need separate claims. The [reference implementation](implementation.md) shows a notification changing the next reply and explains the assumptions behind the proofs.

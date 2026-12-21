@@ -1,4 +1,6 @@
-# Reference implementation
+# JSON-RPC reference implementation
+
+[Specification](README.md) · [日本語](implementation.ja.md)
 
 The [theory](README.md) permits any batch response order. The reference server processes calls and emits replies in input order. Compare the permutation in [`Protocol.Batch.ids`](../../JsonRpc/Batch/Permutation.lean) with the equality in [`Semantics.Batch.ids`](../../implementations/JsonRpcLean/Server/Laws.lean).
 

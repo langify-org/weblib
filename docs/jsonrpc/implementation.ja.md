@@ -1,4 +1,6 @@
-# 参照実装
+# JSON-RPC の参照実装
+
+[仕様](README.ja.md) · [English](implementation.md)
 
 [仕様](README.ja.md)のバッチ応答は順不同。参照実装は入力順に処理し、同じ順序で応答を返す。この違いが [`Protocol.Batch.ids`](../../JsonRpc/Batch/Permutation.lean) の順列と [`Semantics.Batch.ids`](../../implementations/JsonRpcLean/Server/Laws.lean) の等式に現れる。
 

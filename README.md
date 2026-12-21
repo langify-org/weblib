@@ -2,68 +2,59 @@
 
 **English** · [日本語](README.ja.md) · [Design principles](docs/principles.md)
 
-Web standards in Lean 4. Each standard has a specification you can read, code you can run, and theorems relating the two.
+**Weblib is a library of formal specifications and theorems for Web standards in Lean 4.**
 
-## Greet someone
+When must two implementations of the same standard agree?
 
-Run from the repository root with Lean 4.37.1.
-
-```sh
-lake exe greet <<'JSON'
-[
-  {"jsonrpc":"2.0","id":1,"method":"greet","params":{"name":"Shin"}},
-  {"jsonrpc":"2.0","id":2,"method":"greet","params":{"name":""}},
-  {"jsonrpc":"2.0","method":"greet","params":{}}
-]
-JSON
-```
-
-```json
-[
-  {"id":1,"jsonrpc":"2.0","result":"Hello, Shin"},
-  {"error":{"code":-32602,"message":"Invalid params"},"id":2,"jsonrpc":"2.0"}
-]
-```
-
-**Why two replies and only one greeting?** JSON-RPC keeps notifications silent. JSON Schema rejects the empty name. The [greeting function](examples/Greeting.lean) accepts a value with evidence that a name exists and has at least one character.
+For JSON Schema, two validators must agree on whether a given instance satisfies a given schema. Here is that claim for the fragment formalized in Weblib.
 
 ```lean
-def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
+import Weblib
+open JsonSchema
+
+example {f g : Schema → Value → Bool}
+    (hf : Conforms f) (hg : Conforms g) : f = g :=
+  hf.agree hg
 ```
 
-This example defines the input schema directly in Lean. To try a JSON Schema document, run [`lake exe validate`](docs/jsonschema/README.md).
+[`Conforms`](JsonSchema/Conformance.lean) requires a positive answer exactly when [`Satisfies`](JsonSchema/Schema.lean) holds, for every normalized schema and value. This determines the whole Boolean function. Running time and diagnostic messages fall outside its type.
 
-## Where to start
+JSON-RPC servers can reply to the same batch in different orders. The [permutation theorem](JsonRpc/Batch/Permutation.lean) shows that the number of replies for each ID is preserved across reorderings.
 
-| Standard | Specification | Implementation and proof |
+## Read a standard
+
+| Standard | Question | Current scope |
 | --- | --- | --- |
-| [JSON-RPC 2.0](docs/jsonrpc/README.md) | [`Protocol.Exchange`](JsonRpc/Server/Defs.lean) relates an input to allowed replies | [`Server.compliant` and `serveIO_conforms`](JsonRpcLean/Conformance.lean) |
-| [A fragment of JSON Schema Draft 2020-12](docs/jsonschema/README.md) | [`Schema.Satisfies`](JsonSchema/Schema.lean) describes which values meet a schema | [`validate_iff` and `check_iff`](JsonSchemaLean/Correctness.lean) |
+| [JSON · RFC 8259](docs/json/README.md) | Which value does a grammatical input denote? | Design and prior work. A standalone formalization is planned |
+| [JSON-RPC 2.0](docs/jsonrpc/README.md) | Which replies may a server send? | Parsed inputs, notifications, errors, batches and method contracts |
+| [JSON Schema Draft 2020-12](docs/jsonschema/README.md) | Can a schema distinguish two values? | Normalized schemas and values in a reference-free fragment |
 
-`import Weblib` loads both specifications. Import either `JsonRpc` or `JsonSchema` independently, or use `JsonRpcLean` or `JsonSchemaLean` for the corresponding implementation and proofs. There are no external Lean package dependencies.
-
-Weblib continues the history of [langify-org/jsonrpc](https://github.com/langify-org/jsonrpc). The Lake package is now `weblib`. JSON-RPC imports are unchanged. See [installation and migration](docs/jsonrpc/implementation.md).
+Each guide connects clauses to public definitions, theorems and open questions. The [design principles](docs/principles.md) explain how to write and review a formalization.
 
 ## Installation
 
-Add Weblib to the `lakefile.toml` of a Lean 4.37.1 project. Run `lake update weblib`, then `lake build` in a project that imports the library.
+Add this dependency to a Lean 4.37.1 project's `lakefile.toml` and run `lake update weblib`. Weblib has no external Lean package dependencies.
 
 ```toml
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "0b30c6c27e25c2cd87b32cbf663adc734099a94c"
+rev = "c08e5e5c21cfe00fc1316d2054fafcacc556f9e7"
 ```
 
-If the project already depends on `jsonrpc`, replace that package entry. Both packages supply the same JSON-RPC modules.
+`import Weblib` loads both theories. Use `import JsonRpc` or `import JsonSchema` independently. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
 
-## Verify
+## Check the proofs
+
+In this repository, `lake build` checks the specifications and theorems. You can also inspect the axioms used by an individual theorem.
 
 ```sh
 lake build
-bash tests/check.sh
+lake env lean --stdin <<'LEAN'
+import Weblib
+#print axioms JsonSchema.Conforms.agree
+#print axioms JsonRpc.Compliant.silent
+LEAN
 ```
 
-The [checks](tests/check.sh) use Python 3.10 or later and download a [pinned upstream corpus](tests/jsonschema/upstream.json) on the first run. On Linux, `nix flake check` runs the checks as well.
-
-Proofs establish statements about the Lean specifications. Reading the source standards, parsing JSON, compiling schemas, and running native code each require separate scrutiny. [Design principles and trust assumptions](docs/principles.md) explain what to review and how to check the boundaries.
+Reference implementations of [JSON-RPC](docs/jsonrpc/implementation.md) and [JSON Schema](docs/jsonschema/implementation.md) are optional. The [greeting example](examples/README.md) combines both standards. Run [`bash tests/check.sh`](tests/check.sh) for the full checks including conformance proofs and external comparisons. It uses Python 3.10 or later and downloads a [pinned corpus](tests/jsonschema/upstream.json) on the first run. On Linux you can also run `nix flake check`.

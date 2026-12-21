@@ -2,68 +2,59 @@
 
 [English](README.md) · **日本語** · [設計思想](docs/principles.ja.md)
 
-Web の規格を Lean 4 で読んで、実行して、証明するライブラリ。規格ごとに、許される振る舞いを表す定義と、実際に動くコードがその定義を満たすことを示す定理を置く。
+**Web 標準の形式仕様と定理を集めた Lean 4 ライブラリ。**
 
-## 名前を受け取って挨拶する
+同じ規格に従う二つの実装は、どこまで同じ振る舞いをするだろうか。
 
-Lean 4.37.1 でリポジトリのルートから実行する。
-
-```sh
-lake exe greet <<'JSON'
-[
-  {"jsonrpc":"2.0","id":1,"method":"greet","params":{"name":"Shin"}},
-  {"jsonrpc":"2.0","id":2,"method":"greet","params":{"name":""}},
-  {"jsonrpc":"2.0","method":"greet","params":{}}
-]
-JSON
-```
-
-```json
-[
-  {"id":1,"jsonrpc":"2.0","result":"Hello, Shin"},
-  {"error":{"code":-32602,"message":"Invalid params"},"id":2,"jsonrpc":"2.0"}
-]
-```
-
-**なぜ応答は二つで、挨拶は一つなのか。** JSON-RPC は ID のない通知に応答しない。JSON Schema は空の名前を拒否する。[挨拶のコード](examples/Greeting.lean)は、名前が存在し一文字以上あると証明できた値だけを受け取る。
+JSON Schema の判定器なら、同じスキーマと値に対する合否は一致する。Weblib が扱う範囲では、この主張をそのまま Lean で書ける。
 
 ```lean
-def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
+import Weblib
+open JsonSchema
+
+example {f g : Schema → Value → Bool}
+    (hf : Conforms f) (hg : Conforms g) : f = g :=
+  hf.agree hg
 ```
 
-この例では入力の仕様を Lean で直接定義する。手元の JSON Schema を試すには [`lake exe validate`](docs/jsonschema/README.ja.md) を使う。
+[`Conforms`](JsonSchema/Conformance.lean) は、正規化済みのスキーマと値のすべてについて、判定の成功と [`Satisfies`](JsonSchema/Schema.lean) が同値であることを求める。これだけで二つの判定関数が等しいと分かる。実行時間や診断文はこの型に含まれない。
 
-## どこから読むか
+一方、JSON-RPC のサーバーは同じバッチに異なる順序で応答できる。[順列の定理](JsonRpc/Batch/Permutation.lean)は、順序が変わっても ID ごとの応答数が保たれることを示す。
 
-| 規格 | 何を満たせばよいか | 実装と証明 |
+## 規格から読む
+
+| 規格 | Weblib での問い | 現在の範囲 |
 | --- | --- | --- |
-| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | [`Protocol.Exchange`](JsonRpc/Server/Defs.lean) が入力と許される応答を結ぶ | [`Server.compliant` と `serveIO_conforms`](JsonRpcLean/Conformance.lean) |
-| [JSON Schema Draft 2020-12 の一部](docs/jsonschema/README.ja.md) | [`Schema.Satisfies`](JsonSchema/Schema.lean) が値の満たす条件を表す | [`validate_iff` と `check_iff`](JsonSchemaLean/Correctness.lean) |
+| [JSON · RFC 8259](docs/json/README.ja.md) | 文法に合う入力からどの値を得るか | 設計案と先行研究。独立した形式化は未収録 |
+| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | どの要求にどの応答が許されるか | パース結果、通知、エラー、バッチ、メソッド契約 |
+| [JSON Schema Draft 2020-12](docs/jsonschema/README.ja.md) | 二つの値をスキーマで区別できるか | 参照を含まない部分の正規化済みスキーマと値 |
 
-`import Weblib` で両方の仕様を読める。個別に使うときは `JsonRpc` または `JsonSchema`、実装と証明も使うときは `JsonRpcLean` または `JsonSchemaLean` を import する。それぞれ単独で使える。外部の Lean パッケージへの依存はない。
-
-[langify-org/jsonrpc](https://github.com/langify-org/jsonrpc) の履歴を引き継いでいる。Lake パッケージ名は `weblib` に変わり、JSON-RPC の import 名はそのまま。[導入と移行](docs/jsonrpc/implementation.ja.md)を参照。
+各ガイドから原典の節、公開する定義、そこから導いた定理、証明の及ばない範囲へ進める。[設計思想](docs/principles.ja.md)では、新しい規格の書き方とレビューの観点を説明する。
 
 ## 導入
 
-Lean 4.37.1 のプロジェクトの `lakefile.toml` に以下を追加し、`lake update weblib` を実行する。使いたいモジュールを import して `lake build` でビルドできる。
+Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加し、`lake update weblib` を実行する。外部の Lean パッケージへの依存はない。
 
 ```toml
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "0b30c6c27e25c2cd87b32cbf663adc734099a94c"
+rev = "c08e5e5c21cfe00fc1316d2054fafcacc556f9e7"
 ```
 
-既に `jsonrpc` に依存している場合はその項目を置き換える。両パッケージに同じ JSON-RPC モジュールが含まれるためだ。
+`import Weblib` は両方の理論を読み込む。個別に使う場合は `import JsonRpc` または `import JsonSchema`。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
 
-## 確かめる
+## 証明を確かめる
+
+このリポジトリでは `lake build` で仕様と定理を検査する。個々の定理が依存する公理も調べられる。
 
 ```sh
 lake build
-bash tests/check.sh
+lake env lean --stdin <<'LEAN'
+import Weblib
+#print axioms JsonSchema.Conforms.agree
+#print axioms JsonRpc.Compliant.silent
+LEAN
 ```
 
-[検査](tests/check.sh)には Python 3.10 以降を使い、初回に[固定した公式テスト集](tests/jsonschema/upstream.json)を取得する。Linux では `nix flake check` でも実行できる。
-
-証明は Lean で定義した仕様に対するもの。原文の解釈、JSON の読み取り、スキーマの変換、ネイティブ実行には別に確認が必要な部分がある。[設計思想と信頼の前提](docs/principles.ja.md)から、各定理の仮定と外部検査をたどれる。
+[JSON-RPC](docs/jsonrpc/implementation.ja.md) と [JSON Schema](docs/jsonschema/implementation.ja.md) の参照実装は任意で使える。[挨拶の例](examples/README.ja.md)では二つの規格を組み合わせる。実装の適合性証明と外部検査を含む全体の検証は [`bash tests/check.sh`](tests/check.sh) で行う。Python 3.10 以降を使い、初回に[固定したテスト集](tests/jsonschema/upstream.json)を取得する。Linux では `nix flake check` も利用できる。
