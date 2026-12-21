@@ -1,4 +1,4 @@
-"""Run the upstream validation suite against the native executable, preserving decimal tokens."""
+"""Use one pinned corpus for the CLI, document semantics and format assertions."""
 
 import hashlib
 import io
@@ -12,6 +12,7 @@ from collections import Counter
 from decimal import Decimal
 
 ROOT = Path(__file__).resolve().parents[2]
+BIN = ROOT / ".lake/build/bin"
 PIN = json.loads(Path(__file__).with_name("upstream.json").read_text())
 
 
@@ -45,6 +46,7 @@ def compatible(constraints):
 
 
 def cases():
+    """Read each fixture once. Keep annotation and assertion dialects separate."""
     numeric = {"optional/bignum.json", "optional/float-overflow.json",
                "optional/zero-terminated-floats.json"}
     with archive() as suite:
@@ -54,11 +56,8 @@ def cases():
                 continue
             groups = json.load(suite.extractfile(member), parse_float=Decimal)["tests"]
             for group in groups:
-                if not compatible(group.get("compatibility", "0")):
-                    continue
-                if not set(group.get("tags", [])) <= {"format-annotation"}:
-                    continue
-                yield name, group
+                if compatible(group.get("compatibility", "0")):
+                    yield name, group
 
 
 def encode(value):
@@ -71,33 +70,71 @@ def encode(value):
     return json.dumps(value)
 
 
-def run(corpus):
-    lines = [encode({"schema": group["schema"], "instances": [t["data"] for t in group["tests"]]})
-             for _, group in corpus]
-    output = subprocess.check_output([ROOT / ".lake/build/bin/validate"], text=True,
-                                     input="\n".join(lines) + "\n", timeout=60)
-    passed = Counter()
-    skipped = Counter()
-    for (name, group), line in zip(corpus, output.splitlines(), strict=True):
-        result = json.loads(line)
+def exchange(command, requests):
+    payload = "".join(encode(req) + "\n" for req in requests)
+    output = subprocess.check_output(command, input=payload, text=True, timeout=60)
+    # Split only on the wire delimiter. U+2028 can occur in a JSON string.
+    return [json.loads(line) for line in output.removesuffix("\n").split("\n")]
+
+
+def compare(corpus):
+    """Compare both Lean paths with upstream, never passing them the verdicts."""
+    requests = [[g["schema"], [t["data"] for t in g["tests"]], g.get("externalSchemas", {})]
+                for _, g in corpus]
+    cli = exchange([BIN / "validate"], ({"schema": s, "instances": xs} for s, xs, _ in requests))
+    # Only the regex matches come back from Node. Decimal values stay in Python.
+    tables = exchange(["node", Path(__file__).with_name("regex.mjs")], requests)
+    docs = exchange([BIN / "documentSuite"],
+                    (row + [table] for row, table in zip(requests, tables, strict=True)))
+
+    passed, skipped = Counter(), Counter()
+    total = 0
+    for (name, group), result, verdicts in zip(corpus, cli, docs, strict=True):
+        tests = group["tests"]
+
+        def verify(source, actual):
+            if not isinstance(actual, list) or len(actual) != len(tests):
+                raise AssertionError((source, name, group["description"], actual))
+            for test, answer in zip(tests, actual):
+                if answer is not test["valid"]:
+                    raise AssertionError((source, name, group["description"], test, answer))
+
+        verify("document", verdicts)
+        total += len(tests)
         if "error" in result:
             reason = result["error"]
             while isinstance(reason, dict) and "cause" in reason:
                 reason = reason["cause"]
             if not isinstance(reason, dict) or "unsupported" not in reason:
                 raise AssertionError((name, group["description"], result))
-            skipped[reason["unsupported"]] += len(group["tests"])
-            continue
-        for test, actual in zip(group["tests"], result["valid"], strict=True):
-            if actual is not test["valid"]:
-                raise AssertionError((name, group["description"], test, actual))
-            passed[name] += 1
-    print(f"Draft 2020-12: {sum(passed.values())} passed in {len(passed)} files, "
+            skipped[reason["unsupported"]] += len(tests)
+        else:
+            verify("validate", result["valid"])
+            passed[name] += len(tests)
+    print(f"Draft 2020-12 document semantics: {total} matched")
+    print(f"Native CLI: {sum(passed.values())} passed in {len(passed)} files, "
           f"{sum(skipped.values())} outside the supported fragment")
     print("First unsupported feature per case:", dict(sorted(skipped.items())))
-    # A compiler regression must not silently turn a passing case into a skip.
-    assert sum(passed.values()) == 920 and sum(skipped.values()) == 472, (passed, skipped)
+    assert (total, sum(passed.values()), sum(skipped.values())) == (1392, 920, 472)
+
+
+def formats(groups):
+    expected = {"uri": 47, "uri-reference": 25, "json-pointer": 34}
+    files = {f"format-{name}.json" for name in expected}
+    rows = [(g["schema"]["format"], t["data"], t["valid"])
+            for file, g in groups if file in files and "format-assertion" in g.get("tags", [])
+            for t in g["tests"]]
+    answers = exchange([BIN / "formatSuite"], ([name, s] for name, s, _ in rows))
+    counts = Counter()
+    for (name, text, valid), answer in zip(rows, answers, strict=True):
+        if answer is not valid:
+            raise AssertionError((name, text, valid, answer))
+        counts[name] += 1
+    print(f"Individual format assertions: {dict(counts)}")
+    assert counts == expected
 
 
 if __name__ == "__main__":
-    run(list(cases()))
+    groups = list(cases())
+    compare([(name, g) for name, g in groups if set(g.get("tags", [])) <= {"format-annotation"}])
+    formats(groups)

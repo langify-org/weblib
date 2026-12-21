@@ -69,3 +69,13 @@ srcDir = "tests/json"
 name = "documentSuite"
 root = "Document"
 srcDir = "tests/jsonschema"
+
+[[lean_exe]]
+name = "pointerSuite"
+root = "Pointer"
+srcDir = "tests/json"
+
+[[lean_exe]]
+name = "formatSuite"
+root = "Formats"
+srcDir = "tests/jsonschema"

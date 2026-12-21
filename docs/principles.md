@@ -51,6 +51,6 @@ The repository follows these dependencies.
 1. **Text and interpretation.** Identify the revision, clause, normative force and domain. Give a distinguishing example for each consequential choice. Credit prior work and distinguish borrowed definitions, local proofs and open correspondences.
 2. **Public types and definitions.** Inspect the predicates behind the names. Check for inputs excluded silently and assumptions that only one implementation needs.
 3. **Premises and conclusions.** Check whether a theorem covers every input or only successful runs. The Lean kernel checks the proof. Our [audit of key theorems](../tests/Proofs.lean) permits `propext`, `Classical.choice` and `Quot.sound`.
-4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../tests/jsonrpc/interop.py) and [upstream fixtures](../tests/jsonschema/suite.py) help reveal discrepancies at these boundaries.
+4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../tests/interop.py) and [upstream fixtures](../tests/jsonschema/suite.py) help reveal discrepancies at these boundaries.
 
 A chapter can start with one definition and a small theorem when readers can already follow this path.

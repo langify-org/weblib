@@ -95,10 +95,8 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 `validate_iff` の出発点は Lean の `Schema` と `Value`。原文の解釈、`Lean.Json.parse` による読み取りと重複キーの扱い、`Value.ofJson` と `Draft202012.compile` の変換の正しさ、ネイティブ実行はこの定理に含まれない。
 
 ```sh
-lake build validate
-python3 tests/jsonschema/suite.py
-lake build documentSuite
-python3 -B tests/jsonschema/document.py
+lake build validate documentSuite formatSuite
+python3 -I tests/jsonschema/suite.py
 ```
 
 [公式テスト集の固定版](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation)から、2020-12 に該当する直下の事例と一部の数値事例を選ぶ。タグは無指定と `format-annotation` が対象。[検査コード](../../tests/jsonschema/suite.py)は十進数の精度を保ってネイティブ実行に渡し、期待値と比較する。選んだ 1,392 件のうち 52 ファイルの 920 件で一致し、472 件は未対応として区別した。初回の取得時に [SHA-256](../../tests/jsonschema/upstream.json) を検査する。オフラインでは同じアーカイブのパスを `WEBLIB_SCHEMA_SUITE` に指定できる。

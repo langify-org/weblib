@@ -95,10 +95,8 @@ The CLI also reports unknown keywords as `unsupported` to make its coverage expl
 `validate_iff` starts with a Lean `Schema` and `Value`. Its scope excludes interpretation of the standard, `Lean.Json.parse` and its handling of repeated keys, correctness of `Value.ofJson` and `Draft202012.compile`, and native execution.
 
 ```sh
-lake build validate
-python3 tests/jsonschema/suite.py
-lake build documentSuite
-python3 -B tests/jsonschema/document.py
+lake build validate documentSuite formatSuite
+python3 -I tests/jsonschema/suite.py
 ```
 
 The [runner](../../tests/jsonschema/suite.py) selects 2020-12 cases from the top-level validation files and selected numeric cases in a [pinned upstream suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/tree/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/validation). It permits untagged groups and the `format-annotation` tag. Decimal precision is preserved in the requests to the native executable. Of the 1,392 selected instances, 920 across 52 files matched expectations and 472 were reported separately as unsupported. The first run downloads the archive and checks its [SHA-256](../../tests/jsonschema/upstream.json). For offline use set `WEBLIB_SCHEMA_SUITE` to the same archive's path.

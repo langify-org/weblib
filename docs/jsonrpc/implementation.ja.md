@@ -75,7 +75,7 @@ LEAN
 bash tests/check.sh
 ```
 
-[相互運用性の検査](../../tests/jsonrpc/interop.py)ではネイティブ実行の出力を Python で読み、十進数、Unicode、制御文字などを確認する。
+[相互運用性の検査](../../tests/interop.py)ではネイティブ実行の出力を Python で読み、十進数、Unicode、制御文字などを確認する。
 
 [検査スクリプト](../../tests/check.sh)は Ping の証明と主要定理の公理依存も検査する。生成したバッチが Python のモデルと異なる場合はシードと縮小した入力を表示する。`bash tests/check.sh 42` のようにシードを指定して再現できる。
 

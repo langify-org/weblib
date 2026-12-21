@@ -75,7 +75,7 @@ LEAN
 bash tests/check.sh
 ```
 
-The [interop check](../../tests/jsonrpc/interop.py) reads native output in Python, covering decimals, Unicode and control characters.
+The [interop check](../../tests/interop.py) reads native output in Python, covering decimals, Unicode and control characters.
 
 The [check script](../../tests/check.sh) checks the Ping proof and audits the axioms of the main theorems. On a mismatch with the Python model it reports a seed and a reduced batch. Replay with a seed such as `bash tests/check.sh 42`.
 
