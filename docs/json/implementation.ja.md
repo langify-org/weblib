@@ -42,13 +42,12 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 [JSONTestSuite の固定版](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing)を使う任意の検査。Linux で深い入れ子の事例に対応するため、検査プロセスのスタック上限を 256 MiB とした。
 
 ```sh
-lake build jsonSuite
 suite=$(mktemp -d)
 rev=1ef36fa01286573e846ac449e8683f8833c5b26a
 git -C "$suite" init -q
 git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
 git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
-(ulimit -s 262144 && .lake/build/bin/jsonSuite "$suite/test_parsing")
+WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
 ```
 
-[検査コード](../../tests/json/Suite.lean)はバイト列を直接渡す。`y_` 95 件と `n_` 188 件がすべて一致。期待結果の指定がない `i_` 35 件は 21 件を受理し、14 件を拒否した。`bash tests/check.sh` はこの実行ファイルをビルドし、証明と公理依存を検査する。外部の JSONTestSuite の取得と実行は上記の手順に分けている。
+[検査コード](../../Interop/JsonText/Suite.lean)はバイト列を直接渡す。`y_` 95 件と `n_` 188 件がすべて一致。期待結果の指定がない `i_` 35 件は 21 件を受理し、14 件を拒否した。`WEBLIB_JSON_SUITE` が未指定なら `lake test` は実行ファイルのビルドまで行い、この照合を未実行と記録する。存在しないパスを指定すると検査は失敗する。

@@ -77,6 +77,13 @@ def exchange(command, requests):
     return [json.loads(line) for line in output.removesuffix("\n").split("\n")]
 
 
+def cause(result):
+    error = result["error"]
+    while isinstance(error, dict) and "cause" in error:
+        error = error["cause"]
+    return error
+
+
 def compare(corpus):
     """Compare both Lean paths with upstream, never passing them the verdicts."""
     requests = [[g["schema"], [t["data"] for t in g["tests"]], g.get("externalSchemas", {})]
@@ -102,9 +109,7 @@ def compare(corpus):
         verify("document", verdicts)
         total += len(tests)
         if "error" in result:
-            reason = result["error"]
-            while isinstance(reason, dict) and "cause" in reason:
-                reason = reason["cause"]
+            reason = cause(result)
             if not isinstance(reason, dict) or "unsupported" not in reason:
                 raise AssertionError((name, group["description"], result))
             skipped[reason["unsupported"]] += len(tests)
@@ -115,7 +120,8 @@ def compare(corpus):
     print(f"Native CLI: {sum(passed.values())} passed in {len(passed)} files, "
           f"{sum(skipped.values())} outside the supported fragment")
     print("First unsupported feature per case:", dict(sorted(skipped.items())))
-    assert (total, sum(passed.values()), sum(skipped.values())) == (1392, 920, 472)
+    # Detect a partial corpus or a decrease in observed support on this pinned revision.
+    assert total == 1392 and sum(passed.values()) >= 920
 
 
 def formats(groups):
@@ -134,7 +140,23 @@ def formats(groups):
     assert counts == expected
 
 
+def diagnostics():
+    cases = [
+        ({"$schema": "http://json-schema.org/draft-07/schema#"}, "unsupported"),
+        ({"anyOf": [True, {"$ref": "https://example.org/never-fetch"}]}, "unsupported"),
+        ({"type": "string", "pattern": "."}, "unsupported"),
+        ({"type": ["string", "string"]}, "invalid"),
+        ({"properties": {"x": 42}}, "invalid"),
+        ({"oneOf": []}, "invalid"),
+        ({"multipleOf": 0}, "invalid"),
+    ]
+    replies = exchange([BIN / "validate"], ({"schema": s, "instances": [None]} for s, _ in cases))
+    for (schema, category), reply in zip(cases, replies, strict=True):
+        assert category in cause(reply), (schema, reply)
+
+
 if __name__ == "__main__":
+    diagnostics()
     groups = list(cases())
     compare([(name, g) for name, g in groups if set(g.get("tags", [])) <= {"format-annotation"}])
     formats(groups)

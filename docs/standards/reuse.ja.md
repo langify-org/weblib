@@ -35,7 +35,7 @@
 
 ### 証明を手元で検査する
 
-リポジトリのルートから実行する。`/path/to/mathlib4` は [Mathlib v4.37.1 のこのコミット](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) の作業ディレクトリに置き換える。通常の `lake build` と `tests/check.sh` はこのファイルを検査しない。
+リポジトリのルートから実行する。`/path/to/mathlib4` は [Mathlib v4.37.1 のこのコミット](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf) の作業ディレクトリに置き換える。通常の `lake build` と `lake test` はこのファイルを検査しない。
 
 ```sh
 lake build Abnf

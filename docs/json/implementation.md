@@ -42,13 +42,12 @@ This implementation is for small inputs and proofs. Deep nesting and long string
 The optional check uses a [pinned JSONTestSuite revision](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). On Linux we used a 256 MiB stack limit for the test process to accommodate deep nesting.
 
 ```sh
-lake build jsonSuite
 suite=$(mktemp -d)
 rev=1ef36fa01286573e846ac449e8683f8833c5b26a
 git -C "$suite" init -q
 git -C "$suite" fetch --depth=1 https://github.com/nst/JSONTestSuite.git "$rev"
 git -C "$suite" checkout -q FETCH_HEAD -- test_parsing
-(ulimit -s 262144 && .lake/build/bin/jsonSuite "$suite/test_parsing")
+WEBLIB_JSON_SUITE="$suite/test_parsing" lake test -- JsonText
 ```
 
-The [runner](../../tests/json/Suite.lean) passes bytes directly to the parser. All 95 `y_` and 188 `n_` outcomes matched. Of 35 discretionary `i_` inputs, 21 were accepted and 14 rejected. `bash tests/check.sh` builds the runner and audits proofs and axiom dependencies. Fetching and running the external JSONTestSuite is a separate step.
+The [runner](../../Interop/JsonText/Suite.lean) passes bytes directly to the parser. All 95 `y_` and 188 `n_` outcomes matched. Of 35 discretionary `i_` inputs, 21 were accepted and 14 rejected. Without `WEBLIB_JSON_SUITE`, `lake test` builds the runner and reports this comparison as skipped. Supplying a nonexistent directory fails the check.

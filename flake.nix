@@ -55,7 +55,8 @@
                 ./lean-toolchain
                 ./lakefile.toml
                 ./lake-manifest.json
-                ./tests
+                ./Interop
+                ./tools/WeblibTest.lean
                 ./tools/Audit.lean
               ];
             };
@@ -65,10 +66,10 @@
               lake build Weblib store validate greet
             '';
             WEBLIB_SCHEMA_SUITE = pkgs.fetchurl (builtins.fromJSON (
-              builtins.readFile ./tests/jsonschema/upstream.json
+              builtins.readFile ./Interop/JsonSchema/upstream.json
             ));
             doCheck = true;
-            checkPhase = "bash tests/check.sh";
+            checkPhase = "lake test";
             installPhase = ''
               install -Dm755 .lake/build/bin/store $out/bin/store
               install -Dm755 .lake/build/bin/validate $out/bin/validate

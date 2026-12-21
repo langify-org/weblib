@@ -35,7 +35,7 @@ Choice order cannot alter membership. Factorizations need not be unique. A trans
 
 ### Check the proofs
 
-Run from the repository root. Replace `/path/to/mathlib4` with a checkout of [this Mathlib v4.37.1 commit](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). The default `lake build` and `tests/check.sh` omit this optional file.
+Run from the repository root. Replace `/path/to/mathlib4` with a checkout of [this Mathlib v4.37.1 commit](https://github.com/leanprover-community/mathlib4/commit/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf). The default `lake build` and `lake test` omit this optional file.
 
 ```sh
 lake build Abnf

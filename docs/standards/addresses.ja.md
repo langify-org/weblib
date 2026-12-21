@@ -87,6 +87,6 @@ lake env lean examples/JsonPointer.lean
 lake env lean examples/JsonSchema/References.lean
 ```
 
-- [§5.4 の42例](../../examples/Uri.lean)と[三つの形式の106件](../../tests/jsonschema/suite.py)は外部との照合。一般定理は転記後の文法と Lean の定義に対するもの。原文の版、転記、分割とパス処理の定義は人が照合する。`render_split` は元の文字列に戻ることを示す。ABNF の導出から五つの成分を抽出する独立の証明は残っている。
+- [§5.4 の42例](../../examples/Uri.lean)と[三つの形式の106件](../../Interop/JsonSchema/suite.py)は外部との照合。一般定理は転記後の文法と Lean の定義に対するもの。原文の版、転記、分割とパス処理の定義は人が照合する。`render_split` は元の文字列に戻ることを示す。ABNF の導出から五つの成分を抽出する独立の証明は残っている。
 - Schema の既定の索引はリソース URI を文字列で比較する。[RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) の比較方法すべて、スキーム固有の規則、DNS、ネットワーク取得、IRI への拡張は扱わない。再合成で構成要素が変わる場合は索引に使わない。たとえば基底 `x:/a` と参照 `/.//new-host` の組では、パス `//new-host` を authority と読み替える危険がある。
 - Lean カーネルはモデル上の証明を検査する。実行ファイルにはコンパイラとランタイムが関わる。ABNF の探索はすべての候補を残し、長さに対する実行資源の上限は保証していない。

@@ -78,11 +78,11 @@ LEAN
 
 Reference implementations of [JSON](docs/json/implementation.md), [JSON-RPC](docs/jsonrpc/implementation.md) and [JSON Schema](docs/jsonschema/implementation.md) are optional. The [greeting example](examples/README.md) combines JSON-RPC and JSON Schema.
 
-Run [`bash tests/check.sh`](tests/check.sh) for both checks.
+Run [`lake test`](tools/WeblibTest.lean) for both checks.
 
 | Command | What it checks |
 | --- | --- |
-| `bash tests/check.sh proofs` | Audit dependencies on axioms, check transcriptions and compile examples with Lean alone |
-| `bash tests/check.sh e2e 42` | Replay the JSON Pointer and JSON-RPC comparisons with seed 42, check CLI boundaries and run the schema corpus |
+| `lake test -- proofs` | Audit dependencies on axioms, check transcriptions and compile examples with Lean alone |
+| `WEBLIB_SEED=42 lake test -- interop` | Replay the JSON Pointer and JSON-RPC comparisons with seed 42, check CLI boundaries and run the schema corpus |
 
-External checks use Python 3.10+ and Node.js (tested with 24) and download a [pinned schema corpus](tests/jsonschema/upstream.json) on first use. The [JSONTestSuite comparison](docs/json/implementation.md) runs separately. On Linux you can also run `nix flake check`.
+External checks use Python 3.10+ and Node.js (tested with 24) and download a [pinned schema corpus](Interop/JsonSchema/upstream.json) on first use. The [JSONTestSuite comparison](docs/json/implementation.md) runs when the corpus is supplied. On Linux you can also run `nix flake check`.

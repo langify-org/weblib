@@ -1,5 +1,6 @@
 name = "weblib"
 defaultTargets = ["Weblib"]
+testDriver = "weblibTest"
 
 [[lean_lib]]
 name = "Abnf"
@@ -70,19 +71,24 @@ srcDir = "examples"
 [[lean_exe]]
 name = "jsonSuite"
 root = "Suite"
-srcDir = "tests/json"
+srcDir = "Interop/JsonText"
 
 [[lean_exe]]
 name = "documentSuite"
 root = "Document"
-srcDir = "tests/jsonschema"
+srcDir = "Interop/JsonSchema"
 
 [[lean_exe]]
 name = "pointerSuite"
 root = "Pointer"
-srcDir = "tests/json"
+srcDir = "Interop/JsonPointer"
 
 [[lean_exe]]
 name = "formatSuite"
 root = "Formats"
-srcDir = "tests/jsonschema"
+srcDir = "Interop/JsonSchema"
+
+[[lean_exe]]
+name = "weblibTest"
+root = "WeblibTest"
+srcDir = "tools"
