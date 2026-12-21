@@ -21,11 +21,11 @@
 | UTF-8 として読む | `/$defs/京~1a` | [RFC 3629 §§3–4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4) |
 | ポインターをキー列として読む | `["$defs", "京/a"]` | [RFC 6901 §§4, 6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) |
 
-最後の行はポインターの意味を説明している。実際の [Schema の索引](../../JsonSchema/Document/References.lean)はあらかじめエスケープしたパスをキーとするため、参照するたびに木をたどる必要はない。
+最後の行はポインターの意味を説明している。実際の [Schema の索引](../../Spec/JsonSchema/Document/References.lean)はあらかじめエスケープしたパスをキーとするため、参照するたびに木をたどる必要はない。
 
 ## 1　UTF-8 の二つの定義は一致するか
 
-[RFC の文法](../../Utf8/Grammar.lean)は一文字を 1〜4 オクテットに分ける。先頭だけでは決まらない。たとえば `ED` の直後の上限は `9F` で、これを越えるとサロゲートに入る。`F4` の直後の上限は `8F` で、それを越えると U+10FFFF を越える。過長な表現にも同様の制限がある。
+[RFC の文法](../../Spec/Utf8/Grammar.lean)は一文字を 1〜4 オクテットに分ける。先頭だけでは決まらない。たとえば `ED` の直後の上限は `9F` で、これを越えるとサロゲートに入る。`F4` の直後の上限は `8F` で、それを越えると U+10FFFF を越える。過長な表現にも同様の制限がある。
 
 ```lean
 import Weblib
@@ -39,13 +39,13 @@ example (b : ByteArray) :
   Utf8.valid_iff_encodes b
 ```
 
-[`character`](../../Utf8.lean) は一文字の生成規則を満たす列と Lean の `Char` の符号化がちょうど一致することを示す。[`star_map_iff`](../../Abnf.lean) がそれを任意の長さに持ち上げる。文字を終端とする JSON Pointer でも同じ補題を使う。
+[`character`](../../Spec/Utf8.lean) は一文字の生成規則を満たす列と Lean の `Char` の符号化がちょうど一致することを示す。[`star_map_iff`](../../Spec/Abnf.lean) がそれを任意の長さに持ち上げる。文字を終端とする JSON Pointer でも同じ補題を使う。
 
-[JSON の `Wire.valid`](../../JsonText/Wire.lean) から受信するバイト列の条件が分かる。[`parseBytes_invalid`](../../implementations/JsonTextLean.lean) は不正な UTF-8 を参照パーサーが拒否することを示す。ただし、JSON ソースに書いた `"\uD800"` 自体は ASCII で送れる。単独のサロゲートをスカラーに戻せるかは[次の判定](../json/README.ja.md)になる。先頭の BOM も UTF-8 では正当で、JSON の送信規則が禁じる。
+[JSON の `Wire.valid`](../../Spec/JsonText/Wire.lean) から受信するバイト列の条件が分かる。[`parseBytes_invalid`](../../Impl/JsonTextLean.lean) は不正な UTF-8 を参照パーサーが拒否することを示す。ただし、JSON ソースに書いた `"\uD800"` 自体は ASCII で送れる。単独のサロゲートをスカラーに戻せるかは[次の判定](../json/README.ja.md)になる。先頭の BOM も UTF-8 では正当で、JSON の送信規則が禁じる。
 
 ## 2　URI の何を検査するか
 
-[汎用文法](../../Uri/Grammar.lean)では三つの述語を使い分ける。§4.3 の `absolute-URI` はフラグメントを持たない。
+[汎用文法](../../Spec/Uri/Grammar.lean)では三つの述語を使い分ける。§4.3 の `absolute-URI` はフラグメントを持たない。
 
 | 文字列 | `Reference` | `Syntax` | `Absolute` |
 | --- | --- | --- | --- |
@@ -54,15 +54,15 @@ example (b : ByteArray) :
 | `x://a:65536/` | ○ | ○ | ○ |
 | `a b` | × | × | × |
 
-[`resolve_iff`](../../Uri.lean) は、文法に合う絶対基底と参照から得る結果を、各成分が満たす五つの条件 `Transform` で特徴付ける。§5.2.2 の strict を選んだ。たとえば同じ `http` スキームでも `http:g` はスキームを明示した参照として扱う。基底に `?q` がある場合、空の参照はそのクエリを継承し、`?` は空のクエリに置き換える。
+[`resolve_iff`](../../Spec/Uri.lean) は、文法に合う絶対基底と参照から得る結果を、各成分が満たす五つの条件 `Transform` で特徴付ける。§5.2.2 の strict を選んだ。たとえば同じ `http` スキームでも `http:g` はスキームを明示した参照として扱う。基底に `?q` がある場合、空の参照はそのクエリを継承し、`?` は空のクエリに置き換える。
 
-[構成要素の分割](../../Uri/Components.lean)と[パスの処理](../../Uri/Path.lean)の間ではまだ復号しない。`a%2Fb/../g` の最初の一要素は `a%2Fb` 全体だ。`%2e%2e` と `..` もこの段階では異なる。`Path.normal` と `Path.idempotent` は、処理後にドットだけの特殊な要素が残らず、もう一度適用しても変化しないことを保証する。
+[構成要素の分割](../../Spec/Uri/Components.lean)と[パスの処理](../../Spec/Uri/Path.lean)の間ではまだ復号しない。`a%2Fb/../g` の最初の一要素は `a%2Fb` 全体だ。`%2e%2e` と `..` もこの段階では異なる。`Path.normal` と `Path.idempotent` は、処理後にドットだけの特殊な要素が残らず、もう一度適用しても変化しないことを保証する。
 
 ## 3　フラグメントが参照先になる条件
 
-[パーセント復号](../../Uri/Percent.lean)は一回だけ行う。`%252F` は `%2F` になる。`%FF` は正しいパーセント表記だが、単独では UTF-8 にならない。ここで [Schema のアドレス](../../JsonSchema/Document/Address.lean)は得られない。この場合、インスタンスが不適合だとは結論できない。
+[パーセント復号](../../Spec/Uri/Percent.lean)は一回だけ行う。`%252F` は `%2F` になる。`%FF` は正しいパーセント表記だが、単独では UTF-8 にならない。ここで [Schema のアドレス](../../Spec/JsonSchema/Document/Address.lean)は得られない。この場合、インスタンスが不適合だとは結論できない。
 
-[`fragment_roundtrip`](../../JsonPointer/Fragment.lean) はどのキー列でもフラグメントから元に戻ることを示す。[`static_pointer`](../../JsonSchema/Document/References.lean) はさらに、生成したフラグメントによる静的参照が直接の索引検索と一致することを示す。空のキー、`/`、`~`、`%`、非 ASCII 文字に特別な仮定は要らない。
+[`fragment_roundtrip`](../../Spec/JsonPointer/Fragment.lean) はどのキー列でもフラグメントから元に戻ることを示す。[`static_pointer`](../../Spec/JsonSchema/Document/References.lean) はさらに、生成したフラグメントによる静的参照が直接の索引検索と一致することを示す。空のキー、`/`、`~`、`%`、非 ASCII 文字に特別な仮定は要らない。
 
 ```lean
 import Weblib

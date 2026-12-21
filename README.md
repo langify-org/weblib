@@ -17,9 +17,9 @@ example {f g : Schema → Value → Bool}
   hf.agree hg
 ```
 
-[`Conforms`](JsonSchema/Conformance.lean) requires a positive answer exactly when [`Satisfies`](JsonSchema/Schema.lean) holds, for every normalized schema and value. This determines the whole Boolean function. Running time and diagnostic messages fall outside its type.
+[`Conforms`](Spec/JsonSchema/Conformance.lean) requires a positive answer exactly when [`Satisfies`](Spec/JsonSchema/Schema.lean) holds, for every normalized schema and value. This determines the whole Boolean function. Running time and diagnostic messages fall outside its type.
 
-JSON-RPC servers can reply to the same batch in different orders. The [permutation theorem](JsonRpc/Batch/Permutation.lean) shows that the number of replies for each ID is preserved across reorderings.
+JSON-RPC servers can reply to the same batch in different orders. The [permutation theorem](Spec/JsonRpc/Batch/Permutation.lean) shows that the number of replies for each ID is preserved across reorderings.
 
 ## Read a standard
 
@@ -32,13 +32,13 @@ JSON-RPC servers can reply to the same batch in different orders. The [permutati
 | [JSON Schema Draft 2020-12](docs/jsonschema/README.md) | What makes an instance valid? | [Schema documents](docs/jsonschema/document.md), references, evaluated locations and normalized predicates |
 | [JSON-RPC 2.0](docs/jsonrpc/README.md) | Which replies may a server send? | Request and response texts, notifications, errors, batches and method contracts |
 
-JSON Schema and JSON-RPC share [one rule for interpreting JSON](JsonText/Model.lean). They can ask different questions about the same input. Neither imports the other.
+JSON Schema and JSON-RPC share [one rule for interpreting JSON](Spec/JsonText/Model.lean). They can ask different questions about the same input. Neither imports the other.
 
 [From bytes to a schema location](docs/standards/addresses.md) follows the key `京/a` through UTF-8, URI, JSON Pointer and Schema. Each guide connects clauses to public definitions, theorems and open questions. The [design principles](docs/principles.md) explain how to write and review a formalization.
 
 ## Port a standard to Lean
 
-The [porting guide](docs/standards/porting.md) reads RFC productions with `abnf%` and proves examples and counterexamples with `by prove_abnf`. For finitely expandable rules, [`Abnf.codec`](Abnf/Codec.lean) derives a syntax type, parser, printer and correctness proofs together. For prose, choose a type from observable inputs and outputs. See [JSON Pointer](examples/JsonPointer.lean) and [JSON-RPC notifications](JsonRpc/Request.lean).
+The [porting guide](docs/standards/porting.md) reads RFC productions with `abnf%` and proves examples and counterexamples with `by prove_abnf`. For finitely expandable rules, [`Abnf.codec`](Spec/Abnf/Codec.lean) derives a syntax type, parser, printer and correctness proofs together. For prose, choose a type from observable inputs and outputs. See [JSON Pointer](examples/JsonPointer.lean) and [JSON-RPC notifications](Spec/JsonRpc/Request.lean).
 
 Use the [map of standards](docs/standards/README.md) to identify the next definition, [trace a citation](docs/standards/references.md) to check its edition, and [compare Std and Mathlib](docs/standards/reuse.md) for reusable parts.
 

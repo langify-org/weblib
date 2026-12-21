@@ -25,9 +25,9 @@ In [Core §10.3.2.1](https://json-schema.org/draft/2020-12/json-schema-core#sect
 
 | Source | Definition | Question |
 | --- | --- | --- |
-| [Core §4.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2) | [`Value`](../../JsonSchema/Value.lean) and [`Equivalent`](../../JsonSchema/Equality.lean) | When are two values equal? |
-| [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) | [`Assertion.Holds`](../../JsonSchema/Assertion.lean) | Which conditions can a single value satisfy? |
-| [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) | [`Schema.Satisfies`](../../JsonSchema/Schema.lean) | Which conditions apply to which children, and how do their results combine? |
+| [Core §4.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2) | [`Value`](../../Spec/JsonSchema/Value.lean) and [`Equivalent`](../../Spec/JsonSchema/Equality.lean) | When are two values equal? |
+| [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) | [`Assertion.Holds`](../../Spec/JsonSchema/Assertion.lean) | Which conditions can a single value satisfy? |
+| [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) | [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) | Which conditions apply to which children, and how do their results combine? |
 
 `Schema` represents normalized conditions. For example, `.allOf []` expresses a condition every value satisfies. In a document, [§10.2.1.1](https://json-schema.org/draft/2020-12/json-schema-core#section-10.2.1.1) requires a nonempty array for `allOf`. The type `s.Valid` is `{v : Value // s.Satisfies v}`. Whether the schema document itself is valid is a separate question.
 
@@ -44,7 +44,7 @@ example (v w : Value) :
   Value.equivalent_iff
 ```
 
-[This theorem](../../JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal.
+[This theorem](../../Spec/JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal.
 
 ## Carry evidence into the next layer
 
@@ -61,18 +61,18 @@ def city (v : profile.Valid) : cityName.Valid :=
   a.field "city" cityName (by simp)
 ```
 
-[`requiredObject`](../../JsonSchema/Object.lean) requires every listed field and allows extra properties by default. This Lean function combines `type`, `required`, `properties`, and `additionalProperties` using the existing vocabulary.
+[`requiredObject`](../../Spec/JsonSchema/Object.lean) requires every listed field and allows extra properties by default. This Lean function combines `type`, `required`, `properties`, and `additionalProperties` using the existing vocabulary.
 
 `field` uses the guarantee that the member exists and satisfies its declared subschema. Each `by simp` establishes only membership in the declaration list. Once a profile is checked, reading its address and city needs no further validation. The theorem `lookup_field` ties the returned value to the original instance.
 
 ## What a validator must prove
 
-[`Conforms`](../../JsonSchema/Conformance.lean) requires `test s v = true ↔ s.Satisfies v` for every `s` and `v`. Then `Conforms.agree` gives equality of any two such functions, and `Conforms.congr` gives equal answers on equivalent values.
+[`Conforms`](../../Spec/JsonSchema/Conformance.lean) requires `test s v = true ↔ s.Satisfies v` for every `s` and `v`. Then `Conforms.agree` gives equality of any two such functions, and `Conforms.congr` gives equal answers on equivalent values.
 
-The [reference implementation](implementation.md) proves this contract in [`validate_conforms`](../../implementations/JsonSchemaLean/Correctness.lean). An [exact parser](../json/implementation.md) can supply instances under an explicit policy. Its proof does not cover the CLI’s `Lean.Json.parse` or schema document normalization. The implementation guide lists supported keywords and external checks.
+The [reference implementation](implementation.md) proves this contract in [`validate_conforms`](../../Impl/JsonSchemaLean/Correctness.lean). An [exact parser](../json/implementation.md) can supply instances under an explicit policy. Its proof does not cover the CLI’s `Lean.Json.parse` or schema document normalization. The implementation guide lists supported keywords and external checks.
 
 ## What normalization must preserve
 
-[Document evaluation](document.md) tracks reference targets and locations covered by successful branches. [`Normalizes`](../../JsonSchema/Document.lean) states the obligation for replacing a document with a `Schema`. Every input value must have a verdict, and acceptance must agree in both directions. `Normalizes.correct` lifts that proof to texts.
+[Document evaluation](document.md) tracks reference targets and locations covered by successful branches. [`Normalizes`](../../Spec/JsonSchema/Document.lean) states the obligation for replacing a document with a `Schema`. Every input value must have a verdict, and acceptance must agree in both directions. `Normalizes.correct` lifts that proof to texts.
 
 Which recursive references always have a verdict? [A bare self-reference](../../examples/JsonSchema/References.lean) has no finite derivation on any input. Recursive references that descend through the instance raise a different question. What decreases along every cycle?

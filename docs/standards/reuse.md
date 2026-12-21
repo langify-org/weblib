@@ -8,10 +8,10 @@
 
 | Need | Definition | Scope |
 | --- | --- | --- |
-| Bytes, characters, escapes | `ByteArray`, `Char`, `String`, `Fin 65536` | [JSON code units](../../JsonText/Unicode.lean) retain isolated surrogates. Use `String` after successful decoding to scalars |
+| Bytes, characters, escapes | `ByteArray`, `Char`, `String`, `Fin 65536` | [JSON code units](../../Spec/JsonText/Unicode.lean) retain isolated surrogates. Use `String` after successful decoding to scalars |
 | Objects | `List (α × β)` and [`Lean.Json.obj`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Lean/Data/Json/Basic.lean) | The latter contains a tree map. Keep lists where duplicate detection or source order matters, then convert for RPC |
-| Numbers, indices, order | `Nat`, `Int`, `Rat`, `Fin n`, `List.Perm` | [Exact decimals](../../JsonText/Number.lean), [rational values in Schema](../../JsonSchema/Value.lean), permutations of batches. Some rationals have no finite decimal spelling |
-| Reading text | [`Std.Internal.Parsec.String`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Internal/Parsec/String.lean) | Isolate this internal API in the [ABNF reader](../../Abnf/Notation.lean). [`Derives`](../../Abnf.lean) defines the meaning of a grammar with unordered choice |
+| Numbers, indices, order | `Nat`, `Int`, `Rat`, `Fin n`, `List.Perm` | [Exact decimals](../../Spec/JsonText/Number.lean), [rational values in Schema](../../Spec/JsonSchema/Value.lean), permutations of batches. Some rationals have no finite decimal spelling |
+| Reading text | [`Std.Internal.Parsec.String`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Internal/Parsec/String.lean) | Isolate this internal API in the [ABNF reader](../../Spec/Abnf/Notation.lean). [`Derives`](../../Spec/Abnf.lean) defines the meaning of a grammar with unordered choice |
 | Calendar | [`Std.Time.PlainDate.ofYearMonthDay?`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Time/Date/PlainDate.lean) | The [example](../../examples/Porting/Date.lean) uses a partial function that rejects impossible dates. Agreement with RFC 3339 in general remains open |
 | IP addresses | [`Std.Net.IPv4Addr.ofParts` and `IPv6Addr.ofParts`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Net/Addr.lean) | Useful after obtaining four `UInt8` or eight `UInt16` components. Spelling and zero compression need separate proofs |
 | URIs | [`Std.Http.URI.Port`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Http/Data/URI/Basic.lean) | Numeric ports use `UInt16`. The generic URI grammar permits a wider range |

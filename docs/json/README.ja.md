@@ -24,7 +24,7 @@ example (h : JsonText.Text s tree) :
   JsonSchema.instance_iff h
 ```
 
-- [`UniqueNames`](../../JsonText/Interoperability.lean) は各オブジェクトで、エスケープを解いた名前が一意であること。
+- [`UniqueNames`](../../Spec/JsonText/Interoperability.lean) は各オブジェクトで、エスケープを解いた名前が一意であること。
 - `ScalarStrings` はすべての名前と文字列を Unicode スカラー値の列に戻せること。たとえば `"\uDEAD"` は文法を満たすが、この条件を満たさない。
 
 [都市名の証明](../../examples/Json/City.lean)は同じフィールドを使って三つの判断を区別する。
@@ -48,15 +48,15 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
   a.equivalent_iff b
 ```
 
-[順方向](../../JsonSchema/FromText.lean)は等価な値を区別できないこと。逆方向は、値が異なれば `const` を使って区別できること。両方の入力から値を得られるという前提が重要になる。
+[順方向](../../Spec/JsonSchema/FromText.lean)は等価な値を区別できないこと。逆方向は、値が異なれば `const` を使って区別できること。両方の入力から値を得られるという前提が重要になる。
 
 ## どの値にテキストが存在するか
 
-[`representable`](../../JsonText/Representation.lean) は、重複した名前や単独のサロゲートを含め、文法上のすべての木にテキストがあると示す。`encoder_exists` は選択公理を使った存在証明で、具体的な出力手順は定めない。
+[`representable`](../../Spec/JsonText/Representation.lean) は、重複した名前や単独のサロゲートを含め、文法上のすべての木にテキストがあると示す。`encoder_exists` は選択公理を使った存在証明で、具体的な出力手順は定めない。
 
-値に変換すると、今度は表現先の型が効いてくる。[`number_instance_iff`](../../JsonSchema/FromText.lean) によると、JSON テキストを持つ有理数は、整数 `m` と自然数 `k` で `m / 10^k` と書けるものにちょうど一致する。たとえば `1/8` は書けるが `1/3` は書けない。
+値に変換すると、今度は表現先の型が効いてくる。[`number_instance_iff`](../../Spec/JsonSchema/FromText.lean) によると、JSON テキストを持つ有理数は、整数 `m` と自然数 `k` で `m / 10^k` と書けるものにちょうど一致する。たとえば `1/8` は書けるが `1/3` は書けない。
 
-数やオブジェクトをどう格納しても、両者が値を得られるテキストの範囲は一致する。[`Model.same_domain`](../../JsonText/Model.lean) を使えば一行で証明できる。
+数やオブジェクトをどう格納しても、両者が値を得られるテキストの範囲は一致する。[`Model.same_domain`](../../Spec/JsonText/Model.lean) を使えば一行で証明できる。
 
 ```lean
 import Weblib
@@ -70,11 +70,11 @@ example (s : String) :
 
 | [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.html) | 何を読むか |
 | --- | --- |
-| [§§2–3](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) | [`Token.next`](../../JsonText/Token.lean) が許す空白は四種類。[`Text`](../../JsonText/Grammar.lean) はトップレベルのスカラーも含め、値一つで入力を使い切る |
-| [§§4–5](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) | `Reads`、`Members`、`Elements` がオブジェクトと配列を定める。[`Text.unique`](../../JsonText/Uniqueness.lean) は同じ入力が決める木の一意性を示す |
-| [§6](https://www.rfc-editor.org/rfc/rfc8259.html#section-6) | [`Number.read`](../../JsonText/Number.lean) は符号、仮数、十進の指数を保持。正確な数値への展開は `exactValue` で行う |
-| [§§7–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) | [`Units.decode_iff`](../../JsonText/Unicode.lean) は変換に成功する UTF-16 列と文字列の対応を示す。[`Wire`](../../JsonText/Wire.lean) は UTF-8 での交換を表す。先頭の BOM を許容する受信側の扱いは `WithBOM` に分けた |
-| [§§9–10](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) | [`AcceptsWithin` と `Generates`](../../JsonText/Conformance.lean) は宣言した範囲内での受理義務と出力の文法を表す。拡張も上限もない `ExactParser` と意味を保つ `Encodes` には往復の定理がある |
+| [§§2–3](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) | [`Token.next`](../../Spec/JsonText/Token.lean) が許す空白は四種類。[`Text`](../../Spec/JsonText/Grammar.lean) はトップレベルのスカラーも含め、値一つで入力を使い切る |
+| [§§4–5](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) | `Reads`、`Members`、`Elements` がオブジェクトと配列を定める。[`Text.unique`](../../Spec/JsonText/Uniqueness.lean) は同じ入力が決める木の一意性を示す |
+| [§6](https://www.rfc-editor.org/rfc/rfc8259.html#section-6) | [`Number.read`](../../Spec/JsonText/Number.lean) は符号、仮数、十進の指数を保持。正確な数値への展開は `exactValue` で行う |
+| [§§7–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) | [`Units.decode_iff`](../../Spec/JsonText/Unicode.lean) は変換に成功する UTF-16 列と文字列の対応を示す。[`Wire`](../../Spec/JsonText/Wire.lean) は UTF-8 での交換を表す。先頭の BOM を許容する受信側の扱いは `WithBOM` に分けた |
+| [§§9–10](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) | [`AcceptsWithin` と `Generates`](../../Spec/JsonText/Conformance.lean) は宣言した範囲内での受理義務と出力の文法を表す。拡張も上限もない `ExactParser` と意味を保つ `Encodes` には往復の定理がある |
 
 ## 検証の境界と先行研究
 

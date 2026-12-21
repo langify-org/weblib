@@ -18,7 +18,7 @@
 | 許される複数の応答 | `Permitted : Request → Reply → Prop` | 規格が許す変更に対する不変性 |
 | 他規格に委ねた判定 | 独立した `Meaning : α → Prop` と `∀ a, test a = true ↔ Meaning a` | 関数を交換しても結果が同じか |
 
-この表の各行がファイルになるわけではない。単独で述べられる命題は定義のすぐそばに置く。別の章からも使う規則が見つかったら、依存先を小さく切り出す。たとえば [Schema の索引](../../JsonSchema/Document/References.lean)が必要とするのは [一つのキーのエスケープ](../../JsonPointer/Token.lean)だけだ。
+この表の各行がファイルになるわけではない。単独で述べられる命題は定義のすぐそばに置く。別の章からも使う規則が見つかったら、依存先を小さく切り出す。たとえば [Schema の索引](../../Spec/JsonSchema/Document/References.lean)が必要とするのは [一つのキーのエスケープ](../../Spec/JsonPointer/Token.lean)だけだ。
 
 ## 2　ABNF があるとき
 
@@ -40,9 +40,9 @@ example : ¬Accepts grammar "array-index" ("01".toList.map Char.toNat) := by
   prove_abnf
 ```
 
-- **転記**　[`abnf%`](../../Abnf/Notation.lean) は規則を Lean のデータに展開する。`#print grammar` で展開結果を確認する。RFC のヘッダー、改ページ、解説文は取り除く。行に共通する字下げを除き、さらに深い字下げは継続行として扱う。
-- **終端の単位**　[`Derives`](../../Abnf.lean) は `List Nat` 上の関係。文字単位では `Char.toNat`、バイト単位では `ByteArray` の各オクテットを使う。`"京"` は前者で一つ、UTF-8 では三つの終端になる。文字を使う証明には [`Matches`](../../Abnf/Characters.lean) がある。
-- **証拠**　[`prove_abnf`](../../Abnf/Witness.lean) が受理と拒否の両方を扱う。既定の探索深さは 16。`prove_abnf 24` で変更できる。深さの指定は仕様に現れない。
+- **転記**　[`abnf%`](../../Spec/Abnf/Notation.lean) は規則を Lean のデータに展開する。`#print grammar` で展開結果を確認する。RFC のヘッダー、改ページ、解説文は取り除く。行に共通する字下げを除き、さらに深い字下げは継続行として扱う。
+- **終端の単位**　[`Derives`](../../Spec/Abnf.lean) は `List Nat` 上の関係。文字単位では `Char.toNat`、バイト単位では `ByteArray` の各オクテットを使う。`"京"` は前者で一つ、UTF-8 では三つの終端になる。文字を使う証明には [`Matches`](../../Spec/Abnf/Characters.lean) がある。
+- **証拠**　[`prove_abnf`](../../Spec/Abnf/Witness.lean) が受理と拒否の両方を扱う。既定の探索深さは 16。`prove_abnf 24` で変更できる。深さの指定は仕様に現れない。
 - **規格の外側**　文字列リテラルは既定で ASCII 大小文字を区別しない。`%s` は区別する。JSON の `true` は小文字だけなので、RFC 8259 §3 の数値列を勝手に `"true"` に置き換えると、誤って `TRUE` を受理する。
 
 対応するのは [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.html#section-2) と [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) の規則名、前方・再帰参照、選択、連接、グループ、省略、反復、数値の列と範囲、文字列、コメント、同一ブロック内の `=/`。付録 B.1 の基本規則は必要な分だけ補う。参照未解決、重複、逆転した範囲、`<prose-val>` は展開時に拒否する。外部規則はブロックに含めるか、別の命題として合成する。HTTP 固有の `#` 拡張も別途解釈が要る。
@@ -60,7 +60,7 @@ example : ¬Accepts grammar "array-index" ("01".toList.map Char.toNat) := by
 
 ### 文法から型とパーサーを得る
 
-上の規則を [JSON Pointer の文法](../../JsonPointer/Grammar.lean)から直接使ってみる。添字は単独の `0` か、非ゼロの先頭桁と残りの桁の組だ。`index.Value` を展開すると、その二通りがそのまま型になる。
+上の規則を [JSON Pointer の文法](../../Spec/JsonPointer/Grammar.lean)から直接使ってみる。添字は単独の `0` か、非ゼロの先頭桁と残りの桁の組だ。`index.Value` を展開すると、その二通りがそのまま型になる。
 
 ```lean
 import Abnf.Codec
@@ -82,23 +82,23 @@ example (w v) (h : index.parse w = some v) : index.render v = w :=
 #eval (index.parse [48, 49]).isSome           -- false
 ```
 
-[`codec`](../../Abnf/Codec.lean) は定義を生成する外部ツールを使わず、Lean の関数として文法を解釈する。`rfl` は導いた型と手で書いた型が定義上同じことを確認する。
+[`codec`](../../Spec/Abnf/Codec.lean) は定義を生成する外部ツールを使わず、Lean の関数として文法を解釈する。`rfl` は導いた型と手で書いた型が定義上同じことを確認する。
 
 | ABNF | Lean の型 |
 | --- | --- |
 | 空語、数値範囲 | `Unit`、`Terminal lo hi`（上下限の証拠を持つ自然数） |
 | `a / b`、`a b` | `Sum A B`、`A × B` |
 | `[a]`、`*a`、`4a` | `Option A`、`List A`、`Vector A 4` |
-| その他の反復 | [`Series`](../../Abnf/Codec/Repetition.lean)（長さの制約を満たすリスト） |
+| その他の反復 | [`Series`](../../Spec/Abnf/Codec/Repetition.lean)（長さの制約を満たすリスト） |
 | 規則名 | 参照先の型 |
 
-[`Codec`](../../Abnf/Codec/Basic.lean) の各構成子は型、出力、接頭辞の読み取り、証明を一緒に組み立てる。規則ごとに証明を書き直す必要はない。
+[`Codec`](../../Spec/Abnf/Codec/Basic.lean) の各構成子は型、出力、接頭辞の読み取り、証明を一緒に組み立てる。規則ごとに証明を書き直す必要はない。
 
 - `parse_iff` は受理と文法の一致、`render_iff` は出力できる語と文法の一致を全入力で保証する。
 - `render_parse` は読めた語を一字も変えず復元する。大小文字の違いも残る。
 - 逆向きの `parse_render` には出力の単射性が要る。`%x41 / %x41` は左右の枝が同じ語を出力できる。連接に必要な候補を残し、語全体を読めた候補の先頭を返す。規格上の優先順位をこの実装の順序から推論してはいけない。
 
-**自分で書く部分**　[日付](../../examples/Porting/Date.lean)では桁数から区切り方が一意だと示し、得られた三つのベクトルを暦の規則に渡す。`2025-02-29` は構文を満たしても日付を表さない。[JSON Pointer](../../JsonPointer/Derived.lean) では各枝を文字に解釈する。`Derived.agree` はすべての Lean 文字列で、既存の復号器とキー列も拒否も一致することを示す。
+**自分で書く部分**　[日付](../../examples/Porting/Date.lean)では桁数から区切り方が一意だと示し、得られた三つのベクトルを暦の規則に渡す。`2025-02-29` は構文を満たしても日付を表さない。[JSON Pointer](../../Spec/JsonPointer/Derived.lean) では各枝を文字に解釈する。`Derived.agree` はすべての Lean 文字列で、既存の復号器とキー列も拒否も一致することを示す。
 
 **対象範囲**　開始規則から到達する参照が有限に展開できる場合に使う。`codec?` の `none` は規則の欠落や再帰で型を組み立てられなかったことを表す。構築後の `parse` の `none` はその入力の拒否を表す。反復の長さに固定上限はない。曖昧な文法では候補数が急増しうる。外部入力に対する時間・メモリ上限は証明に含まない。
 
@@ -119,11 +119,11 @@ example (word : List Nat) :
   check_iff
 ```
 
-ここでの 8 は文法を展開する予算。上の `prove_abnf 8` とは対象が違う。`Covered` は規則ごとに一度だけ証明する。短すぎるとその証明が通らない。成功すると [`bound`](../../Abnf/Decision.lean) が入力長から十分な探索深さを計算し、`check_iff` が**全入力**に対して合否の両方向を保証する。
+ここでの 8 は文法を展開する予算。上の `prove_abnf 8` とは対象が違う。`Covered` は規則ごとに一度だけ証明する。短すぎるとその証明が通らない。成功すると [`bound`](../../Spec/Abnf/Decision.lean) が入力長から十分な探索深さを計算し、`check_iff` が**全入力**に対して合否の両方向を保証する。
 
 反復本体が空語を含んでもよい。必要な回数を満たせば、残る空語は取り除ける。残った各回は少なくとも一つの終端を消費するので、入力長と下限回数から上限が得られる。再帰参照で展開できない場合にも `Derives` と `prove_abnf` は使える。
 
-[URI の文法](../../Uri/Grammar.lean)はこの手順で判定器を得た。[`excludes_sound`](../../Abnf/Alphabet.lean) も同じ文法を使い、`absolute-URI` 全体に `#` が現れないことを示す。続きは[バイト列から参照先まで](addresses.ja.md)へ。
+[URI の文法](../../Spec/Uri/Grammar.lean)はこの手順で判定器を得た。[`excludes_sound`](../../Spec/Abnf/Alphabet.lean) も同じ文法を使い、`absolute-URI` 全体に `#` が現れないことを示す。続きは[バイト列から参照先まで](addresses.ja.md)へ。
 
 ## 3　文章だけのとき
 
@@ -142,20 +142,20 @@ example (serverOk : Compliant api server)
   serverOk.notification_silent input
 ```
 
-[§6](https://www.jsonrpc.org/specification#batch) で応答の順序が自由なら、比較は [`List.Perm`](../../JsonRpc/Batch/Permutation.lean) で行う。集合にすると、同じ ID の二つの応答を一つ消す誤りを見落とす。こうして**最初の反例から定義を選ぶ**。
+[§6](https://www.jsonrpc.org/specification#batch) で応答の順序が自由なら、比較は [`List.Perm`](../../Spec/JsonRpc/Batch/Permutation.lean) で行う。集合にすると、同じ ID の二つの応答を一つ消す誤りを見落とす。こうして**最初の反例から定義を選ぶ**。
 
 規範語は対象の版の解釈に従う。[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html) と [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174.html) を参照。MUST には義務を負う主体と適用条件を書く。MUST NOT には禁止される観測を書く。SHOULD は推奨条件と例外の扱いを分け、MAY は許された選択を残す。JSON の名前の一意性や RPC の数値 ID の推奨を文法に埋め込まない。
 
 ## 4　文法と文章をつなぐ
 
-[JSON Pointer](../../JsonPointer.lean) は一つの規格で両方を試した例。
+[JSON Pointer](../../Spec/JsonPointer.lean) は一つの規格で両方を試した例。
 
 | 条文 | 定義と証明 | 決めた境界 |
 | --- | --- | --- |
-| [§3](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | [`Syntax` と `syntax_iff`](../../JsonPointer/Grammar.lean) | Unicode スカラー文字列において、文法に合うこととキー列の表記であることが同値 |
-| [§4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) | [`decode_iff`](../../JsonPointer/Token.lean) | `/` で分割してからエスケープを一回だけ戻す。`~01` は `~1` になる |
+| [§3](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | [`Syntax` と `syntax_iff`](../../Spec/JsonPointer/Grammar.lean) | Unicode スカラー文字列において、文法に合うこととキー列の表記であることが同値 |
+| [§4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) | [`decode_iff`](../../Spec/JsonPointer/Token.lean) | `/` で分割してからエスケープを一回だけ戻す。`~01` は `~1` になる |
 | §4 と [§7](https://www.rfc-editor.org/rfc/rfc6901.html#section-7) | `Step`、`Follows`、`Selects.unique`、`selects_append_iff` | オブジェクトでは該当名が一つだけ、配列では正規の十進添字かつ範囲内。`-` は配列の実在要素を選ばない。エラーの通知方法は利用側に残す |
-| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) と [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | JSON 文字列を復号した後の形式を判定する。参照先の存在は要求しない。[§6 の URI フラグメント](../../JsonPointer/Fragment.lean)は別の定義 |
+| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) と [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | JSON 文字列を復号した後の形式を判定する。参照先の存在は要求しない。[§6 の URI フラグメント](../../Spec/JsonPointer/Fragment.lean)は別の定義 |
 
 ```lean
 import JsonPointer
@@ -167,7 +167,7 @@ example (provider : JsonSchema.Draft202012.Formats)
   ⟨_, h, fun _ => JsonPointer.isPointer_iff⟩
 ```
 
-この証明は一つの形式を扱う。同じ構造を[三形式](../../JsonSchema/Formats.lean)で共有できる。19 形式すべてを扱うプロバイダーの存在はまだ示していない。[日付](../../examples/Porting/Date.lean)では同じ文法に合う二つの文字列が、暦の規則で初めて分かれる。
+この証明は一つの形式を扱う。同じ構造を[三形式](../../Spec/JsonSchema/Formats.lean)で共有できる。19 形式すべてを扱うプロバイダーの存在はまだ示していない。[日付](../../examples/Porting/Date.lean)では同じ文法に合う二つの文字列が、暦の規則で初めて分かれる。
 
 ## 5　レビュー用に残すもの
 

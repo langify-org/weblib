@@ -21,11 +21,11 @@ It names a single key `京/a` inside `$defs`. The [working example](../../exampl
 | Read UTF-8 | `/$defs/京~1a` | [RFC 3629 §§3–4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4) |
 | Interpret a pointer as keys | `["$defs", "京/a"]` | [RFC 6901 §§4, 6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) |
 
-The last row explains what the pointer denotes. The [schema index](../../JsonSchema/Document/References.lean) stores escaped paths ahead of time, so lookup need not walk the tree on each reference.
+The last row explains what the pointer denotes. The [schema index](../../Spec/JsonSchema/Document/References.lean) stores escaped paths ahead of time, so lookup need not walk the tree on each reference.
 
 ## 1. Do the two definitions of UTF-8 agree?
 
-[The grammar](../../Utf8/Grammar.lean) groups bytes into sequences of one to four octets. The first byte alone is insufficient. After `ED`, the second cannot exceed `9F` without entering the surrogate range. After `F4`, a second byte above `8F` would exceed U+10FFFF. Other restrictions exclude overlong spellings.
+[The grammar](../../Spec/Utf8/Grammar.lean) groups bytes into sequences of one to four octets. The first byte alone is insufficient. After `ED`, the second cannot exceed `9F` without entering the surrogate range. After `F4`, a second byte above `8F` would exceed U+10FFFF. Other restrictions exclude overlong spellings.
 
 ```lean
 import Weblib
@@ -39,13 +39,13 @@ example (b : ByteArray) :
   Utf8.valid_iff_encodes b
 ```
 
-[`character`](../../Utf8.lean) identifies the language of a single character with the image of Lean's `Char` encoder. [`star_map_iff`](../../Abnf.lean) lifts that correspondence to arbitrary sequences. JSON Pointer uses the same lemma with character terminals.
+[`character`](../../Spec/Utf8.lean) identifies the language of a single character with the image of Lean's `Char` encoder. [`star_map_iff`](../../Spec/Abnf.lean) lifts that correspondence to arbitrary sequences. JSON Pointer uses the same lemma with character terminals.
 
-[`Wire.valid`](../../JsonText/Wire.lean) gives the byte constraint on JSON interchange. [`parseBytes_invalid`](../../implementations/JsonTextLean.lean) proves rejection of invalid UTF-8 by the reference parser. A JSON source spelling such as `"\uD800"` can still travel as ASCII. Whether that escape yields a scalar is a [later question](../json/README.md). A leading BOM also constitutes valid UTF-8. JSON's sender rule forbids it.
+[`Wire.valid`](../../Spec/JsonText/Wire.lean) gives the byte constraint on JSON interchange. [`parseBytes_invalid`](../../Impl/JsonTextLean.lean) proves rejection of invalid UTF-8 by the reference parser. A JSON source spelling such as `"\uD800"` can still travel as ASCII. Whether that escape yields a scalar is a [later question](../json/README.md). A leading BOM also constitutes valid UTF-8. JSON's sender rule forbids it.
 
 ## 2. Which URI do we mean?
 
-The [generic grammar](../../Uri/Grammar.lean) has three related predicates. Section 4.3 excludes fragments from `absolute-URI`.
+The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates. Section 4.3 excludes fragments from `absolute-URI`.
 
 | Text | `Reference` | `Syntax` | `Absolute` |
 | --- | --- | --- | --- |
@@ -54,15 +54,15 @@ The [generic grammar](../../Uri/Grammar.lean) has three related predicates. Sect
 | `x://a:65536/` | yes | yes | yes |
 | `a b` | no | no | no |
 
-[`resolve_iff`](../../Uri.lean) characterizes resolution by the input grammars and five component equations in `Transform`. We choose strict resolution under §5.2.2. In particular, `http:g` specifies its own scheme even if the base uses `http`. Given a base query `?q`, an empty reference inherits it while `?` replaces it with an empty query.
+[`resolve_iff`](../../Spec/Uri.lean) characterizes resolution by the input grammars and five component equations in `Transform`. We choose strict resolution under §5.2.2. In particular, `http:g` specifies its own scheme even if the base uses `http`. Given a base query `?q`, an empty reference inherits it while `?` replaces it with an empty query.
 
-[Decomposition](../../Uri/Components.lean) and [path processing](../../Uri/Path.lean) both use the escaped spelling. The first segment of `a%2Fb/../g` is the whole string `a%2Fb`. Even `%2e%2e` and `..` are distinct at this stage. `Path.normal` and `Path.idempotent` prove that no dot segments survive removal and that repeating it has no effect.
+[Decomposition](../../Spec/Uri/Components.lean) and [path processing](../../Spec/Uri/Path.lean) both use the escaped spelling. The first segment of `a%2Fb/../g` is the whole string `a%2Fb`. Even `%2e%2e` and `..` are distinct at this stage. `Path.normal` and `Path.idempotent` prove that no dot segments survive removal and that repeating it has no effect.
 
 ## 3. When does a fragment identify a location?
 
-[Percent decoding](../../Uri/Percent.lean) runs once. `%252F` becomes `%2F`. The spelling `%FF` is a valid percent escape but its single octet is invalid UTF-8. It yields no [schema address](../../JsonSchema/Document/Address.lean). This does not establish that the instance is invalid.
+[Percent decoding](../../Spec/Uri/Percent.lean) runs once. `%252F` becomes `%2F`. The spelling `%FF` is a valid percent escape but its single octet is invalid UTF-8. It yields no [schema address](../../Spec/JsonSchema/Document/Address.lean). This does not establish that the instance is invalid.
 
-[`fragment_roundtrip`](../../JsonPointer/Fragment.lean) recovers any path from its generated fragment. [`static_pointer`](../../JsonSchema/Document/References.lean) then shows that static resolution of that fragment agrees with direct lookup. Empty keys, `/`, `~`, `%` and non-ASCII characters require no extra assumptions.
+[`fragment_roundtrip`](../../Spec/JsonPointer/Fragment.lean) recovers any path from its generated fragment. [`static_pointer`](../../Spec/JsonSchema/Document/References.lean) then shows that static resolution of that fragment agrees with direct lookup. Empty keys, `/`, `~`, `%` and non-ASCII characters require no extra assumptions.
 
 ```lean
 import Weblib

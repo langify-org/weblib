@@ -14,7 +14,7 @@ example {api : Methods} {server : Option Lean.Json → Option Lean.Json}
   h.silent input
 ```
 
-[`Protocol.Exchange`](../../JsonRpc/Server/Defs.lean) relates inputs and permitted outputs under a method contract `api`. A server is `Compliant` if this relation holds for every input. The [theorem](../../JsonRpc/Server/Laws.lean) above applies without inspecting how the server runs.
+[`Protocol.Exchange`](../../Spec/JsonRpc/Server/Defs.lean) relates inputs and permitted outputs under a method contract `api`. A server is `Compliant` if this relation holds for every input. The [theorem](../../Spec/JsonRpc/Server/Laws.lean) above applies without inspecting how the server runs.
 
 | Input | Permitted output |
 | --- | --- |
@@ -27,16 +27,16 @@ example {api : Methods} {server : Option Lean.Json → Option Lean.Json}
 
 | [Specification](https://www.jsonrpc.org/specification) | Definition | Consequence |
 | --- | --- | --- |
-| §4 Request, §4.1 Notification | [`Spec.request`](../../JsonRpc/Request.lean) | `request_unique` gives at most one interpretation of a request |
-| §5 Response, §5.1 Error | [`Spec.response`](../../JsonRpc/Response.lean) | Result and error are exclusive. `response_unique` gives at most one interpretation |
-| §6 Batch | [`Protocol.Batch`](../../JsonRpc/Batch/Defs.lean) | [`Batch.permute` and `Batch.ids`](../../JsonRpc/Batch/Permutation.lean) allow reordering while preserving ID multiplicities |
-| §8 Extensions | [`Methods.permits`](../../JsonRpc/Extensions.lean) | [Conditions for replacing extensions](../../JsonRpc/Server/Extensions.lean) |
+| §4 Request, §4.1 Notification | [`Spec.request`](../../Spec/JsonRpc/Request.lean) | `request_unique` gives at most one interpretation of a request |
+| §5 Response, §5.1 Error | [`Spec.response`](../../Spec/JsonRpc/Response.lean) | Result and error are exclusive. `response_unique` gives at most one interpretation |
+| §6 Batch | [`Protocol.Batch`](../../Spec/JsonRpc/Batch/Defs.lean) | [`Batch.permute` and `Batch.ids`](../../Spec/JsonRpc/Batch/Permutation.lean) allow reordering while preserving ID multiplicities |
+| §8 Extensions | [`Methods.permits`](../../Spec/JsonRpc/Extensions.lean) | [Conditions for replacing extensions](../../Spec/JsonRpc/Server/Extensions.lean) |
 
-[`Compliant.correlated`](../../JsonRpc/Server/Laws.lean) guarantees that a single request with an ID receives a reply with that same ID and a permitted outcome. Each method needs its own contract. [Ping](../../examples/JsonRpc/Ping.lean) starts with the requirement that ping without parameters return pong.
+[`Compliant.correlated`](../../Spec/JsonRpc/Server/Laws.lean) guarantees that a single request with an ID receives a reply with that same ID and a permitted outcome. Each method needs its own contract. [Ping](../../examples/JsonRpc/Ping.lean) starts with the requirement that ping without parameters return pong.
 
 ## Reasoning about texts
 
-[`Protocol.TextExchange api s reply`](../../JsonRpc/FromText.lean) relates a request text to an optional response text. `TextExchange.silent` characterizes silence. For a single request carrying an ID, `TextExchange.correlated` guarantees the same ID and a permitted outcome in the response.
+[`Protocol.TextExchange api s reply`](../../Spec/JsonRpc/FromText.lean) relates a request text to an optional response text. `TextExchange.silent` characterizes silence. For a single request carrying an ID, `TextExchange.correlated` guarantees the same ID and a permitted outcome in the response.
 
 Under the shared [JSON receiver policy](../json/README.md), `readInput_iff` relates an exact parser to three possible cases.
 
@@ -50,6 +50,6 @@ Under the shared [JSON receiver policy](../json/README.md), `readInput_iff` rela
 
 ## Scope of the proof
 
-In `Exchange`, input `none` represents a parse failure and output `none` represents silence. JSON `null` is a value on either side. [`Compliant.textExchange`](../../JsonRpc/FromText.lean) lifts a server proof given an exact parser, a recognized input and a rendering that denotes the output. The existing server uses `Lean.Json.parse` and a separate `Printed` relation. Its proof does not establish these additional premises or network delivery.
+In `Exchange`, input `none` represents a parse failure and output `none` represents silence. JSON `null` is a value on either side. [`Compliant.textExchange`](../../Spec/JsonRpc/FromText.lean) lifts a server proof given an exact parser, a recognized input and a rendering that denotes the output. The existing server uses `Lean.Json.parse` and a separate `Printed` relation. Its proof does not establish these additional premises or network delivery.
 
 A silent server can still update state. `Exchange` constrains the input and reply. Execution order and state transitions need separate claims. The [reference implementation](implementation.md) shows a notification changing the next reply and explains the assumptions behind the proofs.

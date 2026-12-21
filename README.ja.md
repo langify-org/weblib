@@ -17,9 +17,9 @@ example {f g : Schema → Value → Bool}
   hf.agree hg
 ```
 
-[`Conforms`](JsonSchema/Conformance.lean) は、正規化済みのスキーマと値のすべてについて、判定の成功と [`Satisfies`](JsonSchema/Schema.lean) が同値であることを求める。これだけで二つの判定関数が等しいと分かる。実行時間や診断文はこの型に含まれない。
+[`Conforms`](Spec/JsonSchema/Conformance.lean) は、正規化済みのスキーマと値のすべてについて、判定の成功と [`Satisfies`](Spec/JsonSchema/Schema.lean) が同値であることを求める。これだけで二つの判定関数が等しいと分かる。実行時間や診断文はこの型に含まれない。
 
-一方、JSON-RPC のサーバーは同じバッチに異なる順序で応答できる。[順列の定理](JsonRpc/Batch/Permutation.lean)は、順序が変わっても ID ごとの応答数が保たれることを示す。
+一方、JSON-RPC のサーバーは同じバッチに異なる順序で応答できる。[順列の定理](Spec/JsonRpc/Batch/Permutation.lean)は、順序が変わっても ID ごとの応答数が保たれることを示す。
 
 ## 規格から読む
 
@@ -32,13 +32,13 @@ example {f g : Schema → Value → Bool}
 | [JSON Schema Draft 2020-12](docs/jsonschema/README.ja.md) | どの条件で入力がスキーマを満たすか | [文書の意味](docs/jsonschema/document.ja.md)、参照、評価済みの位置、正規化した述語 |
 | [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | どの要求にどの応答が許されるか | 要求と応答のテキスト、通知、エラー、バッチ、メソッド契約 |
 
-JSON Schema と JSON-RPC は、文法に合う木から値を得るための[同じ規則](JsonText/Model.lean)を使う。その値について何を問うかは、各規格が決める。両者の間に直接の依存はない。
+JSON Schema と JSON-RPC は、文法に合う木から値を得るための[同じ規則](Spec/JsonText/Model.lean)を使う。その値について何を問うかは、各規格が決める。両者の間に直接の依存はない。
 
 [バイト列から参照先まで](docs/standards/addresses.ja.md)では `京/a` というキー一つから UTF-8、URI、JSON Pointer、Schema の合成をたどる。各ガイドから原典の節、公開する定義、そこから導いた定理、証明の及ばない範囲へ進める。[設計思想](docs/principles.ja.md)では、新しい規格の書き方とレビューの観点を説明する。
 
 ## 規格を Lean に移す
 
-[移植ガイド](docs/standards/porting.ja.md)では RFC の生成規則を `abnf%` で読み、`by prove_abnf` で正例と反例を証明する。参照を有限に展開できる規則には [`Abnf.codec`](Abnf/Codec.lean) で構文の型、パーサー、出力関数、正しさの証明をまとめて導ける。文章で書かれた条件には、入力と出力から型を選ぶ。例は [JSON Pointer](examples/JsonPointer.lean) と [JSON-RPC の通知](JsonRpc/Request.lean)。
+[移植ガイド](docs/standards/porting.ja.md)では RFC の生成規則を `abnf%` で読み、`by prove_abnf` で正例と反例を証明する。参照を有限に展開できる規則には [`Abnf.codec`](Spec/Abnf/Codec.lean) で構文の型、パーサー、出力関数、正しさの証明をまとめて導ける。文章で書かれた条件には、入力と出力から型を選ぶ。例は [JSON Pointer](examples/JsonPointer.lean) と [JSON-RPC の通知](Spec/JsonRpc/Request.lean)。
 
 [規格と数学の地図](docs/standards/README.ja.md)で次の定義を探し、[引用調査](docs/standards/references.ja.md)で原典の版を確かめ、[Std と Mathlib](docs/standards/reuse.ja.md)で再利用できるものを調べられる。
 

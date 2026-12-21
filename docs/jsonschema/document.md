@@ -1,6 +1,6 @@
 # From two JSON texts to a verdict
 
-[JSON Schema](README.md) · [日本語](document.ja.md) · [Definitions and theorems](../../JsonSchema/Document.lean) · [Example](../../examples/JsonSchema/References.lean)
+[JSON Schema](README.md) · [日本語](document.ja.md) · [Definitions and theorems](../../Spec/JsonSchema/Document.lean) · [Example](../../examples/JsonSchema/References.lean)
 
 **Can a schema tell which properties a referenced schema checked?**
 
@@ -24,7 +24,7 @@ Replace `unevaluatedProperties` with `additionalProperties` and even the first i
 
 ## Is the verdict unique?
 
-[`Judgment rules env uri schema input r`](../../JsonSchema/Document.lean) combines three facts.
+[`Judgment rules env uri schema input r`](../../Spec/JsonSchema/Document.lean) combines three facts.
 
 1. `Describes` reads the schema text and checks keyword arguments and subschema positions.
 2. `InstanceOf` interprets the instance text. Both steps use the [same JSON receiver policy](../json/README.md).
@@ -46,7 +46,7 @@ example {parse} (p : JsonText.ExactParser parse) :
   judgment_iff p
 ```
 
-[`Derives`](../../JsonSchema/Document/Evaluation.lean) has two rules. A completed plan supplies its result. A query requires a derivation for the child and a derivation for the continuation using that answer. Neither rule mentions depth. By `run_stable`, increasing the depth bound preserves every verdict already obtained.
+[`Derives`](../../Spec/JsonSchema/Document/Evaluation.lean) has two rules. A completed plan supplies its result. A query requires a derivation for the child and a derivation for the continuation using that answer. Neither rule mentions depth. By `run_stable`, increasing the depth bound preserves every verdict already obtained.
 
 **There may be no verdict.** An unresolved reference or an address collision does not establish that the instance is invalid. `checkText` can also return `none` when the depth bound is too small. Use `read` and `run` separately to inspect the cause. [`no_verdict`](../../examples/JsonSchema/References.lean) proves that in the example's local environment, the document corresponding to `{"$ref":"#"}` has no finite verdict on any instance.
 
@@ -59,14 +59,14 @@ lake env lean examples/JsonSchema/References.lean
 
 | Source | Lean definitions |
 | --- | --- |
-| [Core §§7–8](https://json-schema.org/draft/2020-12/json-schema-core#section-7) | [Vocabularies](../../JsonSchema/Document/Vocabulary.lean) and [syntax](../../JsonSchema/Document/Syntax.lean). `$schema` selects a dialect. Registered meta-schemas provide `$vocabulary` declarations. An unknown required vocabulary stops processing. Unknown keywords have opaque values |
-| [Core §8.2](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2) | [Indexing and references](../../JsonSchema/Document/References.lean) account for `$id`, [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901.html) and anchors. `$dynamicRef` searches from the outermost resource only when the static target is a dynamic anchor |
-| [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) | [Individual constraints](../../JsonSchema/Document/Keywords.lean) reuse normalized predicates. `Environment.correct` requires a proof of [`Conforms`](../../JsonSchema/Conformance.lean) for their validator |
-| [Core §§10–11](https://json-schema.org/draft/2020-12/json-schema-core#section-10) | [Keyword application](../../JsonSchema/Document/Evaluation.lean) and [combination](../../JsonSchema/Document/Outcome.lean) track all successful `anyOf` branches and all `contains` matches. Failed branches supply no coverage. Each child has its own local positions |
+| [Core §§7–8](https://json-schema.org/draft/2020-12/json-schema-core#section-7) | [Vocabularies](../../Spec/JsonSchema/Document/Vocabulary.lean) and [syntax](../../Spec/JsonSchema/Document/Syntax.lean). `$schema` selects a dialect. Registered meta-schemas provide `$vocabulary` declarations. An unknown required vocabulary stops processing. Unknown keywords have opaque values |
+| [Core §8.2](https://json-schema.org/draft/2020-12/json-schema-core#section-8.2) | [Indexing and references](../../Spec/JsonSchema/Document/References.lean) account for `$id`, [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901.html) and anchors. `$dynamicRef` searches from the outermost resource only when the static target is a dynamic anchor |
+| [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) | [Individual constraints](../../Spec/JsonSchema/Document/Keywords.lean) reuse normalized predicates. `Environment.correct` requires a proof of [`Conforms`](../../Spec/JsonSchema/Conformance.lean) for their validator |
+| [Core §§10–11](https://json-schema.org/draft/2020-12/json-schema-core#section-10) | [Keyword application](../../Spec/JsonSchema/Document/Evaluation.lean) and [combination](../../Spec/JsonSchema/Document/Outcome.lean) track all successful `anyOf` branches and all `contains` matches. Failed branches supply no coverage. Each child has its own local positions |
 
 ## What can a validator report?
 
-[`Flag`](../../JsonSchema/Output.lean) relates three JSON texts, the schema, instance and output. Weblib chooses the minimal output in [Core §12.4.1](https://json-schema.org/draft/2020-12/json-schema-core#section-12.4.1).
+[`Flag`](../../Spec/JsonSchema/Output.lean) relates three JSON texts, the schema, instance and output. Weblib chooses the minimal output in [Core §12.4.1](https://json-schema.org/draft/2020-12/json-schema-core#section-12.4.1).
 
 | Example output | A text with this meaning exists exactly when |
 | --- | --- |
@@ -78,7 +78,7 @@ A missing reference alone cannot justify `false`. Whitespace and escaping are le
 ## Assumptions and limits
 
 - `Syntax` and `Environment` default to [the URI grammar and resolver](../standards/addresses.md). Callers supply regex syntax, search and preloaded external resources. Replacing the URI rules requires a separate agreement check. Evaluation performs no network access.
-- Under [Validation §§7–9](https://json-schema.org/draft/2020-12/json-schema-validation#section-7), the standard dialect treats `format` as an annotation. A dialect requiring assertions needs a [`Formats`](../../JsonSchema/Document/Vocabulary.lean) provider. It must cover every standard name and reject at least one string per recognized format. `Formats.Implements` states agreement with each format separately. [`provedFormats`](../../JsonSchema/Formats.lean) discharges that obligation for `uri`, `uri-reference` and `json-pointer` given the specified checkers. [Other formats](../standards/README.md) still require external assumptions. Unknown formats stop the reader in this dialect.
+- Under [Validation §§7–9](https://json-schema.org/draft/2020-12/json-schema-validation#section-7), the standard dialect treats `format` as an annotation. A dialect requiring assertions needs a [`Formats`](../../Spec/JsonSchema/Document/Vocabulary.lean) provider. It must cover every standard name and reject at least one string per recognized format. `Formats.Implements` states agreement with each format separately. [`provedFormats`](../../Spec/JsonSchema/Formats.lean) discharges that obligation for `uri`, `uri-reference` and `json-pointer` given the specified checkers. [Other formats](../standards/README.md) still require external assumptions. Unknown formats stop the reader in this dialect.
 - Content decoding, general annotation collection, Basic, Detailed and Verbose output, and full validation against arbitrary meta-schemas are outside this model.
 - The [external comparison](../../tests/jsonschema/suite.py) uses Lean for URI validation and resolution. All 1,392 selected verdicts matched. The comparison uses known schemas, skips regex lexical checks and uses [Node.js RegExp](../../tests/jsonschema/regex.mjs) for search. A separate [format comparison](../../tests/jsonschema/suite.py) matched 106 assertions for three formats.
 - The [normalizing CLI](implementation.md) still needs to discharge the premises of `Normalizes.correct`.

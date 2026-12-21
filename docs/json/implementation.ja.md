@@ -2,7 +2,7 @@
 
 [仕様](README.ja.md) · [English](implementation.md)
 
-[`JsonText.parse_exact`](../../implementations/JsonTextLean.lean) は、任意の文字列 `s` と木 `v` について `parse s = some v ↔ Text s v` を証明する。バイト列から読む `parseBytes_iff` は `Wire` との同値を示す。どちらも入力全体を扱う。
+[`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) は、任意の文字列 `s` と木 `v` について `parse s = some v ↔ Text s v` を証明する。バイト列から読む `parseBytes_iff` は `Wire` との同値を示す。どちらも入力全体を扱う。
 
 ## JSON Schema と組み合わせる
 
@@ -27,13 +27,13 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 #eval checkText name r#""京""#    -- some true
 ```
 
-`none` は構文または解釈の段階で値が得られなかった場合。`some false` は値を得てから条件に合わなかった場合。[合成の定理](../../JsonSchema/FromText.lean)は、上のパーサーと判定器を同じ契約の別の関数に置き換えても使える。ここで与える `s` は既に正規化されたスキーマである。既存の `lake exe validate` は引き続き `Lean.Json.parse` を使う。
+`none` は構文または解釈の段階で値が得られなかった場合。`some false` は値を得てから条件に合わなかった場合。[合成の定理](../../Spec/JsonSchema/FromText.lean)は、上のパーサーと判定器を同じ契約の別の関数に置き換えても使える。ここで与える `s` は既に正規化されたスキーマである。既存の `lake exe validate` は引き続き `Lean.Json.parse` を使う。
 
 ## 証明を読む
 
-1. [字句](../../implementations/JsonTextLean/Lexer.lean)は仕様の `Token.next` を繰り返す。成功するたびに残りの文字数が減る。失敗したときに空白以外が残れば拒否する。
-2. [構文](../../implementations/JsonTextLean/Parser.lean)はトークン数を再帰の上限に使う。[健全性と完全性](../../implementations/JsonTextLean/Correctness.lean)で、成功すれば文法の導出があり、導出があればその上限で足りることを示す。
-3. [全体](../../implementations/JsonTextLean.lean)は値一つの後に未消費のトークンがないことを要求する。`parseBytes` は Lean の UTF-8 検査を通し、先頭の BOM は除去しない。
+1. [字句](../../Impl/JsonTextLean/Lexer.lean)は仕様の `Token.next` を繰り返す。成功するたびに残りの文字数が減る。失敗したときに空白以外が残れば拒否する。
+2. [構文](../../Impl/JsonTextLean/Parser.lean)はトークン数を再帰の上限に使う。[健全性と完全性](../../Impl/JsonTextLean/Correctness.lean)で、成功すれば文法の導出があり、導出があればその上限で足りることを示す。
+3. [全体](../../Impl/JsonTextLean.lean)は値一つの後に未消費のトークンがないことを要求する。`parseBytes` は Lean の UTF-8 検査を通し、先頭の BOM は除去しない。
 
 この実装は小さな入力と証明に向けている。処理系のスタックやメモリは有限であり、深い入れ子や長い文字列で使い切りうる。さらに `fromTree` は指数を展開するため、短い数値でも非常に大きな有理数になりうる。外部入力に使うには資源上限と中断の扱いが別途必要になる。
 

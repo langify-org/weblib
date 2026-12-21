@@ -3,24 +3,31 @@ defaultTargets = ["Weblib"]
 
 [[lean_lib]]
 name = "Abnf"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "Uri"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "Utf8"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "JsonPointer"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "JsonText"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "JsonRpc"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "JsonSchema"
+srcDir = "Spec"
 
 [[lean_lib]]
 name = "Weblib"
@@ -30,20 +37,20 @@ globs = ["Weblib"]
 
 [[lean_lib]]
 name = "JsonTextLean"
-srcDir = "implementations"
+srcDir = "Impl"
 
 [[lean_lib]]
 name = "JsonData"
-srcDir = "implementations"
+srcDir = "Impl"
 globs = ["JsonData.+"]
 
 [[lean_lib]]
 name = "JsonRpcLean"
-srcDir = "implementations"
+srcDir = "Impl"
 
 [[lean_lib]]
 name = "JsonSchemaLean"
-srcDir = "implementations"
+srcDir = "Impl"
 
 [[lean_exe]]
 name = "store"

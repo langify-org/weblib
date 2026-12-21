@@ -10,7 +10,7 @@
 
 Weblib の成果物は、公開された規格の特定の版について書いた **定義と定理** である。規格を形式化した範囲と、参照実装が動く範囲は別々に記録する。実装のない章にも、規則どうしの関係を調べたり、別のライブラリの正しさを述べたりする用途がある。
 
-たとえば [JSON Schema の値の等しさ](../JsonSchema/Invariance.lean)は、どの正規化済みスキーマでも二つの値を区別できないことと同値になる。利用者はこの結果を自分の証明に持ち込める。検証器の実行手順を知る必要はない。
+たとえば [JSON Schema の値の等しさ](../Spec/JsonSchema/Invariance.lean)は、どの正規化済みスキーマでも二つの値を区別できないことと同値になる。利用者はこの結果を自分の証明に持ち込める。検証器の実行手順を知る必要はない。
 
 人が書いた実装にも、AI が生成した実装にも、同じ公開された契約を使う。実装を変更したら、その契約を新しい関数が満たすことを示す。契約自体を変える変更には、どの入力で何が変わるかを示す具体例と、根拠となる条文を添えたい。
 
@@ -18,9 +18,9 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 [地図](standards/README.ja.md)で規格が共有する定義を探し、[移植ガイド](standards/porting.ja.md)で一つの条文から証明まで進める。
 
-**原文で区別しているものを区別する。** [JSON-RPC §4.1](https://www.jsonrpc.org/specification#notification) の Notification は Request の一種だ。[二つのコンストラクタ](../JsonRpc/Request.lean)は、ID の省略と明示的な `null` を別の値にする。
+**原文で区別しているものを区別する。** [JSON-RPC §4.1](https://www.jsonrpc.org/specification#notification) の Notification は Request の一種だ。[二つのコンストラクタ](../Spec/JsonRpc/Request.lean)は、ID の省略と明示的な `null` を別の値にする。
 
-**規格の自由を残す。** [§6](https://www.jsonrpc.org/specification#batch) ではバッチの応答順を選べる。同じ ID の要求が二つあれば応答も二つ要る。集合では重複が消え、リストの等式では順番まで決まる。[`Protocol.Batch`](../JsonRpc/Batch/Defs.lean) は対応する応答列の順列を許す。順番に処理する実装が示すリストの等式は、その実装の性質として残す。
+**規格の自由を残す。** [§6](https://www.jsonrpc.org/specification#batch) ではバッチの応答順を選べる。同じ ID の要求が二つあれば応答も二つ要る。集合では重複が消え、リストの等式では順番まで決まる。[`Protocol.Batch`](../Spec/JsonRpc/Batch/Defs.lean) は対応する応答列の順列を許す。順番に処理する実装が示すリストの等式は、その実装の性質として残す。
 
 **規範の強さを保つ。** [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) の名前の一意性は推奨で、[I-JSON §2.3](https://www.rfc-editor.org/rfc/rfc7493.html#section-2.3) では必須になる。文法、版やプロファイルによる追加条件、運用上の選択を区別する。[JSON の章](json/README.ja.md)でこの違いを扱う。
 
@@ -31,12 +31,12 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 | 問い | 何を示すか | Weblib での例 |
 | --- | --- | --- |
 | 条件を満たすものはあるか | 具体的な証人を構成する | [Ping](../examples/JsonRpc/Ping.lean) が独立に定めた契約を満たす |
-| 答えは一つに決まるか | 同じ入力に対する二つの解釈を比較する | [`Spec.request_unique`](../JsonRpc/Request.lean) |
-| どの違いが観測できるか | 観測できない変更と、区別できる反例を示す | [`Value.equivalent_iff`](../JsonSchema/Invariance.lean) |
-| どの選択を変えてよいか | 許される変更の下で性質が保たれることを示す | [`Batch.permute`](../JsonRpc/Batch/Permutation.lean) |
-| 別の判定器に置き換えられるか | 受理と拒否の両方向を調べる | [`Conforms.agree`](../JsonSchema/Conformance.lean) |
+| 答えは一つに決まるか | 同じ入力に対する二つの解釈を比較する | [`Spec.request_unique`](../Spec/JsonRpc/Request.lean) |
+| どの違いが観測できるか | 観測できない変更と、区別できる反例を示す | [`Value.equivalent_iff`](../Spec/JsonSchema/Invariance.lean) |
+| どの選択を変えてよいか | 許される変更の下で性質が保たれることを示す | [`Batch.permute`](../Spec/JsonRpc/Batch/Permutation.lean) |
+| 別の判定器に置き換えられるか | 受理と拒否の両方向を調べる | [`Conforms.agree`](../Spec/JsonSchema/Conformance.lean) |
 
-「成功したら正しい」だけなら、すべて拒否する実装も条件を満たしうる。同様に、二つの適合実装が一致するという定理だけでは、適合実装が存在するかどうかは分からない。[`validate_conforms`](../implementations/JsonSchemaLean/Correctness.lean) は正規化済みスキーマについてその証人を与える。
+「成功したら正しい」だけなら、すべて拒否する実装も条件を満たしうる。同様に、二つの適合実装が一致するという定理だけでは、適合実装が存在するかどうかは分からない。[`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) は正規化済みスキーマについてその証人を与える。
 
 ## 一度示した事実を、次の層で使う
 
@@ -44,8 +44,8 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 リポジトリもこの依存関係に沿っている。
 
-- [`JsonText.Model`](../JsonText/Model.lean) で名前と文字列の扱いを定め、[Schema](../JsonSchema/FromText.lean) と [RPC](../JsonRpc/FromText.lean) はそれぞれ数とオブジェクトの表現を選ぶ。`same_domain` は、どちらの表現でも値が得られるテキストの範囲が同じだと保証する。
-- [`implementations/`](../implementations/) は各章を利用する任意の実装とその適合性証明を置く。具体的なデータ構造に必要な[再帰の補題](../implementations/JsonData/Recursion.lean)もここに置く。
+- [`JsonText.Model`](../Spec/JsonText/Model.lean) で名前と文字列の扱いを定め、[Schema](../Spec/JsonSchema/FromText.lean) と [RPC](../Spec/JsonRpc/FromText.lean) はそれぞれ数とオブジェクトの表現を選ぶ。`same_domain` は、どちらの表現でも値が得られるテキストの範囲が同じだと保証する。
+- [`Impl/`](../Impl/) は各章を利用する任意の実装とその適合性証明を置く。具体的なデータ構造に必要な[再帰の補題](../Impl/JsonData/Recursion.lean)もここに置く。
 - [`examples/`](../examples/README.ja.md) で規格を組み合わせる。リクエストの ID を保つことは JSON-RPC の責務、空の名前を拒否することは挨拶メソッドの選択だ。
 
 ## レビューの順序
@@ -59,6 +59,6 @@ Weblib の成果物は、公開された規格の特定の版について書い�
 
 ## 何を証明し、何を実行して確かめるか
 
-- **Lean の内側**　任意の入力について述べられる性質は定理にする。たとえば [`Derived.agree`](../JsonPointer/Derived.lean) は二つの復号方法を全入力について結ぶ。具体例は規格の読み方が分かれる箇所や、[転記の照合](../tests/Abnf.lean)に残す。
+- **Lean の内側**　任意の入力について述べられる性質は定理にする。たとえば [`Derived.agree`](../Spec/JsonPointer/Derived.lean) は二つの復号方法を全入力について結ぶ。具体例は規格の読み方が分かれる箇所や、[転記の照合](../tests/Abnf.lean)に残す。
 - **外部との境界**　[差分 PBT](../tests/interop.py) はシードから入力を生成し、ネイティブ実行の結果を Python 側で独立に計算した期待値と比べる。JSON Pointer は文字単位、JSON-RPC は呼び出し単位で失敗する入力を縮める。バッチの応答順はこの逐次実行例に限った期待値である。
 - **原典との照合**　[固定した外部事例](../tests/jsonschema/suite.py)では合否、未対応、検査自体の失敗を分ける。Python や外部事例と食い違ったら、縮小した例や事例名を手掛かりに原典、形式化、実装、比較方法を確認する。

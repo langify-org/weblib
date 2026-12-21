@@ -2,7 +2,7 @@
 
 [Specification](README.md) · [日本語](implementation.ja.md)
 
-[`JsonText.parse_exact`](../../implementations/JsonTextLean.lean) proves `parse s = some v ↔ Text s v` for every string and tree. The corresponding byte theorem `parseBytes_iff` gives equivalence to `Wire`. Both cover the whole input.
+[`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) proves `parse s = some v ↔ Text s v` for every string and tree. The corresponding byte theorem `parseBytes_iff` gives equivalence to `Wire`. Both cover the whole input.
 
 ## Compose with JSON Schema
 
@@ -27,13 +27,13 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 #eval checkText name r#""京""#    -- some true
 ```
 
-`none` means that syntax or interpretation failed to yield an instance. `some false` means that the instance failed validation. The [composition theorem](../../JsonSchema/FromText.lean) allows any parser and validator satisfying the same contracts. Here `s` is already a normalized schema. The existing `lake exe validate` command still uses `Lean.Json.parse`.
+`none` means that syntax or interpretation failed to yield an instance. `some false` means that the instance failed validation. The [composition theorem](../../Spec/JsonSchema/FromText.lean) allows any parser and validator satisfying the same contracts. Here `s` is already a normalized schema. The existing `lake exe validate` command still uses `Lean.Json.parse`.
 
 ## Read the proofs
 
-1. The [lexer](../../implementations/JsonTextLean/Lexer.lean) iterates the specification's `Token.next`. Every success consumes input. When no token is found, only whitespace may remain.
-2. The [parser](../../implementations/JsonTextLean/Parser.lean) uses token count as a recursion bound. [Soundness and completeness](../../implementations/JsonTextLean/Correctness.lean) show that success gives a derivation and that every derivation fits this bound.
-3. [The complete parser](../../implementations/JsonTextLean.lean) requires one value with no remaining tokens. `parseBytes` uses Lean's UTF-8 check and retains a leading BOM, which the grammar rejects.
+1. The [lexer](../../Impl/JsonTextLean/Lexer.lean) iterates the specification's `Token.next`. Every success consumes input. When no token is found, only whitespace may remain.
+2. The [parser](../../Impl/JsonTextLean/Parser.lean) uses token count as a recursion bound. [Soundness and completeness](../../Impl/JsonTextLean/Correctness.lean) show that success gives a derivation and that every derivation fits this bound.
+3. [The complete parser](../../Impl/JsonTextLean.lean) requires one value with no remaining tokens. `parseBytes` uses Lean's UTF-8 check and retains a leading BOM, which the grammar rejects.
 
 This implementation is for small inputs and proofs. Deep nesting and long strings can exhaust runtime stack or memory. Also, `fromTree` expands decimal exponents, so even a short numeral can represent a huge rational. Untrusted inputs need a separate resource policy and a way to report exhaustion.
 

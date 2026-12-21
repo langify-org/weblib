@@ -48,22 +48,9 @@
             src = pkgs.lib.fileset.toSource {
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
-                ./implementations
                 ./Weblib.lean
-                ./Abnf.lean
-                ./Abnf
-                ./Uri.lean
-                ./Uri
-                ./Utf8.lean
-                ./Utf8
-                ./JsonPointer.lean
-                ./JsonPointer
-                ./JsonText
-                ./JsonText.lean
-                ./JsonSchema
-                ./JsonSchema.lean
-                ./JsonRpc
-                ./JsonRpc.lean
+                ./Spec
+                ./Impl
                 ./examples
                 ./lean-toolchain
                 ./lakefile.toml

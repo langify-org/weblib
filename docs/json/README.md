@@ -24,7 +24,7 @@ example (h : JsonText.Text s tree) :
   JsonSchema.instance_iff h
 ```
 
-- [`UniqueNames`](../../JsonText/Interoperability.lean) requires distinct names in every object after unescaping.
+- [`UniqueNames`](../../Spec/JsonText/Interoperability.lean) requires distinct names in every object after unescaping.
 - `ScalarStrings` requires a sequence of Unicode scalar values for every name and string. For example, `"\uDEAD"` satisfies the grammar but fails this condition.
 
 The [city proofs](../../examples/Json/City.lean) distinguish three judgments using the same field.
@@ -48,15 +48,15 @@ example (a : InstanceOf s v) (b : InstanceOf t w) :
   a.equivalent_iff b
 ```
 
-[One direction](../../JsonSchema/FromText.lean) gives invariance under instance equality. Conversely, `const` can distinguish any two inequivalent values. Both inputs must denote instances.
+[One direction](../../Spec/JsonSchema/FromText.lean) gives invariance under instance equality. Conversely, `const` can distinguish any two inequivalent values. Both inputs must denote instances.
 
 ## Which values have a text?
 
-[`representable`](../../JsonText/Representation.lean) gives every grammar tree a text, including repeated names and isolated surrogate escapes. `encoder_exists` uses classical choice. The theorem promises existence without prescribing a rendering algorithm.
+[`representable`](../../Spec/JsonText/Representation.lean) gives every grammar tree a text, including repeated names and isolated surrogate escapes. `encoder_exists` uses classical choice. The theorem promises existence without prescribing a rendering algorithm.
 
-After interpretation, the answer depends on the target value. [`number_instance_iff`](../../JsonSchema/FromText.lean) says exactly which rationals have a JSON spelling. They are the numbers `m / 10^k` for an integer `m` and a natural number `k`. For example, `1/8` has a spelling and `1/3` has none.
+After interpretation, the answer depends on the target value. [`number_instance_iff`](../../Spec/JsonSchema/FromText.lean) says exactly which rationals have a JSON spelling. They are the numbers `m / 10^k` for an integer `m` and a natural number `k`. For example, `1/8` has a spelling and `1/3` has none.
 
-The two receivers accept exactly the same texts. [`Model.same_domain`](../../JsonText/Model.lean) makes this independent of how they store numbers or objects.
+The two receivers accept exactly the same texts. [`Model.same_domain`](../../Spec/JsonText/Model.lean) makes this independent of how they store numbers or objects.
 
 ```lean
 import Weblib
@@ -70,11 +70,11 @@ example (s : String) :
 
 | [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259.html) | What to inspect |
 | --- | --- |
-| [§§2–3](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) | [`Token.next`](../../JsonText/Token.lean) recognizes four whitespace characters. [`Text`](../../JsonText/Grammar.lean) requires a single value consuming the whole input, including top-level scalars |
-| [§§4–5](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) | `Reads`, `Members` and `Elements` describe objects and arrays. [`Text.unique`](../../JsonText/Uniqueness.lean) proves that a text determines its tree |
-| [§6](https://www.rfc-editor.org/rfc/rfc8259.html#section-6) | [`Number.read`](../../JsonText/Number.lean) retains a sign, coefficient and decimal exponent. `exactValue` expands the number later |
-| [§§7–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) | [`Units.decode_iff`](../../JsonText/Unicode.lean) relates decodable UTF-16 sequences to strings. [`Wire`](../../JsonText/Wire.lean) specifies UTF-8 interchange. `WithBOM` describes a receiver concession for a leading BOM |
-| [§§9–10](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) | [`AcceptsWithin` and `Generates`](../../JsonText/Conformance.lean) cover acceptance within declared limits and grammatical output. Round trips require stronger contracts, `ExactParser` without limits or extensions and `Encodes` for preservation of meaning |
+| [§§2–3](https://www.rfc-editor.org/rfc/rfc8259.html#section-2) | [`Token.next`](../../Spec/JsonText/Token.lean) recognizes four whitespace characters. [`Text`](../../Spec/JsonText/Grammar.lean) requires a single value consuming the whole input, including top-level scalars |
+| [§§4–5](https://www.rfc-editor.org/rfc/rfc8259.html#section-4) | `Reads`, `Members` and `Elements` describe objects and arrays. [`Text.unique`](../../Spec/JsonText/Uniqueness.lean) proves that a text determines its tree |
+| [§6](https://www.rfc-editor.org/rfc/rfc8259.html#section-6) | [`Number.read`](../../Spec/JsonText/Number.lean) retains a sign, coefficient and decimal exponent. `exactValue` expands the number later |
+| [§§7–8](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) | [`Units.decode_iff`](../../Spec/JsonText/Unicode.lean) relates decodable UTF-16 sequences to strings. [`Wire`](../../Spec/JsonText/Wire.lean) specifies UTF-8 interchange. `WithBOM` describes a receiver concession for a leading BOM |
+| [§§9–10](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) | [`AcceptsWithin` and `Generates`](../../Spec/JsonText/Conformance.lean) cover acceptance within declared limits and grammatical output. Round trips require stronger contracts, `ExactParser` without limits or extensions and `Encodes` for preservation of meaning |
 
 ## Review boundary and prior work
 

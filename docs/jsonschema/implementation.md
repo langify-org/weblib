@@ -51,11 +51,11 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 
 | Subject | Declarations |
 | --- | --- |
-| Values and equality | [`Value`](../../JsonSchema/Value.lean) and [`Equivalent`](../../JsonSchema/Equality.lean) |
-| Direct tests on values | [`Assertion.Holds`](../../JsonSchema/Assertion.lean) |
-| Composition and application to children | [`Schema.Satisfies`](../../JsonSchema/Schema.lean) |
-| Executable decision | [`Schema.validate`](../../implementations/JsonSchemaLean/Validate.lean) |
-| Agreement and evidence | [`validate_iff` and `check_iff`](../../implementations/JsonSchemaLean/Correctness.lean) |
+| Values and equality | [`Value`](../../Spec/JsonSchema/Value.lean) and [`Equivalent`](../../Spec/JsonSchema/Equality.lean) |
+| Direct tests on values | [`Assertion.Holds`](../../Spec/JsonSchema/Assertion.lean) |
+| Composition and application to children | [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) |
+| Executable decision | [`Schema.validate`](../../Impl/JsonSchemaLean/Validate.lean) |
+| Agreement and evidence | [`validate_iff` and `check_iff`](../../Impl/JsonSchemaLean/Correctness.lean) |
 
 For every normalized schema `s` and value `v`, `s.validate v = true ↔ s.Satisfies v`. Leaf assertions are decidable predicates run with `decide`. Recursive applicators have separately written logical and executable definitions, with a proof of equivalence. For example, `oneOf` counts successful positions. A list of alternatives `[true, true]` therefore rejects every instance.
 
@@ -63,9 +63,9 @@ A successful `s.check v : Option s.Valid` returns the same value with evidence. 
 
 ## Normalization
 
-- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../implementations/JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
-- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../implementations/JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
-- Values in `properties` are subschemas. Values of `const` and `default` are data. The shared function [`position`](../../JsonSchema/Document/Syntax.lean) identifies where to recurse.
+- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../Impl/JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
+- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../Impl/JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
+- Values in `properties` are subschemas. Values of `const` and `default` are data. The shared function [`position`](../../Spec/JsonSchema/Document/Syntax.lean) identifies where to recurse.
 
 ## Coverage
 
