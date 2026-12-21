@@ -78,7 +78,7 @@ example (s : String) :
 
 ## 検証の境界と先行研究
 
-原典の ABNF と Lean の対応は人が照合する。特に字句規則は関数で定義し、[参照パーサー](implementation.ja.md)と共有している。UTF-8 は Lean の文字列とバイト列の対応に依存する。`AcceptsWithin` に与えた範囲が規格上許される制限かどうかも個別に吟味する。I-JSON 全体、メディア型登録、実行資源の保証は扱っていない。
+原典の ABNF と Lean の対応は人が照合する。特に字句規則は関数で定義し、[参照パーサー](implementation.ja.md)と共有している。[UTF-8 の章](../standards/addresses.ja.md)では RFC 3629 のバイト文法と Lean の符号化・判定の同値を示した。`AcceptsWithin` に与えた範囲が規格上許される制限かどうかも個別に吟味する。I-JSON 全体、メディア型登録、実行資源の保証は扱っていない。
 
 [スキーマ文書と入力](../jsonschema/document.ja.md)も [RPC の要求と応答](../jsonrpc/README.ja.md)も、この文法から出発する。既存の CLI で使う `Lean.Json.parse` とこの文法の対応、スキーマ文書の正規化の正しさは未証明。
 

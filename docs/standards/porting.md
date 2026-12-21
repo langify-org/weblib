@@ -22,7 +22,7 @@ Keep small theorems near their definitions. Extract a shared rule when another c
 
 ## 2. When there is ABNF
 
-Run `lake build Weblib Abnf.Notation Abnf.Witness` with Lean 4.37.1. This block runs on its own with `lake env lean --stdin`. The array index comes from [RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4).
+Run `lake build Weblib Abnf.Notation Abnf.Decision` with Lean 4.37.1. This block runs on its own with `lake env lean --stdin`. The array index comes from [RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4).
 
 ```lean
 import Abnf.Notation
@@ -58,6 +58,29 @@ When neither proof succeeds, the question stays open. Every finite derivation ca
 
 **Trust boundary.** We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../tests/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF).
 
+### Decide membership for all inputs
+
+When the reachable references expand finitely, a proof about the grammar suffices for all words. Try [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3).
+
+```lean
+import Abnf.Notation
+import Abnf.Decision
+open Abnf
+
+def port : Grammar := abnf% "port = *DIGIT"
+theorem covered : Covered port "port" 8 := by decide +kernel
+
+example (word : List Nat) :
+    check port "port" 8 covered word = true ↔ Accepts port "port" word :=
+  check_iff
+```
+
+Here 8 bounds grammar expansion. In `prove_abnf 8` it would bound search on an individual example. Prove `Covered` once per rule. An insufficient expansion budget fails that proof. On success [`bound`](../../Abnf/Decision.lean) computes sufficient search depth from input length and `check_iff` establishes both directions for **all words**.
+
+The body of a repetition may derive the empty word. Once its minimum count is satisfied, further empty occurrences can be dropped. Each remaining occurrence consumes a terminal, giving a bound from the minimum count and input length. For recursive references beyond finite expansion, `Derives` and `prove_abnf` still apply.
+
+[The URI grammar](../../Uri/Grammar.lean) uses this method. [`excludes_sound`](../../Abnf/Alphabet.lean) also uses the grammar to prove that `#` never occurs in an `absolute-URI`. Continue to [the schema location example](addresses.md).
+
 ## 3. When there is only prose
 
 [JSON-RPC §4.1](https://www.jsonrpc.org/specification#notification) gives a condition for recognizing a notification and an obligation on the server. The first `none` below means a missing member. The second means silence. In contrast `some .null` is a present value.
@@ -88,7 +111,7 @@ Read normative words according to the cited edition. See [RFC 2119](https://www.
 | [§3](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | [`Syntax` and `syntax_iff`](../../JsonPointer/Grammar.lean) | A Unicode scalar string matches the grammar iff it encodes a list of keys |
 | [§4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) | [`decode_iff`](../../JsonPointer/Token.lean) | Split on `/` and unescape each token once. `~01` becomes `~1` |
 | §4 and [§7](https://www.rfc-editor.org/rfc/rfc6901.html#section-7) | `Step`, `Follows`, `Selects.unique`, `selects_append_iff` | Exactly one matching name in an object. A canonical in-bounds decimal index in an array. A dash selects no existing array element. Applications choose how to report errors |
-| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) and [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | Check decoded JSON string contents. No target has to exist. URI fragment decoding in §6 is a separate step |
+| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) and [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | Check decoded JSON string contents. No target has to exist. [URI fragment decoding in §6](../../JsonPointer/Fragment.lean) is a separate step |
 
 ```lean
 import JsonPointer
@@ -100,7 +123,7 @@ example (provider : JsonSchema.Draft202012.Formats)
   ⟨_, h, fun _ => JsonPointer.isPointer_iff⟩
 ```
 
-This proves a property of one of 19 formats given a lookup equation. It supplies no other checks or complete provider. In [the date example](../../examples/Porting/Date.lean) two words pass the same grammar and only the calendar distinguishes them.
+The example proves a property of a single format given a lookup equation. [Three formats](../../JsonSchema/Formats.lean) share this structure. We have no complete provider for all 19 formats. In [the date example](../../examples/Porting/Date.lean) two words pass the same grammar and only the calendar distinguishes them.
 
 ## 5. Leave a review trail
 

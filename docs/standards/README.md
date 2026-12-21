@@ -1,6 +1,6 @@
 # What Weblib formalizes
 
-[Weblib](../../README.md) · [日本語](README.ja.md) · [Port a clause](porting.md) · [Std and Mathlib](reuse.md) · [Trace a citation](references.md)
+[Weblib](../../README.md) · [日本語](README.ja.md) · [Port a clause](porting.md) · [From bytes to a schema location](addresses.md) · [Std and Mathlib](reuse.md) · [Trace a citation](references.md)
 
 **Does recognizing a JSON Pointer require a JSON parser?** The spelling of `/a~1b` needs only a string and a grammar. Asking what it selects adds a JSON tree. Finding the target of a schema reference adds a base URI and an index of resources.
 
@@ -23,11 +23,11 @@ JSON tree + receiver policy       → value
 
 | Question | Available definitions and results | Separate obligation |
 | --- | --- | --- |
-| What counts as a word? | [`Abnf.Derives`](../../Abnf.lean) gives finite derivations. [`derives_iff`](../../Abnf/Witness.lean) relates them to finding evidence at some depth | Check elaborated rules against the original. Failure at a fixed depth cannot establish rejection |
-| What do the bytes mean? | [`Wire`](../../JsonText/Wire.lean) uses Lean's UTF-8 representation. [`Text`](../../JsonText/Grammar.lean) preserves duplicates and isolated surrogate escapes in a tree | Relate `String.toUTF8` to RFC 3629's byte grammar and the existing JSON grammar to a transcription of RFC 8259's ABNF |
-| Does a pointer always select the same location? | [`JsonPointer.Syntax`](../../JsonPointer/Grammar.lean), [`Selects.unique` and `selects_append_iff`](../../JsonPointer.lean). Concatenating well-formed pointers composes selections | Decode URI fragments. The schema [index](../../JsonSchema/Document/References.lean) shares key encoding. Equivalence of indexing and traversal remains open |
+| What counts as a word? | [`Abnf.Derives`](../../Abnf.lean) gives finite derivations. [`derives_iff`](../../Abnf/Witness.lean) relates them to bounded search. [`check_iff`](../../Abnf/Decision.lean) covers all inputs after finite expansion | Check elaborated rules against the original. Failure at a fixed depth cannot establish rejection |
+| What do the bytes mean? | [`Wire.valid`](../../JsonText/Wire.lean) and [`validate_iff`](../../Utf8.lean) connect JSON, the RFC 3629 grammar and Lean's validator. [`Text`](../../JsonText/Grammar.lean) preserves duplicates and isolated surrogate escapes in a tree | Relate the existing JSON grammar to a transcription of RFC 8259's ABNF |
+| Does a pointer always select the same location? | [`JsonPointer.Syntax`](../../JsonPointer/Grammar.lean), [`Selects.unique` and `selects_append_iff`](../../JsonPointer.lean). Concatenation composes selections. [`static_pointer`](../../JsonSchema/Document/References.lean) relates static resolution to direct lookup | Equivalence of indexing and traversal remains open |
 | What distinctions disappear at the value level? | [`Model.same_domain`](../../JsonText/Model.lean) gives agreement on the domain of texts interpreted by Schema and RPC. [`equivalent_iff`](../../JsonSchema/Invariance.lean) characterizes what normalized schemas can observe | State the [receiver policy](../json/README.md), including the treatment of duplicate names |
-| Is a document's verdict unique? | [`Judgment.unique`](../../JsonSchema/Document.lean) and [`Flag`](../../JsonSchema/Output.lean). Some references have no finite verdict | [Assumptions](../jsonschema/document.md) include URIs, regexes, formats and available resources |
+| Is a document's verdict unique? | [`Judgment.unique`](../../JsonSchema/Document.lean) and [`Flag`](../../JsonSchema/Output.lean). Some references have no finite verdict | [Assumptions](../jsonschema/document.md) include regexes, the remaining formats and available resources |
 | Which changes to a reply are permitted? | [JSON-RPC](../jsonrpc/README.md) `TextExchange`, silence on notifications, ID correlation, [permutations](../../JsonRpc/Batch/Permutation.lean) | Method semantics, transport and scheduling. A [particular method](../../examples/Greeting.lean) may use Schema |
 
 ## Where the edition matters
@@ -38,13 +38,13 @@ JSON tree + receiver policy       → value
 
 ## Concepts behind the 19 formats
 
-Compare [Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.2) with [`standardFormats`](../../JsonSchema/Document/Vocabulary.lean). In the standard dialect `format` is an annotation. For a dialect requiring assertions, distinguish providing checks for all names from proving each check agrees with its specification. **This is a list of obligations. The individual format with an all-input equivalence proof here is `json-pointer`.**
+Compare [Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.2) with [`standardFormats`](../../JsonSchema/Document/Vocabulary.lean). In the standard dialect `format` is an annotation. For a dialect requiring assertions, distinguish providing checks for all names from proving each check agrees with its specification. **[Three checks have all-input equivalence proofs](../../JsonSchema/Formats.lean)** for `json-pointer`, `uri` and `uri-reference`.
 
 | Formats | Clauses | Mathematics and boundaries |
 | --- | --- | --- |
 | `json-pointer` | [6901 §§3–5](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | Bijection between words and paths. [Checker equivalence](../../JsonPointer/Grammar.lean) proved for decoded scalar strings. Existence of a target is separate |
 | `relative-json-pointer` | [draft -01](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) → [6901](https://www.rfc-editor.org/rfc/rfc6901.html) | A natural number followed by a pointer or `#`. Evaluation needs a location and its ancestors. Pin the cited draft |
-| `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | Scheme presence, component alphabets and percent encoding. Separate reference syntax from resolution against a base |
+| `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | [Checker equivalence](../../Uri/Grammar.lean) and [conditions for resolution](../../Uri.lean) proved. Comparison and normalization are separate questions |
 | `iri`, `iri-reference` | [3987 §§2–3](https://www.rfc-editor.org/rfc/rfc3987.html#section-2) → [3986](https://www.rfc-editor.org/rfc/rfc3986.html), [3629](https://www.rfc-editor.org/rfc/rfc3629.html) | Allowed Unicode ranges, mapping to URIs and preconditions for normalization |
 | `uri-template` | [6570 §2](https://www.rfc-editor.org/rfc/rfc6570.html#section-2) | Template syntax at all levels. Expansion in a variable environment is a separate problem |
 | `uuid` | [4122 §3](https://www.rfc-editor.org/rfc/rfc4122.html#section-3) | Hex widths and separators, correspondence to 128 bits. Exclude URNs. Review differences before adopting [9562](https://www.rfc-editor.org/rfc/rfc9562.html) |
@@ -65,4 +65,4 @@ Compare [Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-sc
 
 [Validation §8](https://json-schema.org/draft/2020-12/json-schema-validation#section-8) gives annotations for `content*`. Actual decoding would introduce [MIME transfer encodings](https://www.rfc-editor.org/rfc/rfc2045.html), [media types](https://www.rfc-editor.org/rfc/rfc2046.html) and [Base64](https://www.rfc-editor.org/rfc/rfc4648.html). [`+json`](https://www.rfc-editor.org/rfc/rfc6839.html#section-3.1) and [discovering a schema by a link](https://json-schema.org/draft/2020-12/json-schema-core#section-9.5.1.1) can also be studied independently of validity given two documents.
 
-**Suggested next step.** Prove percent decoding and UTF-8 correctness, then URI resolution. This would reduce assumptions in `$ref` and several formats at once. Calendar dates, UUIDs and IP addresses can exercise the porting method. IDNA and regexes warrant separate studies with explicit editions and coverage.
+[UTF-8, percent decoding and URI resolution](addresses.md) now feed the default `$ref` lookup. **Suggested next step.** Derive a unique partition into URI components from grammaticality. Calendar dates, UUIDs and IP addresses can exercise the porting method. IDNA and regexes warrant separate studies with explicit editions and coverage.

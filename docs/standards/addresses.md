@@ -1,0 +1,92 @@
+# From bytes to a schema location
+
+[Weblib](../../README.md) · [日本語](addresses.ja.md) · [Map](README.md) · [Port ABNF](porting.md)
+
+**Which key does this schema reference?**
+
+```json
+{
+  "$defs": { "京/a": { "type": "integer" } },
+  "$ref": "#/$defs/%E4%BA%AC%7E1a"
+}
+```
+
+It names a single key `京/a` inside `$defs`. The [working example](../../examples/JsonSchema/References.lean) accepts the integer `1` and rejects the Boolean `false`.
+
+| Step | Observation | Standard |
+| --- | --- | --- |
+| Read a JSON string | `#/$defs/%E4%BA%AC%7E1a` | [RFC 8259 §7](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) |
+| Separate the URI components | Same resource, fragment `/$defs/%E4%BA%AC%7E1a` | [RFC 3986 §§3, 5](https://www.rfc-editor.org/rfc/rfc3986.html#section-5) |
+| Decode percent escapes into bytes | `2F 24 64 65 66 73 2F E4 BA AC 7E 31 61` | [RFC 3986 §2.1](https://www.rfc-editor.org/rfc/rfc3986.html#section-2.1) |
+| Read UTF-8 | `/$defs/京~1a` | [RFC 3629 §§3–4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4) |
+| Interpret a pointer as keys | `["$defs", "京/a"]` | [RFC 6901 §§4, 6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) |
+
+The last row explains what the pointer denotes. The [schema index](../../JsonSchema/Document/References.lean) stores escaped paths ahead of time, so lookup need not walk the tree on each reference.
+
+## 1. Do the two definitions of UTF-8 agree?
+
+[The grammar](../../Utf8/Grammar.lean) groups bytes into sequences of one to four octets. The first byte alone is insufficient. After `ED`, the second cannot exceed `9F` without entering the surrogate range. After `F4`, a second byte above `8F` would exceed U+10FFFF. Other restrictions exclude overlong spellings.
+
+```lean
+import Weblib
+
+example (b : ByteArray) :
+    b.validateUTF8 = true ↔ Utf8.Valid b :=
+  Utf8.validate_iff b
+
+example (b : ByteArray) :
+    Utf8.Valid b ↔ ∃ s : String, s.toUTF8 = b :=
+  Utf8.valid_iff_encodes b
+```
+
+[`character`](../../Utf8.lean) identifies the language of a single character with the image of Lean's `Char` encoder. [`star_map_iff`](../../Abnf.lean) lifts that correspondence to arbitrary sequences. JSON Pointer uses the same lemma with character terminals.
+
+[`Wire.valid`](../../JsonText/Wire.lean) gives the byte constraint on JSON interchange. [`parseBytes_invalid`](../../implementations/JsonTextLean.lean) proves rejection of invalid UTF-8 by the reference parser. A JSON source spelling such as `"\uD800"` can still travel as ASCII. Whether that escape yields a scalar is a [later question](../json/README.md). A leading BOM also constitutes valid UTF-8. JSON's sender rule forbids it.
+
+## 2. Which URI do we mean?
+
+The [generic grammar](../../Uri/Grammar.lean) has three related predicates. Section 4.3 excludes fragments from `absolute-URI`.
+
+| Text | `Reference` | `Syntax` | `Absolute` |
+| --- | --- | --- | --- |
+| `../a` | yes | no | no |
+| `x:#` | yes | yes | no |
+| `x://a:65536/` | yes | yes | yes |
+| `a b` | no | no | no |
+
+[`resolve_iff`](../../Uri.lean) characterizes resolution by the input grammars and five component equations in `Transform`. We choose strict resolution under §5.2.2. In particular, `http:g` specifies its own scheme even if the base uses `http`. Given a base query `?q`, an empty reference inherits it while `?` replaces it with an empty query.
+
+[Decomposition](../../Uri/Components.lean) and [path processing](../../Uri/Path.lean) both use the escaped spelling. The first segment of `a%2Fb/../g` is the whole string `a%2Fb`. Even `%2e%2e` and `..` are distinct at this stage. `Path.normal` and `Path.idempotent` prove that no dot segments survive removal and that repeating it has no effect.
+
+## 3. When does a fragment identify a location?
+
+[Percent decoding](../../Uri/Percent.lean) runs once. `%252F` becomes `%2F`. The spelling `%FF` is a valid percent escape but its single octet is invalid UTF-8. It yields no [schema address](../../JsonSchema/Document/Address.lean). This does not establish that the instance is invalid.
+
+[`fragment_roundtrip`](../../JsonPointer/Fragment.lean) recovers any path from its generated fragment. [`static_pointer`](../../JsonSchema/Document/References.lean) then shows that static resolution of that fragment agrees with direct lookup. Empty keys, `/`, `~`, `%` and non-ASCII characters require no extra assumptions.
+
+```lean
+import Weblib
+open JsonSchema.Draft202012
+
+example (abs : Uri.Absolute base) (path : List String)
+    (index : Index) (scope : List String) :
+    target resolveAddress index scope base ("#" ++ JsonPointer.fragment path) false =
+      index.lookup (base, JsonPointer.encode path) :=
+  static_pointer abs path
+```
+
+Here `false` selects static resolution. The result covers missing entries too. It leaves separate questions about the correspondence of indexing to generic tree traversal and the rebinding of dynamic anchors. The fragment interpretation also depends on the media type.
+
+## Verification and assumptions
+
+```sh
+lake build Weblib JsonTextLean JsonSchemaLean
+lake env lean examples/Utf8.lean
+lake env lean examples/Uri.lean
+lake env lean examples/JsonPointer.lean
+lake env lean examples/JsonSchema/References.lean
+```
+
+- [42 examples from §5.4](../../examples/Uri.lean) and [106 assertions for three formats](../../tests/jsonschema/formats.py) compare against external cases. The theorems quantify over the transcribed grammars and Lean definitions. Reviewers check editions, transcription, component splitting and path handling against the text. `render_split` recovers the original spelling. An independent derivation of the five components from an ABNF parse remains open.
+- The default schema index uses string equality for resources. It does not cover all [RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) comparison strategies, scheme-specific rules, DNS, retrieval or IRIs. The index declines a rendering that would change the components. For example `x:/a` with `/.//new-host` would turn the path `//new-host` into an authority on reparsing.
+- The Lean kernel checks proofs about the model. Executables rely on the compiler and runtime. The ABNF search retains alternatives and comes with no practical resource guarantee.

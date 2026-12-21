@@ -78,7 +78,7 @@ example (s : String) :
 
 ## Review boundary and prior work
 
-Humans must compare the Lean definitions to the published ABNF. In particular, the lexical rules are functions shared with the [reference parser](implementation.md). UTF-8 relies on Lean's correspondence between strings and bytes. Reviewers must also assess whether a proposed domain for `AcceptsWithin` describes permitted limits. Full I-JSON, media type registration and resource guarantees are outside this chapter.
+Humans must compare the Lean definitions to the published ABNF. In particular, the lexical rules are functions shared with the [reference parser](implementation.md). [The UTF-8 chapter](../standards/addresses.md) proves equivalence of the RFC 3629 byte grammar with Lean's encoder and validator. Reviewers must also assess whether a proposed domain for `AcceptsWithin` describes permitted limits. Full I-JSON, media type registration and resource guarantees are outside this chapter.
 
 The [schema and instance](../jsonschema/document.md) and [RPC input and reply](../jsonrpc/README.md) all use this grammar. The existing commands use `Lean.Json.parse`. Its agreement with the grammar and the correctness of schema normalization remain open.
 

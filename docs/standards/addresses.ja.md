@@ -1,0 +1,92 @@
+# バイト列から参照先まで
+
+[Weblib](../../README.ja.md) · [English](addresses.md) · [規格の地図](README.ja.md) · [ABNF を移す](porting.ja.md)
+
+**次のスキーマは、どのキーを参照しているか。**
+
+```json
+{
+  "$defs": { "京/a": { "type": "integer" } },
+  "$ref": "#/$defs/%E4%BA%AC%7E1a"
+}
+```
+
+答えは `$defs` の中の一つのキー `京/a`。[動く例](../../examples/JsonSchema/References.lean)では、整数の `1` は通り、真偽値の `false` は拒否される。
+
+| 段階 | その時点で見えているもの | 使う規格 |
+| --- | --- | --- |
+| JSON 文字列の復号 | `#/$defs/%E4%BA%AC%7E1a` | [RFC 8259 §7](https://www.rfc-editor.org/rfc/rfc8259.html#section-7) |
+| URI の構成要素に分ける | 同じリソース。フラグメントは `/$defs/%E4%BA%AC%7E1a` | [RFC 3986 §§3, 5](https://www.rfc-editor.org/rfc/rfc3986.html#section-5) |
+| パーセント符号をバイトに戻す | `2F 24 64 65 66 73 2F E4 BA AC 7E 31 61` | [RFC 3986 §2.1](https://www.rfc-editor.org/rfc/rfc3986.html#section-2.1) |
+| UTF-8 として読む | `/$defs/京~1a` | [RFC 3629 §§3–4](https://www.rfc-editor.org/rfc/rfc3629.html#section-4) |
+| ポインターをキー列として読む | `["$defs", "京/a"]` | [RFC 6901 §§4, 6](https://www.rfc-editor.org/rfc/rfc6901.html#section-6) |
+
+最後の行はポインターの意味を説明している。実際の [Schema の索引](../../JsonSchema/Document/References.lean)はあらかじめエスケープしたパスをキーとするため、参照するたびに木をたどる必要はない。
+
+## 1　UTF-8 の二つの定義は一致するか
+
+[RFC の文法](../../Utf8/Grammar.lean)は一文字を 1〜4 オクテットに分ける。先頭だけでは決まらない。たとえば `ED` の直後の上限は `9F` で、これを越えるとサロゲートに入る。`F4` の直後の上限は `8F` で、それを越えると U+10FFFF を越える。過長な表現にも同様の制限がある。
+
+```lean
+import Weblib
+
+example (b : ByteArray) :
+    b.validateUTF8 = true ↔ Utf8.Valid b :=
+  Utf8.validate_iff b
+
+example (b : ByteArray) :
+    Utf8.Valid b ↔ ∃ s : String, s.toUTF8 = b :=
+  Utf8.valid_iff_encodes b
+```
+
+[`character`](../../Utf8.lean) は一文字の生成規則を満たす列と Lean の `Char` の符号化がちょうど一致することを示す。[`star_map_iff`](../../Abnf.lean) がそれを任意の長さに持ち上げる。文字を終端とする JSON Pointer でも同じ補題を使う。
+
+[JSON の `Wire.valid`](../../JsonText/Wire.lean) から受信するバイト列の条件が分かる。[`parseBytes_invalid`](../../implementations/JsonTextLean.lean) は不正な UTF-8 を参照パーサーが拒否することを示す。ただし、JSON ソースに書いた `"\uD800"` 自体は ASCII で送れる。単独のサロゲートをスカラーに戻せるかは[次の判定](../json/README.ja.md)になる。先頭の BOM も UTF-8 では正当で、JSON の送信規則が禁じる。
+
+## 2　URI の何を検査するか
+
+[汎用文法](../../Uri/Grammar.lean)では三つの述語を使い分ける。§4.3 の `absolute-URI` はフラグメントを持たない。
+
+| 文字列 | `Reference` | `Syntax` | `Absolute` |
+| --- | --- | --- | --- |
+| `../a` | ○ | × | × |
+| `x:#` | ○ | ○ | × |
+| `x://a:65536/` | ○ | ○ | ○ |
+| `a b` | × | × | × |
+
+[`resolve_iff`](../../Uri.lean) は、文法に合う絶対基底と参照から得る結果を、各成分が満たす五つの条件 `Transform` で特徴付ける。§5.2.2 の strict を選んだ。たとえば同じ `http` スキームでも `http:g` はスキームを明示した参照として扱う。基底に `?q` がある場合、空の参照はそのクエリを継承し、`?` は空のクエリに置き換える。
+
+[構成要素の分割](../../Uri/Components.lean)と[パスの処理](../../Uri/Path.lean)の間ではまだ復号しない。`a%2Fb/../g` の最初の一要素は `a%2Fb` 全体だ。`%2e%2e` と `..` もこの段階では異なる。`Path.normal` と `Path.idempotent` は、処理後にドットだけの特殊な要素が残らず、もう一度適用しても変化しないことを保証する。
+
+## 3　フラグメントが参照先になる条件
+
+[パーセント復号](../../Uri/Percent.lean)は一回だけ行う。`%252F` は `%2F` になる。`%FF` は正しいパーセント表記だが、単独では UTF-8 にならない。ここで [Schema のアドレス](../../JsonSchema/Document/Address.lean)は得られない。この場合、インスタンスが不適合だとは結論できない。
+
+[`fragment_roundtrip`](../../JsonPointer/Fragment.lean) はどのキー列でもフラグメントから元に戻ることを示す。[`static_pointer`](../../JsonSchema/Document/References.lean) はさらに、生成したフラグメントによる静的参照が直接の索引検索と一致することを示す。空のキー、`/`、`~`、`%`、非 ASCII 文字に特別な仮定は要らない。
+
+```lean
+import Weblib
+open JsonSchema.Draft202012
+
+example (abs : Uri.Absolute base) (path : List String)
+    (index : Index) (scope : List String) :
+    target resolveAddress index scope base ("#" ++ JsonPointer.fragment path) false =
+      index.lookup (base, JsonPointer.encode path) :=
+  static_pointer abs path
+```
+
+ここで `false` は静的参照を表す。定理は索引に該当項目がない場合にも成立する。索引そのものが任意の JSON の走査と等しいか、動的アンカーがどこへ再束縛されるかは別の問いだ。一般の JSON 文書にこのフラグメントの解釈を一律に適用することもできない。
+
+## 検査と前提
+
+```sh
+lake build Weblib JsonTextLean JsonSchemaLean
+lake env lean examples/Utf8.lean
+lake env lean examples/Uri.lean
+lake env lean examples/JsonPointer.lean
+lake env lean examples/JsonSchema/References.lean
+```
+
+- [§5.4 の42例](../../examples/Uri.lean)と[三つの形式の106件](../../tests/jsonschema/formats.py)は外部との照合。一般定理は転記後の文法と Lean の定義に対するもの。原文の版、転記、分割とパス処理の定義は人が照合する。`render_split` は元の文字列に戻ることを示す。ABNF の導出から五つの成分を抽出する独立の証明は残っている。
+- Schema の既定の索引はリソース URI を文字列で比較する。[RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) の比較方法すべて、スキーム固有の規則、DNS、ネットワーク取得、IRI への拡張は扱わない。再合成で構成要素が変わる場合は索引に使わない。たとえば基底 `x:/a` と参照 `/.//new-host` の組では、パス `//new-host` を authority と読み替える危険がある。
+- Lean カーネルはモデル上の証明を検査する。実行ファイルにはコンパイラとランタイムが関わる。ABNF の探索はすべての候補を残し、長さに対する実行資源の上限は保証していない。

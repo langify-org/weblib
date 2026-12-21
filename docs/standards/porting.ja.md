@@ -22,7 +22,7 @@
 
 ## 2　ABNF があるとき
 
-Lean 4.37.1 で `lake build Weblib Abnf.Notation Abnf.Witness` を実行する。次のブロックは単独で `lake env lean --stdin` に渡せる。[RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) の配列添字を使う。
+Lean 4.37.1 で `lake build Weblib Abnf.Notation Abnf.Decision` を実行する。次のブロックは単独で `lake env lean --stdin` に渡せる。[RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) の配列添字を使う。
 
 ```lean
 import Abnf.Notation
@@ -58,6 +58,29 @@ example : ¬Accepts grammar "array-index" ("01".toList.map Char.toNat) := by
 
 **信頼の境界**　ABNF の読取器は移植補助で、正しい転記を証明したパーサーではない。カーネルが検査する対象は展開後の文法に対する定理だ。[テスト](../../tests/Abnf.lean)は独立に書いた期待構文木と `rfl` で照合する。探索は選択肢をすべて残すため、曖昧な文法や空語を繰り返す文法では高価になる。先行研究に [Coglio の ABNF 形式化と検証済みパーサー](https://alessandrocoglio.info/vstte-2018.pdf) と [ACL2 の defgrammar](https://acl2.org/doc/index-seo.php?xkey=ABNF____ABNF) がある。
 
+### すべての入力を判定したいとき
+
+参照先を有限回で展開できる文法なら、例を一つずつ証明する手間も減らせる。[RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3) を例に取る。
+
+```lean
+import Abnf.Notation
+import Abnf.Decision
+open Abnf
+
+def port : Grammar := abnf% "port = *DIGIT"
+theorem covered : Covered port "port" 8 := by decide +kernel
+
+example (word : List Nat) :
+    check port "port" 8 covered word = true ↔ Accepts port "port" word :=
+  check_iff
+```
+
+ここでの 8 は文法を展開する予算。上の `prove_abnf 8` とは対象が違う。`Covered` は規則ごとに一度だけ証明する。短すぎるとその証明が通らない。成功すると [`bound`](../../Abnf/Decision.lean) が入力長から十分な探索深さを計算し、`check_iff` が**全入力**に対して合否の両方向を保証する。
+
+反復本体が空語を含んでもよい。必要な回数を満たせば、残る空語は取り除ける。残った各回は少なくとも一つの終端を消費するので、入力長と下限回数から上限が得られる。再帰参照で展開できない場合にも `Derives` と `prove_abnf` は使える。
+
+[URI の文法](../../Uri/Grammar.lean)はこの手順で判定器を得た。[`excludes_sound`](../../Abnf/Alphabet.lean) も同じ文法を使い、`absolute-URI` 全体に `#` が現れないことを示す。続きは[バイト列から参照先まで](addresses.ja.md)へ。
+
 ## 3　文章だけのとき
 
 [JSON-RPC §4.1](https://www.jsonrpc.org/specification#notification) では、通知かどうかの条件と、サーバーに課す義務を分ける。入力の `none` はフィールドの省略。出力の `none` は無応答。`some .null` は値がある。
@@ -88,7 +111,7 @@ example (serverOk : Compliant api server)
 | [§3](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | [`Syntax` と `syntax_iff`](../../JsonPointer/Grammar.lean) | Unicode スカラー文字列において、文法に合うこととキー列の表記であることが同値 |
 | [§4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) | [`decode_iff`](../../JsonPointer/Token.lean) | `/` で分割してからエスケープを一回だけ戻す。`~01` は `~1` になる |
 | §4 と [§7](https://www.rfc-editor.org/rfc/rfc6901.html#section-7) | `Step`、`Follows`、`Selects.unique`、`selects_append_iff` | オブジェクトでは該当名が一つだけ、配列では正規の十進添字かつ範囲内。`-` は配列の実在要素を選ばない。エラーの通知方法は利用側に残す |
-| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) と [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | JSON 文字列を復号した後の形式を判定する。参照先の存在は要求しない。§6 の URI フラグメントの復号は別の責務 |
+| [§5](https://www.rfc-editor.org/rfc/rfc6901.html#section-5) と [Validation §7.3.7](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.3.7) | `isPointer_iff` | JSON 文字列を復号した後の形式を判定する。参照先の存在は要求しない。[§6 の URI フラグメント](../../JsonPointer/Fragment.lean)は別の定義 |
 
 ```lean
 import JsonPointer
@@ -100,7 +123,7 @@ example (provider : JsonSchema.Draft202012.Formats)
   ⟨_, h, fun _ => JsonPointer.isPointer_iff⟩
 ```
 
-この証明が扱うのは 19 形式のうち一つ。ほかの形式やプロバイダー全体の存在を仮定なしに証明するものではない。[日付](../../examples/Porting/Date.lean)では同じ文法に合う二つの文字列が、暦の規則で初めて分かれる。
+この証明は一つの形式を扱う。同じ構造を[三形式](../../JsonSchema/Formats.lean)で共有できる。19 形式すべてを扱うプロバイダーの存在はまだ示していない。[日付](../../examples/Porting/Date.lean)では同じ文法に合う二つの文字列が、暦の規則で初めて分かれる。
 
 ## 5　レビュー用に残すもの
 

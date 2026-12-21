@@ -25,14 +25,16 @@ example {f g : Schema → Value → Bool}
 
 | 規格 | Weblib での問い | 現在の範囲 |
 | --- | --- | --- |
+| [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | どのバイト列を文字列に戻せるか | バイト文法と Lean の UTF-8 検査・符号化の一致 |
+| [URI · RFC 3986](docs/standards/addresses.ja.md) | 参照先はどの構成要素から決まるか | 汎用文法、相対解決、ドット要素の除去、パーセント復号 |
 | [JSON · RFC 8259](docs/json/README.ja.md) | 文法に合う入力からどの値を得るか | 文法、UTF-8 での交換、表現可能性、受信側の選択 |
-| [JSON Pointer · RFC 6901](docs/standards/porting.ja.md) | どのパスがどの値を指すか | 文法、エスケープ、判定器との同値、選択の一意性と合成 |
+| [JSON Pointer · RFC 6901](docs/standards/porting.ja.md) | どのパスがどの値を指すか | 文法、エスケープ、URI フラグメント、選択の一意性と合成 |
 | [JSON Schema Draft 2020-12](docs/jsonschema/README.ja.md) | どの条件で入力がスキーマを満たすか | [文書の意味](docs/jsonschema/document.ja.md)、参照、評価済みの位置、正規化した述語 |
 | [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | どの要求にどの応答が許されるか | 要求と応答のテキスト、通知、エラー、バッチ、メソッド契約 |
 
 JSON Schema と JSON-RPC は、文法に合う木から値を得るための[同じ規則](JsonText/Model.lean)を使う。その値について何を問うかは、各規格が決める。両者の間に直接の依存はない。
 
-各ガイドから原典の節、公開する定義、そこから導いた定理、証明の及ばない範囲へ進める。[設計思想](docs/principles.ja.md)では、新しい規格の書き方とレビューの観点を説明する。
+[バイト列から参照先まで](docs/standards/addresses.ja.md)では `京/a` というキー一つから UTF-8、URI、JSON Pointer、Schema の合成をたどる。各ガイドから原典の節、公開する定義、そこから導いた定理、証明の及ばない範囲へ進める。[設計思想](docs/principles.ja.md)では、新しい規格の書き方とレビューの観点を説明する。
 
 ## 規格を Lean に移す
 
@@ -48,10 +50,10 @@ Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加し、`lake update
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "1841d15667d7bdfad0d501693b2f5ea6412efcde"
+rev = "124dd62af0ce3e80f87e61ff6eb2c672d6f2534d"
 ```
 
-`import Weblib` で仕様と定理を読み込む。`Abnf`、`JsonText`、`JsonPointer`、`JsonRpc`、`JsonSchema` は個別にも import できる。規則の転記には `Abnf.Notation`、例の証明探索には `Abnf.Witness` を使う。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
+`import Weblib` で仕様と定理を読み込む。`Abnf`、`Utf8`、`Uri`、`JsonText`、`JsonPointer`、`JsonRpc`、`JsonSchema` は個別にも import できる。規則の転記には `Abnf.Notation`、例の証明探索には `Abnf.Witness`、展開可能な文法の判定器には `Abnf.Decision` を使う。[旧 jsonrpc パッケージからの移行](docs/jsonrpc/implementation.ja.md)では依存先を置き換え、同じ import 名を使える。
 
 ## 証明を確かめる
 
@@ -61,6 +63,9 @@ rev = "1841d15667d7bdfad0d501693b2f5ea6412efcde"
 lake build
 lake env lean --stdin <<'LEAN'
 import Weblib
+#print axioms Utf8.validate_iff
+#print axioms Uri.resolve_iff
+#print axioms JsonSchema.Draft202012.static_pointer
 #print axioms JsonPointer.isPointer_iff
 #print axioms JsonText.Text.unique
 #print axioms JsonText.Model.same_domain

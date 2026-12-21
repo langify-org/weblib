@@ -25,14 +25,16 @@ JSON-RPC servers can reply to the same batch in different orders. The [permutati
 
 | Standard | Question | Current scope |
 | --- | --- | --- |
+| [UTF-8 · RFC 3629](docs/standards/addresses.md) | Which bytes represent strings? | Agreement of the byte grammar with Lean's UTF-8 validator and encoder |
+| [URI · RFC 3986](docs/standards/addresses.md) | Which components determine a reference target? | Generic grammar, strict resolution, dot segments and percent decoding |
 | [JSON · RFC 8259](docs/json/README.md) | Which value does a grammatical input denote? | Text grammar, UTF-8 interchange, representability and receiver choices |
-| [JSON Pointer · RFC 6901](docs/standards/porting.md) | Which value does a path select? | Grammar, escaping, checker equivalence, uniqueness and composition of selection |
+| [JSON Pointer · RFC 6901](docs/standards/porting.md) | Which value does a path select? | Grammar, escaping, URI fragments, uniqueness and composition of selection |
 | [JSON Schema Draft 2020-12](docs/jsonschema/README.md) | What makes an instance valid? | [Schema documents](docs/jsonschema/document.md), references, evaluated locations and normalized predicates |
 | [JSON-RPC 2.0](docs/jsonrpc/README.md) | Which replies may a server send? | Request and response texts, notifications, errors, batches and method contracts |
 
 JSON Schema and JSON-RPC share [one rule for interpreting JSON](JsonText/Model.lean). They can ask different questions about the same input. Neither imports the other.
 
-Each guide connects clauses to public definitions, theorems and open questions. The [design principles](docs/principles.md) explain how to write and review a formalization.
+[From bytes to a schema location](docs/standards/addresses.md) follows the key `京/a` through UTF-8, URI, JSON Pointer and Schema. Each guide connects clauses to public definitions, theorems and open questions. The [design principles](docs/principles.md) explain how to write and review a formalization.
 
 ## Port a standard to Lean
 
@@ -48,10 +50,10 @@ Add this dependency to a Lean 4.37.1 project's `lakefile.toml` and run `lake upd
 [[require]]
 name = "weblib"
 git = "https://github.com/langify-org/weblib.git"
-rev = "1841d15667d7bdfad0d501693b2f5ea6412efcde"
+rev = "124dd62af0ce3e80f87e61ff6eb2c672d6f2534d"
 ```
 
-`import Weblib` loads the theories. You can also import `Abnf`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`. Use `Abnf.Notation` for transcription and `Abnf.Witness` for proof search. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
+`import Weblib` loads the theories. You can also import `Abnf`, `Utf8`, `Uri`, `JsonText`, `JsonPointer`, `JsonRpc` or `JsonSchema`. Use `Abnf.Notation` for transcription, `Abnf.Witness` for proof search and `Abnf.Decision` for membership after finite expansion. When [migrating from jsonrpc](docs/jsonrpc/implementation.md), replace the old dependency and keep the imports.
 
 ## Check the proofs
 
@@ -61,6 +63,9 @@ In this repository, `lake build` checks the specifications and theorems. You can
 lake build
 lake env lean --stdin <<'LEAN'
 import Weblib
+#print axioms Utf8.validate_iff
+#print axioms Uri.resolve_iff
+#print axioms JsonSchema.Draft202012.static_pointer
 #print axioms JsonPointer.isPointer_iff
 #print axioms JsonText.Text.unique
 #print axioms JsonText.Model.same_domain

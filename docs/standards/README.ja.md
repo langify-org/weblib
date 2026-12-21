@@ -1,6 +1,6 @@
 # Weblib が形式化するもの
 
-[Weblib](../../README.ja.md) · [English](README.md) · [条文を Lean に移す](porting.ja.md) · [Std と Mathlib](reuse.ja.md) · [引用をたどる](references.ja.md)
+[Weblib](../../README.ja.md) · [English](README.md) · [条文を Lean に移す](porting.ja.md) · [バイト列から参照先まで](addresses.ja.md) · [Std と Mathlib](reuse.ja.md) · [引用をたどる](references.ja.md)
 
 **ある文字列が JSON Pointer かどうかを知るのに、JSON パーサーは要るだろうか。** `/a~1b` の形だけなら、文字列と文法があればよい。どこを指すかを問う段階で、初めて JSON の木が要る。JSON Schema が参照先を探すには、さらに基底 URI やリソースの索引が要る。
 
@@ -23,11 +23,11 @@ JSON の木 ＋ 受信方針               → 値
 
 | 問い | 使える定義と定理 | どこから先が別の仕事か |
 | --- | --- | --- |
-| 何が一つの語か | [`Abnf.Derives`](../../Abnf.lean) は有限導出。[`derives_iff`](../../Abnf/Witness.lean) は、どこかの深さで証拠が見つかることとの同値 | 原文と展開された規則の照合。指定した深さでの失敗から不適合は言えない |
-| バイト列が何を表すか | [`Wire`](../../JsonText/Wire.lean) は Lean の UTF-8 表現を使う。[`Text`](../../JsonText/Grammar.lean) は重複や単独サロゲートを残して木を定める | RFC 3629 のバイト文法と `String.toUTF8` の同値。既存の JSON 文法と RFC 8259 の ABNF を機械的に突き合わせる証明 |
-| 同じ文字列で同じ場所を選ぶか | [`JsonPointer.Syntax`](../../JsonPointer/Grammar.lean)、[`Selects.unique` と `selects_append_iff`](../../JsonPointer.lean)。正しいポインターの連結は選択の合成になる | URI フラグメントの復号。Schema の[索引](../../JsonSchema/Document/References.lean)とはキーの符号化を共有する。索引全体と木の走査が一致する定理はまだない |
+| 何が一つの語か | [`Abnf.Derives`](../../Abnf.lean) は有限導出。[`derives_iff`](../../Abnf/Witness.lean) は、有限導出と探索を結ぶ。展開可能なら [`check_iff`](../../Abnf/Decision.lean) で全入力を判定できる | 原文と展開された規則の照合。指定した深さでの失敗から不適合は言えない |
+| バイト列が何を表すか | [`Wire.valid`](../../JsonText/Wire.lean) と [`validate_iff`](../../Utf8.lean) が JSON、RFC 3629 の文法、Lean の判定を結ぶ。[`Text`](../../JsonText/Grammar.lean) は重複や単独サロゲートを残して木を定める | 既存の JSON 文法と RFC 8259 の ABNF を機械的に突き合わせる証明 |
+| 同じ文字列で同じ場所を選ぶか | [`JsonPointer.Syntax`](../../JsonPointer/Grammar.lean)、[`Selects.unique` と `selects_append_iff`](../../JsonPointer.lean)。連結は選択の合成。[`static_pointer`](../../JsonSchema/Document/References.lean) は URI フラグメントの静的解決と直接の索引検索の一致 | 索引全体と木の走査が一致する定理はまだない |
 | 値にすると何が消えるか | [`Model.same_domain`](../../JsonText/Model.lean) は Schema と RPC が値を得られる入力範囲の一致を導ける。[`equivalent_iff`](../../JsonSchema/Invariance.lean) は正規化済みスキーマで観測できる差を特徴付ける | 名前の重複を拒否するなど、[受信方針](../json/README.ja.md)は明示する |
-| 文書が与える合否は一意か | [`Judgment.unique`](../../JsonSchema/Document.lean) と [`Flag`](../../JsonSchema/Output.lean)。参照に有限の判定がない場合もある | [文書の前提](../jsonschema/document.ja.md)に URI、正規表現、形式判定、利用できるリソースが残る |
+| 文書が与える合否は一意か | [`Judgment.unique`](../../JsonSchema/Document.lean) と [`Flag`](../../JsonSchema/Output.lean)。参照に有限の判定がない場合もある | [文書の前提](../jsonschema/document.ja.md)に正規表現、残る形式、利用できるリソースがある |
 | 応答をどこまで変えられるか | [JSON-RPC](../jsonrpc/README.ja.md) の `TextExchange`、通知の無応答、ID の相関、[順列](../../JsonRpc/Batch/Permutation.lean) | メソッド個別の意味、通信路やスケジューリング。Schema は [メソッドの一例](../../examples/Greeting.lean)で使う |
 
 ## 原典の版が効く場所
@@ -38,13 +38,13 @@ JSON の木 ＋ 受信方針               → 値
 
 ## 19 形式に必要な概念
 
-[Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.2) と [`standardFormats`](../../JsonSchema/Document/Vocabulary.lean) を対応づける。標準方言では `format` は注釈。検査を必須とする方言では、全形式の判定器を提供する条件と、各判定器が原典に合う条件を分けた。**以下は必要な定義の一覧。個別の形式について全入力での一致まで示したのは `json-pointer`。**
+[Validation §§7.2–7.3](https://json-schema.org/draft/2020-12/json-schema-validation#section-7.2) と [`standardFormats`](../../JsonSchema/Document/Vocabulary.lean) を対応づける。標準方言では `format` は注釈。検査を必須とする方言では、全形式の判定器を提供する条件と、各判定器が原典に合う条件を分けた。**[全入力について判定器と文法の一致を示した三形式](../../JsonSchema/Formats.lean)** は `json-pointer`、`uri`、`uri-reference`。
 
 | 形式 | 読む箇所 | 必要な数学と境界 |
 | --- | --- | --- |
 | `json-pointer` | [6901 §§3–5](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | 語とキー列の全単射。復号済み文字列で[判定器との同値](../../JsonPointer/Grammar.lean)を証明済み。対象の存在は別の関係 |
 | `relative-json-pointer` | [draft -01](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) → [6901](https://www.rfc-editor.org/rfc/rfc6901.html) | 先頭の自然数とポインターまたは `#`。評価には現在位置と祖先が要る。引用された草案を固定 |
-| `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | スキームの有無、構成要素ごとの文字集合、パーセント符号化。これと基底 URI による相対解決を分ける |
+| `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | [判定器の同値](../../Uri/Grammar.lean)と[相対解決の条件](../../Uri.lean)を証明済み。比較・正規化は別の問題 |
 | `iri`, `iri-reference` | [3987 §§2–3](https://www.rfc-editor.org/rfc/rfc3987.html#section-2) → [3986](https://www.rfc-editor.org/rfc/rfc3986.html), [3629](https://www.rfc-editor.org/rfc/rfc3629.html) | Unicode の許容範囲と URI への写像。正規化をどの入力に施すか明示 |
 | `uri-template` | [6570 §2](https://www.rfc-editor.org/rfc/rfc6570.html#section-2) | 全レベルのテンプレートの構文。変数環境から URI への展開は次の問題 |
 | `uuid` | [4122 §3](https://www.rfc-editor.org/rfc/rfc4122.html#section-3) | 十六進数の桁数と区切り、128 ビットへの対応。URN は除く。後継の [9562](https://www.rfc-editor.org/rfc/rfc9562.html) への変更は差分を調べてから |
@@ -65,4 +65,4 @@ JSON の木 ＋ 受信方針               → 値
 
 [Validation §8](https://json-schema.org/draft/2020-12/json-schema-validation#section-8) の `content*` は注釈だ。実際に復号する章なら [MIME 転送符号化](https://www.rfc-editor.org/rfc/rfc2045.html)、[メディア型](https://www.rfc-editor.org/rfc/rfc2046.html)、[Base64](https://www.rfc-editor.org/rfc/rfc4648.html) の条件が要る。[`+json`](https://www.rfc-editor.org/rfc/rfc6839.html#section-3.1) や [リンクによるスキーマの発見](https://json-schema.org/draft/2020-12/json-schema-core#section-9.5.1.1) も、与えられた二つの文書の合否とは独立に調べられる。
 
-**次に進めるなら**、パーセント復号と UTF-8 の正しさ、次に URI の相対解決を選ぶ。`$ref` と複数の形式の前提を同時に減らせる。暦・UUID・IP では反例に基づく移植手順を磨ける。IDNA と正規表現は、版と対象範囲を明示して独立に進められる。
+[UTF-8、パーセント復号、URI の解決](addresses.ja.md)は `$ref` の既定経路につながった。**次の候補**は、URI の導出から構成要素を一意に取り出す証明。暦・UUID・IP では反例に基づく移植手順を磨ける。IDNA と正規表現は、版と対象範囲を明示して独立に進められる。
