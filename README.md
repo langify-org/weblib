@@ -8,6 +8,8 @@ A formalization of [JSON-RPC 2.0](https://www.jsonrpc.org/specification) in Lean
 import JsonRpc
 open JsonRpc
 
+#check Request.withId
+#check Request.notification
 #check Protocol.Exchange
 #check Compliant
 #check Compliant.notification_silent
@@ -24,4 +26,12 @@ An exchange relates an input to an allowed reply. A server is [compliant](JsonRp
 
 Build the theory alone with `lake build JsonRpc`. For the reference server, use `import JsonRpcLean`.
 
-[Example](Examples.lean) · [Conformance proof](JsonRpcLean/Conformance.lean) · [Usage and proof boundaries](docs/implementation.md)
+## Try it
+
+With Lean 4.37.1, run `bash tests/check.sh` to check the proofs and compare the native server with an independent model.
+
+- [Ping](examples/Ping.lean) specifies the expected reply first, then proves server conformance.
+- [Store](Examples.lean) runs a notification that changes a later reply.
+- [Design decisions](docs/design.md) explains why the theory and reference server each define a batch relation.
+
+[Installation, migration and proof boundaries](docs/implementation.md) · [Conformance proof](JsonRpcLean/Conformance.lean)

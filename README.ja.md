@@ -8,6 +8,8 @@
 import JsonRpc
 open JsonRpc
 
+#check Request.withId
+#check Request.notification
 #check Protocol.Exchange
 #check Compliant
 #check Compliant.notification_silent
@@ -24,4 +26,12 @@ open JsonRpc
 
 仕様と定理だけをビルドするには `lake build JsonRpc`。参照実装も使う場合は `import JsonRpcLean`。
 
-[実行例](Examples.lean) · [適合性の証明](JsonRpcLean/Conformance.lean) · [使い方と証明の範囲](docs/implementation.ja.md)
+## 使ってみる
+
+Lean 4.37.1 で `bash tests/check.sh` を実行すると、証明の検査とネイティブ実行の差分テストが走る。
+
+- [Ping](examples/Ping.lean) で「引数を省略した ping は pong を返す」という契約を先に書き、サーバー全体の適合性を証明する。
+- [Store](Examples.lean) で通知による書き込みと、次の要求への応答を実行する。
+- [設計判断](docs/design.ja.md) で、なぜ規格と参照実装にそれぞれバッチの定義があるかを読む。
+
+[導入・移行・証明の範囲](docs/implementation.ja.md) · [適合性の証明](JsonRpcLean/Conformance.lean)

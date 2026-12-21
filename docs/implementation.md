@@ -24,13 +24,22 @@ The `put` notification sends no reply. The next call reads its effect. The cell 
 
 ## Use in another project
 
-For a sibling checkout, add this dependency to `lakefile.toml` and run `lake update jsonrpc`. Existing server code should change `import JsonRpc` to `import JsonRpcLean`. Both libraries use the `JsonRpc` namespace.
+Add this to a Lean 4.37.1 project's `lakefile.toml` and run `lake update jsonrpc`.
 
 ```toml
 [[require]]
 name = "jsonrpc"
-path = "../jsonrpc"
+git = "https://github.com/langify-org/jsonrpc.git"
+rev = "566c9bbafc436e36c76c4fe080de63b55899e9e0"
 ```
+
+Replace `Message.request` with `Request.withId` and `Message.notification` with `Request.notification`. Update patterns from `.request` to `.withId`. The namespace stays `JsonRpc`.
+
+| Purpose | Import |
+| --- | --- |
+| Protocol and theorems | `JsonRpc` |
+| Codecs and round trips | `JsonRpcLean.Codec.Laws` |
+| Reference server and conformance proof | `JsonRpcLean` |
 
 ```lean
 import JsonRpcLean
@@ -68,10 +77,11 @@ import JsonRpcLean
 #print axioms JsonRpc.serveIO_conforms
 #print axioms JsonRpc.serveIO_correct
 LEAN
-lake build store
-python3 tests/interop.py
+bash tests/check.sh
 ```
 
 The [interop check](../tests/interop.py) reads native output in Python, covering decimals, Unicode and control characters.
+
+The [check script](../tests/check.sh) checks the Ping proof and audits the axioms of the main theorems. On a mismatch with the Python model it reports a seed and a reduced batch. Replay with a seed such as `bash tests/check.sh 42`.
 
 On Linux, use `nix develop` for the shell and `nix flake check` for the example and interoperability check. When upgrading Lean, update [lean-toolchain](../lean-toolchain) and the `lean-nixpkgs` revision in [flake.nix](../flake.nix), run `nix flake lock`, then run `lake clean` once in the new shell.

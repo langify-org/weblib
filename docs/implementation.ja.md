@@ -24,13 +24,22 @@ JSON
 
 ## 別のプロジェクトから使う
 
-隣にあるチェックアウトを `lakefile.toml` に追加し、`lake update jsonrpc` を実行する。以前の実装を使うコードでは `import JsonRpc` を `import JsonRpcLean` に変更する。名前空間はどちらも `JsonRpc`。
+Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加して `lake update jsonrpc` を実行する。
 
 ```toml
 [[require]]
 name = "jsonrpc"
-path = "../jsonrpc"
+git = "https://github.com/langify-org/jsonrpc.git"
+rev = "566c9bbafc436e36c76c4fe080de63b55899e9e0"
 ```
+
+旧版からの移行では、`Message.request` を `Request.withId` に、`Message.notification` を `Request.notification` に変更する。パターンマッチの `.request` も `.withId` に変わる。名前空間は `JsonRpc` のまま。
+
+| 用途 | import |
+| --- | --- |
+| 規格と定理 | `JsonRpc` |
+| コーデックと往復性 | `JsonRpcLean.Codec.Laws` |
+| 参照サーバーと適合性証明 | `JsonRpcLean` |
 
 ```lean
 import JsonRpcLean
@@ -68,10 +77,11 @@ import JsonRpcLean
 #print axioms JsonRpc.serveIO_conforms
 #print axioms JsonRpc.serveIO_correct
 LEAN
-lake build store
-python3 tests/interop.py
+bash tests/check.sh
 ```
 
 [相互運用性の検査](../tests/interop.py)ではネイティブ実行の出力を Python で読み、十進数、Unicode、制御文字などを確認する。
+
+[検査スクリプト](../tests/check.sh)は Ping の証明と主要定理の公理依存も検査する。生成したバッチが Python のモデルと異なる場合はシードと縮小した入力を表示する。`bash tests/check.sh 42` のようにシードを指定して再現できる。
 
 Linux では `nix develop` で環境を開き、`nix flake check` で実行例と相互運用性を検査できる。Lean の更新時は [lean-toolchain](../lean-toolchain) と [flake.nix](../flake.nix) の `lean-nixpkgs` を合わせ、`nix flake lock` を実行し、新しい環境で `lake clean` を一度実行する。
