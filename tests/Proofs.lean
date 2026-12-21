@@ -1,3 +1,4 @@
+import JsonPointer.Derived
 import Abnf.Decision
 import JsonSchema.Formats
 import Uri
@@ -15,7 +16,9 @@ open JsonSchema.Draft202012
 
 -- Audit the compiled declarations, including transitive proof dependencies.
 run_cmd do
-  for decl in [``Abnf.check_iff, ``Abnf.derives_iff, ``Abnf.reject, ``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
+  for decl in [``Abnf.codec, ``Abnf.Codec.parse_iff, ``Abnf.Codec.render_iff,
+      ``Abnf.Codec.render_parse, ``Abnf.Codec.parse_render, ``JsonPointer.Derived.agree,
+      ``Abnf.check_iff, ``Abnf.derives_iff, ``Abnf.reject, ``Abnf.Derives.star_range_iff, ``Abnf.Matches.star_iff,
       ``JsonPointer.decodeFragment_iff, ``JsonPointer.fragment_roundtrip, ``JsonPointer.fragment_injective,
       ``JsonPointer.decode_iff, ``JsonPointer.isPointer_iff, ``JsonPointer.syntax_iff, ``JsonPointer.roundtrip, ``JsonPointer.encode_injective,
       ``JsonPointer.arrayIndex_iff, ``JsonPointer.Selects.unique, ``JsonPointer.selects_append_iff,
