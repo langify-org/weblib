@@ -4,6 +4,14 @@
 
 **Web 標準の形式仕様と定理を集めた Lean 4 ライブラリ。**
 
+## 二つの JSON を何で区別できるか
+
+例えば `1` と `1.0` は書き方が違っても、JSON Schema では同じ数を表す。もっと一般に、二つのテキストを区別できる正規化済みスキーマが一つでもあれば、値を一つ指定する `const` だけで区別できる。
+
+[この定理](Spec/JsonSchema/FromText.lean)は、どちらかが値を表さない場合にも成り立つ。両方とも値を表さないときは、どのスキーマも両方を受理しないので区別できない。パーサーを一つも選ばずに、[値の等しさ](Spec/JsonSchema/Invariance.lean)と[テキストの意味](Spec/JsonText/Model.lean)から導ける。
+
+## 実装はどこまで自由か
+
 同じ規格に従う二つの実装は、どこまで同じ振る舞いをするだろうか。
 
 JSON Schema の判定器なら、同じ正規化済みスキーマと値に対する合否は一致する。この主張をそのまま Lean で書ける。
@@ -69,7 +77,8 @@ rev = "f4b4eafa13915a3696cef470f179dc1151442934"
 | コマンド | 対象 |
 | --- | --- |
 | `lake build` | `import Weblib` で読める仕様と定理 |
-| `lake test -- proofs` | 参照実装も含む[公理依存の検査](tools/Audit.lean)と実例 |
+| `lake test -- spec` | 仕様だけで[依存関係と公理を検査](tools/WeblibAudit.lean)。実装や外部ツールは不要 |
+| `lake test -- proofs` | 参照実装も含む[公理依存の検査](tools/AuditAll.lean)と実例 |
 | `lake test -- interop > coverage.md` | 外部照合の実測結果を Markdown の表に保存 |
 | `lake test -- JsonSchema` | JSON Schema の外部照合だけ |
 | `WEBLIB_SEED=42 lake test -- JsonRpc` | 指定したシードでバッチの差分検査を再現 |

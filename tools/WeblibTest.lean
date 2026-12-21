@@ -5,15 +5,18 @@ open System
 private def run (cmd : String) (args : Array String) : IO UInt32 := do
   (← IO.Process.spawn {cmd, args}).wait
 
-private def proofs : IO Unit := do
+private def proofs (spec : Bool) : IO Unit := do
+  let audit := if spec then "tools/Audit.lean" else "tools/AuditAll.lean"
+  unless (← run "lake" #["lean", audit]) == 0 do throw (IO.userError "audit failed")
+  if spec then return
   let examples ← (FilePath.mk "examples").walkDir (fun p => pure (p.fileName != some "Mathlib"))
-  for path in #[FilePath.mk "tools/Audit.lean"] ++ examples do
+  for path in examples do
     if path.extension == some "lean" then
       unless (← run "lake" #["lean", path.toString]) == 0 do throw (IO.userError s!"failed: {path}")
 
 def main (args : List String) : IO UInt32 := do
-  if args.isEmpty || args == ["proofs"] then
-    proofs
+  if args.isEmpty || args == ["proofs"] || args == ["spec"] then
+    proofs (args == ["spec"])
     if !args.isEmpty then return 0
   let entries ← (FilePath.mk "Interop").readDir
   let mut rows := #[]
@@ -42,7 +45,7 @@ def main (args : List String) : IO UInt32 := do
       rows := rows.push s!"| {entry.fileName} | failed | exit {code} |"
       failed := failed + 1
   if passed + failed + skipped == 0 then
-    IO.eprintln "No matching suite. Use lake test [-- proofs | interop | <Interop directory>]."
+    IO.eprintln "No matching suite. Use lake test [-- spec | proofs | interop | <Interop directory>]."
     return 2
   IO.println "| Comparison | Result | Scope |"
   IO.println "| --- | --- | --- |"

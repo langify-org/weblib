@@ -58,6 +58,8 @@
                 ./Interop
                 ./tools/WeblibTest.lean
                 ./tools/Audit.lean
+                ./tools/AuditAll.lean
+                ./tools/WeblibAudit.lean
               ];
             };
             nativeBuildInputs = tools system;

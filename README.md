@@ -4,6 +4,14 @@
 
 **Weblib is a library of formal specifications and theorems for Web standards in Lean 4.**
 
+## What distinguishes two JSON texts?
+
+`1` and `1.0` denote the same number in JSON Schema. More generally, whenever a normalized schema distinguishes two texts, a single `const` test already distinguishes them.
+
+[The theorem](Spec/JsonSchema/FromText.lean) also covers inputs that fail to denote an instance. If both fail, every schema rejects both. The proof uses [instance equality](Spec/JsonSchema/Invariance.lean) and [text interpretation](Spec/JsonText/Model.lean) without choosing a parser.
+
+## Which choices belong to an implementation?
+
 When must two implementations of the same standard agree?
 
 For JSON Schema, two validators must agree on whether a given instance satisfies a given normalized schema. Here is the claim in Lean.
@@ -69,7 +77,8 @@ Run from the repository root. The Lean toolchain suffices for the specifications
 | Command | Scope |
 | --- | --- |
 | `lake build` | Specifications and theorems imported by `Weblib` |
-| `lake test -- proofs` | [Axiom audit](tools/Audit.lean) including the reference implementations, plus examples |
+| `lake test -- spec` | Check [imports and axioms](tools/WeblibAudit.lean) with just the specifications and Lean |
+| `lake test -- proofs` | [Axiom audit](tools/AuditAll.lean) including the reference implementations, plus examples |
 | `lake test -- interop > coverage.md` | Save the external comparison report as a Markdown table |
 | `lake test -- JsonSchema` | External schema comparisons alone |
 | `WEBLIB_SEED=42 lake test -- JsonRpc` | Replay the batch comparison with a chosen seed |

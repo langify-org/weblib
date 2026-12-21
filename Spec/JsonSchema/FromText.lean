@@ -51,6 +51,25 @@ theorem InstanceOf.equivalent_iff (a : InstanceOf s v) (b : InstanceOf t w) :
     v.Equivalent w ↔ ∀ schema : Schema, schema.AcceptsText s ↔ schema.AcceptsText t := by
   simp only [a.accepts, b.accepts, Value.equivalent_iff]
 
+/-- On arbitrary input texts, agreement on singletons already gives agreement
+on every normalized schema. This includes texts outside the instance profile. -/
+theorem acceptsText_iff_const {s t : String} :
+    (∀ schema : Schema, schema.AcceptsText s ↔ schema.AcceptsText t) ↔
+    (∀ v : Value, (Schema.assertion (.const v)).AcceptsText s ↔
+                  (Schema.assertion (.const v)).AcceptsText t) := by
+  constructor
+  · exact fun h v => h (.assertion (.const v))
+  · intro same schema
+    have transfer {a b : String}
+        (h : ∀ v : Value, (Schema.assertion (.const v)).AcceptsText a →
+                          (Schema.assertion (.const v)).AcceptsText b) :
+        schema.AcceptsText a → schema.AcceptsText b := by
+      rintro ⟨v, hv, ok⟩
+      obtain ⟨w, hw, eq⟩ := h v ⟨v, hv, by simp [Schema.Satisfies, Assertion.Holds, Value.Equivalent]⟩
+      simp only [Schema.Satisfies, Assertion.Holds] at eq
+      exact ⟨w, hw, (schema.satisfies_congr eq).mpr ok⟩
+    exact ⟨transfer (fun v => (same v).mp), transfer (fun v => (same v).mpr)⟩
+
 /-- Connect any exact parser to the chosen instance interpretation. -/
 theorem instanceOf_iff {parse} (p : JsonText.ExactParser parse) :
     InstanceOf s v ↔ (parse s).bind fromTree = some v := by

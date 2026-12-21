@@ -92,3 +92,7 @@ srcDir = "Interop/JsonSchema"
 name = "weblibTest"
 root = "WeblibTest"
 srcDir = "tools"
+
+[[lean_lib]]
+name = "WeblibAudit"
+srcDir = "tools"

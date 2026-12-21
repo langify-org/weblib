@@ -54,18 +54,22 @@ Follow a standard by name. For example, consider a JSON-RPC batch.
 
 **Place a definition where the choice is made.** A rule such as [pointer escaping](../Spec/JsonPointer/Token.lean) can live in Spec even when it computes directly. [Recursion lemmas](../Impl/JsonData/Recursion.lean) for a concrete representation belong in Impl. The [greeting example](../examples/Greeting.lean) combines standards. Preserving the request ID belongs to JSON-RPC. Rejecting empty names is application policy.
 
-A standard can start with Spec alone. The [Lake configuration](../lakefile.toml) separates source location from public module name. For an entry point `Spec/Foo.lean`, use `srcDir = "Spec"` so clients write `import Foo`. Add the entry point to [Weblib](../Weblib.lean). If you supply a reference implementation, also import its entry point in the [audit](../tools/Audit.lean). Leave absent layers out of the tree.
+A standard can start with Spec alone. The [Lake configuration](../lakefile.toml) separates source location from public module name. For an entry point `Spec/Foo.lean`, use `srcDir = "Spec"` so clients write `import Foo`. Add the entry point to [Weblib](../Weblib.lean). If you supply a reference implementation, also import its entry point in the [audit](../tools/AuditAll.lean). Leave absent layers out of the tree.
 
 ## Review in this order
 
 1. **Text and interpretation.** Identify the revision, clause, normative force and domain. Give a distinguishing example for each consequential choice. Credit prior work and distinguish borrowed definitions, local proofs and open correspondences.
 2. **Public types and definitions.** Inspect the predicates behind the names. Check for inputs excluded silently and assumptions that only one implementation needs.
-3. **Premises and conclusions.** Check whether a theorem covers every input or only successful runs. The Lean kernel checks the proof. Our [library audit](../tools/Audit.lean) permits `propext`, `Classical.choice` and `Quot.sound`.
+3. **Premises and conclusions.** Check whether a theorem covers every input or only successful runs. The Lean kernel checks the proof. Our [library audit](../tools/WeblibAudit.lean) permits `propext`, `Classical.choice` and `Quot.sound`.
 4. **Execution boundaries.** Match the function in the theorem to the one called. Record unverified conversions and dependencies on the compiler, runtime and external I/O. [Differential checks](../Interop/pbt.py) and [upstream fixtures](../Interop/JsonSchema/suite.py) help reveal discrepancies at these boundaries.
 
 A chapter can start with one definition and a small theorem when readers can already follow this path.
 
 ## Verification boundary
+
+**What questions can we still answer after removing the implementation?** Start a chapter with a clause, its definition and a consequence. A relation can leave computational choices open. Add an implementation or comparison when it answers a further question. Fixture counts describe the scope of observations.
+
+`lake test -- spec` checks that every specification is reachable from `Weblib` and restricts direct imports to Spec and the Lean distribution. For example, [`acceptsText_iff_const`](../Spec/JsonSchema/FromText.lean) requires neither a parser nor a validator.
 
 `lake test -- proofs` checks that the audit imports every Lean file in Spec and Impl, then checks transitive axiom dependencies of every declaration, including those in `Weblib` and `Greeting`. It also rejects any direct import of an Impl module by a Spec module. Reviewers still need to check correspondence with the text and the assumptions of each theorem.
 
