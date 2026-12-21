@@ -153,10 +153,20 @@ VCHAR = %x21-7E
 WSP = SP / HTAB
 "#
 
+/-- Discard the left margin common to the whole excerpt, preserving the
+extra indentation that marks continuation lines in RFC 5234. -/
+private def excerpt (source : String) : String :=
+  let lines := (source.replace "\r\n" "\n").splitOn "\n"
+  let margins := lines.filterMap fun line =>
+    let indent := (line.toList.takeWhile fun c => c == ' ' || c == '\t').length
+    if line.length == indent then none else some indent
+  let width := margins.min?.getD 0
+  String.join (lines.map fun line => (line.drop width).toString ++ "\n")
+
 /-- Close references after collecting all local rules, allowing forward
 and recursive calls. Pull in only the core rules the block needs. -/
 def read (source : String) : Except String Grammar := do
-  let mut g ← rules.run (source.replace "\r\n" "\n" ++ "\n")
+  let mut g ← rules.run (excerpt source)
   if g.isEmpty then throw "expected a rule"
   let library ← rules.run core
   for _ in [:library.length + 1] do

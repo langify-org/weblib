@@ -1,4 +1,5 @@
 import Abnf.Notation
+import Abnf.Witness
 
 open Abnf
 
@@ -22,6 +23,22 @@ example : (abnf% "x = 0%xFF *2v\r\nv = 1*%x61\r\n") =
         "x = <a date>", "x = %b2", "x = /", "x = %x41%x42", "x = (A / B",
         "x = %d0\ntrailing junk", "x = %sabc", "x = *", ""].all fun s =>
     (Reader.read s).isOk == false
+
+-- Non-prioritized choice. The first branch consumes too little.
+private def nested := abnf% r#"
+    word = ("a" / "ab") "c"
+    list = [word
+            / "(" list ")"]
+"#
+
+example : Accepts nested "LIST" ("(AbC)".toList.map Char.toNat) := by
+  apply witness 16
+  decide +kernel
+
+-- Even a nullable repetition can have a required number of occurrences.
+example : Accepts (abnf% r#"a = 2*3"""#) "a" [] := by
+  apply witness 5
+  decide +kernel
 
 -- A cycle alone cannot provide a finite derivation.
 private def loop : Grammar := abnf% "x = x"
