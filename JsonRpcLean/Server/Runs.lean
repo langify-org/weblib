@@ -1,4 +1,4 @@
-import JsonRpc.Server.Specification
+import JsonRpcLean.Server.Specification
 
 namespace JsonRpc.Spec
 

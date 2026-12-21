@@ -1,6 +1,6 @@
-import JsonRpc.Correctness
-import JsonRpc.Server.Protocol
-import JsonRpc.Server.Runs
+import JsonRpcLean.Correctness
+import JsonRpcLean.Server.Protocol
+import JsonRpcLean.Server.Runs
 
 namespace JsonRpc
 open Lean Spec

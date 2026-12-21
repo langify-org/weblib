@@ -1,4 +1,4 @@
-import JsonRpc.Basic
+import JsonRpc.Response
 
 namespace JsonRpc
 open Lean

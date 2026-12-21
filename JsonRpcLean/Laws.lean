@@ -1,4 +1,4 @@
-import JsonRpc.Correctness
+import JsonRpcLean.Correctness
 
 namespace JsonRpc
 

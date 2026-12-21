@@ -1,5 +1,5 @@
-import JsonRpc.Specification
-import JsonRpc.Codec
+import JsonRpc.Response
+import JsonRpcLean.Codec
 
 namespace JsonRpc
 open Lean Codec
@@ -76,9 +76,6 @@ theorem Message.decode_none_iff (j : Json) :
     decode j = none ↔ ∀ m, ¬ Spec.message j m := by
   simp only [← decode_correct]
   cases decode j <;> simp
-
-theorem Spec.message_unique (a : Spec.message j m) (b : Spec.message j n) : m = n :=
-  Option.some.inj (((Message.decode_correct ..).mpr a).symm.trans ((Message.decode_correct ..).mpr b))
 
 theorem Error.encode_correct (e : Error) : Spec.error (encode e) e := by
   rcases e with ⟨code, _, _ | _⟩ <;>

@@ -1,6 +1,6 @@
-import JsonRpc.Codec
-import JsonRpc.Wire
-import JsonRpc.Server.Method
+import JsonRpcLean.Codec
+import JsonRpcLean.Wire
+import JsonRpcLean.Server.Method
 
 namespace JsonRpc
 open Lean

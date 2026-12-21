@@ -1,8 +1,11 @@
 name = "jsonrpc"
-defaultTargets = ["JsonRpc"]
+defaultTargets = ["JsonRpc", "JsonRpcLean"]
 
 [[lean_lib]]
 name = "JsonRpc"
+
+[[lean_lib]]
+name = "JsonRpcLean"
 
 [[lean_exe]]
 name = "store"

@@ -1,0 +1,77 @@
+{
+  description = "JSON-RPC 2.0 for Lean 4";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  inputs.lean-nixpkgs.url = "github:NixOS/nixpkgs/67d0f2afb9ccc6780bb52a4c80872775477becc7";
+
+  outputs =
+    {
+      self,
+      nixpkgs,
+      lean-nixpkgs,
+    }:
+    let
+      each = nixpkgs.lib.genAttrs [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      toolchain = nixpkgs.lib.strings.trim (builtins.readFile ./lean-toolchain);
+      leanFor =
+        system:
+        let
+          lean = lean-nixpkgs.legacyPackages.${system}.lean4;
+          actual = "leanprover/lean4:v${lean.version}";
+        in
+        assert nixpkgs.lib.assertMsg (
+          actual == toolchain
+        ) "lean-nixpkgs provides ${actual}, but lean-toolchain requires ${toolchain}";
+        lean;
+
+      tools = system: [
+        (leanFor system)
+        nixpkgs.legacyPackages.${system}.python3
+      ];
+    in
+    {
+      devShells = each (system: {
+        default = nixpkgs.legacyPackages.${system}.mkShell { packages = tools system; };
+      });
+
+      packages = each (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.stdenv.mkDerivation {
+            name = "jsonrpc-store";
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./JsonRpc
+                ./JsonRpc.lean
+                ./JsonRpcLean
+                ./JsonRpcLean.lean
+                ./Examples.lean
+                ./lean-toolchain
+                ./lakefile.toml
+                ./lake-manifest.json
+                ./tests
+              ];
+            };
+            nativeBuildInputs = tools system;
+            buildPhase = ''
+              export HOME=$TMPDIR
+              lake build store
+            '';
+            doCheck = true;
+            checkPhase = "python3 tests/interop.py";
+            installPhase = "install -Dm755 .lake/build/bin/store $out/bin/store";
+            meta.mainProgram = "store";
+          };
+        }
+      );
+      checks = each (system: {
+        interop = self.packages.${system}.default;
+      });
+    };
+}

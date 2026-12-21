@@ -1,4 +1,4 @@
-import JsonRpc.Server.IO
+import JsonRpcLean.Conformance
 
 namespace JsonRpc
 open Lean
@@ -49,39 +49,16 @@ theorem Batch.ids (batch : Batch js t vs) :
       obtain ⟨_, _, output⟩ := err
       simp [expectedId, (Message.decode_none_iff _).mpr bad, output.2.1, ih]
 
-def notification (j : Json) : Prop := ∃ c, message j (.notification c)
+theorem Item.silent (item : Item j t out) : out = none ↔ Spec.notification j :=
+  (item.refines (results := fun _ _ => True) (by simp)).silent
 
-theorem Item.silent (item : Item j t out) : out = none ↔ Spec.notification j := by
-  cases item with
-  | notification input _ => exact iff_of_true rfl ⟨_, input⟩
-  | invalid bad _ => exact iff_of_false (by simp) fun ⟨_, h⟩ => bad _ h
-  | request input _ _ =>
-    refine iff_of_false (by simp) ?_
-    rintro ⟨_, h⟩
-    cases message_unique input h
+theorem Batch.silent (batch : Batch js t vs) : vs = [] ↔ ∀ j ∈ js, notification j :=
+  (batch.refines (results := fun _ _ => True) (by simp)).silent
 
-theorem Batch.silent (batch : Batch js t vs) : vs = [] ↔ ∀ j ∈ js, notification j := by
-  induction batch with
-  | nil => simp
-  | cons head _ ih => simp [ih, ← head.silent]
+abbrev notificationsOnly (j : Json) := Protocol.notificationsOnly (some j)
 
-/-- Empty batches are invalid, so even they receive a reply. -/
-def notificationsOnly (j : Json) : Prop :=
-  match j with
-  | .arr xs => xs.toList ≠ [] ∧ ∀ x ∈ xs.toList, notification x
-  | _ => notification j
-
-theorem document_silent (ok : document j t out) : out = none ↔ notificationsOnly j := by
-  cases j with
-  | arr xs =>
-    rcases xs with ⟨_ | ⟨x, xs⟩⟩
-    · obtain ⟨_, _, rfl, _⟩ := ok
-      simp [notificationsOnly]
-    · obtain ⟨vs, batch, output⟩ := ok
-      change out = none ↔ (x :: xs) ≠ [] ∧ ∀ v ∈ x :: xs, notification v
-      rw [← batch.silent]
-      cases vs <;> simp_all
-  | _ => exact Item.silent ok
+theorem document_silent (ok : document j t out) : out = none ↔ notificationsOnly j :=
+  (document_refines (results := fun _ _ => True) ok (by simp)).silent
 
 theorem exchange_silent (ok : exchange wire t out) :
     out = none ↔ ∃ j, Json.parse wire = .ok j ∧ notificationsOnly j := by

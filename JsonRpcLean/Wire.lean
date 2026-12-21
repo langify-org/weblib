@@ -1,4 +1,4 @@
-import JsonRpc.Specification
+import JsonRpcLean.Specification
 
 /-!
 A number in Lean is an integer times 10^(-scale). Writing the two components

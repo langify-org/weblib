@@ -1,5 +1,5 @@
-import JsonRpc.Specification
-import JsonRpc.Server.Method
+import JsonRpcLean.Specification
+import JsonRpcLean.Server.Method
 
 /-!
 The server accepts one document. Each ordinary invocation contributes a call
