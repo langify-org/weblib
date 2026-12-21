@@ -1,6 +1,6 @@
-# jsonrpc
+# JSON-RPC 2.0
 
-**English** · [日本語](README.ja.md)
+[Weblib](../../README.md) · **English** · [日本語](README.ja.md)
 
 A formalization of [JSON-RPC 2.0](https://www.jsonrpc.org/specification) in Lean 4.
 

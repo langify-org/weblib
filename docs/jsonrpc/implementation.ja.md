@@ -24,13 +24,12 @@ JSON
 
 ## 別のプロジェクトから使う
 
-Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加して `lake update weblib` を実行する。
+隣に `weblib` を置いた Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加して `lake update weblib` を実行する。
 
 ```toml
 [[require]]
 name = "weblib"
-git = "https://github.com/langify-org/weblib.git"
-rev = "main"
+path = "../weblib"
 ```
 
 旧版からの移行では、`Message.request` を `Request.withId` に、`Message.notification` を `Request.notification` に変更する。パターンマッチの `.request` も `.withId` に変わる。名前空間は `JsonRpc` のまま。
