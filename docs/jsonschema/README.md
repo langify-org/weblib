@@ -65,6 +65,19 @@ A successful `s.check v : Option s.Valid` returns the same value with evidence. 
 - [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
 - Values in `properties` are subschemas. Values of `const` and `default` are data. The function `position` identifies where to recurse.
 
+## When no schema can tell two values apart
+
+```lean
+import JsonSchema
+open JsonSchema
+
+example (v w : Value) :
+    v.Equivalent w ↔ ∀ s : Schema, s.Satisfies v ↔ s.Satisfies w :=
+  Value.equivalent_iff
+```
+
+[This theorem](../../JsonSchema/Invariance.lean) characterizes equality by what schemas can observe. In the forward direction, sorting object keys at any depth preserves every condition. For the converse, the single schema `const w` suffices. It accepts `w`, so if it also accepts `v`, the two values are equal. [`validate_congr`](../../JsonSchemaLean/Correctness.lean) transfers invariance to the executable decision.
+
 ## Coverage
 
 `Draft202012.ofJson` accepts boolean and object schemas. Omit `$schema` or set it to `https://json-schema.org/draft/2020-12/schema`. These are the supported keywords from [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) and Core.

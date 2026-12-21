@@ -13,7 +13,8 @@ run_cmd do
       ``Protocol.Exchange.change_extensions, ``Protocol.Batch.ids,
       ``Request.roundtrip, ``Response.roundtrip, ``Semantics.Batch.calls,
       ``Semantics.Batch.ids, ``Server.compliant, ``serveIO_correct, ``serveIO_conforms,
-      ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Schema.validate_iff,
+      ``JsonSchema.Value.equivalent_of_perm, ``JsonSchema.Value.equivalent_iff,
+      ``JsonSchema.Schema.validate_iff, ``JsonSchema.Schema.validate_congr,
       ``JsonSchema.Schema.check_iff, ``Greeting.hasName] do
     let axioms ← Lean.collectAxioms decl
     for ax in axioms do

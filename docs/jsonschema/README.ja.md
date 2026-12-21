@@ -65,6 +65,19 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 - [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) では同じオブジェクト内のキーワード同士が影響する。[変換器](../../JsonSchemaLean/Compile.lean)は `items` に `prefixItems` の長さを、`additionalProperties` にその場の `properties` のキーを渡す。`allOf` の別の枝にある宣言は混ぜない。
 - 同じ JSON オブジェクトでも、`properties` の各値は子スキーマで、`const` や `default` の値はデータ。この違いを `position` に集めている。
 
+## どんなスキーマでも区別できない二つの値
+
+```lean
+import JsonSchema
+open JsonSchema
+
+example (v w : Value) :
+    v.Equivalent w ↔ ∀ s : Schema, s.Satisfies v ↔ s.Satisfies w :=
+  Value.equivalent_iff
+```
+
+[この定理](../../JsonSchema/Invariance.lean)は、値の等しさとスキーマによる観測がちょうど一致することを示す。順方向の要点は、オブジェクトがどれだけ深くにあってもキーの整列が各条件の意味を変えないこと。逆方向には一つのスキーマ `const w` だけで十分だ。`w` 自身が通り、`v` も同じように通るなら、二つの値は等しい。[`validate_congr`](../../JsonSchemaLean/Correctness.lean) を通して実際の判定にもこの性質が届く。
+
 ## 実装範囲
 
 `Draft202012.ofJson` は真偽値とオブジェクトのスキーマを受け取る。`$schema` は省略するか `https://json-schema.org/draft/2020-12/schema` を指定する。以下は [Validation §6](https://json-schema.org/draft/2020-12/json-schema-validation#section-6) と Core のうち現在扱えるもの。

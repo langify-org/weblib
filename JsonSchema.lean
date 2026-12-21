@@ -1,1 +1,1 @@
-import JsonSchema.Schema
+import JsonSchema.Invariance
