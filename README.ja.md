@@ -44,6 +44,19 @@ def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
 
 [langify-org/jsonrpc](https://github.com/langify-org/jsonrpc) の履歴を引き継いでいる。Lake パッケージ名は `weblib` に変わり、JSON-RPC の import 名はそのまま。[導入と移行](docs/jsonrpc/implementation.ja.md)を参照。
 
+## 導入
+
+Lean 4.37.1 のプロジェクトの `lakefile.toml` に以下を追加し、`lake update weblib` を実行する。使いたいモジュールを import して `lake build` でビルドできる。
+
+```toml
+[[require]]
+name = "weblib"
+git = "https://github.com/langify-org/weblib.git"
+rev = "0b30c6c27e25c2cd87b32cbf663adc734099a94c"
+```
+
+既に `jsonrpc` に依存している場合はその項目を置き換える。両パッケージに同じ JSON-RPC モジュールが含まれるためだ。
+
 ## 確かめる
 
 ```sh

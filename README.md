@@ -44,6 +44,19 @@ This example defines the input schema directly in Lean. To try a JSON Schema doc
 
 Weblib continues the history of [langify-org/jsonrpc](https://github.com/langify-org/jsonrpc). The Lake package is now `weblib`. JSON-RPC imports are unchanged. See [installation and migration](docs/jsonrpc/implementation.md).
 
+## Installation
+
+Add Weblib to the `lakefile.toml` of a Lean 4.37.1 project. Run `lake update weblib`, then `lake build` in a project that imports the library.
+
+```toml
+[[require]]
+name = "weblib"
+git = "https://github.com/langify-org/weblib.git"
+rev = "0b30c6c27e25c2cd87b32cbf663adc734099a94c"
+```
+
+If the project already depends on `jsonrpc`, replace that package entry. Both packages supply the same JSON-RPC modules.
+
 ## Verify
 
 ```sh

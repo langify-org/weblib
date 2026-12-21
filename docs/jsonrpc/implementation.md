@@ -24,13 +24,7 @@ The `put` notification sends no reply. The next call reads its effect. The cell 
 
 ## Use in another project
 
-With Weblib checked out in a sibling directory, add this to a Lean 4.37.1 project's `lakefile.toml` and run `lake update weblib`.
-
-```toml
-[[require]]
-name = "weblib"
-path = "../weblib"
-```
+Follow the [Weblib installation instructions](../../README.md#installation). Projects using the previous `jsonrpc` package can keep their imports.
 
 Replace `Message.request` with `Request.withId` and `Message.notification` with `Request.notification`. Update patterns from `.request` to `.withId`. The namespace stays `JsonRpc`.
 

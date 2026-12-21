@@ -24,13 +24,7 @@ JSON
 
 ## 別のプロジェクトから使う
 
-隣に `weblib` を置いた Lean 4.37.1 のプロジェクトの `lakefile.toml` に追加して `lake update weblib` を実行する。
-
-```toml
-[[require]]
-name = "weblib"
-path = "../weblib"
-```
+[Weblib の導入手順](../../README.ja.md#導入)に沿って依存先を変更する。従来の `jsonrpc` パッケージと同じ import 名を使える。
 
 旧版からの移行では、`Message.request` を `Request.withId` に、`Message.notification` を `Request.notification` に変更する。パターンマッチの `.request` も `.withId` に変わる。名前空間は `JsonRpc` のまま。
 
