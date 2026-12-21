@@ -32,13 +32,20 @@ private def nested := abnf% r#"
 "#
 
 example : Accepts nested "LIST" ("(AbC)".toList.map Char.toNat) := by
-  apply witness 16
-  decide +kernel
+  fail_if_success prove_abnf 1
+  prove_abnf
+
+-- A cut branch can still match any prefix. Shallow failure cannot reject.
+example : ¬Accepts nested "list" ("(ab)".toList.map Char.toNat) := by
+  fail_if_success prove_abnf 1
+  prove_abnf
+
+example : ¬Accepts (abnf% "x = 2*3DIGIT") "x" [49, 50, 51, 52] := by prove_abnf
+example : ¬Accepts (abnf% "x = 2*3DIGIT") "x" [49] := by prove_abnf
 
 -- Even a nullable repetition can have a required number of occurrences.
 example : Accepts (abnf% r#"a = 2*3"""#) "a" [] := by
-  apply witness 5
-  decide +kernel
+  prove_abnf 5
 
 -- A cycle alone cannot provide a finite derivation.
 private def loop : Grammar := abnf% "x = x"
@@ -54,3 +61,9 @@ example (xs) : ¬ Accepts loop "x" xs := by
     | _ => simp
   intro h
   exact impossible _ h (by decide)
+
+-- Finite overestimates need not rule out every invalid word.
+example : [] ∈ possible loop n (.ref "x") [] := by
+  induction n with
+  | zero => exact List.mem_singleton_self _
+  | succ _ ih => exact ih

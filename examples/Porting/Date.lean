@@ -36,10 +36,10 @@ theorem unique (a : Represents s d) (b : Represents s e) : d = e :=
   Option.some.inj (a.2.symm.trans b.2)
 
 example : ∃ d, Represents "2024-02-29" d :=
-  ⟨⟨2024, 2, 29, by decide⟩, by apply witness 16; decide +kernel, by decide⟩
+  ⟨⟨2024, 2, 29, by decide⟩, by prove_abnf, by decide⟩
 
 example : Shape "2025-02-29" ∧ ¬∃ d, Represents "2025-02-29" d := by
-  refine ⟨by apply witness 16; decide +kernel, ?_⟩
+  refine ⟨by prove_abnf, ?_⟩
   rintro ⟨d, _, ok⟩
   rw [show fields "2025-02-29" = none by decide] at ok
   contradiction

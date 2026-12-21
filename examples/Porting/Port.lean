@@ -8,9 +8,7 @@ namespace Port
 
 def grammar : Abnf.Grammar := abnf% "port = *DIGIT"
 
-example : Abnf.Accepts grammar "port" ("65536".toList.map Char.toNat) := by
-  apply Abnf.witness 10
-  decide +kernel
+example : Abnf.Accepts grammar "port" ("65536".toList.map Char.toNat) := by prove_abnf
 
 example : ∀ port : UInt16, port.toNat ≠ 65536 := by
   intro port
