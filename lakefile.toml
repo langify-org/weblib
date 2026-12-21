@@ -1,0 +1,5 @@
+name = "jsonrpc"
+defaultTargets = ["JsonRpc"]
+
+[[lean_lib]]
+name = "JsonRpc"
