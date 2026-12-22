@@ -33,7 +33,7 @@ import JsonRpc
 | `JsonRpc` | [要求と応答](jsonrpc/README.ja.md) | [`Protocol.Exchange`](../Spec/JsonRpc/Server/Defs.lean) | [`Compliant.silent`](../Spec/JsonRpc/Server/Laws.lean) |
 | `JsonPointer` | [値の選択](standards/porting.ja.md) | [`Selects`](../Spec/JsonPointer.lean) | [`Selects.unique`](../Spec/JsonPointer.lean) |
 | `JsonPointer.Relative` | [相対ポインター](standards/formats.ja.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
-| `Uri` | [参照解決](standards/addresses.ja.md) | [`Resolves`](../Spec/Uri.lean) | [`resolve_iff`](../Spec/Uri.lean) |
+| `Uri` | [参照解決](standards/addresses.ja.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
 | `Utf8` | [バイト列](standards/addresses.ja.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID の表記](standards/formats.ja.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Codec` | [文法と構文解析](standards/abnf.ja.md) | [`Abnf.Derives`](../Spec/Abnf.lean) | [`Codec.parse_iff`](../Spec/Abnf/Codec/Basic.lean) |

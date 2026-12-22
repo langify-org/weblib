@@ -9,7 +9,7 @@ Weblib is a Lean 4 library of definitions and theorems for Web standards. Our lo
 <!-- progress:start -->
 ## Milestones
 
-**12 of 269 documents inventoried** · 406 requirements · 98 operations
+**12 of 269 documents inventoried** · 406 requirements · 118 operations
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
@@ -30,7 +30,7 @@ Weblib is a Lean 4 library of definitions and theorems for Web standards. Our lo
 | [JSON-RPC](docs/progress/rpc.md) | 18/25 (72.0%) | 9/10 (90.0%) | 9/24 (37.5%) |
 | [Relative JSON Pointer](docs/progress/relative.md) | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
 | [Timestamps · FullDate · RFC 3339](docs/progress/rfc3339.md) | 3/15 (20.0%) | 2/6 (33.3%) | 0/15 (0.0%) |
-| [URI · RFC 3986](docs/progress/rfc3986.md) | 22/53 (41.5%) | 10/14 (71.4%) | 0/53 (0.0%) |
+| [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 53/53 (100.0%) |
 | [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
 | [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
 
@@ -43,7 +43,7 @@ Each document has one current stage and may belong to several collections.
 
 | Collection | Not started | In progress | Formalized | Interop tested | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 3 | 0 | 2 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 0 | 3 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -84,7 +84,7 @@ Weblib gives shared concepts a common definition so that proofs carry across sta
 | [JSON-RPC 2.0](docs/jsonrpc/README.md) | Permitted replies to calls, notifications and batches |
 | [JSON Pointer · RFC 6901](docs/standards/addresses.md) | Decoding keys and selecting values |
 | [Relative JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | Level count and suffix syntax |
-| [URI · RFC 3986](docs/standards/addresses.md) | URI and reference syntax, relative resolution |
+| [URI · RFC 3986](docs/standards/addresses.md) | URI syntax, resolution, normalization and comparison |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |

@@ -58,7 +58,7 @@ example (b : ByteArray) :
 | `x://a:65536/` | ○ | ○ | ○ |
 | `a b` | × | × | × |
 
-[`resolve_iff`](../../Spec/Uri.lean) は、文法に合う絶対基底と参照から得る結果を、各成分が満たす五つの条件 `Transform` で特徴付ける。§5.2.2 の strict を選んだ。たとえば同じ `http` スキームでも `http:g` はスキームを明示した参照として扱う。基底に `?q` がある場合、空の参照はそのクエリを継承し、`?` は空のクエリに置き換える。
+[`resolve_iff`](../../Spec/Uri/Resolution.lean) は、文法に合う絶対基底と参照から得る結果を、各成分が満たす五つの条件 `Transform` で特徴付ける。§5.2.2 の strict を選んだ。たとえば同じ `http` スキームでも `http:g` はスキームを明示した参照として扱う。基底に `?q` がある場合、空の参照はそのクエリを継承し、`?` は空のクエリに置き換える。
 
 [構成要素の分割](../../Spec/Uri/Components.lean)と[パスの処理](../../Spec/Uri/Path.lean)の間ではまだ復号しない。`a%2Fb/../g` の最初の一要素は `a%2Fb` 全体だ。`%2e%2e` と `..` もこの段階では異なる。`Path.normal` と `Path.idempotent` は、処理後にドットだけの特殊な要素が残らず、もう一度適用しても変化しないことを保証する。
 
@@ -93,7 +93,20 @@ lake env lean examples/JsonSchema/References.lean
 
 - [RFC 3986 §5.4 の 42 例](../../examples/Uri.lean)は参照解決の結果を `#guard` で確認する。
 - [JSON Schema の公開事例](../../Interop/JsonSchema/suite.mjs)は URI 47 件、URI 参照 25 件、JSON Pointer 34 件の構文を照合する。こちらは `nix run .#jsonschema` で実行する。
+- [URI の生成事例](../../Interop/Uri/Generate.lean)は下表の操作を扱う。`nix develop -c lake test -- Uri` で実行できる。[比較相手と範囲](../../Interop/README.ja.md)も参照。
 
-`render_split` は分割した成分を元の文字列に戻せることを示す。ABNF の導出から同じ 5 成分が得られるかは未証明だ。
+## URI を扱う
+
+`import UriLean` と `open Uri` を使う。たとえば `parse "x://h:?"` は authority にコロンを残し、クエリには `some ""` を返す。`parseAuthority "h:"` でポートも空文字列と分かる。RFC 3986 のポートの桁数には上限がない。
+
+| 操作 | 証明した性質 |
+| --- | --- |
+| [`parse`、`build`](../../Impl/UriLean/Parse.lean) | [`split_iff`](../../Spec/Uri/Partition.lean) により ABNF の導出と同じ一意な分割が得られる。どちらも成功すれば往復できる。曖昧な構成は組み立て時に拒否する。 |
+| [`establish`](../../Impl/UriLean/Base.lean) | 文書内の指定、外側の文書、最後の取得先、既定値の順に基底を選ぶ。相対指定は外側の基底で解決し、フラグメントのない絶対 URI を得る。 |
+| [`resolve`](../../Spec/Uri/Resolution.lean)、[`resolveCompat`](../../Impl/UriLean/Base.lean) | 厳密な解決と、大文字小文字を無視して同じスキームの繰り返しを許す解決を選べる。解決後のパスが authority なしで `//` から始まる場合もある。元の成分を復元できるかは `build` で検査する。 |
+| [`normalize`](../../Impl/UriLean/Normalization.lean) | `generic` はスキームとホストを小文字にし、符号化を揃え、ドットセグメントを除く。`%2F` は符号化されたまま残す。既定ポートやホスト、パスの扱いにはスキームの規則を渡せる。 |
+| [`compareRefs`、`retrieval`](../../Impl/UriLean/Comparison.lean) | 各参照をそれぞれの基底で解決し、取得時はフラグメントを除く。プロトコル上の別名には、アクセス結果とスキーム上の根拠の両方を要求する。不一致でも別リソースとは断定できない。同一文書なら再取得先を返さない。 |
+
+[名前の処理](../../Spec/Uri/Names.lean)には登録情報、IDNA 変換、メディア型ごとの解釈を渡す。未知のアドレス形式には `unsupported` を返す。[利用側の方針](../../Spec/Uri/Access.lean)には表示・公開・TCP 接続・バックエンドでの復号の判断がある。実際の解決先の数値、区切り文字、バイナリを許す範囲、保存先の制約を渡す。表示用の値にはホストとポートだけが入る。証明の対象はこの入力に基づく判断で、台帳や名前解決、IDNA、バックエンド自体の正しさは利用側が担う。通信は行わない。
 
 Schema の既定の索引はリソース URI を文字列で比較する。[RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) の比較方法すべて、スキーム固有の規則、DNS、ネットワーク取得、IRI への拡張は扱わない。再合成で構成要素が変わる場合は索引に使わない。たとえば基底 `x:/a` と参照 `/.//new-host` の組では、パス `//new-host` を authority と読み替える危険がある。

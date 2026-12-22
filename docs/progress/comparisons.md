@@ -22,8 +22,9 @@ Only a successful run with all suites available is published. A mismatch fails t
 | Schema · uri-reference | 25 matched | published format cases |
 | Schema · uuid | 23 matched | published format cases |
 | JSONTestSuite | 283 required cases matched | discretionary · 21 accepted, 14 rejected |
+| URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 6 passed, 0 skipped, 0 failed
+Interop suites: 7 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -86,3 +87,69 @@ JS sequential store · Node v24.22.3 · 48 samples
 | `JsonRpc.invalid` | 39 |
 | `JsonRpc.method` | 37 |
 | `JsonRpc.params` | 36 |
+
+### [Uri](../../Interop/Uri/)
+
+uriparser 1.0.3, Python abnf 2.5.1, Python stdlib and profile model · Node v24.22.3 · 1440 samples
+
+| Observation | Hits |
+| --- | ---: |
+| `Uri.uri` | 55 |
+| `Uri.absolute` | 15 |
+| `Uri.relative` | 173 |
+| `Uri.invalid` | 129 |
+| `Uri.rootless` | 72 |
+| `Uri.authority` | 25 |
+| `Uri.empty` | 112 |
+| `Uri.query` | 173 |
+| `Uri.fragment` | 76 |
+| `Uri.invalidFragment` | 58 |
+| `Uri.roundtrip` | 228 |
+| `Uri.local` | 9 |
+| `Uri.merge` | 93 |
+| `Uri.guarded` | 12 |
+| `Uri.dots` | 90 |
+| `Uri.compatible` | 33 |
+| `Uri.schemeCase` | 47 |
+| `Uri.ipv4` | 14 |
+| `Uri.ipv6` | 16 |
+| `Uri.future` | 6 |
+| `Uri.name` | 83 |
+| `Uri.idna` | 6 |
+| `Uri.user` | 96 |
+| `Uri.emptyPort` | 23 |
+| `Uri.redacted` | 14 |
+| `Uri.secret` | 56 |
+| `Uri.restricted` | 18 |
+| `Uri.rare` | 35 |
+| `Uri.escapes` | 134 |
+| `Uri.reserved` | 9 |
+| `Uri.charset` | 16 |
+| `Uri.malformed` | 15 |
+| `Uri.nonUtf8` | 16 |
+| `Uri.once` | 11 |
+| `Uri.nul` | 3 |
+| `Uri.backend` | 43 |
+| `Uri.transport` | 15 |
+| `Uri.known` | 32 |
+| `Uri.denied` | 64 |
+| `Uri.embedded` | 17 |
+| `Uri.enclosing` | 14 |
+| `Uri.redirected` | 26 |
+| `Uri.fallback` | 15 |
+| `Uri.relativeBase` | 24 |
+| `Uri.suffix` | 11 |
+| `Uri.durable` | 11 |
+| `Uri.meaning` | 53 |
+| `Uri.conflict` | 18 |
+| `Uri.case` | 15 |
+| `Uri.percent` | 13 |
+| `Uri.unreserved` | 78 |
+| `Uri.normalizedDots` | 13 |
+| `Uri.elided` | 36 |
+| `Uri.sameText` | 19 |
+| `Uri.differentBases` | 19 |
+| `Uri.syntaxKey` | 17 |
+| `Uri.schemeKey` | 22 |
+| `Uri.protocol` | 2 |
+| `Uri.retrieval` | 13 |

@@ -18,6 +18,7 @@ nix run .#coverage > coverage.md
 | [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
 | [JsonSchema](JsonSchema/suite.mjs) | 同じ公式事例を文書評価と CLI に渡す。形式ごとの検査は別に集計する | Node.js の正規表現、[固定したテスト集](JsonSchema/upstream.json) |
 | [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
+| [Uri](Uri/compare.mjs) | 構文、成分の境界、解決、比較、利用側の判断 | [uriparser 1.0.3](https://uriparser.github.io/)、Python abnf 2.5.1、Python 標準ライブラリ |
 
 ## 差分 PBT の対象と再現方法
 
@@ -26,6 +27,8 @@ nix run .#coverage > coverage.md
 - [Abnf](Abnf/Generate.lean) は 640 件を生成します。改行を補正せず、prose-val、再帰、構文エラーは構文だけを比較します。閉じた有限展開の文法には受理と拒否を区別する語を渡します。Python 側が `=` 前後のコメントを拡張定義と誤認するため、その場合は構文だけを比較し、式内の継続行では合否まで比較します。
 - [JsonPointer](JsonPointer/Generate.lean) は 128 個の文字列を生成します。復号したキー列、ルートを表す空の列、構文エラーを区別します。Nix では [nlohmann/json](JsonPointer/keys.cpp) にも同じ入力を渡します。文書内に参照先が存在するかは調べません。
 - [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
+- [Uri](Uri/Generate.lean) は 1,440 件を生成します。[uriparser](Uri/peer.cpp) で成分の境界、解決、ポート表記を保つ正規化を照合します。[Python](Uri/peer.py) では abnf の文法と標準の符号変換・アドレス・URL 処理を使います。台帳・既定値・別名の根拠・メディア型・アクセス制約は独立したモデルで比較します。IDNA は国際化ラベル 1 種を使い、DNS 問い合わせや通信は行いません。
+  - C 側は authority がなく `//` から始まるパスを文字列にするとき `/.` を残します。その表記を検査し、文字列化前の成分を照合します。`x:a/../b` のパスが `/b` になる場合と、基底が `x` で `X:g` のスキームを同一とみなす互換処理は Python モデルで比較します。C 側では前者は先頭のスラッシュが消え、後者は大文字小文字を区別します。
 
 各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
 
@@ -33,6 +36,7 @@ nix run .#coverage > coverage.md
 nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
+nix develop -c env WEBLIB_SEED=42 lake test -- Uri
 ```
 
 ## 公開テスト集で数えているもの

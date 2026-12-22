@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | `json-pointer` | [6901 §§3–5](https://www.rfc-editor.org/rfc/rfc6901.html#section-3) | 復号済み文字列で[判定器との同値](../../Spec/JsonPointer/Grammar.lean)を証明済み。対象の存在は別の関係 |
 | `relative-json-pointer` | [draft -01](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-3) → [6901](https://www.rfc-editor.org/rfc/rfc6901.html) | [構文](../../Spec/JsonPointer/Relative.lean)は RFC 6901 の配列添字と同じ書式で階層数を書き、ポインターか `#` を続ける。祖先をたどる評価は対象外 |
-| `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | [判定器の同値](../../Spec/Uri/Grammar.lean)と[相対解決の条件](../../Spec/Uri.lean)を証明済み。比較・正規化は別の問題 |
+| `uri`, `uri-reference` | [3986 §§2–5](https://www.rfc-editor.org/rfc/rfc3986.html#section-2) | [判定器の同値](../../Spec/Uri/Grammar.lean)と[相対解決の条件](../../Spec/Uri/Resolution.lean)を証明済み。[比較と正規化](../../Spec/Uri/Comparison.lean)は形式の検査とは別に扱う |
 | `uuid` | [4122 §3](https://www.rfc-editor.org/rfc/rfc4122.html#section-3) | [文字列表現](../../Spec/Uuid.lean)の十六進数の桁数と区切りを扱う。[9562 §4](https://www.rfc-editor.org/rfc/rfc9562.html#section-4) と同じ表記。URN、バージョンの意味、生成方法は対象外 |
 | `date` | [3339 §§5.6–5.7](https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6), [App. C](https://www.rfc-editor.org/rfc/rfc3339.html#appendix-C) | [`date`](../../Spec/FullDate.lean) は年・月・日の書式と Std の暦を組み合わせる。[うるう日の例](../../examples/Porting/Date.lean)。時刻、時差、うるう秒は未対応 |
 
