@@ -1,10 +1,11 @@
 import Http.Accounting
-import Http.Boundary
+import Http.Agreement
 import Http.Charset
 import Http.Coalesce
 import Http.DateWitnesses
+import Http.Extraction
 import Http.FieldExamples
-import Http.MediaSyntax
+import Http.MediaWitnesses
 import Http.Position
 import Http.Proxy
 
