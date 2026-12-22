@@ -16,6 +16,8 @@ For [JSON Pointer](../docs/progress/rfc6901.md), the generated tests compare dec
 | Impl | Operations with a function, a specification and an audited conformance theorem | All identified implementation tasks, including open ones |
 | Interop | Requirements whose listed observations all occurred in a successful differential property test | Requirements with observable behavior, including ones without a test |
 
+Each document report partitions credited Interop requirements by comparison source. An **implementation** is an existing library or runtime. An **independent model** is a separate interpretation written for comparison, such as the [sequential store](../Interop/JsonRpc/store.mjs). A requirement using **both** counts once, even when different conditions use different sources. Follow a hit count to see the peer for that condition.
+
 One requirement has one vote within its inventory. One operation may cover several requirements and vice versa. Reused operations count in each relevant document. Do not add groups together. The inventories use different granularities and are not a score for the entire Web.
 
 - **Not Started** has no recorded evidence. Creating an inventory alone gives no credit.
@@ -57,6 +59,7 @@ Each section contains named requirement objects, or exactly one of `info` (expla
 
 - `text` alone is uncovered. `spec` lists fully qualified declarations from Spec, including a definition. Add `gap` describing missing work to mark partial evidence. A definition can specify a relation directly. Prove claimed consequences separately.
 - `pbt` names observed conditions as `Suite.condition`. The default is comparable and untested. Use `internal` with a reason only for a requirement without an external observation. Inputs can overlap conditions. The [observation helper](../Interop/observations.mjs) records hit counts after comparisons succeed. Use a fresh run and keep the default seed stable. See [Interop](../Interop/README.md) for replay, peer versions and counterexamples.
+- Group predicates by source in `observations(suite, inputs, ...groups)`. Each group supplies `predicates` and a name for `implementation`, `model` or both. Credit the peer that supplies the expected result for that condition. An adapter language alone says nothing about the source. See [JSON Pointer](../Interop/JsonPointer/keys.mjs).
 - Each operation has `text` and a nonempty `requirements` list. A `candidate` identifies unproved code and gets no credit. Credit requires `function`, `contract` and `proof` together. The theorem type must mention both the function and the Spec contract. Include that contract in the Spec evidence for a listed requirement. Functions can be from Impl, executable definitions in Spec, or the three Lean UTF-8 primitives explicitly recognized by the checker. Check hypotheses and the precise direction of the theorem. For example, a left inverse alone does not establish both directions of a codec.
 - Artifacts are indexed by [Lean’s audit](../tools/WeblibAudit.lean). It checks all project declarations in the audited modules for disallowed axiom dependencies. A recorded name, its source location and a type reference cannot establish that the reviewer selected the right theorem.
 
@@ -66,6 +69,7 @@ Run from the repository root. Use Linux with Nix for the pinned comparisons. The
 
 ```sh
 python3 tools/progress lint
+python3 tools/progress dependents rfc5234
 python3 tools/progress find JsonPointer.Derived.parse
 python3 tools/progress find rfc6901/unescape
 python3 tools/progress find JsonRpc.silent

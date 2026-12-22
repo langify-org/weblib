@@ -91,7 +91,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [RFC 4443 · Internet Control Message Protocol (ICMPv6) for the Internet Protocol Version 6 (IPv6) Specification](https://www.rfc-editor.org/rfc/rfc4443.html) | Not Started |
 | [RFC 4506 · XDR: External Data Representation Standard](https://www.rfc-editor.org/rfc/rfc4506.html) | Not Started |
 | [RFC 5011 · Automated Updates of DNS Security (DNSSEC) Trust Anchors](https://www.rfc-editor.org/rfc/rfc5011.html) | Not Started |
-| [RFC 5234 · Augmented BNF for Syntax Specifications: ABNF](https://www.rfc-editor.org/rfc/rfc5234.html) | [In Progress](rfc5234.md) |
+| [RFC 5234 · Augmented BNF for Syntax Specifications: ABNF](https://www.rfc-editor.org/rfc/rfc5234.html) | [Interop Tested](rfc5234.md) |
 | [RFC 5343 · Simple Network Management Protocol (SNMP) Context EngineID Discovery](https://www.rfc-editor.org/rfc/rfc5343.html) | Not Started |
 | [RFC 5590 · Transport Subsystem for the Simple Network Management Protocol (SNMP)](https://www.rfc-editor.org/rfc/rfc5590.html) | Not Started |
 | [RFC 5591 · Transport Security Model for the Simple Network Management Protocol (SNMP)](https://www.rfc-editor.org/rfc/rfc5591.html) | Not Started |
@@ -109,7 +109,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [RFC 6891 · Extension Mechanisms for DNS (EDNS(0))](https://www.rfc-editor.org/rfc/rfc6891.html) | Not Started |
 | [RFC 7011 · Specification of the IP Flow Information Export (IPFIX) Protocol for the Exchange of Flow Information](https://www.rfc-editor.org/rfc/rfc7011.html) | Not Started |
 | [RFC 7296 · Internet Key Exchange Protocol Version 2 (IKEv2)](https://www.rfc-editor.org/rfc/rfc7296.html) | Not Started |
-| [RFC 7405 · Case-Sensitive String Support in ABNF](https://www.rfc-editor.org/rfc/rfc7405.html) | [In Progress](rfc7405.md) |
+| [RFC 7405 · Case-Sensitive String Support in ABNF](https://www.rfc-editor.org/rfc/rfc7405.html) | [Interop Tested](rfc7405.md) |
 | [RFC 7480 · HTTP Usage in the Registration Data Access Protocol (RDAP)](https://www.rfc-editor.org/rfc/rfc7480.html) | Not Started |
 | [RFC 7481 · Security Services for the Registration Data Access Protocol (RDAP)](https://www.rfc-editor.org/rfc/rfc7481.html) | Not Started |
 | [RFC 7679 · A One-Way Delay Metric for IP Performance Metrics (IPPM)](https://www.rfc-editor.org/rfc/rfc7679.html) | Not Started |

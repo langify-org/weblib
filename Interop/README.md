@@ -12,6 +12,7 @@ The [progress report](../standards/README.md) also counts which conditions the g
 
 | Name | What is observed | External dependencies |
 | --- | --- | --- |
+| [Abnf](Abnf/compare.mjs) | Source acceptance and word membership under generated grammars | [Python abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) |
 | [Greeting](Greeting/batch.mjs) | IDs, greeting, argument errors and silence on notification | Node.js |
 | [JsonPointer](JsonPointer/keys.mjs) | Keys from the ABNF decoder and an independent model, distinguishing the empty path from rejection | Node.js and optional [C++](JsonPointer/keys.cpp) |
 | [JsonRpc](JsonRpc/store.mjs) | The [sequential store](../examples/JsonRpc/Store.lean) and a state transition model, including updates by notifications | Node.js |
@@ -22,15 +23,21 @@ The [progress report](../standards/README.md) also counts which conditions the g
 
 [Lean generates and shrinks inputs](WeblibInterop.lean). Node.js sends them to the executable and compares the results.
 
+- [Abnf](Abnf/Generate.lean) sends each of 640 rulelists to both Lean editions without newline repair. The [Python adapter](Abnf/peer.py) checks RFC 5234 syntax with `rfc5234.Rule` and the update with `ABNFGrammarRule`. Only the update accepts `%i` and `%s`. For accepted closed grammars both runs use the same Python visitor to test words. Prose, recursion, malformed rules and comments around `=` exercise syntax only. The visitor treats some such comments as extensions.
 - [JsonPointer](JsonPointer/Generate.lean) generates 128 strings. The comparison distinguishes decoded key sequences, the empty path for the root and invalid syntax. Nix adds [nlohmann/json](JsonPointer/keys.cpp) as a peer. This comparison stops before looking up a document location.
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
 
 Each suite starts at seed `20261221` by default. For a mismatch that reproduces in isolation, the runner removes characters or requests while the failure persists. Replay the reported seed on the same commit.
 
 ```sh
+nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 ```
+
+### A difference in the ABNF peer
+
+For `x = <a date>` followed by CRLF, Python abnf 2.5.1’s `rfc5234.Rule` rejects the rulelist. Its `element` omits `prose-val`, which [RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4) allows. For unprefixed prose we therefore compare both modes with the common production in `ABNFGrammarRule`. The [fixed example](../examples/Abnf.lean) checks both Lean editions separately. The two Python entry points belong to one library.
 
 ## Counting published cases
 
@@ -48,7 +55,7 @@ The [format comparison](JsonSchema/Formats.lean) uses `false` for rejection and 
 
 ## Run without Nix
 
-Use Lean 4.37.1, Bash, Node.js 24, GNU tar and gzip. Pass a name from the first table to select one suite.
+Use Lean 4.37.1, Bash, Node.js 24, Python 3, GNU tar and gzip. Pass a name from the first table to select one suite.
 
 ```sh
 lake test -- interop > coverage.md
@@ -56,6 +63,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
+- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf skips when unset
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset
 - `WEBLIB_SCHEMA_SUITE` — Pinned archive. If unset, the runner downloads it with curl on first use and checks the hash
 - `WEBLIB_POINTER_PEER` — Path to the C++ peer executable. When unset only the JavaScript comparison runs

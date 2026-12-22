@@ -18,9 +18,13 @@
 2. [移植ガイド](docs/standards/porting.ja.md)に沿って規格が区別する例を選び、[Lean と Std の型](docs/standards/reuse.ja.md)で違いを表現できるか確かめる
 3. 文法が ABNF で与えられていれば[文法から型とパーサーを導く](docs/standards/abnf.ja.md)
 
+共通の規則を変更するときは、`python3 tools/progress dependents rfc5234` の ID を変更対象に置き換えて実行します。`uses` から直接・間接の利用側への最短経路を各 1 本表示します。実際の import も確認し、公開 API で違いを確かめられる例を `examples/` に残すと通常の証明検査で実行されます。版による違いは同じ入力で両版を試します。
+
 ## カバレッジを記録する
 
 [対象文書](docs/progress/targets.md)と[棚卸しの規則](standards/README.ja.md)を確認します。Lean の宣言とともに未対応の要件も残します。証明付きの操作には契約・関数・定理を、差分 PBT で比較した要件には実際の観測条件を対応付けます。レビューでは残る課題と分母の変更点を伝えます。
+
+既存実装との比較と、独立に書いたモデルとの比較を区別します。差が出たら最小の再現例を残して原典を確認し、別の相手を使う場合はその比較範囲を説明します。
 
 構造の確認には `python3 tools/progress lint` を使います。`nix develop -c python3 tools/progress write` で日英 README と詳細レポートを再生成し、生成結果も変更に含めます。[並列作業](AGENTS.md)では統合後に一度だけ再生成できます。
 

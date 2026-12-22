@@ -77,14 +77,14 @@ flowchart TD
 
 結果が一致しても、すべての実装が同じ箇所を読み違えた可能性は残ります。不一致があればテストは失敗します。反例を原典と照らし合わせて、形式化に誤りがあるのか、実装にバグがあるのか、規格が両方の振る舞いを許しているのかを調べます。
 
-[比較結果](docs/progress/comparisons.md)では、生成した入力と公開テスト集の結果を分け、未対応のケースも示しています。対象とする要件や証明の範囲は[JSON Pointer の要件一覧](docs/progress/rfc6901.md)で確認できます。
+[比較結果](docs/progress/comparisons.md)では、生成した入力と公開テスト集の結果を分け、未対応のケースも示しています。[要件ごとの観測件数](docs/progress/rfc6901.md#requirements)から、その条件を既存実装、独立モデル、または両方のどれと比較したかをたどれます。
 
 [比較の再現手順](Interop/README.ja.md) · [依存ライブラリと公理の監査](policy/README.ja.md)
 
 <!-- progress:start -->
 ## マイルストーン
 
-**全 300 文書のうち 12 文書を棚卸し済み** · 406 要件 · 96 操作
+**全 300 文書のうち 12 文書を棚卸し済み** · 406 要件 · 98 操作
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.ja.compact.svg">
@@ -96,8 +96,8 @@ flowchart TD
 
 | 文書 | Spec | Impl | Interop |
 | --- | ---: | ---: | ---: |
-| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 9/18 (50.0%) | 3/4 (75.0%) | 0/17 (0.0%) |
-| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 0/3 (0.0%) | 0/1 (0.0%) | 0/3 (0.0%) |
+| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 18/18 (100.0%) | 6/6 (100.0%) | 17/17 (100.0%) |
+| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -118,7 +118,7 @@ flowchart TD
 
 | 規格群 | 未着手 | 着手 | 形式化済み | 相互運用テスト済み | 計 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 5 | 0 | 0 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 3 | 0 | 2 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -140,7 +140,7 @@ flowchart TD
 
 </details>
 
-Spec は形式化した要件、Impl は証明付きの操作、Interop は差分 PBT で比較した要件の割合です。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。
+Spec は形式化した要件、Impl は証明付きの操作、Interop は既存実装や独立モデルと差分 PBT で比較した要件の割合です。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。
 
 [集計方法](standards/README.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md) · [全対象](docs/progress/targets.md)
 <!-- progress:end -->
@@ -164,7 +164,7 @@ flowchart TD
 
 | 規格 | Lean で定義した範囲 |
 | --- | --- |
-| [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 文法規則と導出、型付きパーサーの構成 |
+| [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
 | [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
 | [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と URI 参照の構文、相対参照の解決 |
 | [日付 · RFC 3339 §§5.6–5.7](docs/standards/date.ja.md) | 年月日の書式と暦の条件 |

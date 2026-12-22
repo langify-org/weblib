@@ -21,11 +21,14 @@ if (process.env.WEBLIB_POINTER_PEER) assert.deepEqual(actual, read(process.env.W
 if (process.env.WEBLIB_OBSERVATIONS) {
   const version = execFileSync(process.env.WEBLIB_POINTER_PEER, ["--version"], { encoding: "utf8" }).trim();
   observations("JsonPointer", pointers, {
-    root: s => s === "",
-    nested: s => decode(s)?.length > 1,
-    rejected: s => decode(s) === null,
-    tilde: s => decode(s) && s.includes("~0"),
-    slash: s => decode(s) && s.includes("~1"),
-    unicode: s => decode(s) && /[^\x00-\x7f]/.test(s),
-  }, "JS decoder + nlohmann/json " + version);
+    implementation: "nlohmann/json " + version, model: "JavaScript key decoder",
+    predicates: {
+      root: s => s === "",
+      nested: s => decode(s)?.length > 1,
+      rejected: s => decode(s) === null,
+      tilde: s => decode(s) && s.includes("~0"),
+      slash: s => decode(s) && s.includes("~1"),
+      unicode: s => decode(s) && /[^\x00-\x7f]/.test(s),
+    },
+  });
 }

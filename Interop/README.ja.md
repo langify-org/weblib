@@ -12,6 +12,7 @@ nix run .#coverage > coverage.md
 
 | 名前 | 比較するもの | 外部の依存先 |
 | --- | --- | --- |
+| [Abnf](Abnf/compare.mjs) | 文法そのものの受理と、生成した文法での入力の合否 | [Python abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) |
 | [Greeting](Greeting/batch.mjs) | 応答 ID、挨拶、引数エラー、通知への無応答 | Node.js |
 | [JsonPointer](JsonPointer/keys.mjs) | ABNF から導出した復号器と独立に求めたキー列。空の経路と拒否も区別する | Node.js と任意の [C++](JsonPointer/keys.cpp) |
 | [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
@@ -22,15 +23,21 @@ nix run .#coverage > coverage.md
 
 [入力生成と縮小](WeblibInterop.lean)は Lean で行います。Node.js が入力を実行ファイルへ渡し、結果を比較します。
 
+- [Abnf](Abnf/Generate.lean) は 640 件の規則列を改行補正せずに Lean の両版へ渡します。[Python 側](Abnf/peer.py)は RFC 5234 の構文を `rfc5234.Rule`、改訂版を `ABNFGrammarRule` で判定します。`%i` と `%s` は改訂版だけが受理します。受理した閉じた文法では、両版で共通の Python の処理系を使って語の合否を調べます。prose-val、再帰、不正な規則、`=` 前後のコメントは構文だけを比較します。コメントの一部を Python 側が拡張定義と誤認するためです。
 - [JsonPointer](JsonPointer/Generate.lean) は 128 個の文字列を生成します。復号したキー列、ルートを表す空の列、構文エラーを区別します。Nix では [nlohmann/json](JsonPointer/keys.cpp) にも同じ入力を渡します。文書内に参照先が存在するかは調べません。
 - [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
 
 各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
 
 ```sh
+nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 ```
+
+### ABNF の比較相手との相違
+
+`x = <a date>` に CRLF を続けると、Python abnf 2.5.1 の `rfc5234.Rule` は規則列を拒否します。[RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4) が認める `prose-val` が `element` の選択肢から抜けています。そこで接頭辞を含まない prose-val の例は両版とも `ABNFGrammarRule` の共通規則と比較し、[固定例](../examples/Abnf.lean)でも Lean の両版を検査します。Python 側の二つの入口は同じライブラリに属します。
 
 ## 公開テスト集で数えているもの
 
@@ -48,7 +55,7 @@ nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 
 ## Nix を使わずに実行する
 
-Lean 4.37.1、Bash、Node.js 24、GNU tar、gzip を使います。表の名前を指定すると一つの対象だけを実行できます。
+Lean 4.37.1、Bash、Node.js 24、Python 3、GNU tar、gzip を使います。表の名前を指定すると一つの対象だけを実行できます。
 
 ```sh
 lake test -- interop > coverage.md
@@ -56,6 +63,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
+- `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf をスキップ
 - `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ
 - `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
 - `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較

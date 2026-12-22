@@ -20,7 +20,7 @@ JSON のオブジェクトを辞書で表すと、同じキーが二度現れた
 | バイト、文字、エスケープ | `ByteArray`、`Char`、`String`、`Fin 65536` | [JSON の符号単位](../../Spec/JsonText/Unicode.lean)は単独のサロゲートも保持する。スカラーへの復号に成功してから `String` を使う |
 | オブジェクト | `List (α × β)` と [`Lean.Json.obj`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Lean/Data/Json/Basic.lean) | 後者は木構造のマップ。重複の検出や出現順が必要な段階ではリストを使い、RPC に渡すときに変換する |
 | 数、添字、順序 | `Nat`、`Int`、`Rat`、`Fin n`、`List.Perm` | [正確な十進数](../../Spec/JsonText/Number.lean)や [Schema の有理数](../../Spec/JsonSchema/Value.lean)、バッチの順列に使える。`Rat` のすべてが有限十進表記を持つとは限らない |
-| 文字列の読み取り | [`Std.Internal.Parsec.String`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Internal/Parsec/String.lean) | [ABNF の転記](../../Spec/Abnf/Notation.lean)だけに使う。内部 API の変更はここに閉じ込める。選択に優先順位のない文法の意味は [`Derives`](../../Spec/Abnf.lean) で定める |
+| 文字列の読み取り | [`Std.Internal.Parsec.String`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Internal/Parsec/String.lean) | [ABNF の構文](../../Spec/Abnf/Source/Form.lean)では選択肢の全解釈を保持する。たとえば空白の次には別の要素も `/` も続く。専用の探索で完全性を証明する |
 | 暦 | [`Std.Time.PlainDate.ofYearMonthDay?`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Time/Date/PlainDate.lean) | [日付の定義](../../Spec/FullDate.lean)では実在しない日付を拒否できる部分関数を使う。暦の実装と RFC 3339 の規則の一般的な同値は未証明 |
 | IP アドレス | [`Std.Net.IPv4Addr.ofParts` と `IPv6Addr.ofParts`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Net/Addr.lean) | 4 個の `UInt8` または 8 個の `UInt16` に変換した後の値に使える。入力の綴りやゼロ圧縮の正しさは別に示す |
 | URI | [`Std.Http.URI.Port`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Http/Data/URI/Basic.lean) | ポート番号を持つ場合は `UInt16`。汎用 URI の構文をそのまま表すには範囲が狭い |

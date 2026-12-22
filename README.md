@@ -77,14 +77,14 @@ flowchart TD
 
 All three implementations could share a misreading. A disagreement fails the test. We can then take the counterexample back to the text and ask whether the formalization is wrong, an implementation has a bug, or the standard allows both outcomes.
 
-The [comparison report](docs/progress/comparisons.md) separates generated inputs from published test suites and lists unsupported cases. The [JSON Pointer report](docs/progress/rfc6901.md) links individual requirements to definitions, proofs and test observations.
+The [comparison report](docs/progress/comparisons.md) separates generated inputs from published cases and lists unsupported cases. Follow a hit count in the [JSON Pointer requirements](docs/progress/rfc6901.md#requirements) to see whether the comparison used an existing implementation, an independent model or both.
 
 [Reproduce the comparisons](Interop/README.md) · [Dependency and axiom audits](policy/README.md)
 
 <!-- progress:start -->
 ## Milestones
 
-**12 of 300 documents inventoried** · 406 requirements · 96 operations
+**12 of 300 documents inventoried** · 406 requirements · 98 operations
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
@@ -96,8 +96,8 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 
 | Document | Spec | Impl | Interop |
 | --- | ---: | ---: | ---: |
-| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 9/18 (50.0%) | 3/4 (75.0%) | 0/17 (0.0%) |
-| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 0/3 (0.0%) | 0/1 (0.0%) | 0/3 (0.0%) |
+| [ABNF · RFC 5234](docs/progress/rfc5234.md) | 18/18 (100.0%) | 6/6 (100.0%) | 17/17 (100.0%) |
+| [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -118,7 +118,7 @@ Each document has one current stage and may belong to several collections.
 
 | Collection | Not started | In progress | Formalized | Interop tested | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 5 | 0 | 0 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 3 | 0 | 2 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -140,7 +140,7 @@ Each document has one current stage and may belong to several collections.
 
 </details>
 
-Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements exercised by differential property tests. Each denominator comes from the document’s inventory.
+Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements compared with existing implementations or independent models in differential property tests. Each denominator comes from the document’s inventory.
 
 [Counting rules](standards/README.md) · [Comparison results and published cases](docs/progress/comparisons.md) · [All targets](docs/progress/targets.md)
 <!-- progress:end -->
@@ -164,7 +164,7 @@ The proofs for [URI syntax](Spec/Uri/Grammar.lean) and [UUID spelling](Spec/Uuid
 
 | Standard | Scope in Lean |
 | --- | --- |
-| [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Derivations and, for finitely expandable rules, typed parsers |
+| [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Strict rulelists, derivations and typed parsers for finitely expandable rules |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
 | [URI · RFC 3986](docs/standards/addresses.md) | URI and reference syntax, relative resolution |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |

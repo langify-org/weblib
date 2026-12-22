@@ -7,6 +7,7 @@
 | [U1](#u1) | [Utf8.decode_iff](../Spec/Utf8.lean) | Lean Init | Prototype · 試証済み |
 | [U2](#u2) | [JsonData.member_smaller](../Impl/JsonData/Recursion.lean) | Lean Std | Prototype · 試証済み |
 | [U3](#u3) | [Abnf.Codec.parse_iff](../Spec/Abnf/Codec/Basic.lean) | CSLib | Deferred · 保留 |
+| [U4](#u4) | [Form.mem_readings](../Spec/Abnf/Source/Search.lean) | CSLib | Deferred · 保留 |
 
 On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only the allowed axioms. Source searches covered [Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src), [Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) and related PR titles. Check for equivalent results again before proposing. No external submissions have been made.
 
@@ -32,6 +33,11 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 
 - [Dates](../Spec/FullDate.lean) and [pointers](../Spec/JsonPointer/Derived.lean) use the same ABNF codec. A general parser would relate complete readings to language membership and require injective rendering for the reverse round trip. Revisit when there is a concrete second grammar formalism. Check [CSLib](https://github.com/leanprover/cslib/tree/9f38e78873843c91d6cdd65feb01e715844091e2/Cslib/Computability) and the existing [Mathlib bridge](../examples/Mathlib/Language.lean) then.
 - 日付とポインターは同じ ABNF の仕組みを使っています。一般化するなら入力全体の受理と言語への所属を結び、値への往復には出力の単射性を条件とします。ABNF 以外で具体的な利用例が出たら、CSLib と既存の Mathlib 接続を再確認します。
+
+## U4
+
+- [Strict source](../Spec/Abnf/Source.lean) and [indented excerpts](../Spec/Abnf/Notation.lean) use a typed grammar with recursion guarded by delimiters. Every finite interpretation appears in a prefix search bounded by input length. A search of [CSLib](https://github.com/leanprover/cslib/tree/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability) and [Mathlib](https://github.com/leanprover-community/mathlib4/blob/7181a04e98878d9c14ea94c3f07ef3e639b3945f/Mathlib/Computability/ContextFreeGrammar.lean) and their open grammar proposals found language and derivation models. This result also recovers semantic values. Revisit a general alphabet and a CSLib proposal when a second source notation needs this recursion pattern.
+- 厳密な構文解析と抜粋の転記では、区切り文字に囲まれた再帰の探索深さを入力長で抑え、すべての解釈を列挙します。CSLib・Mathlib の言語や導出のモデルと比べ、解釈した値も得る点が異なります。別の記法で同じ再帰が必要になったら文字の型を一般化して CSLib への提案を再検討します。
 
 ## Updating this list · 記録の更新
 

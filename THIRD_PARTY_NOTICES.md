@@ -45,9 +45,12 @@ RFC 4122; see the RFC itself for full legal notices.
 
 ## RFC 5234
 
-[Source](https://www.rfc-editor.org/rfc/rfc5234.html) · [Grammar](Spec/Abnf/Notation.lean) · [RFC 3978 §5.6](https://www.rfc-editor.org/rfc/rfc3978.html#section-5.6) as updated by [RFC 4748 §2.8](https://www.rfc-editor.org/rfc/rfc4748.html#section-2.8)
+[Source](https://www.rfc-editor.org/rfc/rfc5234.html) · [Source grammar](Spec/Abnf/Source/Syntax.lean) · [RFC 3978 §5.6](https://www.rfc-editor.org/rfc/rfc3978.html#section-5.6) as updated by [RFC 4748 §2.8](https://www.rfc-editor.org/rfc/rfc4748.html#section-2.8)
 
-Weblib normalizes the core rules in Appendix B.1 for the ABNF reader.
+Weblib models the productions in §4 with typed semantic actions. It adapts Appendix B.1
+as a [table](Spec/Abnf/Source/Core.lean) and checks it against a compact
+[transcription](examples/Abnf.lean). The case modes added by
+[RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) are independently implemented.
 
 Copyright (C) The IETF Trust 2008.  This version of this ABNF grammar is part of RFC
 5234; see the RFC itself for full legal notices.
@@ -91,6 +94,11 @@ WARRANTY THAT THE USE OF THE INFORMATION HEREIN WILL NOT INFRINGE ANY RIGHTS OR 
 IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
 
 ## External test data
+
+The [ABNF comparison](Interop/Abnf/) runs the unmodified
+[abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) wheel using its Python backend.
+Copyright 2020 Charles Yeomans. The wheel contains its MIT license in
+`abnf-2.5.1.dist-info/licenses/LICENSE.txt`. It is a test dependency only.
 
 Weblib fetches these corpora for comparison. The test files remain under their original
 terms. The checkout contains the pins and Weblib's own runners and case selections.

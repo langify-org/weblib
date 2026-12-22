@@ -2,63 +2,63 @@
   "name": "ABNF",
   "edition": "RFC 5234 · January 2008",
   "url": "https://www.rfc-editor.org/rfc/rfc5234.html",
-  "rights": {"terms": "BCP 78 (RFC 3978 as updated by RFC 4748)", "use": "Adapted the core rules in Appendix B.1.", "notice": "rfc-5234"},
+  "rights": {"terms": "BCP 78 (RFC 3978 as updated by RFC 4748)", "use": "Modeled the source productions of §4 and adapted Appendix B.1 for the core table and a comparison in the examples.", "notice": "rfc-5234"},
   "format": "numbered",
   "sha256": "efad508f02e0b59974b64426885e6e277bb81e3f6a58b41cac686b435c005e9c",
   "outline": "6b0741595678eebe5f3dbef58623277e3ffef2b5c9ed5ec4b9f3815fe16ca5f1",
-  "modules": ["Abnf"],
+  "modules": ["Abnf", "AbnfLean"],
   "uses": [],
-  "comparisons": {},
+  "comparisons": {"Abnf": "Python abnf 2.5.1 checks the original syntax gate, then word membership for generated closed grammars. Unprefixed prose uses the shared parser. See the peer limitation in Interop/README.md."},
   "sections": {
     "section-1": {"info": "Purpose and introductions to the following clauses."},
     "section-2": {"info": "Purpose and introductions to the following clauses."},
     "section-2.1": {
-      "names": {"text": "Case-insensitive lookup of canonical rule names.", "spec": ["Abnf.canonical", "Abnf.Accepts"]},
-      "letters": {"text": "Rule names start with a letter followed by letters, digits or hyphens.", "spec": ["Abnf.Reader.read"], "gap": "Reader only, no formal language for the source notation."}
+      "names": {"text": "Case-insensitive lookup of canonical rule names.", "spec": ["Abnf.canonical", "Abnf.Accepts"], "pbt": ["Abnf.names"]},
+      "letters": {"text": "Rule names start with a letter followed by letters, digits or hyphens.", "spec": ["Abnf.Source.name"], "pbt": ["Abnf.names", "Abnf.invalidName"]}
     },
     "section-2.2": {
-      "rule": {"text": "Name, definition operator, body and continuation lines.", "spec": ["Abnf.Grammar", "Abnf.Reader.read"], "gap": "Canonical grammar and reader only. Excerpt whitespace is normalized."}
+      "rule": {"text": "Name, definition operator, body and continuation lines.", "spec": ["Abnf.Source.Rule", "Abnf.Source.line", "Abnf.Source.definedAs", "Abnf.Source.cWsp", "Abnf.Source.rulelist", "Abnf.Source.Assembles"], "pbt": ["Abnf.folded", "Abnf.badEnding"]}
     },
     "section-2.3": {
-      "terminals": {"text": "Non-negative terminal values and concatenated numeric values.", "spec": ["Abnf.Expr", "Abnf.Derives", "Abnf.Word", "Abnf.Codec.parse", "Abnf.Codec.render"]},
-      "literal": {"text": "Quoted literals ignore ASCII case by default.", "spec": ["Abnf.Reader.read"], "gap": "Expansion runs at elaboration without a correctness theorem."}
+      "terminals": {"text": "Non-negative terminal values and concatenated numeric values.", "spec": ["Abnf.Expr", "Abnf.Derives", "Abnf.Word", "Abnf.Codec.parse", "Abnf.Codec.render"], "pbt": ["Abnf.binary", "Abnf.decimal", "Abnf.hex"]},
+      "literal": {"text": "Quoted literals ignore ASCII case by default.", "spec": ["Abnf.Source.quoted", "Abnf.Source.charVal", "Abnf.Source.literal", "Abnf.Source.Spells", "Abnf.Source.literal_iff"], "pbt": ["Abnf.default"]}
     },
     "section-2.4": {
       "encoding": {"text": "Distinguish abstract terminal numbers from their external encoding.", "spec": ["Abnf.Word", "Abnf.Matches"], "internal": "The choice of alphabet is supplied by the enclosing specification."}
     },
     "section-3": {"info": "Purpose and introductions to the following clauses."},
     "section-3.1": {
-      "sequence": {"text": "Derive concatenations by splitting the word in order.", "spec": ["Abnf.Derives", "Abnf.Derives.seq_iff"]}
+      "sequence": {"text": "Derive concatenations by splitting the word in order.", "spec": ["Abnf.Derives", "Abnf.Derives.seq_iff"], "pbt": ["Abnf.series"]}
     },
     "section-3.2": {
-      "choice": {"text": "An alternative may derive either branch.", "spec": ["Abnf.Derives", "Abnf.Derives.alt_iff"]}
+      "choice": {"text": "An alternative may derive either branch.", "spec": ["Abnf.Derives", "Abnf.Derives.alt_iff"], "pbt": ["Abnf.precedence"]}
     },
     "section-3.3": {
-      "extension": {"text": "Extend an existing rule with another alternative.", "spec": ["Abnf.Reader.read", "Abnf.Expr.alt"], "gap": "No source-level extension relation."}
+      "extension": {"text": "Extend an existing rule with another alternative.", "spec": ["Abnf.Source.Adds", "Abnf.Source.Assembles", "Abnf.Source.extend", "Abnf.Source.extended_iff"], "pbt": ["Abnf.extension"]}
     },
     "section-3.4": {
-      "range": {"text": "Terminal ranges include both endpoints.", "spec": ["Abnf.Derives", "Abnf.Derives.range_iff"]}
+      "range": {"text": "Terminal ranges include both endpoints.", "spec": ["Abnf.Derives", "Abnf.Derives.range_iff"], "pbt": ["Abnf.range"]}
     },
     "section-3.5": {
-      "group": {"text": "Parentheses group subexpressions.", "spec": ["Abnf.Expr", "Abnf.Reader.read"], "gap": "Grouping is implemented in the reader only."}
+      "group": {"text": "Parentheses group subexpressions.", "spec": ["Abnf.Source.element", "Abnf.Source.nested", "Abnf.Source.Form.denotes"], "pbt": ["Abnf.group"]}
     },
     "section-3.6": {
-      "repeat": {"text": "Bounded and unbounded repetition count occurrences.", "spec": ["Abnf.Derives", "Abnf.Derives.rep_iff", "Abnf.after_one"]}
+      "repeat": {"text": "Bounded and unbounded repetition count occurrences.", "spec": ["Abnf.Derives", "Abnf.Derives.rep_iff", "Abnf.after_one"], "pbt": ["Abnf.bounded", "Abnf.precedence"]}
     },
     "section-3.7": {
-      "exact": {"text": "Exact repetition sets equal bounds.", "spec": ["Abnf.Expr.rep", "Abnf.Derives.rep_iff"]}
+      "exact": {"text": "Exact repetition sets equal bounds.", "spec": ["Abnf.Expr.rep", "Abnf.Derives.rep_iff"], "pbt": ["Abnf.exact"]}
     },
     "section-3.8": {
-      "optional": {"text": "An option permits zero or one occurrence.", "spec": ["Abnf.Expr.rep", "Abnf.Derives.rep_iff"]}
+      "optional": {"text": "An option permits zero or one occurrence.", "spec": ["Abnf.Expr.rep", "Abnf.Derives.rep_iff"], "pbt": ["Abnf.option"]}
     },
     "section-3.9": {
-      "comments": {"text": "Comments run to the line ending.", "spec": ["Abnf.Reader.read"], "gap": "Handled by the reader only."}
+      "comments": {"text": "Comments run to the line ending.", "spec": ["Abnf.Source.comment", "Abnf.Source.newline", "Abnf.Source.cWsp"], "pbt": ["Abnf.folded"]}
     },
     "section-3.10": {
-      "precedence": {"text": "Precedence and grouping of operators.", "spec": ["Abnf.Reader.read"], "gap": "No proof of elaboration precedence."}
+      "precedence": {"text": "Precedence and grouping of operators.", "spec": ["Abnf.Source.repetition", "Abnf.Source.concatenation", "Abnf.Source.alternation", "Abnf.Source.chain", "Abnf.Source.chain_cons"], "pbt": ["Abnf.precedence", "Abnf.group"]}
     },
     "section-4": {
-      "notation": {"text": "Self-grammar including prose values, whitespace and numeric forms.", "spec": ["Abnf.Reader.read"], "gap": "Excerpt reader rejects prose values and is not a full ABNF metagrammar."}
+      "notation": {"text": "Self-grammar including prose values, whitespace and numeric forms.", "spec": ["Abnf.Source.Reads", "Abnf.Source.Form.Generates", "Abnf.Source.rulelist", "Abnf.Source.proseVal", "Abnf.Source.numVal", "Abnf.Source.bounds", "Abnf.Source.numbers_iff", "Abnf.Source.Compiles"], "pbt": ["Abnf.prose", "Abnf.rejected", "Abnf.foldedDefinition", "Abnf.sensitive", "Abnf.insensitive"]}
     },
     "section-5": {"info": "No additional protocol rules. References and credits."},
     "section-6": {"info": "No additional protocol rules. References and credits."},
@@ -67,14 +67,16 @@
     "appendix-A": {"info": "No additional protocol rules. References and credits."},
     "appendix-B": {"info": "Purpose and introductions to the following clauses."},
     "appendix-B.1": {
-      "core": {"text": "The named core rules for ASCII terminals, spaces and lists.", "spec": ["Abnf.Reader.read"], "gap": "Inserted by the reader, no separate conformance check of the core table."}
+      "core": {"text": "The named core rules for ASCII terminals, spaces and lists.", "spec": ["Abnf.Source.core", "Abnf.Source.withCore", "Abnf.Source.local_first", "Abnf.Source.Closed"], "pbt": ["Abnf.core"]}
     },
     "appendix-B.2": {"info": "Discussion of common external encoding."}
   },
   "operations": {
-    "reader": {"text": "Read arbitrary ABNF source.", "requirements": ["notation", "core"], "candidate": "Abnf.Reader.read"},
+    "reader": {"text": "Read a strict rulelist into ordered definitions, including open fragments.", "requirements": ["notation", "rule"], "function": "Abnf.Source.read", "contract": "Abnf.Source.Reads", "proof": "Abnf.Source.read_iff"},
     "check": {"text": "Decide acceptance for grammars with a proved finite expansion bound.", "requirements": ["names", "sequence", "choice", "range", "repeat"], "function": "Abnf.check", "contract": "Abnf.Accepts", "proof": "Abnf.check_iff"},
     "codec": {"text": "Recognize a derived codec’s input language.", "requirements": ["sequence", "choice", "range", "repeat"], "function": "Abnf.Codec.parse", "contract": "Abnf.Derives", "proof": "Abnf.Codec.parse_iff"},
-    "render": {"text": "Recover the input after a successful codec parse.", "requirements": ["terminals"], "function": "Abnf.Codec.render", "contract": "Abnf.Codec.parse", "proof": "Abnf.Codec.render_parse"}
+    "render": {"text": "Recover the input after a successful codec parse.", "requirements": ["terminals"], "function": "Abnf.Codec.render", "contract": "Abnf.Codec.parse", "proof": "Abnf.Codec.render_parse"},
+    "assemble": {"text": "Apply definitions and incremental alternatives in order.", "requirements": ["rule", "extension"], "function": "Abnf.Source.assemble", "contract": "Abnf.Source.Assembles", "proof": "Abnf.Source.assemble_iff"},
+    "compile": {"text": "Resolve a strict block with initial bindings and referenced core rules.", "requirements": ["notation", "core", "extension"], "function": "Abnf.Source.compile", "contract": "Abnf.Source.Compiles", "proof": "Abnf.Source.compile_iff"}
   }
 }

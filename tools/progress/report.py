@@ -80,10 +80,10 @@ def overview(docs, groups, results, ja):
               "文書ごとに現在の段階を一つ数えます。同じ文書が複数の規格群に入ることがあります。" if ja else
               "Each document has one current stage and may belong to several collections.", "",
               *table, *(group_row(group) for group in groups), "", "</details>", "",
-              "Spec は形式化した要件、Impl は証明付きの操作、Interop は差分 PBT で比較した要件の割合です。"
+              "Spec は形式化した要件、Impl は証明付きの操作、Interop は既存実装や独立モデルと差分 PBT で比較した要件の割合です。"
               "分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。" if ja else
               "Spec counts fully modeled requirements, Impl counts operations with conformance proofs, "
-              "and Interop counts requirements exercised by differential property tests. "
+              "and Interop counts requirements compared with existing implementations or independent models in differential property tests. "
               "Each denominator comes from the document’s inventory.", ""]
     lines += ["[集計方法](standards/README.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md)"
               " · [全対象](docs/progress/targets.md)" if ja else
@@ -145,6 +145,11 @@ def detail(key, doc, targets, result, symbols, hits):
         lines += ["Uses " + ", ".join(f"[{name}]({name}.md)" for name in doc["uses"]) + ".", ""]
     if doc["comparisons"]:
         lines += ["## [External comparisons](comparisons.md)", ""]
+        if result["interop"][0]:
+            counts = result["byPeer"]
+            lines += [f"Requirements credited to Interop · {counts['implementation']} with implementations only"
+                      f" · {counts['model']} with independent models only · {counts['combined']} using both. "
+                      "Follow each hit count for its comparison source.", ""]
         for suite, scope in doc["comparisons"].items():
             lines.append(f"- [{suite}](../../Interop/{suite}/check.sh) — {scope}")
         lines.append("")
@@ -157,7 +162,7 @@ def detail(key, doc, targets, result, symbols, hits):
             other.append(f"| {section(anchor)} | {kind} | {cell(reason)} |")
             continue
         for rid, row in rows.items():
-            tests = [f"[`{t}` · {hits[t]}](comparisons.md)" for t in row.get("pbt", [])]
+            tests = [f"[`{t}` · {hits[t].count}](comparisons.md#obs-{t})" for t in row.get("pbt", [])]
             pbt = "Excluded — " + cell(row["internal"]) if "internal" in row else ", ".join(tests) or "—"
             state = "Partial" if "gap" in row else "Covered" if "spec" in row else "Uncovered"
             evidence = ", ".join(map(symbol, row.get("spec", [])))
@@ -188,10 +193,16 @@ def comparisons(suites, observations):
     for row in observations:
         suite = row["suite"]
         lines += [f"### [{suite}](../../Interop/{suite}/)", "",
-                  f"{row['peer']} · Node {row['node']} · {row['samples']} samples", "",
-                  "| Observation | Hits |", "| --- | ---: |"]
-        lines.extend(f"| `{suite}.{key}` | {hits} |" for key, hits in row["hits"].items())
-        lines.append("")
+                  f"Node {row['node']} · {row['samples']} samples", ""]
+        for peer in row["peers"]:
+            for kind, title in (("implementation", "Implementation"), ("model", "Independent model")):
+                if kind in peer:
+                    lines.append(f"- {title} · {cell(peer[kind])}")
+            lines += ["", "| Observation | Hits |", "| --- | ---: |"]
+            for key, count in peer["hits"].items():
+                test = f"{suite}.{key}"
+                lines.append(f'| <a id="obs-{test}"></a>`{test}` | {count} |')
+            lines.append("")
     return "\n".join(lines)
 
 

@@ -1,5 +1,10 @@
 {
   "core": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       4,
       12
@@ -17,6 +22,11 @@
     "status": "In Progress"
   },
   "relative": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       1,
       3
@@ -34,6 +44,11 @@
     "status": "In Progress"
   },
   "rfc3339": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       2,
       6
@@ -51,6 +66,11 @@
     "status": "In Progress"
   },
   "rfc3629": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       3,
       5
@@ -68,6 +88,11 @@
     "status": "In Progress"
   },
   "rfc3986": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       10,
       14
@@ -85,6 +110,11 @@
     "status": "In Progress"
   },
   "rfc4122": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       1,
       7
@@ -102,23 +132,33 @@
     "status": "In Progress"
   },
   "rfc5234": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 17,
+      "model": 0
+    },
     "impl": [
-      3,
-      4
+      6,
+      6
     ],
     "interop": [
-      0,
+      17,
       17
     ],
-    "partial": 9,
+    "partial": 0,
     "pending": 0,
     "spec": [
-      9,
+      18,
       18
     ],
-    "status": "In Progress"
+    "status": "Interop Tested"
   },
   "rfc6901": {
+    "byPeer": {
+      "combined": 3,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       5,
       7
@@ -136,23 +176,33 @@
     "status": "In Progress"
   },
   "rfc7405": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 3,
+      "model": 0
+    },
     "impl": [
-      0,
+      1,
       1
     ],
     "interop": [
-      0,
+      3,
       3
     ],
-    "partial": 3,
+    "partial": 0,
     "pending": 0,
     "spec": [
-      0,
+      3,
       3
     ],
-    "status": "In Progress"
+    "status": "Interop Tested"
   },
   "rfc8259": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       2,
       3
@@ -170,6 +220,11 @@
     "status": "In Progress"
   },
   "rpc": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 9
+    },
     "impl": [
       9,
       10
@@ -187,6 +242,11 @@
     "status": "In Progress"
   },
   "validation": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 0,
+      "model": 0
+    },
     "impl": [
       8,
       24

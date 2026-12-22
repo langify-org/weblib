@@ -2,29 +2,27 @@
   "name": "ABNF string literals",
   "edition": "RFC 7405 · December 2014",
   "url": "https://www.rfc-editor.org/rfc/rfc7405.html",
-  "rights": {"terms": "IETF Trust Legal Provisions", "use": "Modeled the two case modes in the ABNF reader.", "notice": null},
+  "rights": {"terms": "IETF Trust Legal Provisions", "use": "Original model of quoted strings and both case modes. No verbatim grammar or examples.", "notice": null},
   "format": "numbered",
   "sha256": "b3d04ffaa0d278582364aa363b60d27ce12a21d4ff2f3bd0a08eb327721bcef3",
   "outline": "fd972650685f553bbc3a9ed279795c40306b46a67faa138c958dee63ebe77809",
-  "modules": ["Abnf"],
-  "uses": [
-    "rfc5234"
-  ],
-  "comparisons": {},
+  "modules": ["Abnf", "AbnfLean"],
+  "uses": ["rfc5234"],
+  "comparisons": {"Abnf": "Python abnf 2.5.1 compares both prefix cases, omitted prefixes, word acceptance and malformed quoted text."},
   "sections": {
     "section-1": {"info": "Motivation and scope of updates."},
     "section-2": {"info": "Motivation and scope of updates."},
     "section-2.1": {
-      "exact": {"text": "Use %s for case-sensitive literal text.", "spec": ["Abnf.Reader.read"], "gap": "Implemented as a reader expansion only."},
-      "fold": {"text": "Use %i or no prefix for case-insensitive literals.", "spec": ["Abnf.Reader.read"], "gap": "Implemented as a reader expansion only."}
+      "exact": {"text": "Use %s for case-sensitive literal text.", "spec": ["Abnf.Source.letter", "Abnf.Source.literal", "Abnf.Source.exact_iff"], "pbt": ["Abnf.sensitive"]},
+      "fold": {"text": "Use %i or no prefix for case-insensitive literals.", "spec": ["Abnf.Source.letter", "Abnf.Source.SameLetter", "Abnf.Source.Spells", "Abnf.Source.literal_iff"], "pbt": ["Abnf.insensitive", "Abnf.default"]}
     },
     "section-2.2": {
-      "grammar": {"text": "Revised char-val grammar and quoted-string terminals.", "spec": ["Abnf.Reader.read"], "gap": "No independent metagrammar."}
+      "grammar": {"text": "Revised char-val grammar and quoted-string terminals.", "spec": ["Abnf.Source.Edition", "Abnf.Source.charVal", "Abnf.Source.quoted", "Abnf.Source.Reads"], "pbt": ["Abnf.sensitive", "Abnf.insensitive", "Abnf.invalidLiteral"]}
     },
     "section-3": {"info": "Security discussion and bibliography."},
     "section-4": {"info": "Security discussion and bibliography."}
   },
   "operations": {
-    "read": {"text": "Elaborate both kinds of literal.", "requirements": ["exact", "fold", "grammar"], "candidate": "Abnf.Reader.read"}
+    "read": {"text": "Read rulelists and elaborate literals using the selected edition.", "requirements": ["exact", "fold", "grammar"], "function": "Abnf.Source.read", "contract": "Abnf.Source.Reads", "proof": "Abnf.Source.read_iff"}
   }
 }

@@ -1,4 +1,5 @@
 import Abnf
+import Abnf.Source
 import FullDate
 import Uuid
 import JsonPointer.Relative
@@ -16,6 +17,7 @@ import Utf8
 Formal specifications and theorems for Web standards in Lean 4.
 
 * `Abnf.Derives` gives finite derivations for grammar rules.
+* `Abnf.Source.Reads` relates strict ABNF source to its definitions.
 * `Abnf.Codec.parse_iff` relates typed parsing to those derivations.
 * `JsonPointer.Derived.agree` connects generated syntax to decoded keys.
 * `FullDate.Represents` relates a date string to a calendar day.

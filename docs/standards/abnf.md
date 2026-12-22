@@ -121,8 +121,18 @@ The body of a repetition may derive the empty word. Once its minimum count is sa
 
 [The URI grammar](../../Spec/Uri/Grammar.lean) uses this method. [`excludes_sound`](../../Spec/Abnf/Alphabet.lean) also uses the grammar to prove that `#` never occurs in an `absolute-URI`. Continue to [the schema location example](addresses.md).
 
-## Supported notation and review scope
+## Strict sources and excerpts
 
-The reader handles [RFC 5234 §§2–4](https://www.rfc-editor.org/rfc/rfc5234.html#section-2) and [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) rule names, forward and recursive references, alternatives, concatenation, groups, options, repeats, numeric sequences and ranges, literals, comments and `=/` in one block. It supplies referenced core rules from Appendix B.1. Unresolved names, duplicates, descending ranges and `<prose-val>` fail at elaboration. Include external rules in the block or compose separate predicates. HTTP's `#` extension requires its own interpretation.
+The [source grammar](../../Spec/Abnf/Source/Syntax.lean) models [RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4). Select `.rfc7405` for the [updated literal syntax](https://www.rfc-editor.org/rfc/rfc7405.html). For example, a CRLF-terminated `x = %s"A"` is valid only in the updated edition and matches only uppercase A. Plain literals and `%i` ignore ASCII case independently at each position.
 
-We have no proof that the reader transcribes the source correctly. The kernel checks theorems about the elaborated grammar. [Tests](../../examples/Abnf.lean) compare selected expansions against independently written trees by `rfl`. Search retains all alternatives and can be expensive with ambiguity or repetitions of nullable expressions. Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://github.com/acl2/acl2/blob/27780f131da24df83524306f75f92d671f8adacc/books/projects/abnf/grammar-definer/defgrammar-doc.lisp).
+| Entry point | Guarantee |
+| --- | --- |
+| [Source.read](../../Spec/Abnf/Source.lean) | `read_iff` identifies list membership with `Reads` on the entire input. At least one line is required, including a final CRLF. Blank and comment lines add no definitions |
+| [Source.compile](../../Impl/AbnfLean.lean) | `compile_iff` relates the results to `Compiles` with initial bindings, ordered definitions, `=/` and core defaults. Closed blocks reject unbound names, duplicate definitions and descending bounds |
+| [abnf%](../../Spec/Abnf/Notation.lean) | Starts with an empty environment. `Reader.read_sound` certifies the selected expansion **after** common indentation removal and newline repair |
+
+A prose value such as `<date as text>` produces an external reference with the brackets retained. The host can supply an expression under that key in the initial environment. Reading the notation requires no such interpretation.
+
+The [completeness argument](../../Spec/Abnf/Source/Form.lean) uses the delimiters around every nested expression. The input length bounds nesting in the source, independently of recursion in the grammar it describes. Review transcription and excerpt selection separately. See the [Appendix B.1 cross-check](../../examples/Abnf.lean) and the [Python comparison](../../Interop/README.md).
+
+Prior work includes [Coglio's formalization of ABNF and verified parser](https://alessandrocoglio.info/vstte-2018.pdf) and [ACL2's defgrammar](https://github.com/acl2/acl2/blob/27780f131da24df83524306f75f92d671f8adacc/books/projects/abnf/grammar-definer/defgrammar-doc.lisp).

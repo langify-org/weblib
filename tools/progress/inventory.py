@@ -1,6 +1,8 @@
 """Check human-reviewed scope against pins, Lean's environment and executed suites."""
 import re
+from collections import deque
 from datetime import date
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from sources import ROOT, STANDARDS, INDEXES, WGS, outline_hash, read, require
@@ -113,6 +115,24 @@ def load():
     return catalog, targets, groups, docs
 
 
+def dependent_paths(docs, root):
+    """One shortest path per consumer, including through cyclic inventory dependencies."""
+    require(root in docs, f"no inventory for {root}")
+    users = {key: [] for key in docs}
+    for key in sorted(docs):
+        for dependency in docs[key]["uses"]:
+            users[dependency].append(key)
+    seen = {root}
+    pending = deque([(root,)])
+    while pending:
+        path = pending.popleft()
+        for key in users[path[-1]]:
+            if key not in seen:
+                seen.add(key)
+                yield (*path, key)
+                pending.append((*path, key))
+
+
 def requirements(doc):
     return {name: row for rows in doc["sections"].values() for name, row in rows.items()
             if name not in CLASSIFICATIONS}
@@ -212,18 +232,33 @@ def check_evidence(key, doc, symbols):
                 f"{key}/{name}: theorem type must mention both {fn} and {contract}")
 
 
+class Observation(NamedTuple):
+    count: int
+    kinds: frozenset[str]
+
+
 def hits_by_test(observations):
     hits = {}
     suites = set()
     for row in observations:
         suite = row["suite"]
         n = row["samples"]
-        require(suite not in suites and label(row["peer"]) and label(row["node"]) and type(n) is int
-                and n > 0 and row["hits"], f"invalid or duplicate run for {suite}")
+        peers = row.get("peers")
+        require(re.fullmatch("[A-Za-z0-9-]+", suite) and suite not in suites and label(row["node"])
+                and type(n) is int and n > 0 and isinstance(peers, list) and peers,
+                f"invalid or duplicate run for {suite}")
         suites.add(suite)
-        for name, hit in row["hits"].items():
-            require(type(hit) is int and 0 <= hit <= n, f"{suite}.{name}: invalid sample count")
-            hits[f"{suite}.{name}"] = hit
+        for peer in peers:
+            kinds = frozenset(peer) - {"hits"}
+            require(kinds and kinds <= {"implementation", "model"} and all(label(peer[k]) for k in kinds),
+                    f"{suite}: name the implementation or independent model for each observation")
+            counts = peer.get("hits")
+            require(isinstance(counts, dict) and counts, f"{suite}: missing observations")
+            for name, hit in counts.items():
+                test = f"{suite}.{name}"
+                require(identifier(name) and test not in hits, f"{test}: invalid or duplicate observation")
+                require(type(hit) is int and 0 <= hit <= n, f"{test}: invalid sample count")
+                hits[test] = Observation(hit, kinds)
     return hits
 
 
@@ -236,16 +271,18 @@ def measure(key, doc, symbols, hits):
     partial = sum("gap" in r for r in rules.values())
     proved = sum("proof" in op for op in ops.values())
     comparable = sum("internal" not in row for row in rules.values())
-    covered = 0
+    by_peer = dict(implementation=0, model=0, combined=0)
     for name, row in rules.items():
         tests = row.get("pbt", [])
         require(set(tests) <= hits.keys(), f"{key}/{name}: observations missing: {set(tests) - hits.keys()}")
-        if tests and all(hits[t] > 0 for t in tests):
-            covered += 1
+        if tests and all(hits[t].count > 0 for t in tests):
+            kinds = set().union(*(hits[t].kinds for t in tests))
+            by_peer["combined" if len(kinds) > 1 else kinds.pop()] += 1
+    covered = sum(by_peer.values())
     state = 1 if spec or partial or proved or covered else 0
     if not pending and spec == len(rules) and spec:
         state = 2
         if proved == len(ops) and proved and covered == comparable and covered:
             state = 3
     return dict(status=STATES[state], pending=pending, partial=partial, spec=[spec, len(rules)],
-                impl=[proved, len(ops)], interop=[covered, comparable])
+                impl=[proved, len(ops)], interop=[covered, comparable], byPeer=by_peer)

@@ -16,6 +16,8 @@ README の上段は Internet Standards と WHATWG のうち、**着手**以降�
 | Impl | 関数、形式仕様、適合性の証明が揃った操作 | これから実装するものを含む全対象操作 |
 | Interop | 指定した全条件が差分 PBT で実際に出現し、照合に成功した要件 | 比較テストがまだないものも含め、外部から観測できる要件 |
 
+各文書のレポートでは Interop に数えた要件を、**既存実装のみ**、**独立モデルのみ**、**両方**に分けます。既存実装はライブラリや実行環境、独立モデルは[逐次ストア](../Interop/JsonRpc/store.mjs)など照合用に別途書いた解釈です。条件ごとに比較相手が異なる場合も、両方を使った要件は 1 件です。観測件数のリンクから条件ごとの比較相手を確認できます。
+
 1文書内では各要件を1件として扱います。操作と要件は多対多で、共有する操作は該当する各文書で数えます。規格群は重複し、要件の粒度も文書によって異なるため、全体の制覇率として単純に足しません。
 
 - **未着手（Not Started）**　対象に登録した段階です。棚卸しだけでは着手に数えません。
@@ -57,6 +59,7 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 
 - `text` だけなら未対応です。`spec` に定義を含む Spec の完全修飾宣言名を列挙します。部分対応なら `gap` に未対応の範囲を書きます。関係を定義した上で、そこから従うと主張する性質を証明します。
 - `pbt` に `スイート名.条件名` を列挙します。既定では比較対象かつ未検証です。外部から観測できない要件だけ `internal` に理由を書きます。[記録用関数](../Interop/observations.mjs)は比較が成功した後に条件ごとの該当件数を記録します。一つの入力が複数の条件に該当することもあります。再現手順、比較相手、反例の扱いは [Interop](../Interop/README.ja.md) を参照してください。
+- `observations(suite, inputs, ...groups)` には比較相手ごとに `predicates` と `implementation`、`model` の一方または両方の名前を渡します。比較処理の記述言語だけでは判別できないので、各条件の期待値を何から得たかを記録します。[JSON Pointer の例](../Interop/JsonPointer/keys.mjs)も参照してください。
 - 各操作に `text` と1件以上の `requirements` を書きます。証明待ちのコードは `candidate` とし、分子には数えません。`function` と `contract` が `proof` の定理の型に両方現れることを確認します。対象要件の少なくとも一つで、同じ契約を Spec の根拠に登録します。Impl の関数、Spec 内の実行可能な定義、検査器で明示した Lean 標準の UTF-8 関数3個が対象です。仮定や証明の向きも確認します。片方向の逆関数の証明だけでは双方向の往復性は示せません。
 - [Lean の監査](../tools/WeblibAudit.lean)で宣言名と位置を取り出し、許可外の公理への依存を検査します。選んだ定理が要件を十分に満たすかは原典を読んで判断します。
 
@@ -66,6 +69,7 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 
 ```sh
 python3 tools/progress lint
+python3 tools/progress dependents rfc5234
 python3 tools/progress find JsonPointer.Derived.parse
 python3 tools/progress find rfc6901/unescape
 python3 tools/progress find JsonRpc.silent

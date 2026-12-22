@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from inventory import hits_by_test, load, requirements
+from inventory import dependent_paths, hits_by_test, load, requirements
 from report import REPORT, generate, ratio
 from sources import ROOT, read, refresh, require, scaffold, verify
 
@@ -106,6 +106,7 @@ def main():
     cmds.add_parser("verify", help="verify source hashes and section IDs online")
     cmds.add_parser("refresh", help="fetch new target lists and replace the catalog")
     cmds.add_parser("find", help="look up a declaration, test, document or document/requirement").add_argument("target")
+    cmds.add_parser("dependents", help="list direct and indirect inventory consumers").add_argument("document")
     init = cmds.add_parser("scaffold", help="extract a pinned outline to stdout for classification")
     init.add_argument("name")
     init.add_argument("edition")
@@ -123,6 +124,10 @@ def main():
         print(json.dumps(dict(**doc, modules=[], uses=[], comparisons={}), ensure_ascii=False, indent=2))
     elif args.mode == "find":
         find(args.target)
+    elif args.mode == "dependents":
+        _, _, _, docs = load()
+        for path in dependent_paths(docs, args.document):
+            print(" → ".join(path), f" {REPORT}/{path[-1]}.md")
     elif args.mode == "summary":
         summary(args.before)
     elif args.mode in ("lint", "verify"):
