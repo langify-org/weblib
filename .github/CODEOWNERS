@@ -1,0 +1,29 @@
+# Default maintainer ownership
+* @shin-sakata
+
+# Normative policies, reviewed dependency pins, and third-party notices
+/policy/ @shin-sakata
+/LICENSE @shin-sakata
+/THIRD_PARTY_NOTICES.md @shin-sakata
+
+# Standards registries and requirement inventories
+/standards/ @shin-sakata
+
+# Audit, verification, and progress tooling
+/tools/ @shin-sakata
+
+# Build, toolchain, and CI workflows
+/.github/ @shin-sakata
+/flake.nix @shin-sakata
+/flake.lock @shin-sakata
+/lakefile.toml @shin-sakata
+/lake-manifest.json @shin-sakata
+/lean-toolchain @shin-sakata
+/Weblib.lean @shin-sakata
+
+# Community health and governance documents
+/CODE_OF_CONDUCT* @shin-sakata
+/SECURITY* @shin-sakata
+/GOVERNANCE* @shin-sakata
+/CONTRIBUTING* @shin-sakata
+/AGENTS.md @shin-sakata

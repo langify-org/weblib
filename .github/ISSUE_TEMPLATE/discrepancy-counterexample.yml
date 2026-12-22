@@ -1,0 +1,42 @@
+name: Specification Discrepancy or Counterexample / 原典との齟齬・反例報告
+description: Report a discrepancy with the pinned specification / 固定した原典との齟齬や反例を報告
+title: "[Discrepancy] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security note / セキュリティ上の注意:** If this flaw could mislead downstream users about an exploitable security property, please report it privately via **[Private Vulnerability Reporting](https://github.com/langify-org/weblib/security/advisories/new)** instead of a public issue.
+        悪用可能なセキュリティ上の誤認につながる欠陥は、公開 Issue ではなく **[Private Vulnerability Reporting](https://github.com/langify-org/weblib/security/advisories/new)** から非公開で報告してください（記入は英語・日本語どちらでも可）。
+
+  - type: input
+    id: clause
+    attributes:
+      label: Pinned standard edition & clause / 対象の規格・版・条項番号
+      placeholder: "RFC 6901 §4 (Evaluation of Each Reference Token)"
+    validations:
+      required: true
+
+  - type: input
+    id: declaration
+    attributes:
+      label: Affected Lean declaration, inventory entry or Interop suite / 該当する Lean 宣言・インベントリ項目・Interop スイート
+      placeholder: "Spec/JsonPointer.lean (JsonPointer.Step) / standards/inventory/rfc6901.json"
+    validations:
+      required: true
+
+  - type: textarea
+    id: counterexample
+    attributes:
+      label: Minimal counterexample or reproducer / 最小の反例・再現手順
+      description: Provide the smallest input, Lean snippet, or `WEBLIB_SEED` command that demonstrates the discrepancy / 食い違いを示す最小の入力例、Lean コード断片、または `WEBLIB_SEED` 再現コマンド
+    validations:
+      required: true
+
+  - type: textarea
+    id: comparison
+    attributes:
+      label: Source requirement vs. current Weblib or peer behavior / 原典の要求と現在の挙動の比較
+      description: Explain what the pinned prose requires and whether the issue lies in `Spec`, `Impl`, an inventory entry, or an external peer / 原典条文の要求内容と、問題が `Spec`・`Impl`・インベントリ・外部比較相手のどこにあるかを説明してください
+    validations:
+      required: true

@@ -1,0 +1,45 @@
+name: Target Proposal / 対象規格の提案
+description: Propose a Web standard edition or curated collection for Weblib / Weblib で扱う規格・版の追加提案
+title: "[Target] "
+labels: ["standards"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        See [`policy/scope.md`](https://github.com/langify-org/weblib/blob/main/policy/scope.md) ([日本語](https://github.com/langify-org/weblib/blob/main/policy/scope.ja.md)) and [current targets](https://github.com/langify-org/weblib/blob/main/docs/progress/targets.md) before proposing. You may fill out this form in **English or Japanese**.
+        提案前に [`policy/scope.ja.md`](https://github.com/langify-org/weblib/blob/main/policy/scope.ja.md) と[現在の対象一覧](https://github.com/langify-org/weblib/blob/main/docs/progress/targets.md)を確認してください。**英語・日本語どちらで記入しても構いません。**
+
+  - type: input
+    id: specification
+    attributes:
+      label: Specification, publisher & pinned edition / 規格名・策定団体・対象とする版
+      description: Give the publisher, full title, edition or commit snapshot, and canonical HTTPS URL / 策定団体、正式名称、版（またはコミットスナップショット）、HTTPS の原典 URL
+      placeholder: "IETF RFC 4648 (October 2006) — https://www.rfc-editor.org/rfc/rfc4648.html"
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Shared proof question & distinguishing cases / 証明で答えたい問いと区別したい2ケース
+      description: What reusable question across applications does this rule answer? Give two concrete inputs that the formalization must distinguish. / アプリケーション間で再利用できる問いと、形式化で区別すべき2つの具体例を挙げてください。
+      placeholder: |
+        Question: Which byte sequences decode cleanly under Base64url without trailing padding?
+        Case A: "Zm9v" decodes to "foo"
+        Case B: "Zm9v=" or non-canonical trailing bits
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependent specifications & collection membership / 関連する他規格・規格群の扱い
+      description: Which existing Weblib targets or new prerequisites does this depend on? Is this a new distinct document ID or reusing an existing ID in another collection? / 依存する他規格や、新規文書 ID の追加か既存 ID の別コレクション再利用かを記載してください。
+    validations:
+      required: true
+
+  - type: textarea
+    id: rights
+    attributes:
+      label: Source license & terms (if known) / 原典のライセンス・転載条件（分かる範囲で）
+      description: Note publisher terms if grammars, tables, or excerpts might be copied / 文法や抜粋を取り込む可能性がある場合、原典の利用条件を記載してください。

@@ -213,8 +213,8 @@ example (s : String) (keys : List String) :
 
 - [モジュールと定理の索引](docs/README.ja.md)
 - [JSON Schema と JSON-RPC を組み合わせた実例](examples/README.ja.md)
-- [規格の形式化に参加する](CONTRIBUTING.ja.md)
-- [規範ポリシー・依存審査・信頼境界](policy/README.ja.md)
+- [規格の形式化に参加する](CONTRIBUTING.ja.md) · [ガバナンス](GOVERNANCE.ja.md) · [行動規範](CODE_OF_CONDUCT.ja.md)
+- [規範ポリシー・依存審査・信頼境界](policy/README.ja.md) · [セキュリティポリシー](SECURITY.ja.md)
 
 ## ライセンス
 
