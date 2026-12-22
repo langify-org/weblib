@@ -19,6 +19,7 @@ The [progress report](../standards/README.md) also counts which conditions the g
 | [JsonSchema](JsonSchema/suite.mjs) | Document evaluation and the CLI on the same upstream cases, plus separate format assertions | Node.js regex search and a [pinned archive](JsonSchema/upstream.json) |
 | [JsonText](JsonText/Suite.lean) | Byte acceptance and rejection, recording discretionary cases separately | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
 | [Uri](Uri/compare.mjs) | Syntax, component boundaries, resolution, comparison and application decisions | [uriparser 1.0.3](https://uriparser.github.io/), Python abnf 2.5.1 and the Python standard library |
+| [Sse](Sse/compare.mjs) | Wire grammar, decoding, per-chunk callbacks and committed ID, final state | [eventsource-parser 4.1.3](https://www.npmjs.com/package/eventsource-parser/v/4.1.3), Node.js, Python abnf 2.5.1 |
 
 ## Replaying differential property tests
 
@@ -27,6 +28,7 @@ The [progress report](../standards/README.md) also counts which conditions the g
 - [Abnf](Abnf/Generate.lean) generates 640 inputs. Compare raw rulelists without newline repair, including prose, recursion and invalid syntax. For closed, finitely expandable grammars compare distinguishing words too. The Python visitor misreads a comment next to `=` as an extension, so that form is compared at the syntax layer. Folds inside expressions exercise word membership.
 - [JsonPointer](JsonPointer/Generate.lean) generates 128 strings. The comparison distinguishes decoded key sequences, the empty path for the root and invalid syntax. Nix adds [nlohmann/json](JsonPointer/keys.cpp) as a peer. This comparison stops before looking up a document location.
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
+- [Sse](Sse/Generate.lean) generates 1,024 byte streams and chunk boundaries. [Python](Sse/wire.py) checks strict UTF-8 and the producer grammar. Node’s `TextDecoder` and `MIMEType` check decoding and MIME essence. Compare eventsource-parser callbacks and committed IDs after each chunk, including splits inside BOM and CRLF. Check the numeric retry callback and recover the exact decimal value with `BigInt`. The model takes the origin and closed flag as inputs. It runs without a browser.
 - [Uri](Uri/Generate.lean) generates 1,440 cases. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
   - The C library retains `/.` to serialize an authority-free path starting with `//`. Check that protective spelling before comparing the underlying components. The Python model separately covers cancellation at the start of a rootless path (`x:a/../b` yields `/b`) and case-insensitive scheme reuse (`X:g` against an `x` base). The C resolver drops the leading slash in the former case and compares scheme spellings literally in the latter.
 
@@ -37,6 +39,7 @@ nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 nix develop -c env WEBLIB_SEED=42 lake test -- Uri
+nix develop -c env WEBLIB_SEED=42 lake test -- Sse
 ```
 
 ## Counting published cases

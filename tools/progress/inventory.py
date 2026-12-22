@@ -3,7 +3,7 @@ import re
 from datetime import date
 from urllib.parse import urlsplit
 
-from sources import ROOT, STANDARDS, INDEXES, outline_hash, read, require
+from sources import ROOT, STANDARDS, INDEXES, outline_hash, read, require, section_ids
 
 GROUPS = {
     "std": "Internet Standards (STD)",
@@ -87,8 +87,11 @@ def load():
     return catalog, targets, docs
 
 
-def requirements(doc):
-    return {name: row for rows in doc["sections"].values() for name, row in rows.items()
+def requirements(doc, ids=None):
+    sections = doc["sections"]
+    if ids is None:
+        ids = sections
+    return {name: row for section in ids for name, row in sections[section].items()
             if name not in CLASSIFICATIONS}
 
 
@@ -100,8 +103,9 @@ def check_notice(key, notice, text):
 
 
 def validate(key, doc, docs):
-    require(set(doc) == {"name", "edition", "url", "rights", "format", "sha256", "outline",
-                         "modules", "uses", "comparisons", "sections", "operations"}, f"{key}: invalid document fields")
+    required = {"name", "edition", "url", "rights", "format", "sha256", "outline",
+                "modules", "uses", "comparisons", "sections", "operations"}
+    require(set(doc) - {"pendingSections", "scopes"} == required, f"{key}: invalid document fields")
     pin(doc, key)
     rights = doc["rights"]
     require(isinstance(rights, dict) and set(rights) == {"terms", "use", "notice"}
@@ -120,7 +124,15 @@ def validate(key, doc, docs):
         require(re.fullmatch("[A-Za-z0-9-]+", suite) and (ROOT / "Interop" / suite / "check.sh").is_file()
                 and label(scope), f"{key}: unknown or unexplained comparison {suite}")
     sections = doc["sections"]
-    require(sections and doc["outline"] == outline_hash(sections), f"{key}: source section list changed")
+    pending = doc.get("pendingSections", [])
+    require(names(pending) and not set(pending) & sections.keys()
+            and not any(re.search(r"\s", name) for name in pending), f"{key}: invalid pending sections")
+    require(sections and doc["outline"] == outline_hash(section_ids(doc)), f"{key}: source section list changed")
+    scopes = doc.get("scopes", {})
+    require(isinstance(scopes, dict), f"{key}: invalid scopes")
+    for name, ids in scopes.items():
+        require(label(name) and names(ids) and ids and set(ids) <= sections.keys(),
+                f"{key}: invalid section scope {name}")
     seen = set()
     for section, rows in sections.items():
         where = f"{key}#{section}"
@@ -203,9 +215,21 @@ def hits_by_test(observations):
 
 def measure(key, doc, symbols, hits):
     check_evidence(key, doc, symbols)
-    rules = requirements(doc)
-    ops = doc["operations"]
-    pending = sum("pending" in section for section in doc["sections"].values())
+
+    def counts(ids, remaining=0):
+        rules = requirements(doc, ids)
+        # A cross-section operation is included in every relevant scope.
+        ops = {n: op for n, op in doc["operations"].items() if rules.keys() & set(op["requirements"])}
+        pending = remaining + sum("pending" in doc["sections"][i] for i in ids)
+        return score(key, rules, ops, pending, hits)
+
+    result = counts(doc["sections"], len(doc.get("pendingSections", [])))
+    if doc.get("scopes"):
+        result["scopes"] = {name: counts(ids) for name, ids in doc["scopes"].items()}
+    return result
+
+
+def score(key, rules, ops, pending, hits):
     spec = sum("spec" in r and "gap" not in r for r in rules.values())
     partial = sum("gap" in r for r in rules.values())
     proved = sum("proof" in op for op in ops.values())

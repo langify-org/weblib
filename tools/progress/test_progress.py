@@ -174,6 +174,28 @@ class Evidence(unittest.TestCase):
         self.assertEqual(self.result()["status"], STATES[1])
         self.assertEqual(metrics(self.result()), ["?"] * 3)
 
+    def test_section_scope_preserves_document_boundary(self):
+        self.prove()
+        self.compare()
+        self.hits["JsonPointer.nested"] = 1
+        self.doc["sections"]["b"] = {"other": {"text": "Unreviewed operation"}}
+        self.op["requirements"].append("other")
+        self.doc["operations"]["outside"] = {"text": "Open operation", "requirements": ["other"]}
+        self.doc.update(scopes={"One": ["a"]}, pendingSections=["c"], outline=outline_hash(["a", "b", "c"]))
+        result = self.result()
+        self.assertEqual(result["pending"], 1)
+        self.assertEqual(result["status"], STATES[1])
+        self.assertEqual(metrics(result), ["?"] * 3)
+        self.assertEqual(result["impl"], [1, 2])
+        self.assertEqual(result["scopes"]["One"]["status"], STATES[3])
+        self.assertEqual(metrics(result["scopes"]["One"]), ["1/1 (100.0%)"] * 3)
+        self.doc["pendingSections"].append("a")
+        with self.assertRaisesRegex(ValueError, "pending sections"):
+            self.result()
+        self.doc["pendingSections"] = []
+        with self.assertRaisesRegex(ValueError, "section list changed"):
+            self.result()
+
     def test_empty_denominators_do_not_promote(self):
         self.rule.update(spec=["Requirement"], internal="No observable output")
         self.doc["operations"] = {}

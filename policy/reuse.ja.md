@@ -21,6 +21,7 @@
 | [Uuid](../Spec/Uuid.lean) | 表記の判定には既存の `Abnf.check_iff` を使う。UUID の生成や版の意味は含めない |
 | [Utf8](../Spec/Utf8.lean) | `ByteArray.validateUTF8` と構文の一致を再利用する。文字列への復号の補題は還元候補 |
 | [Uri](../Spec/Uri/Grammar.lean) | 汎用のポートは文字列のまま保持する。[ポートの例](../examples/Porting/Port.lean)で接続先を表す型との差を確認する |
+| [Sse](../Spec/Sse.lean) | 送信側は ABNF と `Utf8.decode_iff` を再利用する。受信時は `80 80` を二つの U+FFFD に置換する。Lean 4.37.1 の `String.fromUTF8Lossy` は一つにまとめる |
 | [JsonPointer](../Spec/JsonPointer/Derived.lean) | ABNF と [List.splitOn を使う復号](../Spec/JsonPointer/Token.lean)の一致を利用する。`~01` の復号結果は `~1` |
 | [JsonText](../Spec/JsonText/Model.lean) | 上記の Batteries 候補。重複キーや単独サロゲートを残し、解釈時に受信条件を適用する |
 | [JsonRpc](../Spec/JsonRpc/Batch/Permutation.lean) | `List.Perm` で応答 ID の重複回数を保つ。通知への無応答はプロトコルで規定する |

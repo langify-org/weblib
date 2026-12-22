@@ -45,6 +45,8 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 
 Each section contains named requirement objects, or exactly one of `info` (explanatory material), `exclude` (out of scope with justification) and `pending` (classification outstanding). The value of each classification is a nonempty explanation. For mixed sections keep the requirements. See [RFC 6901](inventory/rfc6901.json) for a complete example.
 
+For large documents, list unclassified heading IDs in `pendingSections` as in [HTML](inventory/whatwg-html.json). Together with `sections` they must cover the source outline exactly once. Any pending section keeps the document fractions at `?`. Optional `scopes` map display names to lists of IDs in `sections`. Score each scope by the same rules, counting each operation that references at least one requirement in it. These views add no documents or requirements to the totals.
+
 ```json
 {
   "syntax": {

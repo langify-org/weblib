@@ -9,12 +9,14 @@ Weblib is a Lean 4 library of definitions and theorems for Web standards. Our lo
 <!-- progress:start -->
 ## Milestones
 
-**12 of 269 documents inventoried** · 406 requirements · 118 operations
+**13 of 269 documents have an inventory** · 431 requirements · 134 operations
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
   <img src="docs/progress/dashboard.svg" width="800" alt="Documents started and coverage by document. Expand the tables below for values and links.">
 </picture>
+
+Showing the first 12 documents by Spec coverage.
 
 <details>
 <summary>Counts and reports by document</summary>
@@ -23,6 +25,8 @@ Weblib is a Lean 4 library of definitions and theorems for Web standards. Our lo
 | --- | ---: | ---: | ---: |
 | [ABNF · RFC 5234](docs/progress/rfc5234.md) | 18/18 (100.0%) | 6/6 (100.0%) | 17/17 (100.0%) |
 | [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
+| [HTML](docs/progress/whatwg-html.md) | ? | ? | ? |
+| ↳ [SSE · HTML §§9.2.5–9.2.6](docs/progress/whatwg-html.md#scopes) | 25/25 (100.0%) | 16/16 (100.0%) | 25/25 (100.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -33,6 +37,8 @@ Weblib is a Lean 4 library of definitions and theorems for Web standards. Our lo
 | [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 53/53 (100.0%) |
 | [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
 | [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
+
+↳ shows a group of sections within a document. A ? marks a scope with unclassified sections.
 
 </details>
 
@@ -51,7 +57,7 @@ Each document has one current stage and may belong to several collections.
 | [IETF · JSON · json](docs/progress/targets.md#json) | 2 | 0 | 0 | 0 | 2 |
 | [IETF · JSON · jsonbis](docs/progress/targets.md#jsonbis) | 0 | 1 | 0 | 0 | 1 |
 | [IETF · JSONPath](docs/progress/targets.md#jsonpath) | 2 | 0 | 0 | 0 | 2 |
-| [WHATWG · Living Standards](docs/progress/targets.md#whatwg) | 27 | 0 | 0 | 0 | 27 |
+| [WHATWG · Living Standards](docs/progress/targets.md#whatwg) | 26 | 1 | 0 | 0 | 27 |
 | [W3C · CSS Snapshot 2024 §2.1](docs/progress/targets.md#css) | 24 | 0 | 0 | 0 | 24 |
 | [W3C · SVG, WebAssembly, WCAG](docs/progress/targets.md#w3c) | 3 | 0 | 0 | 0 | 3 |
 | [Ecma · ECMA-262 & ECMA-402](docs/progress/targets.md#ecma) | 2 | 0 | 0 | 0 | 2 |
@@ -85,6 +91,7 @@ Weblib gives shared concepts a common definition so that proofs carry across sta
 | [JSON Pointer · RFC 6901](docs/standards/addresses.md) | Decoding keys and selecting values |
 | [Relative JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | Level count and suffix syntax |
 | [URI · RFC 3986](docs/standards/addresses.md) | URI syntax, resolution, normalization and comparison |
+| [SSE · HTML §§9.2.5–9.2.6](docs/standards/sse.md) | Incremental decoding, event processing and proof of chunk invariance |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |

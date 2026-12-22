@@ -1,4 +1,5 @@
 """Source acquisition is separate from offline validation and reporting."""
+import gzip
 import hashlib
 import json
 import re
@@ -43,8 +44,10 @@ def fetch(url):
     require(urlsplit(url).scheme == "https", f"expected HTTPS: {url}")
     for attempt in range(3):
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Weblib/1.0"}), timeout=45) as response:
-                return response.read()
+            headers = {"User-Agent": "Weblib/1.0", "Accept-Encoding": "gzip"}
+            with urlopen(Request(url, headers=headers), timeout=45) as response:
+                data = response.read()
+                return gzip.decompress(data) if response.headers.get("Content-Encoding") == "gzip" else data
         except OSError:
             if attempt == 2:
                 raise
@@ -94,11 +97,15 @@ def scaffold(name, edition, url, mode):
             "operations": {}}
 
 
+def section_ids(doc):
+    return set(doc["sections"]) | set(doc.get("pendingSections", []))
+
+
 def verify(key, doc):
     data = fetch(doc["url"])
     ids = anchors(data, doc["format"])
-    missing = set(doc["sections"]) - set(ids)
-    added = set(ids) - set(doc["sections"])
+    missing = section_ids(doc) - set(ids)
+    added = set(ids) - section_ids(doc)
     require(not missing and not added, f"{key}: removed {sorted(missing)}, new {sorted(added)}")
     require(digest(data) == doc["sha256"], f"{key}: content changed, review before adopting")
     print(f"{key}: SHA-256 and {len(ids)} sections verified")

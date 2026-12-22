@@ -9,6 +9,7 @@ import JsonRpc
 import JsonSchema
 import JsonText
 import Uri
+import Sse
 import Utf8
 
 /-!
@@ -24,6 +25,7 @@ Formal specifications and theorems for Web standards in Lean 4.
 * `Uuid.Syntax` describes the plain UUID spelling.
 * `JsonPointer.Relative.Syntax` adds a level count to JSON Pointer syntax.
 * `Uri.Resolves` relates an absolute base and a reference to their target.
+* `Sse.Interprets` relates stream bytes to event tasks and retry settings.
 * `Utf8.Valid` states the RFC 3629 byte grammar. `validate_iff` connects Lean.
 * `JsonText.Text` relates a complete JSON text to its tree.
 * `JsonText.Model` interprets trees for both consumers.

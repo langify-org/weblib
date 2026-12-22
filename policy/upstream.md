@@ -9,6 +9,7 @@
 | [U3](#u3) | [Abnf.Codec.parse_iff](../Spec/Abnf/Codec/Basic.lean) | CSLib | Deferred · 保留 |
 | [U4](#u4) | [Form.mem_readings](../Spec/Abnf/Source/Search.lean) | CSLib | Deferred · 保留 |
 | [U5](#u5) | [Uri.mapM_iff](../Impl/UriLean/Normalization.lean) | Lean Init | Prototype · 試証済み |
+| [U6](#u6) | [Sse.drive_pipe and Sse.drive_iff](../Impl/SseLean/Run.lean) | CSLib | Prototype · 試証済み |
 
 On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only the allowed axioms. Source searches covered [Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src), [Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) and related PR titles. Check for equivalent results again before proposing. No external submissions have been made.
 
@@ -44,6 +45,11 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 
 - [URI normalization](../Impl/UriLean/Normalization.lean) uses `Option.mapM f x = some y ↔ Option.Rel R x y` for authority, user information, query and fragment when `f a = some b ↔ R a b`. The absent case succeeds with `none`. Failure on a present field rejects the key. An isolated proof and example used only Init on Lean 4.37.1. Checked the [Lean Option lemmas](https://github.com/leanprover/lean4/tree/c006fbbdd8dd2a0bbb44d8e41e2c2e2515fe325e/src/Init/Data/Option), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/06c742296d5384fce9a7c5487ff5fd95b3fb2700/Mathlib/Data/Option), Batteries and open proposals. Existing case lemmas suffice for the proof. Check interest in the relational statement versus specializing to the graph of `f` before submitting.
 - authority、ユーザー情報、クエリ、フラグメントで同じ補題を使います。成分の欠落は成功した `none`、値があるのに変換できない場合は全体の失敗です。Lean 4.37.1 の Init だけで証明と例を確認しました。Lean・Mathlib・Batteries と公開中の提案を調べ、既存の各場合の補題を再利用しました。提案前に、関係を引数に取る形と関数のグラフに特化した形のどちらが良いか確認します。
+
+## U6
+
+- [Streaming SSE](../Impl/SseLean.lean) composes a byte decoder, a line scanner and an event processor. `drive_pipe` equates their fused run with successive passes, preserving both resumable states and every output in order. `drive_iff` lifts a single-step equivalence to [relational runs](../Spec/Sse/Run.lean). An isolated proof and example used only Init on Lean 4.37.1. [CSLib transducers](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean) expose state and output separately. Checked Mathlib and open proposals as well. When another parser needs composition, relate the pair to `mtr` and `evalFrom` before proposing a general result.
+- [SSE の受信処理](../Impl/SseLean.lean)では復号、行の切り出し、イベント処理を合成します。`drive_pipe` は二つの処理を一度に実行しても、それぞれの再開状態と出力順が保たれることを示します。`drive_iff` は 1 ステップの同値を入力列全体に拡張します。Lean 4.37.1 の Init だけで証明と例を確認し、CSLib、Mathlib と公開中の提案を調べました。次に別のパーサーでも合成が必要になったら、状態と出力を別に扱う CSLib の `mtr` と `evalFrom` に結びつけて提案を検討します。
 
 ## Updating this list · 記録の更新
 

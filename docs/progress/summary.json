@@ -202,5 +202,41 @@
       88
     ],
     "status": "In Progress"
+  },
+  "whatwg-html": {
+    "impl": [
+      16,
+      16
+    ],
+    "interop": [
+      25,
+      25
+    ],
+    "partial": 0,
+    "pending": 1238,
+    "scopes": {
+      "SSE \u00b7 HTML \u00a7\u00a79.2.5\u20139.2.6": {
+        "impl": [
+          16,
+          16
+        ],
+        "interop": [
+          25,
+          25
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          25,
+          25
+        ],
+        "status": "Interop Tested"
+      }
+    },
+    "spec": [
+      25,
+      25
+    ],
+    "status": "In Progress"
   }
 }

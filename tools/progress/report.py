@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 from dashboard import LIMIT, chart
 from inventory import GROUPS, STATES, CLASSIFICATIONS, measure
-from sources import ROOT, WGS, require
+from sources import ROOT, WGS, require, section_ids
 
 REPORT = Path("docs/progress")
 START = "<!-- progress:start -->"
@@ -59,8 +59,8 @@ def overview(docs, groups, results, ja):
     targets = len(set().union(*groups.values()))
     rules = sum(row["spec"][1] for row in results.values())
     operations = sum(row["impl"][1] for row in results.values())
-    totals = (f"**全 {targets} 文書のうち {count} 文書を棚卸し済み** · {rules} 要件 · {operations} 操作" if ja else
-              f"**{count} of {targets} documents inventoried** · {rules} requirements · {operations} operations")
+    totals = (f"**全 {targets} 文書のうち {count} 文書に棚卸し記録あり** · {rules} 要件 · {operations} 操作" if ja else
+              f"**{count} of {targets} documents have an inventory** · {rules} requirements · {operations} operations")
     alt = ("規格群の着手数と文書別カバレッジ。数値とリンクは下の表にあります。" if ja else
            "Documents started and coverage by document. Expand the tables below for values and links.")
     lines = ["## マイルストーン" if ja else "## Milestones", "", totals, "",
@@ -78,6 +78,11 @@ def overview(docs, groups, results, ja):
         if k.startswith("rfc"):
             title += " · RFC " + k[3:]
         lines.append(f"| [{title}](docs/progress/{k}.md) | " + " | ".join(metrics(results[k])) + " |")
+        for name, view in results[k].get("scopes", {}).items():
+            lines.append(f"| ↳ [{cell(name)}](docs/progress/{k}.md#scopes) | " + " | ".join(metrics(view)) + " |")
+    if any(row.get("scopes") for row in results.values()):
+        lines += ["", "↳ は文書内の特定の節の集計です。未分類の節がある範囲の割合は ? で示します。" if ja else
+                  "↳ shows a group of sections within a document. A ? marks a scope with unclassified sections."]
     lines += ["", "</details>", "", "<details>",
               f"<summary>全 {len(groups)} 規格群の進捗</summary>" if ja else
               f"<summary>All {len(groups)} collections by stage</summary>", "",
@@ -134,8 +139,19 @@ def detail(key, doc, targets, result, symbols, hits):
              f"[Inventory](../../standards/inventory/{key}.json) · [Counting rules](../../standards/README.md)", "",
              "| Stage | Spec | Impl | Interop |", "| --- | ---: | ---: | ---: |",
              "| " + result["status"] + " | " + " | ".join(metrics(result)) + " |", "",
-             f"Sections {len(doc['sections'])} · Partial requirements {result['partial']} · "
+             f"Sections {len(section_ids(doc))} · Partial requirements {result['partial']} · "
              f"Sections awaiting classification {result['pending']}", ""]
+    if result.get("scopes"):
+        lines += ["## Scopes", "", "Section totals are part of this document. They add no extra milestones.", "",
+                  "| Scope | Sections | Stage | Spec | Impl | Interop |", "| --- | --- | --- | ---: | ---: | ---: |"]
+        for name, view in result["scopes"].items():
+            refs = ", ".join(section(k) for k in doc["scopes"][name])
+            lines.append(f"| {cell(name)} | {refs} | {view['status']} | " + " | ".join(metrics(view)) + " |")
+        lines.append("")
+    if doc.get("pendingSections"):
+        lines += [f"The [inventory](../../standards/inventory/{key}.json) lists "
+                  f"{len(doc['pendingSections'])} further headings as pending. "
+                  "Whole-document fractions remain unknown.", ""]
     rights = doc["rights"]
     usage = f"Source terms · {cell(rights['terms'])}. {cell(rights['use'])}"
     if rights["notice"]:

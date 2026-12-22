@@ -21,6 +21,7 @@ In a separate checkout we used the [example review](README.md), imported `Batter
 | [Uuid](../Spec/Uuid.lean) | Use `Abnf.check_iff` for spelling. Generation and version semantics remain separate |
 | [Utf8](../Spec/Utf8.lean) | Reuse the proof relating `ByteArray.validateUTF8` to the grammar. The string decoding lemma is an upstream candidate |
 | [Uri](../Spec/Uri/Grammar.lean) | Preserve port spelling. The [port example](../examples/Porting/Port.lean) distinguishes generic syntax from an endpoint |
+| [Sse](../Spec/Sse.lean) | Reuse ABNF and `Utf8.decode_iff` for producers. Each byte in `80 80` must produce U+FFFD on receipt. Lean 4.37.1 `String.fromUTF8Lossy` groups them into one replacement |
 | [JsonPointer](../Spec/JsonPointer/Derived.lean) | Exploit agreement between ABNF and the [List.splitOn decoder](../Spec/JsonPointer/Token.lean). Decoding `~01` produces `~1` |
 | [JsonText](../Spec/JsonText/Model.lean) | See the Batteries trial above. Preserve duplicate names and lone surrogates until interpretation applies a receiver profile |
 | [JsonRpc](../Spec/JsonRpc/Batch/Permutation.lean) | Use `List.Perm` to preserve ID multiplicity. The protocol defines silence on notification |

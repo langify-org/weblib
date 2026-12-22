@@ -22,9 +22,10 @@ Only a successful run with all suites available is published. A mismatch fails t
 | Schema · uri-reference | 25 matched | published format cases |
 | Schema · uuid | 23 matched | published format cases |
 | JSONTestSuite | 283 required cases matched | discretionary · 21 accepted, 14 rejected |
+| SSE (eventsource-parser, TextDecoder, Python abnf) | 1024 matched | generated · seed 20261221 |
 | URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 7 passed, 0 skipped, 0 failed
+Interop suites: 8 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -87,6 +88,55 @@ JS sequential store · Node v24.22.3 · 48 samples
 | `JsonRpc.invalid` | 39 |
 | `JsonRpc.method` | 37 |
 | `JsonRpc.params` | 36 |
+
+### [Sse](../../Interop/Sse/)
+
+eventsource-parser 4.1.3, Node TextDecoder, MIMEType and BigInt, Python abnf 2.5.1 · Node v24.22.3 · 1024 samples
+
+| Observation | Hits |
+| --- | ---: |
+| `Sse.mime` | 279 |
+| `Sse.otherMime` | 490 |
+| `Sse.wire` | 731 |
+| `Sse.invalid` | 293 |
+| `Sse.empty` | 9 |
+| `Sse.unicode` | 233 |
+| `Sse.nul` | 118 |
+| `Sse.crlf` | 392 |
+| `Sse.cr` | 348 |
+| `Sse.lf` | 339 |
+| `Sse.across` | 180 |
+| `Sse.splitScalar` | 33 |
+| `Sse.splitBom` | 93 |
+| `Sse.bom` | 221 |
+| `Sse.doubleBom` | 197 |
+| `Sse.replacement` | 91 |
+| `Sse.truncated` | 60 |
+| `Sse.early` | 567 |
+| `Sse.emptyChunk` | 498 |
+| `Sse.comment` | 53 |
+| `Sse.literal` | 49 |
+| `Sse.unknown` | 76 |
+| `Sse.noColon` | 201 |
+| `Sse.space` | 65 |
+| `Sse.tab` | 66 |
+| `Sse.multiline` | 162 |
+| `Sse.emptyData` | 266 |
+| `Sse.noData` | 43 |
+| `Sse.named` | 123 |
+| `Sse.reset` | 67 |
+| `Sse.defaultType` | 47 |
+| `Sse.inheritedId` | 64 |
+| `Sse.clearedId` | 64 |
+| `Sse.nulId` | 43 |
+| `Sse.uncommittedId` | 64 |
+| `Sse.retry` | 58 |
+| `Sse.largeRetry` | 54 |
+| `Sse.zeroRetry` | 65 |
+| `Sse.beforeBlank` | 64 |
+| `Sse.discard` | 51 |
+| `Sse.open` | 568 |
+| `Sse.closed` | 294 |
 
 ### [Uri](../../Interop/Uri/)
 

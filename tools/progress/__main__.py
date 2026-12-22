@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from inventory import hits_by_test, load, requirements
-from report import REPORT, generate, ratio
+from report import REPORT, cell, generate, ratio
 from sources import ROOT, read, refresh, require, scaffold, verify
 
 
@@ -74,8 +74,16 @@ def find(target):
 
 
 def summary(before):
-    current = read(ROOT / REPORT / "summary.json")
-    old = read(before) if before else {}
+    def rows(path):
+        result = {}
+        for key, entry in read(path).items():
+            result[key] = entry
+            for title, scope in entry.get("scopes", {}).items():
+                result[f"{key} ↳ {cell(title)}"] = scope
+        return result
+
+    current = rows(ROOT / REPORT / "summary.json")
+    old = rows(before) if before else {}
     print("## Weblib coverage\n\n| Document | Stage | Spec | Impl | Interop |\n| --- | --- | ---: | ---: | ---: |")
     for k in sorted(current.keys() | old.keys()):
         if k not in current:

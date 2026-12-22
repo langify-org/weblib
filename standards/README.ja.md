@@ -45,6 +45,8 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 
 各節には要件 ID と内容の組を並べます。要件のない節や未分類の節には、`info`（説明）、`exclude`（対象外）、`pending`（分類待ち）のいずれか一つと理由を書きます。説明と要件が混在する節では要件を残します。[RFC 6901 の全体例](inventory/rfc6901.json)も参照してください。
 
+大きな文書では、[HTML の例](inventory/whatwg-html.json)のように未分類の見出し ID を `pendingSections` にまとめられます。`sections` と重複させず、合わせて原典の全見出しを網羅します。未分類が残る間、文書全体の割合は `?` です。任意の `scopes` に表示名と `sections` 内の見出し ID のリストを登録すると、その範囲も同じ基準で集計します。範囲内の要件を一つでも参照する操作を数えます。範囲は文書数や要件の総数に加算しません。
+
 ```json
 {
   "syntax": {
