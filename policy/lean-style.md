@@ -86,3 +86,9 @@ end PointerExample
   - [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) audits **every** reachable and module-local declaration—including `private` helpers—for disallowed transitive axioms.
   - However, `WeblibAudit.lean` **excludes `private` declarations (`!isPrivateName decl`) when writing the `WEBLIB_EVIDENCE` symbol index** consumed by `tools/progress`.
   - Therefore, every declaration referenced in `standards/inventory/<id>.json` (`spec`, `function`, `contract`, `proof` or `candidate`) MUST be public, whereas internal proof steps, induction helpers and auxiliary definitions not intended for downstream consumers SHOULD be marked `private`.
+
+## Compiler warnings and built-in linters
+
+- [`lakefile.toml`](../lakefile.toml) enables `warningAsError = true` alongside Lean's built-in linters (`linter.unusedVariables`, `linter.unusedSimpArgs`, `linter.unnecessarySimpa`, `linter.redundantVisibility` and default deprecation/hygiene linters). All `Spec`, `Impl`, `examples`, `Interop` and `tools` targets MUST compile with zero warnings.
+- Use [the shared script](../tools/run-lean.sh) for Interop generators and the bibliography check. `lake env` sets up the environment but does not pass Lake’s compiler options to `lean --run`. Keep non-default settings in the script in sync with `lakefile.toml`.
+- `linter.missingDocs` is kept opt-in (`set_option linter.missingDocs true` per module when auditing API coverage) rather than globally enforced, so concise bridging lemmas and inductive constructors are not forced to carry redundant boilerplate comments while module headers (`/-! ... -/`) and non-obvious public contracts carry source-citing docstrings.

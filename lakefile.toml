@@ -4,6 +4,13 @@ licenseFiles = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 defaultTargets = ["Weblib"]
 testDriver = "weblibTest"
 
+[leanOptions]
+warningAsError = true
+linter.unusedVariables = true
+linter.unusedSimpArgs = true
+linter.unnecessarySimpa = true
+linter.redundantVisibility = true
+
 [[lean_lib]]
 name = "Abnf"
 srcDir = "Spec"

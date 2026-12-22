@@ -5,9 +5,9 @@
 JSON Schema Core から UTF-8 の定義までの引用を、保存済みのデータでたどる。次のコマンドはリポジトリのルートで実行する。ネットワーク接続は不要だ。
 
 ```sh
-lean --run tools/References.lean check
-lean --run tools/References.lean core rfc3629
-lean --run tools/References.lean rfc6901
+bash tools/run-lean.sh tools/References.lean check
+bash tools/run-lean.sh tools/References.lean core rfc3629
+bash tools/run-lean.sh tools/References.lean rfc6901
 ```
 
 最初のコマンドでデータを検査する。次のコマンドは最短経路の一つを表示する。
@@ -39,4 +39,4 @@ RFC 以外の規格は上記の手で確認した範囲で止めた。古い RFC
 
 更新時は `nix develop` に含まれる curl と XMLStarlet を使う。検索と検査は Lean だけで実行できる。
 
-`lean --run tools/References.lean update` だけがネットワークを使う。起点の版や参照表を変更するときは [`roots.json`](../../tools/roots.json) も原文と照合する。更新後は差分を確認し、上の集計と取得日を改訂する。データの変更だけで既存の Lean 定義の版を変更しない。
+`bash tools/run-lean.sh tools/References.lean update` だけがネットワークを使う。起点の版や参照表を変更するときは [`roots.json`](../../tools/roots.json) も原文と照合する。更新後は差分を確認し、上の集計と取得日を改訂する。データの変更だけで既存の Lean 定義の版を変更しない。

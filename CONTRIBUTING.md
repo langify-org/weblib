@@ -93,6 +93,7 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 | Check specifications and theorems | `lake test -- spec` |
 | Also check implementations and examples except the optional Mathlib bridge | `lake test -- proofs` |
 | Check package sources, pins and reviews with Python 3.11+ | `python3 tools/policy/check.py` |
+| Check Markdown relative links, anchors and `.ja.md` pairs | `python3 tools/docs/check.py` |
 | Lint local inventory structure and notice anchors | `python3 tools/progress lint` |
 | Enter a shell for specifications alone | `nix develop .#spec` |
 | Save a table of external comparisons | `nix run .#coverage > coverage.md` |

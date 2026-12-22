@@ -93,6 +93,7 @@ LEAN
 | 仕様と定理を検査する | `lake test -- spec` |
 | 参照実装と実例も検査する（任意の Mathlib 連携を除く） | `lake test -- proofs` |
 | 依存先・固定版・審査記録を Python 3.11 以上で照合する | `python3 tools/policy/check.py` |
+| Markdown の相対リンク・見出しアンカー・`.ja.md` ペアを検査する | `python3 tools/docs/check.py` |
 | インベントリの構造と権利表示リンクを検査する | `python3 tools/progress lint` |
 | 仕様だけの開発環境に入る | `nix develop .#spec` |
 | 外部照合の結果を表に出力する | `nix run .#coverage > coverage.md` |

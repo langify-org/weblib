@@ -5,9 +5,9 @@
 Trace citations from JSON Schema Core to UTF-8 in the local snapshot. Run the following at the repository root. All three commands work offline.
 
 ```sh
-lean --run tools/References.lean check
-lean --run tools/References.lean core rfc3629
-lean --run tools/References.lean rfc6901
+bash tools/run-lean.sh tools/References.lean check
+bash tools/run-lean.sh tools/References.lean core rfc3629
+bash tools/run-lean.sh tools/References.lean rfc6901
 ```
 
 The first command checks the snapshot. The second prints a shortest path.
@@ -39,4 +39,4 @@ Other standards stop at the manually reviewed boundary above. Older bibliographi
 
 Refreshing uses curl and XMLStarlet from `nix develop`. Queries and checks require only Lean.
 
-Only `lean --run tools/References.lean update` uses the network. Review [`roots.json`](../../tools/roots.json) against the originals when editions or bibliographies change. Inspect the diff, update the counts and record the retrieval date. Refreshing bibliographic metadata does not change any specification adopted in Lean.
+Only `bash tools/run-lean.sh tools/References.lean update` uses the network. Review [`roots.json`](../../tools/roots.json) against the originals when editions or bibliographies change. Inspect the diff, update the counts and record the retrieval date. Refreshing bibliographic metadata does not change any specification adopted in Lean.

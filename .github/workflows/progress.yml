@@ -13,6 +13,10 @@ jobs:
           persist-credentials: false
       - name: Check reviewed Lake sources and direct and transitive pins
         run: python3 tools/policy/check.py
+      - name: Check Markdown relative links, anchors and mandatory .ja.md pairs
+        run: |
+          python3 -m unittest discover -s tools/docs
+          python3 tools/docs/check.py
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
       - name: Build, audit proofs, run comparisons and check progress
         run: nix flake check -L --no-update-lock-file

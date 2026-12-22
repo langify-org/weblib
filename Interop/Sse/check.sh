@@ -3,4 +3,4 @@ if [[ -z ${WEBLIB_ABNF_PEER:-} || -z ${WEBLIB_SSE_PEER:-} ]]; then
   exit 77
 fi
 lake build sseSuite WeblibInterop
-lake env lean --run Interop/Sse/Generate.lean
+lake env bash tools/run-lean.sh Interop/Sse/Generate.lean
