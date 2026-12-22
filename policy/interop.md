@@ -20,7 +20,7 @@ Lean's kernel verifies that a reference implementation satisfies a formal defini
 ## Seeds, shrinking and counterexamples
 
 - **Deterministic seeds.** Differential suites MUST read `WEBLIB_SEED` when set and default to the repository's pinned seed (`20261221` during `nix flake check` and `tools/progress write`) so observation counts are reproducible on the same commit.
-- **Reproducible failures and shrinking.** Every unexpected mismatch between Weblib and a peer MUST fail the suite with a non-zero (non-`77`) exit code and report a minimal or shrunk counterexample together with the seed or replay command needed to reproduce it in isolation.
+- **Replay and shrinking.** An unexpected mismatch MUST fail with a nonzero exit code other than `77`. Report the seed and replay instructions. When a failure reproduces in isolation, shrink the input while preserving the same discrepancy. For a batch-only failure, retain the order and state needed to replay the batch, as indicated by `batch failure` in the [shared driver](../Interop/WeblibInterop.lean).
 - **Separate generated inputs from fixed corpora.** Keep generated differential PBT inputs separate from published test suites (such as `JSONTestSuite` or `JSON-Schema-Test-Suite`) and fixed regression examples in `examples/`. Only generated inputs that pass differential comparison may record `pbt` observation hits; fixed regression examples belong in `examples/` or suite assertions without inflating generated hit counts.
 
 ## Peer attribution and observation groups
