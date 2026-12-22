@@ -95,7 +95,7 @@ lake env lean examples/JsonSchema/References.lean
 
 - The [42 cases in RFC 3986 §5.4](../../examples/Uri.lean) check resolution results with `#guard`.
 - The [published JSON Schema cases](../../Interop/JsonSchema/suite.mjs) exercise syntax for 47 URIs, 25 URI references and 34 JSON Pointers. Run these separately with `nix run .#jsonschema`.
-- [Generated URI cases](../../Interop/Uri/Generate.lean) exercise the operations below. Run `nix develop -c lake test -- Uri`. See [peers and limits](../../Interop/README.md).
+- [Generated URI cases](../../Interop/Uri/Generate.lean) exercise the operations below. Run `nix develop .#uri -c lake test -- Uri`. See [peers and limits](../../Interop/README.md).
 
 ## Working with a URI
 

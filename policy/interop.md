@@ -8,7 +8,9 @@ Lean's kernel verifies that a reference implementation satisfies a formal defini
 
 [`tools/WeblibTest.lean`](../tools/WeblibTest.lean) discovers every `Interop/<Subject>/check.sh` script and executes it from the repository root with `bash -euo pipefail`.
 
-| Exit code | Meaning | Report publication (`tools/progress write` / `check`) |
+Each suite defines its runtimes in `packages` and any fixture paths in `env` in a `peer.nix` beside `check.sh`. [Nix discovery](../Interop/default.nix) keeps those environments separate even during a full run. Only suites comparing against a Python peer include Python.
+
+| Exit code | Meaning | Report publication (`lake exe progress write` / `check`) |
 | ---: | --- | --- |
 | `0` | All comparisons in the suite matched | Permitted when every discovered suite exits `0` |
 | `77` | Optional external peer or dataset unavailable in an unpinned local checkout | Blocked (`incomplete comparison run`; Nix pins all peers so CI never skips) |
@@ -19,7 +21,7 @@ Lean's kernel verifies that a reference implementation satisfies a formal defini
 
 ## Seeds, shrinking and counterexamples
 
-- **Deterministic seeds.** Differential suites MUST read `WEBLIB_SEED` when set and default to the repository's pinned seed (`20261221` during `nix flake check` and `tools/progress write`) so observation counts are reproducible on the same commit.
+- **Deterministic seeds.** Differential suites MUST read `WEBLIB_SEED` when set and default to the repository's pinned seed (`20261221` during `nix flake check` and `lake exe progress write`) so observation counts are reproducible on the same commit.
 - **Replay and shrinking.** An unexpected mismatch MUST fail with a nonzero exit code other than `77`. Report the seed and replay instructions. When a failure reproduces in isolation, shrink the input while preserving the same discrepancy. For a batch-only failure, retain the order and state needed to replay the batch, as indicated by `batch failure` in the [shared driver](../Interop/WeblibInterop.lean).
 - **Separate generated inputs from fixed corpora.** Keep generated differential PBT inputs separate from published test suites (such as `JSONTestSuite` or `JSON-Schema-Test-Suite`) and fixed regression examples in `examples/`. Only generated inputs that pass differential comparison may record `pbt` observation hits; fixed regression examples belong in `examples/` or suite assertions without inflating generated hit counts.
 
@@ -38,4 +40,4 @@ Suites record reached conditions through [`observations(suite, inputs, ...groups
 - **State observation boundaries explicitly.** Document what a comparison observes and what it excludes (for example, JSON Pointer key decoding vs. document lookup, sequential reply order vs. protocol-permitted batch permutations, or fixed evaluation depth bounds). Never claim Interop coverage for requirements outside the observed boundary.
 - **Exercise edition differences.** When Weblib models multiple editions or profiles (such as RFC 5234 vs. RFC 7405 case-sensitive string literals in ABNF), differential generators MUST exercise inputs that separate the editions and check each edition against an appropriate peer entry point.
 - **Document peer bugs without corrupting `Spec`.** When a third-party peer deviates from the standard, DO NOT weaken `Spec` or `Impl` to match the bug. Verify the clause in the pinned source text, preserve a minimal reproducer in `examples/` or `Interop/`, narrow or redirect only the affected comparison path to a faithful peer or independent model, and document both the reproducer and the governing clause in [`Interop/README.md`](../Interop/README.md).
-- **Pin and license external artifacts.** All peers, wheels, tarballs and test corpora used in CI MUST be pinned by cryptographic hash in [`flake.nix`](../flake.nix) with no live network access during comparisons, and their licenses MUST be recorded in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md#external-test-data) under the [trust policy](trust.md#source-material-and-third-party-rights).
+- **Pin and license external artifacts.** All peers, wheels, tarballs and test corpora used in CI MUST be pinned by cryptographic hash in `Interop/<Subject>/peer.nix` with no live network access during comparisons, and their licenses MUST be recorded in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md#external-test-data) under the [trust policy](trust.md#source-material-and-third-party-rights).

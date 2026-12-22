@@ -22,7 +22,7 @@ Weblib は Web 標準の形式仕様、定理、参照実装、差分テスト�
 
 | 区分 | 具体例 | 報告先 |
 | --- | --- | --- |
-| **1. 公理監査・CI・ビルド・依存検査の迂回や脆弱性** | [`tools/WeblibAudit.lean`](tools/WeblibAudit.lean) の import／公理監査や [`tools/policy/check.py`](tools/policy/check.py) の依存ピン検証をすり抜ける欠陥。`tools/`・`Interop/`・GitHub Actions におけるコマンド注入、パストラバーサル、ハッシュ検証の不備 | **Private Vulnerability Reporting** |
+| **1. 公理監査・CI・ビルド・依存検査の迂回や脆弱性** | [`tools/WeblibAudit.lean`](tools/WeblibAudit.lean) の import／公理監査や [`tools/Policy.lean`](tools/Policy.lean) の依存ピン検証をすり抜ける欠陥。`tools/`・`Interop/`・GitHub Actions におけるコマンド注入、パストラバーサル、ハッシュ検証の不備 | **Private Vulnerability Reporting** |
 | **2. セキュリティに関わる仕様定義・定理前提の欠陥** | URI の authority／スキーム処理、UTF-8 復号、JSON／JSON Schema 検証などの `Spec/` 定義や適合性定理において、規格が求めるセキュリティ要件を黙って弱めている箇所、必要な脅威モデル・状態仮定が抜けている箇所、拒否すべき入力を受理してしまう欠陥 | 下流の利用者が誤った安全性を前提にしうる場合は **Private Vulnerability Reporting**（悪用可能性がない軽微な解釈議論は通常の Issue でも可） |
 | **3. 参照実装（`Impl/`・`examples/`）の脆弱性** | 主張している適合性定理と食い違う実行経路の不備や、配布バイナリ（`store`, `validate`, `greet`）における明記された対象外事項を超えた深刻な不具合 | **Private Vulnerability Reporting** |
 

@@ -12,11 +12,11 @@ Weblib is a Lean 4 library of formal specifications, proofs, reference implement
 
 - `Spec/` & [`Weblib.lean`](Weblib.lean) — Implementation-independent specifications and theorems (`Weblib.lean` imports `Spec` only).
 - `Impl/` — Reference implementations and conformance proofs (register new libraries in [`lakefile.toml`](lakefile.toml) and [`tools/AuditAll.lean`](tools/AuditAll.lean)).
-- `Interop/` — Differential PBT and external test suites (`Interop/<Subject>/check.sh`; see [`Interop/README.md`](Interop/README.md)).
+- `Interop/` — Differential PBT and external test suites (`Interop/<Subject>/check.sh` and `peer.nix`; see [`Interop/README.md`](Interop/README.md)).
 - `examples/` — Public API and boundary examples checked by `lake test -- proofs` (`examples/Mathlib/` is isolated).
 - `standards/` — Machine-readable target catalogs (`catalog.json`, `selected.json`, `collections.json`) and per-edition inventories (`standards/inventory/<id>.json`).
-- `docs/progress/` & `<!-- progress:start -->`…`<!-- progress:end -->` in `README(.ja).md` — **Auto-generated** by `python3 tools/progress write`; never hand-edit.
-- `tools/` — Axiom/import auditor ([`WeblibAudit.lean`](tools/WeblibAudit.lean)), dependency verifier (`tools/policy/`), and coverage/report CLI (`tools/progress/`).
+- `docs/progress/` & `<!-- progress:start -->`…`<!-- progress:end -->` in `README(.ja).md` — **Auto-generated** by `lake exe progress write`; never hand-edit.
+- `tools/` — Axiom/import auditor ([`WeblibAudit.lean`](tools/WeblibAudit.lean)), Lean tools for dependencies (`Policy.lean`), Markdown (`Docs.lean`) and coverage (`Progress/`), with tests in `tools/Tests/`.
 
 ## Non-negotiable invariants
 
@@ -28,16 +28,21 @@ Weblib is a Lean 4 library of formal specifications, proofs, reference implement
 
 ## Verification commands
 
+Use `nix develop` for repository tools and `nix develop .#interop` for all external comparisons. A single suite such as Uri has its own shell (`nix develop .#uri`). Run `bash tools/run-lean.sh tools/Policy.lean` before loading a changed Lake configuration.
+
 ```sh
-lake test -- spec                                  # Audit Spec/ and Weblib.lean imports & axioms
-lake test -- proofs                                # Audit Spec/ + Impl/ + Greeting and check examples/
-python3 tools/policy/check.py                      # Verify lakefile.toml, lake-manifest.json & policy/lean.json
-python3 tools/docs/check.py                        # Verify Markdown relative links, anchors & .ja.md pairs
-python3 tools/progress lint                        # Validate inventory schemas, outlines & notice anchors
-python3 tools/progress dependents rfc5234          # Replace rfc5234 with the changed document ID
-python3 tools/progress verify                      # Verify pinned source SHA-256 hashes, headings & excerpts online
-nix develop -c python3 tools/progress write        # Run proofs + interop and regenerate READMEs & docs/progress/
-nix flake check -L --no-update-lock-file           # Sandboxed checks on Linux. Online verification is separate.
+lake test -- spec                                    # Audit Spec/ and Weblib.lean imports & axioms
+lake test -- proofs                                  # Audit Spec/ + Impl/ + Greeting and check examples/
+lake exe policy                                      # Verify lakefile.toml, lake-manifest.json & policy/lean.json
+lake exe docs                                        # Verify Markdown relative links, anchors & .ja.md pairs
+lake lean tools/Tests/Policy.lean                     # Dependency and import/axiom regression tests
+lake lean tools/Tests/Docs.lean                      # Markdown regression tests
+lake lean tools/Tests/Progress.lean                  # Inventory, evidence and report regression tests
+lake exe progress lint                               # Validate inventory schemas, outlines & notice anchors
+lake exe progress dependents rfc5234                 # Replace rfc5234 with the changed document ID
+lake exe progress verify                             # Verify pinned source SHA-256 hashes, headings & excerpts online
+nix develop .#interop -c lake exe progress write     # Run proofs + interop and regenerate READMEs & docs/progress/
+nix flake check -L --no-update-lock-file             # Sandboxed checks on Linux. Online verification is separate.
 ```
 
 ## Practical gotchas

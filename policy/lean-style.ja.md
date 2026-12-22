@@ -12,7 +12,7 @@ Weblib は多数の Web 標準を横断して定理を組み合わせられる�
 | **参照実装（`Impl/`）** | `Impl/<Subject>Lean.lean`（入口モジュール）および必要に応じた `Impl/<Subject>Lean/*.lean`（複数の実装で共有する補助ライブラリは `Impl/JsonData/` のように独立させる） | [`lakefile.toml`](../lakefile.toml) に `name = "<Subject>Lean"`・`srcDir = "Impl"` の `[[lean_lib]]` を追加し、[`tools/AuditAll.lean`](../tools/AuditAll.lean) に `import <Subject>Lean` を追加する |
 | **総合入口（`Weblib.lean`）** | リポジトリ直下の [`Weblib.lean`](../Weblib.lean)（`roots = []`, `globs = ["Weblib"]`） | `Spec` の理論のみを import する。`Impl`・`examples`・`Interop` を import してはならず、また利用側プロジェクトが独自の `Weblib.*` 名前空間を使えるよう `Weblib.*` サブモジュールを作って予約してはならない |
 | **実例（`examples/`）** | `examples/<Subject>.lean` または `examples/<Subject>/*.lean` | `lake test -- proofs` が自動走査してコンパイル検査する（本体を Lean 単体で使えるよう分離した `examples/Mathlib/` のみ除外）。実行バイナリは `lakefile.toml` に `[[lean_exe]]` を登録する |
-| **外部照合（`Interop/`）** | `Interop/<Subject>/check.sh` と比較コード・生成器 | [`tools/WeblibTest.lean`](../tools/WeblibTest.lean) が自動検出する。Lean 製のテストドライバは `lakefile.toml` に `[[lean_exe]]` を登録する |
+| **外部照合（`Interop/`）** | `Interop/<Subject>/` の `check.sh`、`peer.nix`、比較コード・生成器 | [`tools/WeblibTest.lean`](../tools/WeblibTest.lean) が自動検出する。Lean 製のテストドライバは `lakefile.toml` に `[[lean_exe]]` を登録する |
 
 新しい規格は `Spec` だけで着手できます。`Impl` を追加したら、[`tools/AuditAll.lean`](../tools/AuditAll.lean) から実装の入口を import します。各層の監査の入口から、import だけのファイルも含めて全モジュールに到達できるようにします。読み込み漏れがあると `lake test -- proofs` は失敗し、証拠インデックスを生成できません。
 
@@ -80,11 +80,11 @@ end PointerExample
 
 ## 公開 API の安定性と `private` 宣言の扱い
 
-- **利用側との互換性維持。** 公開している宣言名、引数順、トップレベルの import 構成は可能な限り互換に保ちます。既存の `Spec` の型や意味を変更する前には必ず `python3 tools/progress dependents <id>` を実行し、`Spec/`・`Impl/`・`examples/`・`Interop/` 全体への影響を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します。
+- **利用側との互換性維持。** 公開している宣言名、引数順、トップレベルの import 構成は可能な限り互換に保ちます。既存の `Spec` の型や意味を変更する前には必ず `lake exe progress dependents <id>` を実行し、`Spec/`・`Impl/`・`examples/`・`Interop/` 全体への影響を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します。
 - **破壊的変更。** 意図的に互換性を変える場合は、理由と変更前後の移行例を PR に記載し、利用側のコード、文書、棚卸しで参照する宣言を一緒に更新します。
 - **`private` 宣言と証拠インデックスの連動。**
   - [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) は、`private` 宣言を含む監査対象モジュール内の**すべての宣言**に対して推移的な公理監査を行います。
-  - 一方で、`WeblibAudit.lean` が `tools/progress` 向けに書き出す **`WEBLIB_EVIDENCE` シンボル一覧からは `private` 宣言（`isPrivateName decl`）が除外**されます。
+  - 一方で、`WeblibAudit.lean` が `lake exe progress` 向けに書き出す **`WEBLIB_EVIDENCE` シンボル一覧からは `private` 宣言（`isPrivateName decl`）が除外**されます。
   - したがって、`standards/inventory/<id>.json` から参照される宣言（`spec`・`function`・`contract`・`proof`・`candidate`）はすべて非 `private`（公開）でなければならず（MUST）、逆に外部の利用者に公開しない証明用の補助補題や内部関数には `private` を付けて名前空間を清潔に保つことを推奨します（SHOULD）。
 
 ## コンパイラ警告とビルトイン Linter

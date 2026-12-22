@@ -21,8 +21,8 @@ Weblib は、形式仕様ライブラリに不可欠な「すべての定義と�
 | **条文の形式化・参照実装・外部照合スイート** | [`policy/lean-style.ja.md`](policy/lean-style.ja.md), [`policy/coverage.ja.md`](policy/coverage.ja.md), [`policy/interop.ja.md`](policy/interop.ja.md) | 固定した原典条文との忠実性、定理の向きと仮定、分母の保護、`nix flake check` の通過、および文書変更時の `.ja.md` 同期を通常の PR レビューで確認する |
 | **対象一覧・規格群の更新**（`standards/selected.json`, `collections.json`, `catalog.json`） | [`policy/scope.ja.md`](policy/scope.ja.md), [`policy/coverage.ja.md#マイルストーンの更新`](policy/coverage.ja.md#マイルストーンの更新) | 共有したい証明上の問い、固定する版、規則が区別する二つのケース、新規文書 ID の追加と既存 ID の再利用の別を明示する。Lean コードやインベントリの着手前に単独で承認可能 |
 | **外部 Lake 依存の追加・更新・削除**（`lakefile.toml`, `lake-manifest.json`, `policy/lean.json`） | [`policy/trust.ja.md`](policy/trust.ja.md) | 出所、ライセンス、推移依存の広がり、ビルドコスト、層別（`spec` / `impl`）の最小 import 許可、撤退計画についてメンテナの明示的な承認を必須とする。PR 作成者が `lean.json` を編集しただけでは承認とみなさない |
-| **公開 API の破壊的変更・共有仕様の意味変更** | [`policy/trust.ja.md`](policy/trust.ja.md), [`policy/lean-style.ja.md`](policy/lean-style.ja.md) | `python3 tools/progress dependents <id>` による影響分析、リポジトリ内の全利用箇所の移行、`examples/` への識別例の追加、および PR での変更理由の明記を必須とする |
-| **規範ポリシー・監査ツールの変更**（`policy/`, `tools/WeblibAudit.lean`, `tools/policy/`） | [`policy/README.ja.md`](policy/README.ja.md) | メンテナが変更の意図と影響を確認する。検査の挙動を変える場合は、許可する例と拒否する例のテストも更新する |
+| **公開 API の破壊的変更・共有仕様の意味変更** | [`policy/trust.ja.md`](policy/trust.ja.md), [`policy/lean-style.ja.md`](policy/lean-style.ja.md) | `lake exe progress dependents <id>` による影響分析、リポジトリ内の全利用箇所の移行、`examples/` への識別例の追加、および PR での変更理由の明記を必須とする |
+| **規範ポリシー・監査ツールの変更**（`policy/`, `tools/WeblibAudit.lean`, `tools/Policy.lean`） | [`policy/README.ja.md`](policy/README.ja.md) | メンテナが変更の意図と影響を確認する。検査の挙動を変える場合は、許可する例と拒否する例のテストも更新する |
 
 ## 仕様解釈が割れたときの裁定基準
 

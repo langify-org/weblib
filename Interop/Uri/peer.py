@@ -3,10 +3,8 @@ and syntax keys. Python abnf checks the wire grammar. Application choices
 are explicit fixtures, not claims about a particular browser's policy."""
 import ipaddress
 import json
-import os
 import re
 import socket
-import subprocess
 import sys
 from urllib.parse import quote, unquote_to_bytes, urldefrag, urljoin
 
@@ -167,18 +165,16 @@ def data(s, mode):
     return dict(fields=None if reject else list(map(list, fields)), transport=transport, checkScheme=admitted)
 
 
-def observe(row, c):
+def observe(row, components):
     op, s, *args = row
     if op == "ref":
-        return refs(s, *args, next(c))
+        return refs(s, *args, *components)
     if op == "edge":
         return edge(s, *args)
-    if op == "norm":
-        return next(c)
     if op == "profile":
-        return profile(next(c))
+        return profile(*components)
     if op == "compare":
-        return compare(s, *args, next(c), next(c))
+        return compare(s, *args, *components)
     if op == "bytes":
         return octets(s, *args)
     if op == "host":
@@ -201,25 +197,6 @@ def observe(row, c):
     raise ValueError(row)
 
 
-def queries(rows):
-    for row in rows:
-        if row[0] == "ref":
-            yield row
-        if row[0] == "compare" and not split(row[1])[0]:
-            yield ["ref", row[1], "x://base/a/p"]
-            yield ["ref", row[2], "x://base/b/p"]
-            continue
-        if row[0] in ("norm", "profile", "compare"):
-            yield ["norm", row[1]]
-        if row[0] == "compare":
-            yield ["norm", row[2]]
-
-
-rows = [json.loads(line) for line in sys.stdin]
-wire = "\n".join(map(json.dumps, queries(rows)))
-output = subprocess.run([os.environ["WEBLIB_URI_PEER"]], input=wire, capture_output=True,
-                        text=True, check=True)
-c = map(json.loads, output.stdout.splitlines())
-for row in rows:
-    print(json.dumps(observe(row, c)))
-assert list(c) == []
+for line in sys.stdin:
+    row, components = json.loads(line)
+    print(json.dumps(observe(row, components)))

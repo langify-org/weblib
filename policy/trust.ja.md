@@ -10,11 +10,12 @@ Weblib は形式仕様を単独で監査可能な状態に保ちながら、既�
 | --- | --- |
 | `Spec/` と `Weblib.lean` | `Spec`、Lean 同梱の `Init`・`Std`・`Lean`、および [`lean.json`](lean.json) の `spec` 欄で審査された外部モジュール |
 | `Impl/` | `Spec`、`Impl`、Lean 同梱モジュール、および [`lean.json`](lean.json) の `impl` 欄で審査された外部モジュール |
-| `Interop/`・`examples/`・`tools/` | 必要な層と審査済みの依存。外部の実行系やテストデータは [`flake.nix`](../flake.nix) で版とハッシュを固定し、[`Interop/`](../Interop/README.ja.md) に用途と再現手順を記載 |
+| `examples/`・`tools/` | 必要な層と審査済みの依存。リポジトリの検査と進捗管理は Lean で実装 |
+| `Interop/` | 各スイートで外部実行系とテストデータを `Interop/<Subject>/peer.nix` に固定し、[`Interop/`](../Interop/README.ja.md) に用途と再現手順を記載 |
 
 - **厳格な層分離。** `Spec` は作業ツリーから `Impl`・`examples`・`Interop` を完全に取り除いた状態でも、単独でビルド・公理監査を通過しなければなりません（MUST。`nix flake check` の `checks.spec` で機械検査します）。`Impl` から比較用ハーネスや実例・テストツールを参照してはなりません。この境界を迂回するための再エクスポートも禁止します。
 - **`sorry` と未承認公理の禁止。** 監査対象の宣言は `sorry`（`sorryAx`）や独自公理に依存してはなりません（MUST NOT）。プロジェクト内外の定理を推移的にたどって許可される公理は `propext`、`Classical.choice`、`Quot.sound` の 3 つのみです。未証明の仮定をテストや `Bool` 判定に紛れ込ませてはなりません。
-- **共有仕様変更時の影響確認。** ほかの文書から参照される仕様や要件の意味を変更するときは（要件 ID や分母の件数が変わらない場合であっても）、必ず `python3 tools/progress dependents <id>` を実行して `uses` と `sourceRefs` を経由する直接・間接の利用側を特定し、実際の Lean の import と各公開 API で差が出るケースを確認しなければなりません（MUST）。複数の版を扱う場合は同じ入力を両方の版で検証します。
+- **共有仕様変更時の影響確認。** ほかの文書から参照される仕様や要件の意味を変更するときは（要件 ID や分母の件数が変わらない場合であっても）、必ず `lake exe progress dependents <id>` を実行して `uses` と `sourceRefs` を経由する直接・間接の利用側を特定し、実際の Lean の import と各公開 API で差が出るケースを確認しなければなりません（MUST）。複数の版を扱う場合は同じ入力を両方の版で検証します。
 - **状態を持つプロトコルとセキュリティ前提。** 状態遷移を伴うプロトコルのモデルでは、主体（アクター）、初期状態、許可される遷移、および外部から観測可能な履歴を明示しなければなりません（MUST）。逐次状態を前提とした証明を、状態ストアの並行制御に関する根拠なしに並行実行の保証として提示してはなりません。時刻、通信路、乱数、暗号プリミティブ、および脅威モデルに関する仮定は定理の型または docstring に明記し、適合性の証明とテストでの観測結果は常に分けて報告します。
 
 ## 依存先を選ぶ
@@ -74,13 +75,13 @@ nix store prefetch-file --unpack --json "https://github.com/$repo/archive/$rev.t
 ## 信頼性と検査
 
 ```sh
-python3 tools/policy/check.py
+bash tools/run-lean.sh tools/Policy.lean
 lake test -- spec
 lake test -- proofs
 nix flake check -L --no-update-lock-file
 ```
 
-- [依存検査](../tools/policy/check.py)は Python 3.11 以上で動作し、オフラインで `lakefile.toml`・`lake-manifest.json`・`policy/lean.json` の整合性を検査します。ローカルで Lake のパッケージ上書きを行っていない作業ツリーで実行します。Nix は SHA-256 でソースを取得し、サンドボックス内のビルド中だけ書き込み可能なコピーを Lake に渡します。固定出力ストア名にリポジトリ名と 40 桁コミットを含めることで、リビジョン変更時に古いハッシュのストアパスが再利用されるのを防ぎます。CI の GitHub Actions もフルコミットで固定し、ツールとフィクスチャの変更はすべてレビューします。
+- [依存検査](../tools/Policy.lean)は CI で Lake が設定を読む前に実行します。信頼済みの作業ツリーでは `lake exe policy` でも同じ Lean コードを実行できます。オフラインで `lakefile.toml`・`lake-manifest.json`・`policy/lean.json` の整合性を検査します。ローカルで Lake のパッケージ上書きを行っていない作業ツリーで実行します。Nix は SHA-256 でソースを取得し、サンドボックス内のビルド中だけ書き込み可能なコピーを Lake に渡します。固定出力ストア名にリポジトリ名と 40 桁コミットを含めることで、リビジョン変更時に古いハッシュのストアパスが再利用されるのを防ぎます。CI の GitHub Actions もフルコミットで固定し、ツールとフィクスチャの変更はすべてレビューします。
 - [Lean 監査](../tools/WeblibAudit.lean)は、監査対象の全ローカルモジュールと監査補助モジュールが `.lake/build/lib/lean` 配下の所定の `.olean` に解決されることを確認し、層別の直接 import 許可、未使用許可の有無、外部定理を経由する推移的な公理依存を検査します。検索パス解決の照合だけでは既存のビルド成果物の改ざんまでは検知できないため、CI では必ずクリーンビルドを実行します。
 - `lake test -- spec` は `Spec/` と `Weblib.lean` を監査し、`lake test -- proofs` はさらに `Impl/` と `Greeting` を監査した上で、別環境の Mathlib 接続例（[個別手順で検査](../docs/standards/reuse.ja.md)）を除く全 `examples/` をコンパイル検査します。未使用の外部宣言、外部照合プロセス、ビルドスクリプトは Lean カーネルによる公理監査の対象外です。
 - 人間のレビュアーが条文と定義の対応、定理の仮定と向き、コードの出所、実行経路を確認し、[カバレッジ集計規約](coverage.ja.md)に従って形式証明とテスト観測を明確に区別して報告します。
