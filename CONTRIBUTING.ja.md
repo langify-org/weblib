@@ -6,9 +6,15 @@
 
 定義を追加する前に、[依存・還元・信頼性の方針](policy/README.ja.md)と[再利用の棚卸し](policy/reuse.ja.md)を確認します。再利用の判断と[上流への還元候補](policy/upstream.md)を該当する PR に記載します。
 
+## 対象を提案する
+
+[選定基準](standards/scope.ja.md)と[現在の対象](docs/progress/targets.md)を確認します。必要な版がなければ、原典へのリンクと、その仕様を使って答えたい具体的な問いを添えて提案します。証明で区別したい二つのケースと、依存するほかの仕様を示してください。
+
+[一覧の更新手順](standards/README.ja.md#マイルストーンの更新)に沿って作業し、新しい文書の追加と、既存の文書 ID を別の規格群でも使う場合を PR で区別します。Lean のコードや棚卸しに着手する前に、対象の追加だけをレビューできます。
+
 ## 条文の形式化
 
-1. [引用関係](docs/standards/references.ja.md)から対象の版を特定し、[既存の定義](docs/standards/README.ja.md)を探す
+1. [対象一覧](docs/progress/targets.md)で版と原典を確認し、[既存の定義](docs/standards/README.ja.md)を探す。[引用調査](docs/standards/references.ja.md)に含まれる規格はその結果も参照する
 2. [移植ガイド](docs/standards/porting.ja.md)に沿って規格が区別する例を選び、[Lean と Std の型](docs/standards/reuse.ja.md)で違いを表現できるか確かめる
 3. 文法が ABNF で与えられていれば[文法から型とパーサーを導く](docs/standards/abnf.ja.md)
 

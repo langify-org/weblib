@@ -1,6 +1,6 @@
 # 規格のカバレッジを測る
 
-[マイルストーン](../README.ja.md#マイルストーン) · [English](README.md) · [対象一覧](../docs/progress/targets.md) · [外部照合の結果](../docs/progress/comparisons.md)
+[マイルストーン](../README.ja.md#マイルストーン) · [English](README.md) · [選定基準](scope.ja.md) · [対象一覧](../docs/progress/targets.md) · [外部照合の結果](../docs/progress/comparisons.md)
 
 Weblib は版を特定した文書ごとに進捗を測ります。割合の基準は、**原典を読んで棚卸しした要件と操作**です。文章の行数や実装の正しさの確率を表すものではありません。要件の抜け、誤訳、弱すぎる契約は機械検査を通ることがあるため、原典と一覧を突き合わせてレビューします。
 
@@ -81,9 +81,20 @@ nix flake check -L
 
 ## マイルストーンの更新
 
-対象の改訂時だけ `python3 tools/progress refresh` で[一覧](catalog.json)を再取得します。追加・削除・選定条件・ハッシュを確認します。一覧から外れた採用済みの文書は個別の対象に移します。対象一覧の更新だけでは採用版は変わりません。
+[選定基準](scope.ja.md)に沿って対象を決めます。対象一覧を変更する方法は二つあります。
+
+### 規格群を手で選ぶ
+
+1. [自動収集した一覧](catalog.json)と[個別に選んだ一覧](selected.json)で文書 ID と原典の URL を調べます。新しい文書には安定した ID を付け、表題と重複のない HTTPS の URL を `selected.json` に登録します。RFC の ID は `rfc` に番号を続けます。
+2. [collections.json](collections.json) に表示順に ID を並べます。同じ ID を複数の規格群で 1 回ずつ使えます。規格群を新設するときは [`GROUPS`](../tools/progress/inventory.py) にも見出しを追加します。自動収集の規格群はカタログ側で決まります。
+3. `python3 tools/progress lint` を実行して[レポートを再生成](#検査と更新)します。重複を除いた文書数の変化と、各規格群の件数の変化を別々に確認します。棚卸しは各文書の作業を始めるときに行えます。
+
+たとえば[認証・認可の規格群](../docs/progress/targets.md#identity)では、自動収集済みの RFC 9110 を再利用し、RFC 9700 を個別に選んでいます。後者は Best Current Practice（BCP）で、Standards Track の絞り込みから外れます。分野別に選ぶときは、この条件を変えずに BCP、Informational、ほかの団体の仕様も含められます。
+
+### 自動収集の一覧を更新する
+
+自動収集の見直しを提案するときだけ、`python3 tools/progress refresh` で[カタログ](catalog.json)を再取得します。追加・削除・選定条件・ハッシュを確認します。個別に選んだ文書が自動収集の対象に入ったら、`selected.json` からその項目を外し、規格群の ID は維持します。規格群や棚卸しで使う文書が自動収集から外れたら、個別の対象に移して手動の規格群に含めます。カタログを更新しても棚卸しで固定した版は変わりません。
 
 - [RFC Index](https://www.rfc-editor.org/rfc-index.xml)　`obsoleted-by` がある文書を除外します。STD は現在 Internet Standard の RFC を文書単位で数えます。WG 別は `wg_acronym` ごとに Internet・Draft・Proposed Standard を集めます。JSON と JSONbis は別の WG です。
 - [WHATWG](https://spec.whatwg.org/)　公式一覧の各文書を数えます。
 - [CSS Snapshot 2024 §2.1](https://www.w3.org/TR/css-2024/#css-official) と [Unicode 17 §G](https://www.unicode.org/versions/Unicode17.0.0/#UAX_Changes)　CSS の公式定義リストと当該版の Unicode Standard Annexes を採用します。
-- [個別の対象](selected.json)　採用する版や追加目標を明示します。各団体の刊行物すべてを含むわけではありません。

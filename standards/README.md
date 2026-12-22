@@ -1,6 +1,6 @@
 # Measuring standards coverage
 
-[Milestones](../README.md#milestones) · [日本語](README.ja.md) · [Targets](../docs/progress/targets.md) · [Comparisons](../docs/progress/comparisons.md)
+[Milestones](../README.md#milestones) · [日本語](README.ja.md) · [Selection policy](scope.md) · [Targets](../docs/progress/targets.md) · [Comparisons](../docs/progress/comparisons.md)
 
 Weblib tracks a document at a specific edition. A percentage describes the **reviewed inventory of rules** for that document. It measures neither lines of prose nor the likelihood that an implementation is correct. Review the inventory alongside the source. A missing rule, a misleading translation or a weak contract can pass the mechanical checks.
 
@@ -81,9 +81,20 @@ nix flake check -L
 
 ## Refresh milestones
 
-Run `python3 tools/progress refresh` only to propose a new [catalog](catalog.json). Review additions, removals, the selection rules and hashes before adoption. Keep active inventories reachable through the explicit selections if they leave an index. Refreshing the catalog does not update any adopted edition.
+Use the [selection policy](scope.md) to decide what to track. There are two ways to change the list.
+
+### Curate a collection
+
+1. Check the document ID and source URL in the [catalog](catalog.json) and [additional selections](selected.json). For a new document, add its title and a unique HTTPS URL to `selected.json` under a stable ID. Use `rfc` and the number for an RFC.
+2. List the IDs in [collections.json](collections.json) in reading order. The same ID may appear once in each of several collections. For a new collection, add its heading to [`GROUPS`](../tools/progress/inventory.py). Index memberships come from the catalog.
+3. Run `python3 tools/progress lint` and [regenerate the reports](#check-and-update). Check the change in unique documents separately from changes in group sizes. An inventory can follow when work on that document begins.
+
+For example, the [authentication collection](../docs/progress/targets.md#identity) reuses RFC 9110 from the catalog and adds RFC 9700 from the explicit selections. The latter is a Best Current Practice (BCP), outside the Standards Track filter. Thematic collections can include BCPs, informational documents and specifications from other publishers without changing that filter.
+
+### Update the indexes
+
+Run `python3 tools/progress refresh` only to propose a new [catalog](catalog.json). Review additions, removals, selection rules and hashes. If a selection enters the catalog, remove its entry from `selected.json` and retain its ID in the collection. If a document still needed by a collection or inventory leaves the catalog, move it to the explicit selections and ensure it has a curated membership. A refresh does not update the edition pinned by an inventory.
 
 - [RFC Index](https://www.rfc-editor.org/rfc-index.xml) — omit entries with `obsoleted-by`. The STD group uses current Internet Standard status and counts RFCs. WG groups use `wg_acronym` and current Internet, Draft or Proposed Standard status. JSON and JSONbis are separate groups.
 - [WHATWG](https://spec.whatwg.org/) — one document per published entry.
 - [CSS Snapshot 2024 §2.1](https://www.w3.org/TR/css-2024/#css-official) and [Unicode 17 §G](https://www.unicode.org/versions/Unicode17.0.0/#UAX_Changes) — the official CSS definition list and the version’s Unicode Standard Annexes.
-- [Selected targets](selected.json) — named editions and additional goals. These lists make no claim to cover every publication by those organizations.

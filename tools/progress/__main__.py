@@ -24,7 +24,7 @@ def collect(path):
 
 
 def build(path):
-    catalog, targets, docs = load()
+    catalog, targets, groups, docs = load()
     symbols = read(path / "lean.json")
     suites = (path / "suites.md").read_text()
     # Lake can prefix the table with a build log on a clean checkout.
@@ -36,7 +36,7 @@ def build(path):
             "incomplete comparison run, use nix develop")
     observations = [json.loads(s) for s in (path / "observations.jsonl").read_text().splitlines()]
     hits = hits_by_test(observations)
-    return generate(catalog, targets, docs, symbols, hits, suites, observations)
+    return generate(catalog, targets, groups, docs, symbols, hits, suites, observations)
 
 
 def publish(files, write):
@@ -58,7 +58,7 @@ def publish(files, write):
 
 
 def find(target):
-    _, _, docs = load()
+    _, _, _, docs = load()
     found = False
     for key, doc in docs.items():
         for section, rows in doc["sections"].items():
@@ -126,7 +126,7 @@ def main():
     elif args.mode == "summary":
         summary(args.before)
     elif args.mode in ("lint", "verify"):
-        _, targets, docs = load()
+        _, targets, _, docs = load()
         print(f"{len(targets)} targets, {len(docs)} inventories, "
               f"{sum(len(requirements(d)) for d in docs.values())} requirements")
         if args.mode == "verify":

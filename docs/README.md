@@ -2,7 +2,7 @@
 
 [Weblib](../README.md) · [日本語](README.ja.md) · [Design principles](principles.md) · [Contributing](../CONTRIBUTING.md)
 
-[Milestone targets](progress/targets.md) · [How to read coverage](../standards/README.md) · [External comparisons](progress/comparisons.md)
+[Selection policy](../standards/scope.md) · [Milestone targets](progress/targets.md) · [How to read coverage](../standards/README.md) · [External comparisons](progress/comparisons.md)
 
 [Dependencies and trust](../policy/README.md) · [Reuse review](../policy/reuse.md) · [Upstream candidates](../policy/upstream.md)
 
