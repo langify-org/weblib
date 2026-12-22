@@ -87,7 +87,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [RFC 3551 · RTP Profile for Audio and Video Conferences with Minimal Control](https://www.rfc-editor.org/rfc/rfc3551.html) | Not Started |
 | [RFC 3596 · DNS Extensions to Support IP Version 6](https://www.rfc-editor.org/rfc/rfc3596.html) | Not Started |
 | [RFC 3629 · UTF-8, a transformation format of ISO 10646](https://www.rfc-editor.org/rfc/rfc3629.html) | [In Progress](rfc3629.md) |
-| [RFC 3986 · Uniform Resource Identifier (URI): Generic Syntax](https://www.rfc-editor.org/rfc/rfc3986.html) | [Interop Tested](rfc3986.md) |
+| [RFC 3986 · Uniform Resource Identifier (URI): Generic Syntax](https://www.rfc-editor.org/rfc/rfc3986.html) | [Formalized](rfc3986.md) |
 | [RFC 4443 · Internet Control Message Protocol (ICMPv6) for the Internet Protocol Version 6 (IPv6) Specification](https://www.rfc-editor.org/rfc/rfc4443.html) | Not Started |
 | [RFC 4506 · XDR: External Data Representation Standard](https://www.rfc-editor.org/rfc/rfc4506.html) | Not Started |
 | [RFC 5011 · Automated Updates of DNS Security (DNSSEC) Trust Anchors](https://www.rfc-editor.org/rfc/rfc5011.html) | Not Started |

@@ -57,12 +57,14 @@ const base = name => when("base", (r, s) => s === name && r !== null);
 const parser = "uriparser 1.0.3";
 const grammar = "Python abnf 2.5.1";
 observations("Uri", cases, {
+  peers: ["python-abnf"],
   implementation: grammar,
   predicates: {
     uri: ref(r => r.uri), absolute: ref(r => r.absolute), relative: ref(r => !r.uri),
     fragment: when("bytes", r => r.isFragment), invalidFragment: when("bytes", r => !r.isFragment),
   },
 }, {
+  peers: ["uriparser", "python-abnf"],
   implementation: parser + " and " + grammar,
   predicates: {
     invalid: when("ref", r => !r.reference),
@@ -73,6 +75,7 @@ observations("Uri", cases, {
     compatible: ref(r => JSON.stringify(r.strict) !== JSON.stringify(r.compat)),
   },
 }, {
+  peers: ["uriparser"],
   implementation: parser,
   model: "Python component comparison and guarded serialization",
   predicates: {
@@ -87,6 +90,7 @@ observations("Uri", cases, {
     schemeCase: when("edge", (r,s) => s.startsWith("X:") && r.compat[0] === "x"),
   },
 }, {
+  peers: ["python-stdlib"],
   implementation: "Python ipaddress, IDNA codec and platform numeric address parser",
   model: "Python host classification, name and address policy",
   predicates: {
@@ -102,6 +106,7 @@ observations("Uri", cases, {
     secret: host(r => r.clear && !r.publish), restricted: host(r => r.fields[2] === "25" && !r.contact),
   },
 }, {
+  peers: ["python-stdlib"],
   implementation: "Python urllib.parse and character codecs",
   predicates: {
     escapes: when("bytes", r => /%[0-9A-F]{2}/.test(r.data)),
@@ -110,6 +115,7 @@ observations("Uri", cases, {
     nonUtf8: when("bytes", r => r.bytes && r.decoded === null),
   },
 }, {
+  peers: ["python-stdlib"],
   implementation: "Python urllib.parse.unquote_to_bytes",
   model: "Python backend field boundaries and allowed bytes",
   predicates: {
@@ -125,6 +131,7 @@ observations("Uri", cases, {
     known: when("data", r => r.checkScheme !== null), denied: when("data", r => r.checkScheme === null),
   },
 }, {
+  peers: ["python-stdlib"],
   implementation: "Python urllib.parse",
   model: "Python base selection from the supplied context",
   predicates: {
@@ -139,6 +146,7 @@ observations("Uri", cases, {
     conflict: when("context", (r,s,t,f,m) => m === "conflict" && !f.includes("#") && !r[1]),
   },
 }, {
+  peers: ["python-abnf"],
   implementation: grammar,
   model: "Python suffix completion and media type interpretation",
   predicates: {
@@ -146,6 +154,7 @@ observations("Uri", cases, {
     meaning: when("context", r => r[1] !== null),
   },
 }, {
+  peers: ["uriparser"],
   implementation: parser,
   predicates: {
     case: when("norm", (r,s) => /H\d+/.test(s) && /h\d+/.test(r[1])),
@@ -154,6 +163,7 @@ observations("Uri", cases, {
     normalizedDots: when("norm", (r,s) => s.includes("/%2e/./") && !r[2].includes("./")),
   },
 }, {
+  peers: ["uriparser"],
   implementation: parser,
   model: "Python scheme profile, base contexts and alias evidence",
   predicates: {

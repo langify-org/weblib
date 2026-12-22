@@ -125,8 +125,9 @@
           # Keep Markdown edits out of the native build's inputs. Reuse only
           # evidence produced by the very same checked package.
           checks.progress = toolCheck "progress" (source [
-            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./tools/Progress ./tools/ProgressMain.lean
-            ./tools/Markup.lean ./tools/Tests/Progress.lean ./standards ./THIRD_PARTY_NOTICES.md ./docs/progress
+            ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./flake.lock ./policy/peers.json
+            ./tools/Progress ./tools/ProgressMain.lean ./tools/Markup.lean ./tools/Tests/Progress.lean
+            ./standards ./THIRD_PARTY_NOTICES.md ./docs/progress
             ./Spec ./Impl ./Interop ./README.md ./README.ja.md
           ]) [ pkgs.xmlstarlet ] ''
             lake lean tools/Tests/Progress.lean

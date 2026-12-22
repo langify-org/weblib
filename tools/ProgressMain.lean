@@ -21,18 +21,18 @@ private def run (args : List String) : IO Unit := do
   | ["refresh"] => refresh
   | ["scaffold", name, edition, url, format] => IO.println (← scaffold name edition url format)
   | ["find", target] =>
-    let (_, docs) ← load
+    let (_, docs, _) ← load
     (← IO.ofExcept (find docs target)).forM IO.println
   | ["dependents", key] =>
-    let (_, docs) ← load
+    let (_, docs, _) ← load
     for path in ← IO.ofExcept (dependentPaths docs key) do
       IO.println s!"{" → ".intercalate path}  {reportDir}/{path.getLast!}.md"
   | ["summary"] => summary none
   | ["summary", "--before", path] => summary (some path)
   | ["lint"] | ["verify"] =>
-    let (catalog, docs) ← load
-    let count := (docs.map fun (_, doc) => (requirements doc.sections).length).sum
-    IO.println s!"{catalog.targets.length} targets, {docs.length} inventories, {count} requirements"
+    let (catalog, docs, peers) ← load
+    let count := (docs.map fun (_, doc) => (activeRequirements doc.sections).length).sum
+    IO.println s!"{catalog.targets.length} targets, {docs.length} inventories, {count} requirements, {peers.length} peers"
     if args == ["verify"] then
       for (key, doc) in docs do verify key doc
   | ["check", "--nix-evidence", dir] => publish (← build dir) false

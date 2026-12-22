@@ -9,6 +9,20 @@
   "modules": ["Uri", "UriLean"],
   "uses": ["rfc5234", "rfc3629"],
   "comparisons": {"JsonSchema": "Published uri and uri-reference syntax assertions. Resolution examples in examples/Uri.lean are separate.", "Uri": "uriparser 1.0.3, Python abnf 2.5.1 and Python codecs, address and URL tools. Independent Python fixtures for application choices and boundaries described in Interop/README.md."},
+  "divergences": [
+    {
+      "peer": "uriparser",
+      "section": "section-5.2.2",
+      "theorem": "Uri.resolves_rootless_dot",
+      "note": "uriparser 1.0.3 drops the leading slash when dot-segment removal cancels the initial segment of a rootless reference (x:a/../b)."
+    },
+    {
+      "peer": "uriparser",
+      "section": "section-5.2.2",
+      "theorem": "Uri.compatible_scheme_case",
+      "note": "uriparser 1.0.3 compares schemes case-sensitively during non-strict repeated-scheme resolution (X:g against base x://a/b/c?q)."
+    }
+  ],
   "sections": {
     "section-1": {"info": "Introduction, terminology, design notes and conventions."},
     "section-1.1": {"info": "Introduction, terminology, design notes and conventions."},

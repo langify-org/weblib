@@ -17,6 +17,7 @@ const accepts = ({original, result}) => Array.isArray(original) && original.incl
   Array.isArray(result) && result.includes(true);
 const tested = re => row => accepts(row) && re.test(row.source);
 observations("Abnf", rows, {
+  peers: ["python-abnf"],
   implementation: "Python abnf 2.5.1 · RFC 5234 rulelist and updated parser",
   predicates: {
     names: tested(/PART-\d+/),
@@ -42,6 +43,7 @@ observations("Abnf", rows, {
     core: tested(/\b[A-Z]+\r\n$/),
   },
 }, {
+  peers: ["python-abnf"],
   implementation: "Python abnf 2.5.1 · shared prose syntax via ABNFGrammarRule",
   predicates: {
     prose: row => row.original === true && row.result === true && row.source.includes("<"),

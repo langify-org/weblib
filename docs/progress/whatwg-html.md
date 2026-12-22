@@ -7,7 +7,7 @@
 | --- | ---: | ---: | ---: |
 | In Progress | ? | ? | ? |
 
-Sections 1240 · Partial requirements 0 · Sections awaiting classification 1238
+Sections 1240 · Excluded requirements 0 · Partial requirements 0 · Sections awaiting classification 1238
 
 ## Scopes
 
@@ -29,7 +29,7 @@ Pinned reference · whatwg-encoding · [encoders-and-decoders](https://encoding.
 
 ## [External comparisons](comparisons.md)
 
-Requirements credited to Interop · 18 with implementations only · 0 with independent models only · 7 using both. Follow each hit count for its comparison source.
+Requirements credited to Interop · 18 with external implementations only · 7 using both external implementations and models (0 with independent models only, uncredited). Follow each hit count for its comparison source.
 
 - [Sse](../../Interop/Sse/check.sh) — eventsource-parser 4.1.3 callbacks per chunk, Node TextDecoder, MIMEType, BigInt and independent Python abnf 2.5.1 wire grammar. The caller supplies the final origin and readiness. No EventSource lifecycle or transport.
 

@@ -7,7 +7,7 @@
 | --- | ---: | ---: | ---: |
 | In Progress | 45/88 (51.1%) | 8/24 (33.3%) | 0/87 (0.0%) |
 
-Sections 70 · Partial requirements 18 · Sections awaiting classification 0
+Sections 70 · Excluded requirements 0 · Partial requirements 18 · Sections awaiting classification 0
 
 Source terms · IETF Trust Legal Provisions. Modeled assertions and formats. The external test suite has separate terms.
 

@@ -118,7 +118,8 @@ def WeblibAudit.check (includeImpl : Bool) : Lean.Elab.Command.CommandElabM Unit
         let refs := if info.isTheorem then info.type.getUsedConstants.map toString else #[]
         evidence := evidence.push (decl.toString, Json.mkObj [
           ("file", toJson path), ("line", toJson ranges.selectionRange.pos.line),
-          ("theorem", toJson info.isTheorem), ("typeRefs", toJson refs)])
+          ("module", toJson mod.getRoot.toString), ("theorem", toJson info.isTheorem),
+          ("typeRefs", toJson refs)])
   if let some path := output then
     IO.FS.writeFile path (Json.mkObj evidence.toList).compress
   IO.println s!"Axiom audit: {checked} declarations in {modules.size} modules"

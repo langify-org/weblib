@@ -8,6 +8,7 @@ namespace Progress
 structure Symbol where
   file : String
   line : Nat
+  module : String := ""
   «theorem» : Bool
   typeRefs : List String
   deriving FromJson
@@ -22,34 +23,71 @@ def readSymbols (path : FilePath) : IO Symbols := do
     symbols := symbols.insert k (← IO.ofExcept (fromJson? v))
   return symbols
 
-def checkEvidence (key : String) (doc : Document) (symbols : Symbols) : Check Unit := do
+private def allowedScope (key : String) (doc : Document) (allDocs : Documents) :
+    Std.HashSet String × Std.HashSet String := Id.run do
+  let table := (key, doc) :: allDocs.filter (·.1 != key)
+  let mut docs : Std.HashSet String := {key}
+  let mut mods : Std.HashSet String := ∅
+  let mut queue : Array String := #[key]
+  let mut i := 0
+  while i < queue.size do
+    if let some d := table.lookup queue[i]! then
+      for m in d.modules do
+        mods := mods.insert m
+      for dep in d.uses do
+        unless docs.contains dep do
+          docs := docs.insert dep
+          queue := queue.push dep
+    i := i + 1
+  return (docs, mods)
+
+def checkEvidence (key : String) (doc : Document) (symbols : Symbols) (allDocs : Documents := []) :
+    Check Unit := do
+  let (allowedDocs, allowedMods) := allowedScope key doc allDocs
   let resolve := fun (name kind : String) => do
     let some decl := symbols[name]? | throw s!"{key}: missing Lean {kind} {name}"
     check (kind == "declaration" || decl.theorem == (kind == "theorem")) s!"{key}: missing Lean {kind} {name}"
-    if kind == "contract" then check (decl.file.startsWith "Spec/") s!"{key}: contract outside Spec: {name}"
+    if kind == "contract" then
+      check (decl.file.startsWith "Spec/") s!"{key}: {kind} outside Spec: {name}"
+    check (allowedMods.contains decl.module)
+      s!"{key}: {name} belongs outside declared modules and uses"
     return decl
-  let rules := requirements doc.sections
+  let utf8Builtins :=
+    if allowedDocs.contains "rfc3629" then ["String.toUTF8", "String.fromUTF8?", "ByteArray.validateUTF8"]
+    else []
+  let rules := activeRequirements doc.sections
   for (name, rule) in rules do
     unless rule.spec.isEmpty do
-      let decls ← rule.spec.mapM (resolve · "declaration")
-      check (decls.all (·.file.startsWith "Spec/") && decls.any (!·.theorem))
-        s!"{key}/{name}: include a definition and use only Spec evidence"
+      let mut hasDef := false
+      for dName in rule.spec do
+        let decl ← resolve dName "declaration"
+        check (decl.file.startsWith "Spec/") s!"{key}/{name}: include a definition and use only Spec evidence"
+        if !decl.theorem then
+          hasDef := true
+      check hasDef s!"{key}/{name}: include a definition and use only Spec evidence"
   for (name, op) in doc.operations do
     match op.evidence with
     | .missing => pure ()
-    | .candidate fn => discard <| resolve fn "function"
+    | .candidate fn =>
+      unless utf8Builtins.contains fn do
+        discard <| resolve fn "function"
     | .proved fn contract proof =>
       let thm ← resolve proof "theorem"
       discard <| resolve contract "contract"
       check (op.requirements.any fun id => (rules.lookup id).any (·.spec.contains contract))
         s!"{key}/{name}: contract {contract} is not linked to a listed requirement"
       -- These built-ins are named directly in the audited theorem type.
-      unless ["String.toUTF8", "String.fromUTF8?", "ByteArray.validateUTF8"].contains fn do
+      unless utf8Builtins.contains fn do
         discard <| resolve fn "function"
       check (fn != contract && thm.typeRefs.contains fn && thm.typeRefs.contains contract)
         s!"{key}/{name}: theorem type must mention both {fn} and {contract}"
+  for div in doc.divergences do
+    let thm ← resolve div.proof "theorem"
+    check (thm.file.startsWith "Spec/")
+      s!"{key}: divergence theorem {div.proof} must live in Spec"
 
 structure Peer where
+  peers : List String := []
   implementation : Option String
   model : Option String
   hits : Rows Nat
@@ -63,9 +101,12 @@ structure Run where
 def Run.decode (data : Ordered) : Check Run := do
   let .arr peers ← data.get "peers" | throw "expected a list of peers"
   let peers ← peers.mapM fun v => do
-    v.schema ["hits"] ["implementation", "model"]
-    return {implementation := ← v.optional "implementation" none, model := ← v.optional "model" none,
-            hits := ← v.table "hits" Ordered.decode : Peer}
+    v.schema ["hits"] ["peers", "implementation", "model"]
+    let peerIds : List String ← v.optional "peers" []
+    check (((← v.fields).lookup "peers").all (fun _ => !peerIds.isEmpty && names peerIds))
+      "empty or duplicate peer IDs"
+    return {peers := peerIds, implementation := ← v.optional "implementation" none,
+            model := ← v.optional "model" none, hits := ← v.table "hits" Ordered.decode : Peer}
   return {suite := ← data.readAs "suite", node := ← data.readAs "node", samples := ← data.readAs "samples", peers}
 
 structure Observation where
@@ -75,9 +116,10 @@ structure Observation where
 
 abbrev Hits := Std.TreeMap String Observation
 
-def hitsByTest (runs : List Run) : Check Hits := do
+def hitsByTest (approved : ReviewedPeers) (runs : List Run) (requireAllGrants := false) : Check Hits := do
   let mut hits : Hits := ∅
   let mut seen : Std.HashSet String := ∅
+  let mut usedGrants : Std.HashSet (String × String) := ∅
   for run in runs do
     let suite := run.suite
     check (validSuite suite && !seen.contains suite && label run.node && run.samples > 0 && !run.peers.isEmpty)
@@ -89,11 +131,29 @@ def hitsByTest (runs : List Run) : Check Hits := do
       check ((impl || model) && peer.implementation.all label && peer.model.all label)
         s!"{suite}: name the implementation or independent model for each observation"
       check (!peer.hits.isEmpty) s!"{suite}: missing observations"
+      let positive := peer.hits.any (·.2 > 0)
+      if impl then
+        check (!peer.peers.isEmpty && names peer.peers)
+          s!"{suite}: list reviewed peer IDs from policy/peers.json for implementation observations"
+        for pid in peer.peers do
+          let some rev := approved.lookup pid
+            | throw s!"{suite}: unreviewed peer {pid}, register in policy/peers.json"
+          check (rev.suites.contains suite)
+            s!"{suite}: peer {pid} is not approved for suite {suite} in policy/peers.json"
+          if positive then
+            usedGrants := usedGrants.insert (pid, suite)
+      else
+        check peer.peers.isEmpty s!"{suite}: model-only observations must not claim reviewed peer IDs"
       for (name, count) in peer.hits do
         let test := suite ++ "." ++ name
         check (identifier name && !hits.contains test) s!"{test}: invalid or duplicate observation"
         check (count ≤ run.samples) s!"{test}: invalid sample count"
         hits := hits.insert test ⟨count, impl, model⟩
+  if requireAllGrants then
+    for (pid, rev) in approved do
+      for suite in rev.suites do
+        check (usedGrants.contains (pid, suite))
+          s!"unused peer grant {pid} for suite {suite} in policy/peers.json"
   return hits
 
 structure Counts where
@@ -104,6 +164,9 @@ structure Counts where
 
 def Counts.total (c : Counts) := c.implementation + c.model + c.combined
 
+/-- Only observations backed by a reviewed external peer earn Interop coverage credit. -/
+def Counts.credited (c : Counts) := c.implementation + c.combined
+
 def stages := ["Not Started", "In Progress", "Formalized", "Interop Tested"]
 
 abbrev Fraction := Nat × Nat
@@ -111,12 +174,26 @@ abbrev Fraction := Nat × Nat
 structure Score where
   status : String
   pending : Nat
+  excluded : Nat := 0
   «partial» : Nat
   spec : Fraction
   impl : Fraction
   interop : Fraction
   byPeer : Counts
-  deriving FromJson, ToJson, Inhabited, BEq
+  deriving ToJson, Inhabited, BEq
+
+instance : FromJson Score where
+  fromJson? j := do
+    return {
+      status := ← j.getObjValAs? String "status"
+      pending := ← j.getObjValAs? Nat "pending"
+      excluded := (j.getObjValAs? Nat "excluded").toOption.getD 0
+      «partial» := ← j.getObjValAs? Nat "partial"
+      spec := ← j.getObjValAs? Fraction "spec"
+      impl := ← j.getObjValAs? Fraction "impl"
+      interop := ← j.getObjValAs? Fraction "interop"
+      byPeer := ← j.getObjValAs? Counts "byPeer"
+    }
 
 structure Result where
   score : Score
@@ -132,7 +209,9 @@ def Result.json (r : Result) : Json :=
 
 def score (key : String) (sections : Rows Section) (operations : Rows Operation)
     (hits : Hits) (remaining := 0) : Check Score := do
-  let rules := requirements sections
+  let allRules := requirements sections
+  let excluded := allRules.countP (·.2.exclude.isSome)
+  let rules := allRules.filter (·.2.exclude.isNone)
   let pending := remaining + sections.countP (fun p => p.2 matches .classified "pending" _)
   -- A cross-section operation counts once in each scope that uses it.
   let ops := operations.filter fun (_, op) => op.requirements.any fun id => (rules.lookup id).isSome
@@ -152,17 +231,18 @@ def score (key : String) (sections : Rows Section) (operations : Rows Operation)
       if impl && model then counts := {counts with combined := counts.combined + 1}
       else if impl then counts := {counts with implementation := counts.implementation + 1}
       else counts := {counts with model := counts.model + 1}
-  let covered := counts.total
+  let covered := counts.credited
   let status :=
     if pending == 0 && modeled == rules.length && modeled > 0 then
       if proved == ops.length && proved > 0 && covered == comparable && covered > 0 then "Interop Tested"
       else "Formalized"
     else if modeled + gaps + proved + covered > 0 then "In Progress"
     else "Not Started"
-  return ⟨status, pending, gaps, (modeled, rules.length), (proved, ops.length), (covered, comparable), counts⟩
+  return ⟨status, pending, excluded, gaps, (modeled, rules.length), (proved, ops.length), (covered, comparable), counts⟩
 
-def measure (key : String) (doc : Document) (symbols : Symbols) (hits : Hits) : Check Result := do
-  checkEvidence key doc symbols
+def measure (key : String) (doc : Document) (symbols : Symbols) (hits : Hits)
+    (allDocs : Documents := []) : Check Result := do
+  checkEvidence key doc symbols allDocs
   let whole ← score key doc.sections doc.operations hits doc.pendingSections.length
   let scopes ← doc.scopes.mapM fun (name, ids) => do
     let selected := doc.sections.filter (ids.contains ·.1)

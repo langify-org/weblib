@@ -23,21 +23,21 @@
 2. [条文の移植ガイド](docs/standards/porting.ja.md)、[型の選び方](docs/standards/reuse.ja.md)、および [Lean 4 コーディング規約](policy/lean-style.ja.md)に従い、原典が区別するケースを潰さない型表現を選びます。文法が ABNF で与えられている場合は[文法から型とパーサーを導出](docs/standards/abnf.ja.md)できます。
 3. 新規の `Spec/<Subject>.lean` ライブラリは [`lakefile.toml`](lakefile.toml)（`srcDir = "Spec"`）と [`Weblib.lean`](Weblib.lean) に登録し、固定した版と対象節を先頭の `/-! ... -/` docstring に明記します。
 4. ほかの規格から参照される共有規則を変更するときは、`lake exe progress dependents <id>` で `uses`・`sourceRefs` の直接・間接の利用側を調べ、実際の Lean import を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します（複数の版がある場合は同じ入力を両版で試します）。
-5. [カバレッジ集計規約](policy/coverage.ja.md)に従って `standards/inventory/<id>.json` を更新し、未着手の節・未対応の要件・`rights` 情報を保持します。上流へ還元できる汎用補題があれば [`docs/records/upstream.ja.md`](docs/records/upstream.ja.md)（および英語版 `upstream.md`）に記録します。
+5. [カバレッジ集計規約](policy/coverage.ja.md)に従って `standards/inventory/<id>.json` を更新し、参照する宣言を当該文書の `modules` と `uses` の範囲に収め、プロトコル外のホスト UI・運用散文は孤立したフラグ述語を作らず `exclude` に分類した上で、未着手の節・未対応の要件・`rights` 情報を保持します。上流へ還元できる汎用補題があれば [`docs/records/upstream.ja.md`](docs/records/upstream.ja.md)（および英語版 `upstream.md`）に記録します。
 
 **完了定義（DoD）:** `lake test -- spec` が `sorry` なし・許可公理のみで通ること。インベントリから参照する宣言が非 `private`（公開）であること。分母が保護されていること（要件の分割・除外がある場合は PR で理由を説明）。`lake exe progress lint`（ピンや抜粋を変更した場合は `verify` も）が通ること。
 
 ### 参照実装と差分 PBT
 
 1. 任意の参照実装は `Impl/<Subject>Lean.lean` に配置し、[`lakefile.toml`](lakefile.toml)（`srcDir = "Impl"`）への登録と [`tools/AuditAll.lean`](tools/AuditAll.lean) への `import` 追加を行います。定理の型に実行対象の `function` と `Spec` の `contract` の双方を含む適合性定理を証明します（未証明の関数はインベントリ上で `candidate` として記録します）。
-2. [外部照合・差分 PBT 規約](policy/interop.ja.md)および[実行ガイド](Interop/README.ja.md)に従い、`Interop/<Subject>/` に `check.sh` と `peer.nix` を追加します。生成入力と固定テスト集・`examples/` を分離し、`WEBLIB_SEED` を尊重し、不一致時は縮小した反例で失敗させ、`observations` で比較元（`implementation` と `model`）を正確に区分します。
+2. [外部照合・差分 PBT 規約](policy/interop.ja.md)および[実行ガイド](Interop/README.ja.md)に従い、`Interop/<Subject>/` に `check.sh` と `peer.nix` を追加し、第三者実装を [`policy/peers.json`](policy/peers.json) に登録します。生成入力と固定テスト集・`examples/` を分離し、`WEBLIB_SEED` を尊重し、不一致時は縮小した反例で失敗させ、`implementation` 観測には審査済みの `peers` ID を付与し（リポジトリ内の `model` のみでは `Interop` に加算されません）、外部実装側の逸脱は `Spec` 定理を伴う `divergences` として記録します。
 
 **完了定義（DoD）:** `lake test -- proofs`、該当する `lake test -- <Subject>`、`nix develop .#interop -c lake exe progress write`、および `nix flake check` がすべて `0 skipped, 0 failed` で通ること。
 
-### ドキュメント・翻訳・ツール改善
+### ドキュメント・翻訳とメタ層（TCB）の変更
 
-1. 規範ルールは [`policy/`](policy/README.ja.md)、解説やチュートリアルは [`docs/`](docs/README.ja.md)、再利用・還元の調査記録は [`docs/records/`](docs/records/reuse.ja.md) に配置します。
-2. `tools/` の依存・文書・進捗検査を変更したら、対応する [Lean テスト](tools/Tests/)を更新します。例えば `lake lean tools/Tests/Progress.lean` で進捗検査のテストを実行できます。
+1. 解説やチュートリアルは [`docs/`](docs/README.ja.md)、再利用・還元の調査記録は [`docs/records/`](docs/records/reuse.ja.md) に配置します。
+2. **メタ層（規範・監査基盤 TCB）の変更は規格作業と分離する。** 規範文書（`policy/*.md`、`*.ja.md`）、検査ロジック（`tools/AuditAll.lean` への `Impl` 登録を除く `tools/`）、サンドボックス・共通ハーネス（`flake.nix`、`Interop/default.nix`、`Interop/observations.mjs`、`Interop/WeblibInterop.lean`）、`AGENTS.md`、`.github/` は Weblib の監査 TCB です（[通常作業と監査基盤の 2 層分離](policy/README.ja.md#通常作業と監査基盤tcbの-2-層分離)を参照）。規格の PR を通すために TCB を書き換えてはならず、ルールやツールの変更は単独のメタ PR として提案し、対応する [Lean テスト](tools/Tests/)（`lake lean tools/Tests/Progress.lean` など）を更新してください。
 
 **完了定義（DoD）:** すべての相対リンクと見出しアンカーが解決できること、単体テストが通ること、英語版（`*.md`）と日本語版（`*.ja.md`）が対で同期されていること。
 

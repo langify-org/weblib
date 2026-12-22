@@ -35,7 +35,7 @@ Counts overlap. Zero means the generator did not reach this condition for the re
 
 Node v24.22.3 · 640 samples
 
-- Implementation · Python abnf 2.5.1 · RFC 5234 rulelist and updated parser
+- Implementation (`python-abnf`) · Python abnf 2.5.1 · RFC 5234 rulelist and updated parser
 
 | Observation | Hits |
 | --- | ---: |
@@ -61,7 +61,7 @@ Node v24.22.3 · 640 samples
 | <a id="obs-Abnf.precedence"></a>`Abnf.precedence` | 42 |
 | <a id="obs-Abnf.core"></a>`Abnf.core` | 61 |
 
-- Implementation · Python abnf 2.5.1 · shared prose syntax via ABNFGrammarRule
+- Implementation (`python-abnf`) · Python abnf 2.5.1 · shared prose syntax via ABNFGrammarRule
 
 | Observation | Hits |
 | --- | ---: |
@@ -72,7 +72,7 @@ Node v24.22.3 · 640 samples
 
 Node v24.22.3 · 128 samples
 
-- Implementation · nlohmann/json 3.12.0
+- Implementation (`nlohmann-json`) · nlohmann/json 3.12.0
 - Independent model · JavaScript key decoder
 
 | Observation | Hits |
@@ -105,14 +105,14 @@ Node v24.22.3 · 48 samples
 
 Node v24.22.3 · 1024 samples
 
-- Implementation · Node MIMEType
+- Implementation (`node-builtins`) · Node MIMEType
 
 | Observation | Hits |
 | --- | ---: |
 | <a id="obs-Sse.mime"></a>`Sse.mime` | 279 |
 | <a id="obs-Sse.otherMime"></a>`Sse.otherMime` | 490 |
 
-- Implementation · Python UTF-8 codec and abnf 2.5.1
+- Implementation (`python-stdlib`, `python-abnf`) · Python UTF-8 codec and abnf 2.5.1
 - Independent model · Independent Python grammar for HTML §9.2.5
 
 | Observation | Hits |
@@ -123,7 +123,7 @@ Node v24.22.3 · 1024 samples
 | <a id="obs-Sse.unicode"></a>`Sse.unicode` | 233 |
 | <a id="obs-Sse.nul"></a>`Sse.nul` | 118 |
 
-- Implementation · Node TextDecoder
+- Implementation (`node-builtins`) · Node TextDecoder
 
 | Observation | Hits |
 | --- | ---: |
@@ -133,7 +133,7 @@ Node v24.22.3 · 1024 samples
 | <a id="obs-Sse.replacement"></a>`Sse.replacement` | 91 |
 | <a id="obs-Sse.truncated"></a>`Sse.truncated` | 21 |
 
-- Implementation · eventsource-parser 4.1.3 and Node TextDecoder
+- Implementation (`eventsource-parser`, `node-builtins`) · eventsource-parser 4.1.3 and Node TextDecoder
 
 | Observation | Hits |
 | --- | ---: |
@@ -163,7 +163,7 @@ Node v24.22.3 · 1024 samples
 | <a id="obs-Sse.uncommittedId"></a>`Sse.uncommittedId` | 64 |
 | <a id="obs-Sse.discard"></a>`Sse.discard` | 51 |
 
-- Implementation · eventsource-parser 4.1.3 and Node TextDecoder
+- Implementation (`eventsource-parser`, `node-builtins`) · eventsource-parser 4.1.3 and Node TextDecoder
 - Independent model · ASCII digit check and exact decimal value using BigInt
 
 | Observation | Hits |
@@ -185,7 +185,7 @@ Node v24.22.3 · 1024 samples
 
 Node v24.22.3 · 1440 samples
 
-- Implementation · Python abnf 2.5.1
+- Implementation (`python-abnf`) · Python abnf 2.5.1
 
 | Observation | Hits |
 | --- | ---: |
@@ -195,7 +195,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.fragment"></a>`Uri.fragment` | 76 |
 | <a id="obs-Uri.invalidFragment"></a>`Uri.invalidFragment` | 58 |
 
-- Implementation · uriparser 1.0.3 and Python abnf 2.5.1
+- Implementation (`uriparser`, `python-abnf`) · uriparser 1.0.3 and Python abnf 2.5.1
 
 | Observation | Hits |
 | --- | ---: |
@@ -207,7 +207,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.dots"></a>`Uri.dots` | 90 |
 | <a id="obs-Uri.compatible"></a>`Uri.compatible` | 33 |
 
-- Implementation · uriparser 1.0.3
+- Implementation (`uriparser`) · uriparser 1.0.3
 - Independent model · Python component comparison and guarded serialization
 
 | Observation | Hits |
@@ -223,7 +223,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.rootless"></a>`Uri.rootless` | 72 |
 | <a id="obs-Uri.schemeCase"></a>`Uri.schemeCase` | 47 |
 
-- Implementation · Python ipaddress, IDNA codec and platform numeric address parser
+- Implementation (`python-stdlib`) · Python ipaddress, IDNA codec and platform numeric address parser
 - Independent model · Python host classification, name and address policy
 
 | Observation | Hits |
@@ -245,7 +245,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.secret"></a>`Uri.secret` | 56 |
 | <a id="obs-Uri.restricted"></a>`Uri.restricted` | 18 |
 
-- Implementation · Python urllib.parse and character codecs
+- Implementation (`python-stdlib`) · Python urllib.parse and character codecs
 
 | Observation | Hits |
 | --- | ---: |
@@ -254,7 +254,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.charset"></a>`Uri.charset` | 16 |
 | <a id="obs-Uri.nonUtf8"></a>`Uri.nonUtf8` | 16 |
 
-- Implementation · Python urllib.parse.unquote_to_bytes
+- Implementation (`python-stdlib`) · Python urllib.parse.unquote_to_bytes
 - Independent model · Python backend field boundaries and allowed bytes
 
 | Observation | Hits |
@@ -272,7 +272,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.known"></a>`Uri.known` | 32 |
 | <a id="obs-Uri.denied"></a>`Uri.denied` | 64 |
 
-- Implementation · Python urllib.parse
+- Implementation (`python-stdlib`) · Python urllib.parse
 - Independent model · Python base selection from the supplied context
 
 | Observation | Hits |
@@ -290,7 +290,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.durable"></a>`Uri.durable` | 11 |
 | <a id="obs-Uri.conflict"></a>`Uri.conflict` | 18 |
 
-- Implementation · Python abnf 2.5.1
+- Implementation (`python-abnf`) · Python abnf 2.5.1
 - Independent model · Python suffix completion and media type interpretation
 
 | Observation | Hits |
@@ -298,7 +298,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.suffix"></a>`Uri.suffix` | 11 |
 | <a id="obs-Uri.meaning"></a>`Uri.meaning` | 53 |
 
-- Implementation · uriparser 1.0.3
+- Implementation (`uriparser`) · uriparser 1.0.3
 
 | Observation | Hits |
 | --- | ---: |
@@ -307,7 +307,7 @@ Node v24.22.3 · 1440 samples
 | <a id="obs-Uri.unreserved"></a>`Uri.unreserved` | 78 |
 | <a id="obs-Uri.normalizedDots"></a>`Uri.normalizedDots` | 13 |
 
-- Implementation · uriparser 1.0.3
+- Implementation (`uriparser`) · uriparser 1.0.3
 - Independent model · Python scheme profile, base contexts and alias evidence
 
 | Observation | Hits |

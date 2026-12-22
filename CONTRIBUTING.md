@@ -23,21 +23,21 @@ Choose the track matching your change. Every track has a concise Definition of D
 2. Follow the [porting guide](docs/standards/porting.md), [type selection guide](docs/standards/reuse.md) and [Lean 4 style policy](policy/lean-style.md) to pick representations that do not collapse distinctions made by the source clause. For ABNF rules, [derive types and parsers from the grammar](docs/standards/abnf.md).
 3. Register new `Spec/<Subject>.lean` libraries in [`lakefile.toml`](lakefile.toml) (`srcDir = "Spec"`) and [`Weblib.lean`](Weblib.lean), with a module header citing the pinned edition and sections.
 4. When modifying a shared specification, run `lake exe progress dependents <id>` to inspect direct and indirect consumers across `uses` and `sourceRefs`, check Lean imports, and retain a distinguishing case in `examples/` (exercising both editions when two editions differ).
-5. Record coverage in `standards/inventory/<id>.json` under the [coverage rules](policy/coverage.md), preserving untouched sections, open obligations and `rights` metadata. Record reusable general lemmas in [`docs/records/upstream.md`](docs/records/upstream.md) (`upstream.ja.md`).
+5. Record coverage in `standards/inventory/<id>.json` under the [coverage rules](policy/coverage.md), keeping cited declarations within the document's `modules` and `uses`, classifying non-protocol host/UI prose with `exclude` rather than disconnected flag predicates, and preserving untouched sections, open obligations and `rights` metadata. Record reusable general lemmas in [`docs/records/upstream.md`](docs/records/upstream.md) (`upstream.ja.md`).
 
 **DoD:** `lake test -- spec` passes with zero `sorry` and only approved axioms; public declarations cited by inventories are non-`private`; denominators are intact (any split or excluded rule is explained in the PR); `lake exe progress lint` (and `verify` when pins or excerpts change) passes.
 
 ### Reference implementations and differential PBT
 
 1. Place optional reference code under `Impl/<Subject>Lean.lean`, register it in [`lakefile.toml`](lakefile.toml) (`srcDir = "Impl"`) and import it in [`tools/AuditAll.lean`](tools/AuditAll.lean). Prove conformance in a theorem whose type mentions both the `function` and the `Spec` `contract`. Leave unproved functions marked as `candidate` in the inventory.
-2. Add `check.sh` and `peer.nix` to `Interop/<Subject>/` following the [external comparison policy](policy/interop.md) and [execution guide](Interop/README.md). Keep generated differential inputs separate from fixed corpora and `examples/`, honor `WEBLIB_SEED`, fail with shrunk counterexamples on mismatch, and group `observations` by `implementation` vs. `model`.
+2. Add `check.sh` and `peer.nix` to `Interop/<Subject>/` and register third-party peers in [`policy/peers.json`](policy/peers.json) following the [external comparison policy](policy/interop.md) and [execution guide](Interop/README.md). Keep generated differential inputs separate from fixed corpora and `examples/`, honor `WEBLIB_SEED`, fail with shrunk counterexamples on mismatch, cite reviewed `peers` IDs on `implementation` observations (in-repository `model` scripts earn no `Interop` credit), and record any peer bug rulings in `divergences` with a `Spec` theorem witness.
 
 **DoD:** `lake test -- proofs`, the relevant `lake test -- <Subject>` suite, `nix develop .#interop -c lake exe progress write` and `nix flake check` all pass with `0 skipped, 0 failed`.
 
-### Documentation, translations and tooling
+### Documentation, translations and meta / TCB changes
 
-1. Place normative rules in [`policy/`](policy/README.md), explanatory guides in [`docs/`](docs/README.md), and point-in-time reuse or upstream notes in [`docs/records/`](docs/records/reuse.md).
-2. Update the corresponding [Lean tests](tools/Tests/) when changing dependency, documentation or progress checks. For example, run `lake lean tools/Tests/Progress.lean` for progress checks.
+1. Place explanatory guides in [`docs/`](docs/README.md) and point-in-time reuse or upstream notes in [`docs/records/`](docs/records/reuse.md).
+2. **Separate meta / TCB PRs from standards work.** Normative rules (`policy/*.md`), verifier logic (`tools/`, except registering an `Impl` import in `tools/AuditAll.lean`), sandbox harnesses (`flake.nix`, `Interop/default.nix`, `Interop/observations.mjs`, `Interop/WeblibInterop.lean`), `AGENTS.md` and `.github/` form Weblib's audit TCB (see [two-plane separation](policy/README.md#two-planes-ordinary-standards-work-vs-audit-tcb)). Never alter TCB files to green-light a specification PR; propose rule or tooling changes in standalone PRs with corresponding [Lean tests](tools/Tests/) (for example `lake lean tools/Tests/Progress.lean`).
 
 **DoD:** All relative links and heading anchors resolve, unit tests pass, and both English (`*.md`) and Japanese (`*.ja.md`) files are updated together.
 

@@ -99,4 +99,10 @@ theorem Resolves.fragment (b : Absolute base) (h : Fragment payload) :
   rw [split_fragment]
   constructor <;> rfl
 
+/-- §5.2.2 & §5.2.4. Cancelling the initial segment of a rootless path
+retains the following slash rather than stripping it. -/
+theorem resolves_rootless_dot :
+    Resolves "x://a/b/c?q" "x:a/../b" {scheme := some "x", path := "/b"} :=
+  resolve_iff.mp (by decide +kernel)
+
 end Uri

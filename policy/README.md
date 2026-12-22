@@ -8,7 +8,7 @@ Following IETF and W3C conventions, Weblib separates its documentation into thre
 
 | Layer | Location | Role |
 | --- | --- | --- |
-| **Normative policies** | `policy/` | Mandatory rules (`MUST`, `MUST NOT`), strong defaults (`SHOULD`) and permitted options (`MAY`), plus reviewed dependency pins in [`lean.json`](lean.json) |
+| **Normative policies** | `policy/` | Mandatory rules (`MUST`, `MUST NOT`), strong defaults (`SHOULD`) and permitted options (`MAY`), plus reviewed dependency and peer registries in [`lean.json`](lean.json) and [`peers.json`](peers.json) |
 | **Informative guides** | [`docs/`](../docs/README.md) (excluding `records/` and `progress/`), [`Interop/README.md`](../Interop/README.md), [`examples/README.md`](../examples/README.md) | Design rationale, porting tutorials, standard-by-standard walkthroughs and command recipes |
 | **Living records and data** | [`docs/records/`](../docs/records/reuse.md), `standards/`, `docs/progress/` | Point-in-time reuse and upstream logs, machine-readable target catalogs and inventories, and generated coverage reports |
 
@@ -24,6 +24,16 @@ When an informative guide or comment appears to conflict with a document in `pol
 | [Inventory and coverage rules](coverage.md) | Section classification, denominator integrity, `Spec` / `Impl` / `Interop` evidence rules, source pinning and report generation |
 | [External comparisons and differential PBT](interop.md) | `Interop/<Subject>/check.sh` runner contract and `peer.nix` dependencies, exit codes, deterministic seeds and shrinking, peer attribution (`implementation` vs. `model`) and boundary documentation |
 | [Reviewed Lake packages (`lean.json`)](lean.json) | Machine-checked allowlist of external Lean repositories, full commit hashes, unpacked source hashes and layer-specific direct imports |
+| [Reviewed Interop peers (`peers.json`)](peers.json) | Machine-checked allowlist of external comparison implementations, Nix pin files and per-suite attribution grants |
+
+## Two planes: ordinary standards work vs. audit TCB
+
+To avoid infinite meta-rule regress, Weblib divides repository changes into two planes:
+
+| Plane | Repository paths | Change rule |
+| --- | --- | --- |
+| **Ordinary standards work** | `Spec/`, `Weblib.lean`, `Impl/`, `Interop/<Subject>/`, `examples/`, `standards/`, `docs/`, [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), [`lakefile.toml`](../lakefile.toml), [`tools/AuditAll.lean`](../tools/AuditAll.lean) (target imports) and reviewed registry entries in [`lean.json`](lean.json) / [`peers.json`](peers.json) | Governed mechanically by the verifiers below and reviewed via the condensed semantic focal points (`Spec` fidelity & discretion, `exclude`, `peers.json` / `divergences`, rights) |
+| **Governance & audit TCB (meta-layer)** | `policy/*.md` (`*.ja.md`), `tools/` (verifier logic), [`flake.nix`](../flake.nix), `flake.lock`, [`Interop/default.nix`](../Interop/default.nix), [`Interop/observations.mjs`](../Interop/observations.mjs), [`Interop/WeblibInterop.lean`](../Interop/WeblibInterop.lean), [`AGENTS.md`](../AGENTS.md), `CONTRIBUTING(.ja).md`, `GOVERNANCE(.ja).md`, `SECURITY(.ja).md`, `CODE_OF_CONDUCT(.ja).md` and `.github/` | **Immutable during standards tasks**—never edit the referee to make a clause PR pass. Propose TCB changes only in standalone meta PRs explained directly in plain prose |
 
 ## Canonical language and bilingual maintenance
 
@@ -38,7 +48,7 @@ CI enforces structural, cryptographic and kernel-level invariants, while human r
 | --- | --- | --- |
 | **Layer boundaries & axioms** | [`WeblibAudit.lean`](../tools/WeblibAudit.lean) checks `.olean` origins, direct layer imports, unused import grants, `sorry`-freedom and transitive axioms (`propext`, `Classical.choice`, `Quot.sound` only); [`flake.nix`](../flake.nix) builds `Spec` with `Impl`, `examples` and `Interop` removed | That definitions are not weakened or circular, and that stateful, concurrent, timing or cryptographic assumptions are stated explicitly |
 | **External Lean dependencies** | [`tools/Policy.lean`](../tools/Policy.lean) verifies [`lakefile.toml`](../lakefile.toml), [`lake-manifest.json`](../lake-manifest.json) and [`lean.json`](lean.json) offline; Nix fetches unpacked sources by SHA-256 with commit-qualified store names | Maintainer health, license compatibility, build cost, narrow import scope, hypothesis compatibility and exit plan |
-| **Source editions & inventories** | [`lake exe progress`](../tools/Progress/) verifies source SHA-256 pins, complete heading outlines, excerpt blocks, `THIRD_PARTY_NOTICES.md` anchors, public Lean declaration references, theorem `typeRefs` (`function` + `contract`) and fresh report generation | That every normative clause (including prose without uppercase keywords) is captured without hiding gaps, and that denominators are never altered to inflate ratios |
-| **Differential PBT & interop** | [`WeblibTest.lean`](../tools/WeblibTest.lean) and `lake exe progress check` run all suites under a fixed seed (`20261221`), reject skips or mismatches, bound observation hit counts and partition `implementation` vs. `model` peers | Whether peers are genuinely independent, whether observation predicates reflect the claimed clause, and whether excluded behaviors or peer workarounds are justified by the source text |
+| **Source editions & inventories** | [`lake exe progress`](../tools/Progress/) verifies source SHA-256 pins, complete heading outlines, excerpt blocks, `THIRD_PARTY_NOTICES.md` anchors, public Lean declaration references scoped to declared `modules` and transitive `uses`, theorem `typeRefs` (`function` + `contract`) and fresh report generation | That `Spec` definitions faithfully model the source prose over real protocol carriers without dummy flags or weakened discretion, that rule-level `exclude` items contain no protocol semantics, and that every normative clause is captured without hiding gaps |
+| **Differential PBT & interop** | [`WeblibTest.lean`](../tools/WeblibTest.lean) and `lake exe progress check` run all suites under a fixed seed (`20261221`), reject skips or mismatches, verify [`peers.json`](peers.json) grants and unused grants, credit `Interop` solely to reviewed external implementations, and check `divergences` witness theorems | Whether peers in `peers.json` are genuinely independent and mature, whether generators explore real edge cases without hard-coded templates, and whether `divergences` rulings accurately reflect the source text |
 | **Rights & attribution** | `lake exe progress lint` requires `rights.terms`, `rights.use` and valid notice anchors for every inventory; Lake packages `LICENSE` and `THIRD_PARTY_NOTICES.md` | Publisher terms per edition (e.g., IETF Trust Legal Provisions for code components vs. prose), authority to copy excerpts or test corpora, and required attribution wording |
 | **Documentation & localization** | CI checks relative Markdown links, report freshness and mandatory `.ja.md` file pairs | Clarity, accuracy of Japanese and English prose, and consistency between docstrings, guides and normative rules |
