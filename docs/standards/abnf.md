@@ -98,6 +98,12 @@ The [date definition](../../Spec/FullDate.lean) proves that field widths determi
 
 Reachable references must expand finitely. A missing rule or reachable cycle causes `codec?` to return `none` at construction time. Once constructed, `parse` returns `none` exactly on invalid inputs. There is no fixed limit on unbounded repetitions. Ambiguous grammars can have very many candidates. The proofs give no resource bounds for untrusted input.
 
+### Read repetitions on the original alphabet
+
+[`Derives.seq_map_iff` and `Derives.rep_map_iff`](../../Spec/Abnf.lean) take an encoding into terminal numbers and return splits of the original input. Given a relation for the reading of one occurrence, `Derives.repeats_iff` relates the bounds to a list of readings. That relation can be ambiguous or admit the empty word. Use `Repeats.spells` to characterize the input as a concatenation of valid element spellings.
+
+In the [empty-word example](../../examples/Abnf.lean), a positive minimum still permits repetitions of just the empty word. The same results apply to octets in [UTF-8](../../Spec/Utf8.lean) and to characters in [JSON Pointer](../../Spec/JsonPointer/Grammar.lean). The [HTTP list extension](../../Spec/Http/ListGrammar.lean) then adds sender restrictions on empty members and a separate count on receipt.
+
 ## 3. Decide membership for all inputs
 
 When the reachable references expand finitely, a proof about the grammar suffices for all words. Try [RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3).

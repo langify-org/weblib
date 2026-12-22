@@ -1,4 +1,6 @@
 import HttpLean.Advice
+import HttpLean.ListScanner
+import HttpLean.Recovery
 
 /-!
 # HTTP Semantics — reference field operations

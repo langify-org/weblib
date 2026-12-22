@@ -1,5 +1,6 @@
+import Http.Combination
+import Http.Dictionary
 import Http.Position
-import Http.Span
 
 /-!
 # HTTP Semantics — field semantics
