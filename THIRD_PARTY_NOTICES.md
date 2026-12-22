@@ -147,5 +147,5 @@ Copyright 2020 Charles Yeomans. The wheel contains its MIT license in
 Weblib fetches these corpora for comparison. The test files remain under their original
 terms. The checkout contains the pins and Weblib's own runners and case selections.
 
-- [JSONTestSuite](https://github.com/nst/JSONTestSuite/blob/1ef36fa01286573e846ac449e8683f8833c5b26a/LICENSE) (MIT, Nicolas Seriot). [Nix](flake.nix) extracts the parsing cases with their license.
+- [JSONTestSuite](https://github.com/nst/JSONTestSuite/blob/1ef36fa01286573e846ac449e8683f8833c5b26a/LICENSE) (MIT, Nicolas Seriot). [Nix](Interop/JsonText/peer.nix) extracts the parsing cases with their license.
 - [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite/blob/b529d5fbf5e200f4723c3a7f895ca1e8aeb07572/LICENSE) (MIT, Julian Berman). The [archive](Interop/JsonSchema/upstream.json) contains its license.

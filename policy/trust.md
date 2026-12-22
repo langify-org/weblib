@@ -10,11 +10,12 @@ Weblib builds on existing Lean definitions and proofs while keeping formal speci
 | --- | --- |
 | `Spec/` and `Weblib.lean` | `Spec`, bundled `Init`, `Std` and `Lean` modules, and the exact external modules reviewed for `spec` in [`lean.json`](lean.json) |
 | `Impl/` | `Spec`, `Impl`, bundled modules, and the exact external modules reviewed for `impl` in [`lean.json`](lean.json) |
-| `Interop/`, `examples/` and `tools/` | Relevant layers and reviewed dependencies. External runtimes and datasets MUST be pinned in [`flake.nix`](../flake.nix) and documented under [`Interop/`](../Interop/README.md) |
+| `examples/` and `tools/` | Relevant layers and reviewed dependencies. Repository checks and reporting are implemented in Lean |
+| `Interop/` | Each suite MUST pin its external runtimes and datasets through `Interop/<Subject>/peer.nix` and document them under [`Interop/`](../Interop/README.md) |
 
 - **Strict isolation.** `Spec` MUST remain independently buildable and auditable with `Impl`, `examples` and `Interop` deleted from the checkout (`nix flake check` verifies this in `checks.spec`). `Impl` MUST NOT import comparison harnesses, examples or test tools. Re-exporting modules to bypass these boundaries is forbidden.
 - **No `sorry` or unapproved axioms.** Audited declarations MUST NOT depend on `sorry`, `sorryAx` or custom axioms. Transitive axiom dependencies across project and external modules are restricted to `propext`, `Classical.choice` and `Quot.sound`. Never disguise an unverified assumption as a test or boolean check.
-- **Shared-rule impact checks.** Whenever you change a shared specification or requirement meaning—even if requirement IDs and denominators stay unchanged—you MUST run `python3 tools/progress dependents <id>` to inspect direct and indirect consumers across `uses` and `sourceRefs`, check actual Lean imports, and exercise at least one distinguishing case through each affected public API (testing both editions when two editions differ).
+- **Shared-rule impact checks.** Whenever you change a shared specification or requirement meaning—even if requirement IDs and denominators stay unchanged—you MUST run `lake exe progress dependents <id>` to inspect direct and indirect consumers across `uses` and `sourceRefs`, check actual Lean imports, and exercise at least one distinguishing case through each affected public API (testing both editions when two editions differ).
 - **Stateful and security-sensitive protocols.** Models of stateful protocols MUST identify the actors, initial state, permitted transitions and externally observable history. Proofs over sequential state MUST NOT be presented as concurrent guarantees without an explicit argument about the state store. Assumptions regarding time, transport, random number generation, cryptographic primitives and threat models MUST be stated in the theorem or its docstring. Conformance proofs and test observations MUST always be reported separately.
 
 ## Choose a dependency
@@ -74,13 +75,13 @@ Recheck licenses whenever changing external test sources or pinned revisions and
 ## Trust and verification
 
 ```sh
-python3 tools/policy/check.py
+bash tools/run-lean.sh tools/Policy.lean
 lake test -- spec
 lake test -- proofs
 nix flake check -L --no-update-lock-file
 ```
 
-- The [package check](../tools/policy/check.py) uses Python 3.11+ to compare `lakefile.toml`, `lake-manifest.json` and `policy/lean.json` offline. Run it in a checkout without local Lake overrides. Nix fetches sources by hash and supplies writable local copies to Lake only inside the sandboxed build. Each fixed-output fetch name includes the repository and full 40-digit commit so changing a revision always invalidates stale hashes. Pin CI GitHub Actions to full commit hashes and review all tool and fixture edits.
+- The [package check](../tools/Policy.lean) runs before Lake loads the workspace in CI. In a trusted checkout, `lake exe policy` runs the same Lean code to compare `lakefile.toml`, `lake-manifest.json` and `policy/lean.json` offline. Run it in a checkout without local Lake overrides. Nix fetches sources by hash and supplies writable local copies to Lake only inside the sandboxed build. Each fixed-output fetch name includes the repository and full 40-digit commit so changing a revision always invalidates stale hashes. Pin CI GitHub Actions to full commit hashes and review all tool and fixture edits.
 - The [Lean audit](../tools/WeblibAudit.lean) verifies that every audited local module and the audit helper resolve to `.olean` artifacts under `.lake/build/lib/lean`, enforces direct import grants per layer, rejects unused grants, and collects transitive axiom dependencies across external theorems. Because search-path checks do not validate pre-existing `.olean` contents on disk, CI MUST run clean builds.
 - `lake test -- spec` audits `Spec/` and `Weblib.lean`. `lake test -- proofs` audits `Spec/`, `Weblib.lean`, `Impl/` and `Greeting`, and compiles all `examples/` except the optional Mathlib bridge ([checked separately](../docs/standards/reuse.md)). Unused external declarations, external comparison processes and build scripts lie outside the Lean kernel's axiom audit.
 - Human reviewers verify clause fidelity, theorem hypotheses and direction, code provenance and runtime execution paths, keeping formal proof claims separate from differential test observations under the [coverage rules](coverage.md).

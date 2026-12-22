@@ -15,36 +15,36 @@
 1. [選定基準](policy/scope.ja.md)と[現在の対象一覧](docs/progress/targets.md)を確認します。必要な版が未登録であれば、原典への HTTPS リンク、アプリケーションをまたいで答えたい具体的な問い、証明で区別すべき 2 つのケース、依存する他規格を添えて Issue または PR で提案します。
 2. [マイルストーンの更新手順](policy/coverage.ja.md#マイルストーンの更新)に従い、新規の個別文書は [`standards/selected.json`](standards/selected.json)、分野別の所属は [`standards/collections.json`](standards/collections.json) に追加します（`refresh` は自動収集カタログ自体の更新を提案するときのみ実行します）。
 
-**完了定義（DoD）:** 新規文書 ID の追加と既存 ID の別規格群での再利用が PR で区別されていること。空インベントリやダミーの Lean 宣言・テストを追加していないこと。`python3 tools/progress lint` が通り、自動生成レポートが更新されていること。
+**完了定義（DoD）:** 新規文書 ID の追加と既存 ID の別規格群での再利用が PR で区別されていること。空インベントリやダミーの Lean 宣言・テストを追加していないこと。`lake exe progress lint` が通り、自動生成レポートが更新されていること。
 
 ### 条文の形式化
 
-1. [対象一覧](docs/progress/targets.md)で固定された版と原典を確認します。[既存の定義](docs/standards/README.ja.md)（`python3 tools/progress find <id>`）、[引用関係の一覧](docs/standards/references.ja.md)、[再利用の棚卸し](docs/records/reuse.ja.md)を調べます。
+1. [対象一覧](docs/progress/targets.md)で固定された版と原典を確認します。[既存の定義](docs/standards/README.ja.md)（`lake exe progress find <id>`）、[引用関係の一覧](docs/standards/references.ja.md)、[再利用の棚卸し](docs/records/reuse.ja.md)を調べます。
 2. [条文の移植ガイド](docs/standards/porting.ja.md)、[型の選び方](docs/standards/reuse.ja.md)、および [Lean 4 コーディング規約](policy/lean-style.ja.md)に従い、原典が区別するケースを潰さない型表現を選びます。文法が ABNF で与えられている場合は[文法から型とパーサーを導出](docs/standards/abnf.ja.md)できます。
 3. 新規の `Spec/<Subject>.lean` ライブラリは [`lakefile.toml`](lakefile.toml)（`srcDir = "Spec"`）と [`Weblib.lean`](Weblib.lean) に登録し、固定した版と対象節を先頭の `/-! ... -/` docstring に明記します。
-4. ほかの規格から参照される共有規則を変更するときは、`python3 tools/progress dependents <id>` で `uses`・`sourceRefs` の直接・間接の利用側を調べ、実際の Lean import を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します（複数の版がある場合は同じ入力を両版で試します）。
+4. ほかの規格から参照される共有規則を変更するときは、`lake exe progress dependents <id>` で `uses`・`sourceRefs` の直接・間接の利用側を調べ、実際の Lean import を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します（複数の版がある場合は同じ入力を両版で試します）。
 5. [カバレッジ集計規約](policy/coverage.ja.md)に従って `standards/inventory/<id>.json` を更新し、未着手の節・未対応の要件・`rights` 情報を保持します。上流へ還元できる汎用補題があれば [`docs/records/upstream.ja.md`](docs/records/upstream.ja.md)（および英語版 `upstream.md`）に記録します。
 
-**完了定義（DoD）:** `lake test -- spec` が `sorry` なし・許可公理のみで通ること。インベントリから参照する宣言が非 `private`（公開）であること。分母が保護されていること（要件の分割・除外がある場合は PR で理由を説明）。`python3 tools/progress lint`（ピンや抜粋を変更した場合は `verify` も）が通ること。
+**完了定義（DoD）:** `lake test -- spec` が `sorry` なし・許可公理のみで通ること。インベントリから参照する宣言が非 `private`（公開）であること。分母が保護されていること（要件の分割・除外がある場合は PR で理由を説明）。`lake exe progress lint`（ピンや抜粋を変更した場合は `verify` も）が通ること。
 
 ### 参照実装と差分 PBT
 
 1. 任意の参照実装は `Impl/<Subject>Lean.lean` に配置し、[`lakefile.toml`](lakefile.toml)（`srcDir = "Impl"`）への登録と [`tools/AuditAll.lean`](tools/AuditAll.lean) への `import` 追加を行います。定理の型に実行対象の `function` と `Spec` の `contract` の双方を含む適合性定理を証明します（未証明の関数はインベントリ上で `candidate` として記録します）。
-2. [外部照合・差分 PBT 規約](policy/interop.ja.md)および[実行ガイド](Interop/README.ja.md)に従い、`Interop/<Subject>/check.sh` を追加します。生成入力と固定テスト集・`examples/` を分離し、`WEBLIB_SEED` を尊重し、不一致時は縮小した反例で失敗させ、`observations` で比較元（`implementation` と `model`）を正確に区分します。
+2. [外部照合・差分 PBT 規約](policy/interop.ja.md)および[実行ガイド](Interop/README.ja.md)に従い、`Interop/<Subject>/` に `check.sh` と `peer.nix` を追加します。生成入力と固定テスト集・`examples/` を分離し、`WEBLIB_SEED` を尊重し、不一致時は縮小した反例で失敗させ、`observations` で比較元（`implementation` と `model`）を正確に区分します。
 
-**完了定義（DoD）:** `lake test -- proofs`、該当する `lake test -- <Subject>`、`nix develop -c python3 tools/progress write`、および `nix flake check` がすべて `0 skipped, 0 failed` で通ること。
+**完了定義（DoD）:** `lake test -- proofs`、該当する `lake test -- <Subject>`、`nix develop .#interop -c lake exe progress write`、および `nix flake check` がすべて `0 skipped, 0 failed` で通ること。
 
 ### ドキュメント・翻訳・ツール改善
 
 1. 規範ルールは [`policy/`](policy/README.ja.md)、解説やチュートリアルは [`docs/`](docs/README.ja.md)、再利用・還元の調査記録は [`docs/records/`](docs/records/reuse.ja.md) に配置します。
-2. `tools/policy/` や `tools/progress/` を変更する場合は単体テスト（`python3 -m unittest discover -s tools/<dir>`）を追加・更新します。
+2. `tools/` の依存・文書・進捗検査を変更したら、対応する [Lean テスト](tools/Tests/)を更新します。例えば `lake lean tools/Tests/Progress.lean` で進捗検査のテストを実行できます。
 
 **完了定義（DoD）:** すべての相対リンクと見出しアンカーが解決できること、単体テストが通ること、英語版（`*.md`）と日本語版（`*.ja.md`）が対で同期されていること。
 
 ## 自動生成ファイルとマージ競合の解決手順
 
-- **自動生成領域を手で編集しない。** [`docs/progress/`](docs/progress/) 配下のファイル、および [`README.md`](README.md)・[`README.ja.md`](README.ja.md) 内の `<!-- progress:start -->` から `<!-- progress:end -->` までの領域は、`nix develop -c python3 tools/progress write` によって決定的に生成されます。手書きの README 本文は必ずマーカーの外側に置いてください。
-- **マージ競合の解決方法。** `docs/progress/*` や README のマーカー内でマージ競合が起きた場合は、まずコードと `standards/inventory/` の変更を統合してから、`nix develop -c python3 tools/progress write` を 1 回実行して再生成で解決します。同じ `standards/inventory/<id>.json` に対する並行編集を統合する際は、安定した要件 ID をキーにマージし、未対応要件を含め各要件が重複なく 1 回ずつ残るようにしてください。
+- **自動生成領域を手で編集しない。** [`docs/progress/`](docs/progress/) 配下のファイル、および [`README.md`](README.md)・[`README.ja.md`](README.ja.md) 内の `<!-- progress:start -->` から `<!-- progress:end -->` までの領域は、`nix develop .#interop -c lake exe progress write` によって決定的に生成されます。手書きの README 本文は必ずマーカーの外側に置いてください。
+- **マージ競合の解決方法。** `docs/progress/*` や README のマーカー内でマージ競合が起きた場合は、まずコードと `standards/inventory/` の変更を統合してから、`nix develop .#interop -c lake exe progress write` を 1 回実行して再生成で解決します。同じ `standards/inventory/<id>.json` に対する並行編集を統合する際は、安定した要件 ID をキーにマージし、未対応要件を含め各要件が重複なく 1 回ずつ残るようにしてください。
 - **Nix 実行前の Git 登録。** Nix flake は Git が認識しているパスのみを入力に含めます。新規ファイルを追加したときは、`nix develop` や `nix flake check` を実行する前にステージするか `git add -N <path>` を実行してください。
 
 ## 言語と日英バイリンガル（`.ja.md`）ポリシー
@@ -92,12 +92,15 @@ LEAN
 | --- | --- |
 | 仕様と定理を検査する | `lake test -- spec` |
 | 参照実装と実例も検査する（任意の Mathlib 連携を除く） | `lake test -- proofs` |
-| 依存先・固定版・審査記録を Python 3.11 以上で照合する | `python3 tools/policy/check.py` |
-| Markdown の相対リンク・見出しアンカー・`.ja.md` ペアを検査する | `python3 tools/docs/check.py` |
-| インベントリの構造と権利表示リンクを検査する | `python3 tools/progress lint` |
+| 依存先・固定版・審査記録を Lean で照合する | `lake exe policy` |
+| Markdown の相対リンク・見出しアンカー・`.ja.md` ペアを検査する | `lake exe docs` |
+| インベントリの構造と権利表示リンクを検査する | `lake exe progress lint` |
+| 本体の開発環境に入る（Lean・curl・XMLStarlet） | `nix develop` |
 | 仕様だけの開発環境に入る | `nix develop .#spec` |
+| 外部照合を全件実行する | `nix develop .#interop -c lake test -- interop` |
+| 一つのスイートを実行する（例は URI） | `nix develop .#uri -c lake test -- Uri` |
 | 外部照合の結果を表に出力する | `nix run .#coverage > coverage.md` |
-| README の進捗ブロックと `docs/progress/` を再生成する | `nix develop -c python3 tools/progress write` |
+| README の進捗ブロックと `docs/progress/` を再生成する | `nix develop .#interop -c lake exe progress write` |
 | 仕様の単独ビルドから外部照合まで一括検査する | `nix flake check` |
 
 <details>

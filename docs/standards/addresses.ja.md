@@ -95,7 +95,7 @@ lake env lean examples/JsonSchema/References.lean
 
 - [RFC 3986 §5.4 の 42 例](../../examples/Uri.lean)は参照解決の結果を `#guard` で確認する。
 - [JSON Schema の公開事例](../../Interop/JsonSchema/suite.mjs)は URI 47 件、URI 参照 25 件、JSON Pointer 34 件の構文を照合する。こちらは `nix run .#jsonschema` で実行する。
-- [URI の生成事例](../../Interop/Uri/Generate.lean)は下表の操作を扱う。`nix develop -c lake test -- Uri` で実行できる。[比較相手と範囲](../../Interop/README.ja.md)も参照。
+- [URI の生成事例](../../Interop/Uri/Generate.lean)は下表の操作を扱う。`nix develop .#uri -c lake test -- Uri` で実行できる。[比較相手と範囲](../../Interop/README.ja.md)も参照。
 
 ## URI を扱う
 

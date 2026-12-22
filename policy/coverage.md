@@ -35,11 +35,11 @@ An unclassified section makes all three whole-document fractions unknown (`?`). 
 2. Pick an immutable source. Capture a 40-digit commit snapshot URL for WHATWG specifications. For a new document, extract an outline into a temporary file and inspect it first:
 
 ```sh
-python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
+lake exe progress scaffold 'HTTP Semantics' 'RFC 9110' \
   https://www.rfc-editor.org/rfc/rfc9110.html numbered > /tmp/rfc9110.json
 ```
 
-3. Compare the outline with the original table of contents. `numbered` reads HTML section and appendix IDs, `headings` reads explicit HTML heading IDs and `draft` reads numbered headings in plain text. Check unnumbered material, continuation paragraphs, algorithms, notes, tables and normative appendices. For another layout, extend [`tools/progress/sources.py`](../tools/progress/sources.py) and add a small fixture test **before** classifying the source. A successful extraction alone cannot establish completeness.
+3. Compare the outline with the original table of contents. `numbered` reads HTML section and appendix IDs, `headings` reads explicit HTML heading IDs and `draft` reads numbered headings in plain text. Check unnumbered material, continuation paragraphs, algorithms, notes, tables and normative appendices. For another layout, extend [`tools/Progress/Sources.lean`](../tools/Progress/Sources.lean) and add a small fixture test **before** classifying the source. A successful extraction alone cannot establish completeness.
 4. Create `standards/inventory/<id>.json`. Name the top-level Lean module families in `modules`, the other adopted documents used by the model in `uses`, and the scope of each external suite in `comparisons`. Shared families and cyclic references are allowed. The [bibliography](../docs/standards/references.md) tracks citations and edition changes independently; Weblib can choose a newer dependency, such as RFC 8259 for JSON-RPC.
 5. **Account for every heading and protect denominators.** Classify the whole source outline, preserving untouched sections and open requirements. Use stable IDs local to the document. Split distinct behaviors so a passing branch cannot hide an unmodeled one. Preserve actor, modality, inputs, exceptions and observable result. Include grammar, semantics and failure rules even without uppercase keywords. Keep `SHOULD` recommendations and `MAY` permissions distinct from validity. Never infer completion from an import, a passing build or the number of passing examples, and **never delete or merge uncovered obligations to improve a ratio**.
 6. For each edition, record the source terms in `rights.terms` and what Weblib uses in `rights.use`. Set `rights.notice` to the heading ID in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), such as `rfc-6901` for [`rfc6901.json`](../standards/inventory/rfc6901.json). Use `null` only after verifying that no notice is required. CI checks entries and notice links; human reviewers check legal permissions. Rights records earn no coverage credit.
@@ -51,9 +51,9 @@ Each section contains named requirement objects, or exactly one of `info` (expla
 
 For large documents, list unclassified heading IDs in `pendingSections` as in [`whatwg-html.json`](../standards/inventory/whatwg-html.json). Together with `sections` they MUST cover the source outline without overlap. Any pending section keeps whole-document fractions at `?`. Optional `scopes` map display names to lists of IDs in `sections` whose headings are already classified. Score each scope by the same rules, counting each operation that references at least one requirement in it. Adding scopes adds no documents or requirements to global totals.
 
-Use `uses` for dependencies that have their own inventory. If a model relies on a specific algorithm from a target without an inventory, add a `sourceRefs` entry keyed by the target ID, pinning its `url`, `sha256`, `format` and cited heading IDs in `sections`. All consumers MUST pin the exact same edition. When an inventory is later added for that target, move the dependency to `uses` and review the edition. Both `uses` and `sourceRefs` appear in `python3 tools/progress dependents <id>`. A `sourceRefs` entry earns no coverage credit.
+Use `uses` for dependencies that have their own inventory. If a model relies on a specific algorithm from a target without an inventory, add a `sourceRefs` entry keyed by the target ID, pinning its `url`, `sha256`, `format` and cited heading IDs in `sections`. All consumers MUST pin the exact same edition. When an inventory is later added for that target, move the dependency to `uses` and review the edition. Both `uses` and `sourceRefs` appear in `lake exe progress dependents <id>`. A `sourceRefs` entry earns no coverage credit.
 
-For a source in `headings` format, `excerpts` can map a section ID to a text fixture in a declared `Interop/<suite>/` directory. Check its license terms before copying. `python3 tools/progress verify` matches the entire text of a `<pre>` block under that heading, allowing only line-ending normalization and surrounding newlines. Keep any adapted grammar separate; compare the [HTML fixture](../Interop/Sse/stream.abnf) with the [adapted Lean grammar](../Spec/Sse/Grammar.lean).
+For a source in `headings` format, `excerpts` can map a section ID to a text fixture in a declared `Interop/<suite>/` directory. Check its license terms before copying. `lake exe progress verify` matches the entire text of a `<pre>` block under that heading, allowing only line-ending normalization and surrounding newlines. Keep any adapted grammar separate; compare the [HTML fixture](../Interop/Sse/stream.abnf) with the [adapted Lean grammar](../Spec/Sse/Grammar.lean).
 
 ```json
 {
@@ -67,22 +67,23 @@ For a source in `headings` format, `excerpts` can map a section ID to a text fix
 
 - `text` alone marks an uncovered requirement. `spec` lists public, fully qualified declarations from `Spec` (see [`private` visibility rules](lean-style.md#public-api-stability-and-private-declarations)). Add `gap` describing missing work to mark partial evidence (0 numerator credit). A definition can specify a relation directly; prove claimed consequences separately.
 - `pbt` names observed conditions as `Suite.condition`. The default is comparable and untested. Use `internal` with a reason only when a requirement has no externally observable behavior. Follow the [external comparison policy](interop.md) for peer grouping (`implementation` vs. `model`), seed pinning and counterexamples.
-- Each operation in `operations` has `text` and a nonempty `requirements` list. A `candidate` identifies unproved code and earns no credit. Credit requires `function`, `contract` and `proof` together. The theorem type of `proof` MUST mention both `function` and the `Spec` `contract`, and that `contract` MUST appear in `spec` for at least one of the operation's `requirements`. Functions may live in `Impl`, computable definitions in `Spec`, or the three Lean UTF-8 primitives explicitly recognized by [`tools/progress/inventory.py`](../tools/progress/inventory.py). Reviewers MUST check theorem hypotheses and direction (for example, a left inverse alone does not prove a bidirectional round-trip).
+- Each operation in `operations` has `text` and a nonempty `requirements` list. A `candidate` identifies unproved code and earns no credit. Credit requires `function`, `contract` and `proof` together. The theorem type of `proof` MUST mention both `function` and the `Spec` `contract`, and that `contract` MUST appear in `spec` for at least one of the operation's `requirements`. Functions may live in `Impl`, computable definitions in `Spec`, or the three Lean UTF-8 primitives explicitly recognized by [`tools/Progress/Evidence.lean`](../tools/Progress/Evidence.lean). Reviewers MUST check theorem hypotheses and direction (for example, a left inverse alone does not prove a bidirectional round-trip).
 - Artifacts are indexed by [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean), which audits all declarations in the target modules for disallowed axioms. Mechanical indexing confirms symbol existence and type references, not that the chosen theorem faithfully captures the prose clause.
 
 ### Check and update
 
-Run from the repository root. Use Linux with Nix for the pinned comparisons. The inventory tools use only Python's standard library.
+Run from the repository root. `nix develop` provides Lean, `sha256sum`, curl for online sources and XMLStarlet for the RFC index. Use `nix develop .#interop` for all comparisons.
 
 ```sh
-python3 tools/progress lint
-python3 tools/progress dependents rfc5234
-python3 tools/progress find JsonPointer.Derived.parse
-python3 tools/progress find rfc6901/unescape
-python3 tools/progress find JsonRpc.silent
-python3 tools/progress verify
-python3 -m unittest discover -s tools/progress
-nix develop -c python3 tools/progress write
+lake exe progress lint
+lake exe progress dependents rfc5234
+lake exe progress find JsonPointer.Derived.parse
+lake exe progress find rfc6901/unescape
+lake exe progress find JsonRpc.silent
+lake exe progress verify
+lake lean tools/Tests/Progress.lean
+nix develop .#interop -c lake exe progress check
+nix develop .#interop -c lake exe progress write
 nix flake check -L
 ```
 
@@ -97,14 +98,14 @@ Use the [selection policy](scope.md) to decide what to track. There are two ways
 ### Curate a collection
 
 1. Check the document ID and source URL in [`standards/catalog.json`](../standards/catalog.json) and [`standards/selected.json`](../standards/selected.json). For a new document, add its title and a unique HTTPS URL to `standards/selected.json` under a stable ID (use `rfc` plus the number for an RFC).
-2. List the IDs in [`standards/collections.json`](../standards/collections.json) in reading order. The same ID may appear once in each of several collections. For a new collection, add its heading to [`GROUPS`](../tools/progress/inventory.py). Index memberships come from the catalog.
-3. Run `python3 tools/progress lint` and [regenerate the reports](#check-and-update). Check the change in unique documents separately from changes in collection sizes. An inventory can follow later when work on that document begins.
+2. List the IDs in [`standards/collections.json`](../standards/collections.json) in reading order. The same ID may appear once in each of several collections. For a new collection, add its heading to [`groupTitles`](../tools/Progress/Catalog.lean). Index memberships come from the catalog.
+3. Run `lake exe progress lint` and [regenerate the reports](#check-and-update). Check the change in unique documents separately from changes in collection sizes. An inventory can follow later when work on that document begins.
 
 For example, the [authentication collection](../docs/progress/targets.md#identity) reuses RFC 9110 from the catalog and adds RFC 9700 from `selected.json`. Because RFC 9700 is a Best Current Practice (BCP), it falls outside the Standards Track filter; thematic collections can include BCPs, informational RFCs and specifications from other publishers without altering index filters.
 
 ### Update the indexes
 
-Run `python3 tools/progress refresh` only to propose a deliberate update to [`standards/catalog.json`](../standards/catalog.json); keep ordinary clause work out of the global catalog. Review additions, removals, selection rules and hashes. If a selection enters the catalog, remove its entry from `standards/selected.json` and retain its ID in `standards/collections.json`. If a document still needed by a collection or inventory leaves the catalog, move it to `standards/selected.json` and ensure it has a curated membership. Refreshing the catalog never alters the edition pinned by an existing inventory.
+Run `lake exe progress refresh` only to propose a deliberate update to [`standards/catalog.json`](../standards/catalog.json); keep ordinary clause work out of the global catalog. Review additions, removals, selection rules and hashes. If a selection enters the catalog, remove its entry from `standards/selected.json` and retain its ID in `standards/collections.json`. If a document still needed by a collection or inventory leaves the catalog, move it to `standards/selected.json` and ensure it has a curated membership. Refreshing the catalog never alters the edition pinned by an existing inventory.
 
 - [RFC Index](https://www.rfc-editor.org/rfc-index.xml) — omit entries with `obsoleted-by`. The STD group uses current Internet Standard status and counts RFCs. WG groups use `wg_acronym` and current Internet, Draft or Proposed Standard status. JSON and JSONbis are separate groups.
 - [WHATWG](https://spec.whatwg.org/) — one document per published entry.
