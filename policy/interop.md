@@ -8,7 +8,7 @@ Lean's kernel verifies that a reference implementation satisfies a formal defini
 
 [`tools/WeblibTest.lean`](../tools/WeblibTest.lean) discovers every `Interop/<Subject>/check.sh` script and executes it from the repository root with `bash -euo pipefail`.
 
-Each suite defines its runtimes in `packages` and any fixture paths in `env` in a `peer.nix` beside `check.sh`. [Nix discovery](../Interop/default.nix) keeps those environments separate even during a full run. Only suites comparing against a Python peer include Python.
+Each suite defines its runtimes in `packages` and any fixture paths in `env` in a `peer.nix` beside `check.sh`. [Nix discovery](../Interop/default.nix) keeps those environments separate even during a full run. Each suite declares only the runtimes directly required by its own peers.
 
 | Exit code | Meaning | Report publication (`lake exe progress write` / `check`) |
 | ---: | --- | --- |
