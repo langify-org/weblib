@@ -3,7 +3,7 @@ import re
 from datetime import date
 from urllib.parse import urlsplit
 
-from sources import ROOT, STANDARDS, INDEXES, outline_hash, read, require
+from sources import ROOT, STANDARDS, INDEXES, WGS, outline_hash, read, require
 
 GROUPS = {
     "std": "Internet Standards (STD)",
@@ -24,7 +24,9 @@ GROUPS = {
     "schema": "JSON Schema 2020-12",
     "rpc": "JSON-RPC 2.0",
     "apis": "OpenAPI & GraphQL",
+    "identity": "Authentication, authorization & sessions",
 }
+INDEX_GROUPS = {"std", *WGS, "whatwg", "css", "uax"}
 CLASSIFICATIONS = {"info", "exclude", "pending"}
 STATES = ["Not Started", "In Progress", "Formalized", "Interop Tested"]
 
@@ -52,6 +54,36 @@ def pin(data, key):
     require(https(data["url"]) and re.fullmatch("[a-f0-9]{64}", data["sha256"]), f"{key}: invalid pin")
 
 
+def target_lists(indexed, selected, collections):
+    """Each ID has one source. Curated lists can also refer to indexed IDs."""
+    require(not selected.keys() & indexed.keys(), "duplicate milestone target")
+    targets = indexed | selected
+    groups = {group: [] for group in GROUPS}
+    by_url = {}
+    for key, target in targets.items():
+        url = target["url"]
+        require(identifier(key) and label(target["title"]) and https(url), f"{key}: invalid target")
+        require(url not in by_url, f"{key}: duplicate target URL, reuse {by_url.get(url)}")
+        by_url[url] = key
+        if key in selected:
+            require("groups" not in target, f"{key}: put memberships in collections.json")
+            continue
+        memberships = target["groups"]
+        require(names(memberships) and memberships and set(memberships) <= INDEX_GROUPS,
+                f"{key}: invalid index groups")
+        for group in memberships:
+            groups[group].append(key)
+    for group, keys in collections.items():
+        require(group in GROUPS and group not in INDEX_GROUPS, f"{group}: invalid curated collection")
+        require(names(keys) and keys, f"{group}: empty or duplicate members")
+        unknown = set(keys) - targets.keys()
+        require(not unknown, f"{group}: unknown targets {unknown}")
+        groups[group] = keys
+    missing = selected.keys() - set().union(*collections.values())
+    require(not missing, f"selected targets without a collection: {missing}")
+    return targets, groups
+
+
 def load():
     catalog = read(STANDARDS / "catalog.json")
     date.fromisoformat(catalog["retrieved"])
@@ -59,16 +91,10 @@ def load():
     for key, index in catalog["indexes"].items():
         pin(index, key)
         require(index["url"] == INDEXES[key], f"{key}: wrong index")
-    targets = catalog["targets"]
-    selected = read(STANDARDS / "selected.json")
-    require(not selected.keys() & targets.keys(), "duplicate milestone target")
-    targets = targets | selected
-    groups = set()
-    for key, target in targets.items():
-        require(identifier(key) and label(target["title"]) and https(target["url"]), f"{key}: invalid target")
-        require(names(target["groups"]) and target["groups"], f"{key}: invalid groups")
-        groups.update(target["groups"])
-    require(groups == GROUPS.keys(), f"unknown or empty groups: {groups ^ GROUPS.keys()}")
+    targets, groups = target_lists(catalog["targets"], read(STANDARDS / "selected.json"),
+                                   read(STANDARDS / "collections.json"))
+    empty = [group for group, members in groups.items() if not members]
+    require(not empty, f"empty groups: {empty}")
     docs = {p.stem: read(p) for p in sorted((STANDARDS / "inventory").glob("*.json"))}
     require(docs and docs.keys() <= targets.keys(), f"check inventory targets: {docs.keys() - targets.keys()}")
     notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
@@ -84,7 +110,7 @@ def load():
     suites = {p.parent.name for p in (ROOT / "Interop").glob("*/check.sh")}
     comparisons = {suite for doc in docs.values() for suite in doc["comparisons"]}
     require(suites == comparisons, f"check suite ownership: {suites ^ comparisons}")
-    return catalog, targets, docs
+    return catalog, targets, groups, docs
 
 
 def requirements(doc):

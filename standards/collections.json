@@ -1,0 +1,18 @@
+{
+  "w3c": ["svg2", "wasm", "wcag"],
+  "ecma": ["ecma262-2025", "ecma402-2025"],
+  "unicode": ["unicode17"],
+  "formats": ["rfc3339", "rfc4122", "rfc6901", "relative"],
+  "schema": ["core", "validation"],
+  "rpc": ["rpc"],
+  "apis": ["openapi", "graphql"],
+  "identity": [
+    "rfc6749", "rfc6750", "rfc7009", "rfc7636", "rfc7662", "rfc8252",
+    "rfc8414", "rfc8628", "rfc8693", "rfc9126", "rfc9449", "rfc9700",
+    "rfc7515", "rfc7516", "rfc7517", "rfc7518", "rfc7519", "rfc8725", "rfc9068",
+    "rfc9110", "rfc7616", "rfc7617", "rfc6265",
+    "oidc-core", "oidc-discovery", "oidc-registration", "oidc-session",
+    "oidc-rpinitiated", "oidc-backchannel", "fapi2",
+    "webauthn-3", "ctap-2-2", "rfc8949", "rfc9052"
+  ]
+}

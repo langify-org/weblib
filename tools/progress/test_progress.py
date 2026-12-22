@@ -5,8 +5,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from dashboard import LIMIT, chart, featured
-from inventory import STATES, check_notice, hits_by_test, measure, validate
-from report import detail, metrics, overview
+from inventory import STATES, check_notice, hits_by_test, measure, target_lists, validate
+from report import detail, metrics, overview, target_list
 from sources import anchors, outline_hash, read, rfc_targets
 
 
@@ -54,6 +54,65 @@ class Sources(unittest.TestCase):
             path.write_text('{"section":{"items":1,"items":2}}')
             with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
                 read(path)
+
+
+class Targets(unittest.TestCase):
+    def setUp(self):
+        self.index = {"rfc9110": {"title": "HTTP Semantics", "groups": ["std", "httpbis"],
+                                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html"}}
+        self.selected = {"rfc9700": {"title": "OAuth security",
+                                      "url": "https://www.rfc-editor.org/rfc/rfc9700.html"}}
+        self.collections = {"identity": ["rfc9700", "rfc9110"]}
+
+    def targets(self):
+        return target_lists(self.index, self.selected, self.collections)
+
+    def test_collection_can_reuse_a_catalog_entry_without_granting_credit(self):
+        targets, groups = self.targets()
+        self.assertEqual(groups["identity"], ["rfc9700", "rfc9110"])
+        self.assertEqual(groups["std"], ["rfc9110"])
+        self.assertEqual(groups["httpbis"], ["rfc9110"])
+        self.assertIn("0 of 2 documents inventoried", overview({}, groups, {}, False))
+        listing = target_list({"retrieved": "2026-01-01"}, targets, groups, {})
+        self.assertEqual(listing.count("Not Started"), 4)
+        self.assertIn("RFC 9700 · OAuth security", listing)
+
+    def test_no_duplicate_source_for_an_existing_id(self):
+        self.selected.update(self.index)
+        with self.assertRaisesRegex(ValueError, "duplicate milestone target"):
+            self.targets()
+
+    def test_no_duplicate_source_under_an_alias(self):
+        self.selected["other"] = self.selected["rfc9700"]
+        self.collections["identity"].append("other")
+        with self.assertRaisesRegex(ValueError, "duplicate.*URL"):
+            self.targets()
+
+    def test_no_stale_empty_or_repeated_memberships(self):
+        for keys in (["rfc9700", "missing"], [], ["rfc9700", "rfc9700"]):
+            with self.subTest(keys=keys), self.assertRaisesRegex(ValueError, "identity"):
+                self.collections["identity"] = keys
+                self.targets()
+
+    def test_no_unlisted_selection(self):
+        self.collections["identity"] = ["rfc9110"]
+        with self.assertRaisesRegex(ValueError, "rfc9700"):
+            self.targets()
+
+    def test_memberships_have_one_source(self):
+        self.selected["rfc9700"]["groups"] = ["identity"]
+        with self.assertRaisesRegex(ValueError, "collections.json"):
+            self.targets()
+        del self.selected["rfc9700"]["groups"]
+        self.index["rfc9110"]["groups"].append("identity")
+        with self.assertRaisesRegex(ValueError, "index groups"):
+            self.targets()
+
+    def test_curated_lists_cannot_replace_or_invent_index_groups(self):
+        for name in ("std", "unknown"):
+            with self.subTest(group=name), self.assertRaisesRegex(ValueError, name):
+                self.collections = {name: ["rfc9700"]}
+                self.targets()
 
 
 class Dashboard(unittest.TestCase):
