@@ -6,6 +6,76 @@
 
 Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです。長期的には、Web を支えるすべての標準仕様を形式化することを目指しています。
 
+## 動機
+
+予約システムが過去の日付を受け付けないことを Lean で証明したとします。では、証明に使った日付は、クライアントが送ったバイト列からどう取り出したのでしょうか。
+
+たとえば、リクエストの本文を [UTF-8（RFC 3629）](Spec/Utf8.lean) として復号し、日付を [RFC 3339 の `full-date`](docs/standards/date.ja.md) として読み取るとします。`2025-02-29` は書式には合いますが、暦にその日はありません。受信したバイト列まで保証を広げるには、復号や日付の検証にも仕様と証明が必要です。
+
+こうした定義や証明の多くは、ドメインロジックから独立しています。数学者が定理を証明するたびに自然数を定義し直す必要はありません。Web アプリケーションを検証するたびに同じ RFC を形式化し直す手間も、同じように省けるはずです。
+
+## どこまで形式化するのか
+
+たとえば、ブラウザが `<img src="../logo.svg">` を読み込むとき、どの URL にリクエストを送り、どんな条件ならキャッシュを使えるでしょうか。これを証明するには、HTML、URL、Fetch、HTTP キャッシュの規則を組み合わせる必要があります。こうした規格をまたぐ問いに Lean で答えられるようにするのが目標です。
+
+現在は [UTF-8（RFC 3629）](Spec/Utf8.lean)、[URI の相対参照解決（RFC 3986）](Spec/Uri.lean)、[JSON の文法（RFC 8259）](docs/json/README.ja.md) などの形式化を進めています。以下は[長期的な対象一覧](docs/progress/targets.md)から、今後取り組みたい規格を策定団体・プロジェクト別に抜粋したものです。
+
+| 団体・プロジェクト | 対象規格と原典 |
+| --- | --- |
+| IETF · Internet Standards | [IPv6 RFC 8200](https://www.rfc-editor.org/rfc/rfc8200.html) · [TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) · [DNS RFC 1034](https://www.rfc-editor.org/rfc/rfc1034.html) / [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035.html) |
+| IETF · HTTP | [HTTP Semantics RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) · [Caching RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) · [HTTP/1.1 RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html) · [HTTP/2 RFC 9113](https://www.rfc-editor.org/rfc/rfc9113.html) |
+| IETF · QUIC | [QUIC RFC 9000](https://www.rfc-editor.org/rfc/rfc9000.html) · [HTTP/3 RFC 9114](https://www.rfc-editor.org/rfc/rfc9114.html) |
+| WHATWG | [URL](https://url.spec.whatwg.org/) · [Fetch](https://fetch.spec.whatwg.org/) · [HTML](https://html.spec.whatwg.org/multipage/) · [DOM](https://dom.spec.whatwg.org/) |
+| W3C | [CSS Syntax Level 3](https://www.w3.org/TR/css-syntax-3/) · [CSS Cascade Level 4](https://www.w3.org/TR/css-cascade-4/) · [WebAssembly Core 2](https://www.w3.org/TR/wasm-core-2/) |
+| Ecma International · TC39 | [ECMAScript 2025 (ECMA-262)](https://tc39.es/ecma262/2025/) · [Intl (ECMA-402)](https://tc39.es/ecma402/2025/) |
+| Unicode Consortium | [Unicode 17.0](https://www.unicode.org/versions/Unicode17.0.0/) |
+| OpenAPI Initiative | [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) |
+| GraphQL Specification Project | [GraphQL September 2025](https://spec.graphql.org/September2025/) |
+
+規格ごとの着手状況と証明済みの範囲は[マイルストーン](#マイルストーン)で確認できます。
+
+## 使用例　JSON-RPC 2.0 と JSON Schema を組み合わせる
+
+ここでは、[挨拶を返すサーバー](examples/README.ja.md)を例に、複数の規格をアプリケーションで使う方法を見てみます。[JSON-RPC 2.0](https://www.jsonrpc.org/specification) が呼び出しと応答の形式を定め、アプリケーションは [JSON Schema 2020-12](docs/jsonschema/README.ja.md) で引数の条件を指定します。
+
+`greet` が受け取るのは、空でない文字列の `name` フィールドだけを持つオブジェクトです。
+
+```lean
+def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
+```
+
+`input.check` が成功すると、値と、その値がスキーマを満たす証明が得られます。これが `input.Valid` です。[Greeting.hasName](examples/Greeting.lean) は、この型のどの値についても `name` が存在し、文字列の長さが 1 以上であることを示します。`greet` でキーが見つからない場合を処理する必要はありません。
+
+この定理の出発点は検証済みの値です。[JSON-RPC の参照実装](docs/jsonrpc/implementation.ja.md)には、サーバーの応答が規格で許されることを示す別の定理があります。その定理も、入力テキストの解析には `Lean.Json.parse` を信頼しています。
+
+## 形式化は原典に忠実か
+
+Lean は、実装が形式仕様を満たすという証明を検査できます。その形式仕様が原典の文章を正しく表しているかは、人間が判断します。
+
+一部の操作では、形式仕様に対して参照実装の適合性を証明し、同じ入力を外部実装にも与えて結果を比較します。たとえば、JSON Pointer（RFC 6901）の `/~01` はどのキーを指すでしょうか。
+
+```mermaid
+flowchart TD
+    RFC["RFC 6901 §4"] -->|形式化| Spec["Lean で定義した復号規則"]
+    RFC -->|独立に実装| JS["JS デコーダー"]
+    RFC -->|独立に実装| CPP["nlohmann/json"]
+    Spec -->|全入力で一致を証明| Parser["Weblib のパーサー"]
+    Parser -.-> Test["差分 PBT<br/>生成した入力で結果を比較"]
+    JS -.-> Test
+    CPP -.-> Test
+    Test -->|不一致| Review["反例を原典と照合"]
+```
+
+1. **原典を読む。** [RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) では `~1` を `/` に置き換えた後で `~0` を `~` に置き換えます。したがってキーは `~1` です。順序を逆にすると `/` になり、別のキーを指します。
+2. **実装と定義を結ぶ。** Weblib では、[文法から導いたパーサー](Spec/JsonPointer/Derived.lean)と[トークンを直接復号する関数](Spec/JsonPointer/Token.lean)が、Lean の任意の `String` に対して同じキー列を返すか、両方とも拒否することを証明しています。
+3. **外部実装と比較する。** [差分プロパティベーステスト](Interop/README.ja.md)では、生成した文字列を Weblib、[JavaScript で独立に書いたデコーダー](Interop/JsonPointer/keys.mjs)、[C++ の nlohmann/json](Interop/JsonPointer/keys.cpp) に渡します。比較するのは受理・拒否と復号後のキー列までです。文書内に参照先が存在するかは調べません。
+
+結果が一致しても、すべての実装が同じ箇所を読み違えた可能性は残ります。不一致があればテストは失敗します。反例を原典と照らし合わせて、形式化に誤りがあるのか、実装にバグがあるのか、規格が両方の振る舞いを許しているのかを調べます。
+
+[比較結果](docs/progress/comparisons.md)では、生成した入力と公開テスト集の結果を分け、未対応のケースも示しています。対象とする要件や証明の範囲は[JSON Pointer の要件一覧](docs/progress/rfc6901.md)で確認できます。
+
+[比較の再現手順](Interop/README.ja.md) · [依存ライブラリと公理の監査](policy/README.ja.md)
+
 <!-- progress:start -->
 ## マイルストーン
 
@@ -71,9 +141,16 @@ Spec は形式化した要件、Impl は証明付きの操作、Interop は差�
 
 ## 設計方針
 
-複数の規格に共通する概念は一度だけ定義し、その性質を証明して各規格で再利用します。
+URI と UUID の構文は異なりますが、どちらも [ABNF（RFC 5234）](docs/standards/abnf.ja.md) で記述できます。Weblib では「判定関数が受理する文字列は、文法が認める文字列とちょうど一致する」という性質を、規則の参照を有限に展開できる文法について一度証明しています。
 
-たとえば、文法に合う JSON テキストからは構文木が一意に決まります。JSON Schema と JSON-RPC は、この[一意性の定理](Spec/JsonText/Uniqueness.lean)を共有しています。
+```mermaid
+flowchart TD
+    Check["ABNF の判定と文法の一致<br/>Abnf.check_iff"]
+    Check --> URI["URI · RFC 3986<br/>Uri.isUri_iff"]
+    Check --> UUID["UUID · RFC 4122<br/>Uuid.isUuid_iff"]
+```
+
+[URI の構文判定](Spec/Uri/Grammar.lean)と [UUID の書式判定](Spec/Uuid.lean)の証明は、どちらも同じ定理 [`Abnf.check_iff`](Spec/Abnf/Decision.lean) をそれぞれの文法に適用するだけです。
 
 [定義と定理の設計](docs/principles.ja.md) · [規格間の依存関係](docs/standards/README.ja.md)
 
@@ -81,16 +158,16 @@ Spec は形式化した要件、Impl は証明付きの操作、Interop は差�
 
 | 規格 | Lean で定義した範囲 |
 | --- | --- |
-| [JSON · RFC 8259](docs/json/README.ja.md) | テキストの文法、構文木、値の解釈 |
-| [JSON Schema · 2020-12](docs/jsonschema/README.ja.md) | 文書の評価と値の検証 |
-| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | 要求、通知、バッチで許される応答 |
-| [JSON Pointer · RFC 6901](docs/standards/addresses.ja.md) | キー列への復号と値の選択 |
-| [相対 JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | 階層数とその後に続く構文 |
+| [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
+| [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
 | [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と参照の構文、解決、正規化、比較 |
 | [日付 · RFC 3339 §§5.6–5.7](docs/standards/date.ja.md) | 年月日の書式と暦の条件 |
 | [UUID · RFC 4122](Spec/Uuid.lean) | ハイフンで区切った十六進表記 |
-| [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
-| [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
+| [JSON · RFC 8259](docs/json/README.ja.md) | テキストの文法、構文木、値の解釈 |
+| [JSON Pointer · RFC 6901](docs/standards/addresses.ja.md) | キー列への復号と値の選択 |
+| [相対 JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | 階層数とその後に続く構文 |
+| [JSON Schema · 2020-12](docs/jsonschema/README.ja.md) | 文書の評価と値の検証 |
+| [JSON-RPC 2.0](docs/jsonrpc/README.ja.md) | 要求、通知、バッチで許される応答 |
 
 ## Lean で使う
 
@@ -105,11 +182,19 @@ rev = "2d6223ec7c2b074bba227d643db3ff4f4e435371"
 
 `import Weblib` で全分野の仕様と定理を読み込めます。必要な規格だけを読み込むこともできます。
 
-```lean
-import JsonText
+JSON Pointer の例を実行し、既存の定理を 2 つ使って復号と符号化の関係を証明します。
 
-#check JsonText.Text.unique
+```lean
+import JsonPointer.Derived
+
+#eval JsonPointer.Derived.parse "/~01"  -- some ["~1"]
+
+example (s : String) (keys : List String) :
+    JsonPointer.Derived.parse s = some keys ↔ JsonPointer.encode keys = s := by
+  rw [JsonPointer.Derived.agree, JsonPointer.decode_iff]
 ```
+
+任意の文字列 `s` とキー列 `keys` について、パーサーが `keys` を返すことと、`keys` を符号化した結果が `s` になることは同値です。
 
 ## ドキュメント
 
