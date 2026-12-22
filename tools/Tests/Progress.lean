@@ -96,6 +96,14 @@ private def targets : IO Unit := do
   expect ((overview [] catalog.groups [] true).contains "全 2 文書のうち 0 文書に棚卸し記録あり") "unique targets ja"
   let listing := targetList catalog []
   expect ((listing.splitOn "Not Started").length == 5 && listing.contains "RFC 9700 · OAuth security") "no credit"
+  let mail : Target := ⟨"Internet Message Format", "https://www.rfc-editor.org/rfc/rfc5322.html", []⟩
+  let tags : Target := ⟨"Tags for Identifying Languages", "https://www.rfc-editor.org/rfc/rfc5646.html", []⟩
+  let formats ← IO.ofExcept <| test index [("rfc5322", mail), ("rfc5646", tags)]
+    [("formats", ["rfc5322", "rfc5646"])]
+  let rendered := targetList formats []
+  expect (rendered.contains "mail, language tags" && rendered.contains "RFC 5322 · Internet Message Format" &&
+    rendered.contains "RFC 5646 · Tags for Identifying Languages" &&
+    (rendered.splitOn "Not Started").length == 5) "reference targets do not earn coverage"
   rejects (test index (selections ++ index) groups) "duplicate milestone target"
   rejects (test index (("other", selected) :: selections) groups) "duplicate target URL"
   for ids in [["rfc9700", "missing"], [], ["rfc9700", "rfc9700"]] do

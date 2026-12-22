@@ -1,6 +1,8 @@
 {
   "rfc3339": {"title": "Timestamps", "url": "https://www.rfc-editor.org/rfc/rfc3339.html"},
   "rfc4122": {"title": "UUID (superseded by RFC 9562)", "url": "https://www.rfc-editor.org/rfc/rfc4122.html"},
+  "rfc5322": {"title": "Internet Message Format", "url": "https://www.rfc-editor.org/rfc/rfc5322.html"},
+  "rfc5646": {"title": "Tags for Identifying Languages", "url": "https://www.rfc-editor.org/rfc/rfc5646.html"},
   "rfc6901": {"title": "JSON Pointer", "url": "https://www.rfc-editor.org/rfc/rfc6901.html"},
   "relative": {"title": "Relative JSON Pointers · draft -01", "url": "https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01"},
   "core": {"title": "JSON Schema Core 2020-12", "url": "https://json-schema.org/draft/2020-12/json-schema-core"},

@@ -22,6 +22,14 @@ The [coverage rules](../policy/coverage.md) also count which conditions the gene
 | [JsonText](JsonText/Suite.lean) | Byte acceptance and rejection, recording discretionary cases separately | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
 | [Uri](Uri/compare.mjs) | Syntax, component boundaries, resolution, comparison and application decisions | [uriparser 1.0.3](https://uriparser.github.io/), Python abnf 2.5.1 and the Python standard library |
 | [Http](Http/compare.mjs) | Field grammar, list and media type readings, recovery and message policies | Python abnf 2.5.1, Node HTTP, Headers, MIMEType and an independent JavaScript model |
+| [HttpTarget](HttpTarget/compare.mjs) | HTTP(S) references, origins, addressing, security policy | Python abnf, ipaddress, Node net.isIP, URL and JavaScript |
+| [HttpMessage](HttpMessage/compare.mjs) | UTC dates, versions, exchange state and trailers | Python abnf, Node UTC Date and JavaScript |
+| [HttpRepresentation](HttpRepresentation/compare.mjs) | Representation selection, coding, lengths, locations and language tags | Python abnf, Node zlib, BigInt, URL and JavaScript |
+| [HttpMethods](HttpMethods/compare.mjs) | Method properties, actions, retries, Allow, Max-Forwards and tunnels | Python abnf, Node HTTP METHODS and JavaScript |
+| [HttpRouting](HttpRouting/compare.mjs) | Routes, Connection, Via and Upgrade | Python abnf and JavaScript |
+| [HttpContext](HttpContext/compare.mjs) | Context, contacts, URI disclosure and transfer preferences | Python abnf, Node URL and JavaScript |
+| [HttpStatus](HttpStatus/compare.mjs) | Status classes, success, header requirements and redirects | Python abnf, HTTPStatus and urllib, Node HTTP and Fetch, JavaScript |
+| [HttpError](HttpError/compare.mjs) | Failure causes, diagnostics and retry | Python abnf, Node HTTP and Fetch, JavaScript |
 | [Sse](Sse/compare.mjs) | Wire grammar, decoding, per-chunk callbacks and committed ID, final state | [eventsource-parser 4.1.3](https://www.npmjs.com/package/eventsource-parser/v/4.1.3), Node.js, Python abnf 2.5.1 |
 
 ## Replaying differential property tests
@@ -32,6 +40,14 @@ The [coverage rules](../policy/coverage.md) also count which conditions the gene
 - [JsonPointer](JsonPointer/Generate.lean) generates 128 strings. The comparison distinguishes decoded key sequences, the empty path for the root and invalid syntax. Nix adds [nlohmann/json](JsonPointer/keys.cpp) as a peer. This comparison stops before looking up a document location.
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
 - [Http](Http/Generate.lean) generates 1,024 cases, including nested comments, arbitrary octets, quoted delimiters, order changes, separate sections and resource limits. [Python](Http/grammar.py) uses the RFC 9110 grammar distributed with abnf. [JavaScript](Http/model.mjs) separately scans octets and interprets the input with the supplied policies.
+- [HttpTarget](HttpTarget/Generate.lean) checks 768 generated cases. Compare relative paths in the shared URL domain, reference identity bytes and the independent model's component and authorization decisions. Supply trust and service identity evidence explicitly. No network or TLS handshakes.
+- [HttpMessage](HttpMessage/Generate.lean) generates 1,024 exchanges with clock, version support, request history and trailer policies. Compare calendar dates, IMF serialization, leap-day evidence, both sides of the RFC 850 fifty-year boundary and the absence of a content stream versus an empty stream. Transfer chunks are already deframed.
+- [HttpRepresentation](HttpRepresentation/Generate.lean) compares 1,024 generated inputs. Use noncommuting byte markers for the abstract coding stack. Independently check zlib wrapping versus raw DEFLATE and gzip CRC failures using Node on generated octets. Compress, gzip and deflate are external codecs. HTTP does not implement their internals here. The tag check covers syntax, without a live language registry.
+- [HttpMethods](HttpMethods/Generate.lean) generates 1,152 cases. Node’s method list distinguishes the eight standard spellings from generated unknown and case-modified forms. Independent code uses an effect table, arithmetic and list projections to check service policies. Cache admissibility, sensitivity, authentication and application effects are fixture inputs. TRACE reflects a structured message before serialization.
+- [HttpRouting](HttpRouting/Generate.lean) generates 1,536 ordered messages and forwarding plans. The grammar peer checks Connection, Via and Upgrade. Separate models check both sections after removal, history including comment text, advice about combining hops, and layer order and continuity at an upgrade.
+- [HttpContext](HttpContext/Generate.lean) generates 1,536 request heads, identification fields, URI references, TE members and exact weights. Compare grammar against abnf, common reference resolution against Node URL, and timing, disclosure, product lists and preference semantics against independent rules. For `//@x`, WHATWG URL removes empty userinfo and adds a slash. Only the model checks the original RFC 3986 spelling in that case.
+- [HttpStatus](HttpStatus/Generate.lean) generates 2,048 status numbers, response sequences, representation metadata and redirect plans. Compare three digits against abnf, shared classes against HTTPStatus, redirect choices against urllib without sending requests, and successful/redirect responses against Node. A separate model validates the status vocabulary, fallback, body rules, updates and complete header projections.
+- [HttpError](HttpError/Generate.lean) generates 1,024 sets of failure observations. Compare Allow, Content-Length and Upgrade with abnf, error number recognition with Node, and all 26 failure witnesses plus challenge direction, reporting and retry conditions with a JavaScript model.
 - [Sse](Sse/Generate.lean) generates 1,024 byte streams and chunk boundaries. [Python](Sse/wire.py) checks strict UTF-8 and the producer grammar. Node’s `TextDecoder` and `MIMEType` check decoding and MIME essence. Compare eventsource-parser callbacks and committed IDs after each chunk, including splits inside BOM and CRLF. Check the numeric retry callback and recover the exact decimal value with `BigInt`. The model takes the origin and closed flag as inputs. It runs without a browser.
 - [Uri](Uri/Generate.lean) generates 1,440 cases. [Node.js](Uri/compare.mjs) launches the C++ and Python peers separately and compares normalization directly with C++. Models that consume components receive them alongside the original input. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
 
@@ -44,6 +60,7 @@ nix develop .#jsonrpc -c env WEBLIB_SEED=42 lake test -- JsonRpc
 nix develop .#uri -c env WEBLIB_SEED=42 lake test -- Uri
 nix develop .#sse -c env WEBLIB_SEED=42 lake test -- Sse
 nix develop .#http -c env WEBLIB_SEED=42 lake test -- Http
+nix develop .#httptarget -c env WEBLIB_SEED=42 lake test -- HttpTarget
 ```
 
 ### A difference in the ABNF peer
@@ -59,6 +76,10 @@ For `/.//g` against `x:/a`, uriparser adds `/.` to preserve an authority-free pa
 Node HTTP validates names and the field-value alphabet. The adapter checks endpoints for SP and HTAB. Fetch Headers observes the comma-SP view of valid fields and separate Set-Cookie values. The independent model checks singleton conflicts, other separators, list budgets, forwarding exceptions and size policy. It treats the registration tables, safety context, content coding state and MIME part breaks as inputs. The tests use no network or content sniffer.
 
 For `a/b;x=1;X=2`, Node 24.22.3 `new MIMEType(s).params` retains only `x=1`. [RFC 9110 §5.6.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-5.6.6) admits both occurrences and leaves value semantics to the definition. Compare the first value per name and the essence with Node on syntactically valid inputs. The [model](Http/model.mjs) checks every occurrence and the [regression](../examples/Http.lean) keeps both. Node's permissive MIME parser does not decide HTTP syntax.
+
+### Numeric registered names
+
+Python abnf 2.5.1 rejects `Rule("Host").parse_all("0.0.0.01")` at offset 7. A prefix matches IPv4, but the **whole** host only matches `reg-name` under [RFC 3986 §3.2.2](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.2) and [RFC 9110 §7.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-7.2). The [adapter](HttpTarget/compare.mjs) checks this peer rejection for generated numeric names with leading zeros in the final component. Only those Host and URI readings use the JavaScript recognizer instead. The [fixed case](../examples/HttpTarget.lean) preserves the name.
 
 ### SSE comparison boundaries
 
@@ -90,7 +111,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
-- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf, Uri, Http and Sse skip when unset
+- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf, Uri, every Http suite and Sse skip when unset
 - `WEBLIB_SSE_PEER` — Path to the unpacked eventsource-parser 4.1.3 package containing `dist/index.js`. Sse skips when unset
 - `WEBLIB_URI_PEER` — Path to the [C++ adapter](Uri/peer.cpp) built with uriparser 1.0.3 and nlohmann/json as in [Uri/peer.nix](Uri/peer.nix). Uri skips when unset
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset

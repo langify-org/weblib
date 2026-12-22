@@ -6,8 +6,8 @@ import Abnf.Decimal
 
 Use the typed grammar of `Abnf.Source.Form`. Each character stands for one
 octet with the same number. No character set is inferred from obs-text.
-The recursion variable is the recommendation about escapes in a nested
-comment. A finite derivation can have arbitrary nesting depth.
+The recursion variable preserves nested comments and the recommendation
+about escaping their contents. A finite derivation can have arbitrary nesting depth.
 
 IETF RFC 9110. See THIRD_PARTY_NOTICES.md for source and license.
 -/
@@ -110,7 +110,14 @@ abbrev Parameters := List (Option Parameter)
 
 namespace Grammar
 
-abbrev Rule := Abnf.Source.Form Bool
+/-- Preserve the complete spelling when embedding comments in Via
+and product lists, including their nesting and quoted-pairs. -/
+structure CommentText where
+  raw : String
+  preferred : Bool
+  deriving Repr, DecidableEq
+
+abbrev Rule := Abnf.Source.Form CommentText
 
 def char (c : Char) : Rule Char := .atom (· == c)
 def plus (p : Rule α) : Rule (List α) := (p.pair p.many).map (fun (v, vs) => v :: vs)
@@ -133,14 +140,20 @@ def quotedOctet : Rule QuotedOctet :=
 
 def quoted : Rule Quoted := right (char '"') (left quotedOctet.many (char '"'))
 
-def comment : Rule Bool := .inside '(' ')'
+def commentText : Rule CommentText :=
+  (.inside '(' ')' : Rule CommentText).map fun x => {x with raw := "(" ++ x.raw ++ ")"}
+
+def comment : Rule Bool := commentText.map CommentText.preferred
 
 /-- Parentheses inside a quoted-pair are data, never nesting. -/
-def commentBody : Rule Bool :=
+def commentBody : Rule CommentText :=
   let plain : Rule Char :=
     .atom fun c => (wsp c || fieldVChar c) && c != '(' && c != ')' && c != '\\'
-  let escaped := pairChar.map fun c => c == '(' || c == ')' || c == '\\'
-  (((plain.map fun _ => true).alt escaped).alt comment).many.map (·.all id)
+  let text := plain.map fun c => CommentText.mk (String.singleton c) true
+  let escaped := pairChar.map fun c =>
+    CommentText.mk ("\\" ++ String.singleton c) (c == '(' || c == ')' || c == '\\')
+  ((text.alt escaped).alt commentText).many.map fun xs =>
+    ⟨String.join (xs.map CommentText.raw),xs.all CommentText.preferred⟩
 
 def value : Rule ParameterValue :=
   (token.map .token).alt (quoted.map .quoted)
