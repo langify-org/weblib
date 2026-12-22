@@ -4,13 +4,10 @@ import SseLean.Lines
 namespace Sse
 
 def milliseconds (v : String) : Option Nat :=
-  let cs := v.toList
-  if !cs.isEmpty && cs.all Char.isDigit then
-    some (cs.foldl (fun a c => 10 * a + (c.toNat - 48)) 0)
-  else none
+  Abnf.Decimal.parse v
 
-theorem milliseconds_iff : milliseconds v = some n ↔ Milliseconds v n := by
-  simp [milliseconds,Milliseconds,Char.isDigit,Char.le_def,and_assoc]
+theorem milliseconds_iff : milliseconds v = some n ↔ Milliseconds v n :=
+  Abnf.Decimal.parse_iff
 
 def message (origin : String) (s : Buffers) : Message :=
   ⟨if s.eventType.isEmpty then "message" else s.eventType,

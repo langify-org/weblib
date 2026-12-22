@@ -1,4 +1,5 @@
 import Sse.Lines
+import Abnf.Decimal
 
 /-! WHATWG HTML §9.2.6. The parser emits tasks in stream order.
 Execution in a browser depends on the ready state at task time. -/
@@ -52,8 +53,7 @@ theorem dataBuffer_empty : dataBuffer xs = "" ↔ xs = [] := by
   | cons x xs => simp [dataBuffer_join (by simp : x :: xs ≠ [])]
 
 def Milliseconds (value : String) (n : Nat) : Prop :=
-  value.toList ≠ [] ∧ (∀ c ∈ value.toList, '0' ≤ c ∧ c ≤ '9') ∧
-    value.toList.foldl (fun a c => 10 * a + (c.toNat - 48)) 0 = n
+  Abnf.Decimal.Represents value n
 
 structure Dispatch (origin : String) (s : Buffers) (msg : Message) : Prop where
   eventType : msg.eventType = if s.eventType = "" then "message" else s.eventType

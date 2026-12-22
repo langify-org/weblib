@@ -99,6 +99,7 @@ Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
 
 [HTML §§9.2.5–9.2.6](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream) · [Encoding §8.1.1](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder) · [Publication terms](https://whatwg.org/ipr-policy#71-copyright-license-for-whatwg-publications)
 
+The [ABNF fixture](Interop/Sse/stream.abnf) reproduces HTML §9.2.5 with LF line endings.
 The [Lean grammar](Spec/Sse/Grammar.lean) and [Python comparison](Interop/Sse/wire.py)
 factor the character classes and line productions differently from the source.
 Weblib models decoding, line processing and event dispatch as relations and programs.

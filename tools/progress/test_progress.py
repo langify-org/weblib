@@ -1,13 +1,16 @@
 """Offline checks for inventory boundaries, evidence and counting rules."""
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 from xml.etree import ElementTree
 
 from dashboard import LIMIT, chart, featured
-from inventory import STATES, check_notice, hits_by_test, measure, validate
-from report import detail, metrics, overview
-from sources import anchors, outline_hash, read, rfc_targets
+from inventory import Observation, STATES, check_notice, dependent_paths, hits_by_test, measure, target_lists, validate
+from report import comparisons, detail, metrics, overview, target_list
+from sources import anchors, digest, outline_hash, read, rfc_targets, verify
 
 
 class Sources(unittest.TestCase):
@@ -48,12 +51,101 @@ class Sources(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "snapshot"):
             validate("whatwg-html", doc, {})
 
+    def test_excerpts_must_match_a_whole_block_under_the_right_heading(self):
+        html = (b'<h3 id="wire">Wire</h3><pre>\n<code>x = &lt;y&gt;</code>\r\nz = %x41\n</pre>'
+                b'<h3 id="other">Other</h3><pre>x = &lt;y&gt;</pre>')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.abnf"
+            path.write_text("x = <y>\nz = %x41\n")
+            self.assertEqual(anchors(html, "headings", {"wire": path}), ["wire", "other"])
+            with self.assertRaisesRegex(ValueError, "excerpt differs"):
+                anchors(html, "headings", {"other": path})
+            path.write_text("x = <y>\n")
+            with self.assertRaisesRegex(ValueError, "excerpt differs"):
+                anchors(html, "headings", {"wire": path})
+
+    def test_verify_reference_subset_and_hash(self):
+        parent = b'<h2 id="abc">A</h2>'
+        source = b'<h2 id="one">One</h2><h2 id="two">Two</h2>'
+        ref = dict(url="https://example.org/ref", sha256=digest(source), format="headings", sections=["two"])
+        doc = dict(url="https://example.org/", sha256=digest(parent), format="headings",
+                   sections={"abc": {}}, sourceRefs={"ref": ref})
+        with patch("sources.fetch", side_effect={doc["url"]: parent, ref["url"]: source}.__getitem__), \
+                redirect_stdout(StringIO()):
+            verify("parent", doc)
+            ref["sections"] = ["missing"]
+            with self.assertRaisesRegex(ValueError, "missing referenced sections"):
+                verify("parent", doc)
+            ref.update(sections=["one"], sha256="0"*64)
+            with self.assertRaisesRegex(ValueError, "reference content changed"):
+                verify("parent", doc)
+
     def test_duplicate_keys_never_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "inventory.json"
             path.write_text('{"section":{"items":1,"items":2}}')
             with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
                 read(path)
+
+
+class Targets(unittest.TestCase):
+    def setUp(self):
+        self.index = {"rfc9110": {"title": "HTTP Semantics", "groups": ["std", "httpbis"],
+                                  "url": "https://www.rfc-editor.org/rfc/rfc9110.html"}}
+        self.selected = {"rfc9700": {"title": "OAuth security",
+                                      "url": "https://www.rfc-editor.org/rfc/rfc9700.html"}}
+        self.collections = {"identity": ["rfc9700", "rfc9110"]}
+
+    def targets(self):
+        return target_lists(self.index, self.selected, self.collections)
+
+    def test_collection_can_reuse_a_catalog_entry_without_granting_credit(self):
+        targets, groups = self.targets()
+        self.assertEqual(groups["identity"], ["rfc9700", "rfc9110"])
+        self.assertEqual(groups["std"], ["rfc9110"])
+        self.assertEqual(groups["httpbis"], ["rfc9110"])
+        self.assertIn("0 of 2 documents have an inventory", overview({}, groups, {}, False))
+        self.assertIn("全 2 文書のうち 0 文書に棚卸し記録あり", overview({}, groups, {}, True))
+        listing = target_list({"retrieved": "2026-01-01"}, targets, groups, {})
+        self.assertEqual(listing.count("Not Started"), 4)
+        self.assertIn("RFC 9700 · OAuth security", listing)
+
+    def test_no_duplicate_source_for_an_existing_id(self):
+        self.selected.update(self.index)
+        with self.assertRaisesRegex(ValueError, "duplicate milestone target"):
+            self.targets()
+
+    def test_no_duplicate_source_under_an_alias(self):
+        self.selected["other"] = self.selected["rfc9700"]
+        self.collections["identity"].append("other")
+        with self.assertRaisesRegex(ValueError, "duplicate.*URL"):
+            self.targets()
+
+    def test_no_stale_empty_or_repeated_memberships(self):
+        for keys in (["rfc9700", "missing"], [], ["rfc9700", "rfc9700"]):
+            with self.subTest(keys=keys), self.assertRaisesRegex(ValueError, "identity"):
+                self.collections["identity"] = keys
+                self.targets()
+
+    def test_no_unlisted_selection(self):
+        self.collections["identity"] = ["rfc9110"]
+        with self.assertRaisesRegex(ValueError, "rfc9700"):
+            self.targets()
+
+    def test_memberships_have_one_source(self):
+        self.selected["rfc9700"]["groups"] = ["identity"]
+        with self.assertRaisesRegex(ValueError, "collections.json"):
+            self.targets()
+        del self.selected["rfc9700"]["groups"]
+        self.index["rfc9110"]["groups"].append("identity")
+        with self.assertRaisesRegex(ValueError, "index groups"):
+            self.targets()
+
+    def test_curated_lists_cannot_replace_or_invent_index_groups(self):
+        for name in ("std", "unknown"):
+            with self.subTest(group=name), self.assertRaisesRegex(ValueError, name):
+                self.collections = {name: ["rfc9700"]}
+                self.targets()
 
 
 class Dashboard(unittest.TestCase):
@@ -107,6 +199,16 @@ class Dashboard(unittest.TestCase):
 
 
 class Evidence(unittest.TestCase):
+    def test_dependency_paths_handle_cycles_and_multiple_consumers(self):
+        docs = {k: dict(uses=v) for k, v in dict(uri=[], pointer=["uri"], core=["pointer", "validation"],
+                                                 validation=["uri", "core"], other=[]).items()}
+        self.assertEqual(list(dependent_paths(docs, "uri")),
+                         [("uri", "pointer"), ("uri", "validation"), ("uri", "pointer", "core")])
+        self.assertEqual(list(dependent_paths(docs, "core")), [("core", "validation")])
+        self.assertEqual(list(dependent_paths(docs, "other")), [])
+        with self.assertRaisesRegex(ValueError, "no inventory"):
+            list(dependent_paths(docs, "missing"))
+
     def setUp(self):
         self.rule = {"text": "A condition"}
         self.op = {"text": "A decision", "requirements": ["rule"]}
@@ -120,7 +222,8 @@ class Evidence(unittest.TestCase):
             "decide": dict(file="Impl/Test.lean", theorem=False),
             "correct": dict(file="Impl/Test.lean", theorem=True, typeRefs=["decide", "Requirement"]),
         }
-        self.hits = {"JsonPointer.root": 2, "JsonPointer.nested": 0}
+        self.hits = {"JsonPointer.root": Observation(2, frozenset({"implementation"})),
+                     "JsonPointer.nested": Observation(0, frozenset({"model"}))}
 
     def result(self):
         validate("x", self.doc, {"x": self.doc})
@@ -168,7 +271,7 @@ class Evidence(unittest.TestCase):
         self.compare()
         self.assertEqual(self.result()["status"], STATES[2])
         self.assertEqual(self.result()["interop"], [0, 1])
-        self.hits["JsonPointer.nested"] = 1
+        self.hits["JsonPointer.nested"] = self.hits["JsonPointer.nested"]._replace(count=1)
         self.assertEqual(self.result()["status"], STATES[3])
         self.doc["sections"]["b"] = {"pending": "Awaiting review"}
         self.assertEqual(self.result()["status"], STATES[1])
@@ -177,7 +280,7 @@ class Evidence(unittest.TestCase):
     def test_section_scope_preserves_document_boundary(self):
         self.prove()
         self.compare()
-        self.hits["JsonPointer.nested"] = 1
+        self.hits["JsonPointer.nested"] = self.hits["JsonPointer.nested"]._replace(count=1)
         self.doc["sections"]["b"] = {"other": {"text": "Unreviewed operation"}}
         self.op["requirements"].append("other")
         self.doc["operations"]["outside"] = {"text": "Open operation", "requirements": ["other"]}
@@ -195,6 +298,64 @@ class Evidence(unittest.TestCase):
         self.doc["pendingSections"] = []
         with self.assertRaisesRegex(ValueError, "section list changed"):
             self.result()
+
+    def test_reference_is_traceable_without_credit_or_phantom_inventories(self):
+        url = "https://encoding.spec.whatwg.org/commit-snapshots/" + "a"*40 + "/"
+        ref = dict(url=url, format="headings", sha256="1"*64, sections=["utf-8-decoder"])
+        key = "whatwg-encoding"
+        self.doc["sourceRefs"] = {key: ref}
+        docs, targets = {"x": self.doc}, {"x": {"url": self.doc["url"]}, key: {}}
+        validate("x", self.doc, docs, targets)
+        self.assertEqual(list(dependent_paths(docs, key)), [(key, "x")])
+        result = measure("x", self.doc, self.symbols, self.hits)
+        self.assertEqual(result["status"], STATES[0])
+        self.assertIn(url + "#utf-8-decoder", detail("x", self.doc, targets, result, {}, {}))
+        for inventories, known in [(docs, {}), ({**docs, key: {}}, targets)]:
+            with self.assertRaisesRegex(ValueError, "target without an inventory"):
+                validate("x", self.doc, inventories, known)
+        ref["url"] = "https://encoding.spec.whatwg.org/"
+        with self.assertRaisesRegex(ValueError, "snapshot"):
+            validate("x", self.doc, docs, targets)
+
+    def test_excerpt_requires_a_known_section_and_suite(self):
+        self.doc.update(excerpts={"absent": "Interop/JsonPointer/keys.mjs"})
+        with self.assertRaisesRegex(ValueError, "unknown excerpt section"):
+            self.result()
+        for file in ("Interop/JsonPointer/keys.mjs", "Interop/../README.md", "/tmp/x"):
+            self.doc["excerpts"] = {"a": file}
+            with self.assertRaisesRegex(ValueError, "declared Interop suite"):
+                self.result()
+
+    def test_scopes_overlap_without_inflating_credits(self):
+        self.prove()
+        self.compare()
+        self.hits["JsonPointer.nested"] = self.hits["JsonPointer.nested"]._replace(count=1)
+        self.doc["sections"]["b"] = {"second": dict(text="B", spec=["Requirement"], pbt=["JsonPointer.root"])}
+        self.op["requirements"].append("second")
+        self.doc.update(scopes={"Left": ["a"], "Right": ["b"], "Both": ["a", "b"]})
+        result = self.result()
+        self.assertEqual(result["byPeer"], dict(implementation=1, model=0, combined=1))
+        self.assertEqual(result["impl"], [1, 1])
+        for view in result["scopes"].values():
+            self.assertEqual(view["impl"], [1, 1])
+            self.assertEqual(sum(view["byPeer"].values()), view["interop"][0])
+        self.assertEqual(result["scopes"]["Left"]["byPeer"]["combined"], 1)
+        self.assertEqual(result["scopes"]["Right"]["byPeer"]["implementation"], 1)
+        self.assertEqual(result["scopes"]["Both"]["byPeer"], result["byPeer"])
+        md = overview({"x": self.doc}, {"std": ["x"]}, {"x": result}, False)
+        self.assertIn("1 of 1 ", md)
+        self.assertIn("2 requirements · 1 ", md)
+
+    def test_pending_scope_stays_unknown_and_rejects_unknown_or_repeated_ids(self):
+        self.prove()
+        self.doc["sections"]["b"] = {"pending": "Needs review"}
+        self.doc.update(scopes={"All": ["a", "b"]})
+        result = self.result()
+        self.assertEqual(metrics(result["scopes"]["All"]), ["?"] * 3)
+        for ids in ([], ["a", "a"], ["a", "missing"]):
+            self.doc.update(scopes={"Invalid": ids})
+            with self.assertRaisesRegex(ValueError, "invalid section scope"):
+                self.result()
 
     def test_empty_denominators_do_not_promote(self):
         self.rule.update(spec=["Requirement"], internal="No observable output")
@@ -263,9 +424,39 @@ class Evidence(unittest.TestCase):
             self.result()
 
     def test_observations_are_bounded(self):
-        row = dict(suite="test", peer="model", node="v24", samples=1, hits={"ok": 2})
+        peer = dict(model="reference", hits={"ok": 2})
+        row = dict(suite="test", peers=[peer], node="v24", samples=1)
         with self.assertRaisesRegex(ValueError, "sample count"):
             hits_by_test([row])
-        row["hits"]["ok"] = 1
+        peer["hits"]["ok"] = 1
         with self.assertRaisesRegex(ValueError, "duplicate"):
             hits_by_test([row, row])
+
+    def test_observation_requires_one_unambiguous_source_record(self):
+        for bad in ({}, {"model": " "}, {"fixture": "published example"}):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "implementation"):
+                hits_by_test([dict(suite="test", node="v24", samples=2, peers=[dict(bad, hits={"x": 1})])])
+        repeated = [dict(model="model", hits={"x": 1}), dict(implementation="library", hits={"x": 1})]
+        with self.assertRaisesRegex(ValueError, "duplicate observation"):
+            hits_by_test([dict(suite="test", node="v24", samples=2, peers=repeated)])
+
+    def test_peer_counts_partition_credited_requirements(self):
+        self.compare()
+        self.assertEqual(sum(self.result()["byPeer"].values()), 0)
+        peers = [dict(implementation="library", hits={"root": 2}),
+                 dict(model="decoder", hits={"nested": 1}),
+                 dict(implementation="library", model="decoder", hits={"slash": 2})]
+        runs = [dict(suite="JsonPointer", node="v24", samples=2, peers=peers)]
+        self.hits = hits_by_test(runs)
+        for key in self.hits:
+            self.doc["sections"]["a"][key.split(".")[1]] = dict(text="Single condition", pbt=[key])
+        result = self.result()
+        self.assertEqual(result["interop"], [4, 4])
+        self.assertEqual(result["byPeer"], dict(implementation=1, model=1, combined=2))
+        report = detail("x", self.doc, {"x": {"url": self.doc["url"]}}, result, {}, self.hits)
+        table = comparisons("", runs)
+        for key in self.hits:
+            self.assertIn(f"comparisons.md#obs-{key}", report)
+            self.assertIn(f'id="obs-{key}"', table)
+        self.assertIn("Independent model · decoder", table)
+        self.assertIn("Implementation · library", table)

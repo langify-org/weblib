@@ -121,6 +121,8 @@ The body of a repetition may derive the empty word. Once its minimum count is sa
 
 [The URI grammar](../../Spec/Uri/Grammar.lean) uses this method. [`excludes_sound`](../../Spec/Abnf/Alphabet.lean) also uses the grammar to prove that `#` never occurs in an `absolute-URI`. Continue to [the schema location example](addresses.md).
 
+[ASCII decimal digits](../../Spec/Abnf/Decimal.lean) illustrate how to share just the common part. A URI port can be empty (`*DIGIT`). A [retry delay](sse.md) needs at least one digit and permits leading zeros. An array index in JSON Pointer permits a leading zero only for the single digit `0`. The same value calculation can serve all three.
+
 ## Strict sources and excerpts
 
 The [source grammar](../../Spec/Abnf/Source/Syntax.lean) models [RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4). Select `.rfc7405` for the [updated literal syntax](https://www.rfc-editor.org/rfc/rfc7405.html). For example, a CRLF-terminated `x = %s"A"` is valid only in the updated edition and matches only uppercase A. Plain literals and `%i` ignore ASCII case independently at each position.

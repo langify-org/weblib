@@ -8,6 +8,15 @@
   "outline": "48008d5f8f241aa369972275cebc2b83870089dd182de526f95d06026073b38b",
   "modules": ["Sse", "SseLean"],
   "uses": ["rfc5234", "rfc3629"],
+  "sourceRefs": {
+    "whatwg-encoding": {
+      "url": "https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/",
+      "sha256": "0dccbaae7a9e966d06a8ef3516771be751182e25339868058adae736d244d024",
+      "format": "headings",
+      "sections": ["encoders-and-decoders", "specification-hooks", "utf-8-decoder"]
+    }
+  },
+  "excerpts": {"parsing-an-event-stream": "Interop/Sse/stream.abnf"},
   "comparisons": {"Sse": "eventsource-parser 4.1.3 callbacks per chunk, Node TextDecoder, MIMEType, BigInt and independent Python abnf 2.5.1 wire grammar. The caller supplies the final origin and readiness. No EventSource lifecycle or transport."},
   "scopes": {"SSE · HTML §§9.2.5–9.2.6": ["parsing-an-event-stream", "event-stream-interpretation"]},
   "sections": {
@@ -15,12 +24,12 @@
       "mime": {"text": "Use the text/event-stream MIME essence.", "spec": ["Sse.MediaType"], "pbt": ["Sse.mime", "Sse.otherMime"]},
       "stream": {"text": "Unicode stream grammar, optional BOM and zero or more terminated events.", "spec": ["Sse.grammar", "Sse.Syntax"], "pbt": ["Sse.wire", "Sse.empty", "Sse.unicode"]},
       "alphabet": {"text": "Comment and field character classes, with NUL allowed in the syntax.", "spec": ["Sse.grammar", "Sse.Syntax"], "pbt": ["Sse.nul", "Sse.comment", "Sse.unicode"]},
-      "utf8": {"text": "Require UTF-8 for conforming wire data.", "spec": ["Sse.Wire", "Sse.Wire.valid"], "pbt": ["Sse.wire", "Sse.invalid", "Sse.replacement"]},
+      "utf8": {"text": "Require UTF-8 for conforming wire data.", "spec": ["Sse.Wire", "Sse.Wire.valid", "Sse.Wire.decodes"], "pbt": ["Sse.wire", "Sse.invalid", "Sse.replacement"]},
       "endings": {"text": "Accept CRLF, CR and LF line terminators.", "spec": ["Sse.grammar", "Sse.Syntax"], "pbt": ["Sse.crlf", "Sse.cr", "Sse.lf"]},
       "buffering": {"text": "Process complete lines as they arrive, preserving pending state across arbitrary chunks.", "spec": ["Sse.Advances", "Sse.Parser", "Sse.Runs", "Sse.Runs.append"], "pbt": ["Sse.early", "Sse.across", "Sse.emptyChunk", "Sse.splitScalar"]}
     },
     "event-stream-interpretation": {
-      "decode": {"text": "Use the Encoding Standard UTF-8 decoder, including reprocessing offending bytes and flushing incomplete prefixes.", "spec": ["Sse.Decodes", "Sse.ReadByte", "Sse.Lead", "Sse.Decoder.endOfInput", "Sse.read_scalar", "Sse.read_encoded"], "pbt": ["Sse.replacement", "Sse.truncated", "Sse.splitScalar"]},
+      "decode": {"text": "Use the Encoding Standard UTF-8 decoder, including reprocessing offending bytes and flushing incomplete prefixes.", "spec": ["Sse.Decodes", "Sse.ReadByte", "Sse.Lead", "Sse.Decoder.endOfInput", "Sse.read_scalar", "Sse.read_encoded"], "pbt": ["Sse.replacement", "Sse.reprocessByte", "Sse.truncated", "Sse.splitScalar"]},
       "bom": {"text": "Strip a single leading BOM, including across byte boundaries.", "spec": ["Sse.Decodes", "Sse.stripBom", "Sse.decodes_utf8"], "pbt": ["Sse.bom", "Sse.doubleBom", "Sse.splitBom"]},
       "framing": {"text": "Read lines in order, counting the LF after a CR exactly once as part of CRLF.", "spec": ["Sse.LineStep", "Sse.Cursor", "Sse.Runs"], "pbt": ["Sse.across", "Sse.crlf", "Sse.cr", "Sse.lf"]},
       "initialize": {"text": "Start with empty data, event type and last ID buffers.", "spec": ["Sse.Buffers", "Sse.Interprets"], "pbt": ["Sse.empty", "Sse.emptyData", "Sse.defaultType"]},
@@ -33,7 +42,7 @@
       "event": {"text": "Set the event type, including an empty override.", "spec": ["Sse.Applies", "Sse.Buffers"], "pbt": ["Sse.named", "Sse.defaultType"]},
       "data": {"text": "Append each data value and one LF.", "spec": ["Sse.Applies", "Sse.dataBuffer", "Sse.dataBuffer_append"], "pbt": ["Sse.multiline", "Sse.emptyData"]},
       "id": {"text": "Replace or clear the ID buffer, ignoring any value with a NUL.", "spec": ["Sse.Applies", "Sse.Buffers"], "pbt": ["Sse.nulId", "Sse.clearedId"]},
-      "retry": {"text": "Update the delay immediately for nonempty ASCII decimal digits, ignoring other values.", "spec": ["Sse.Milliseconds", "Sse.Applies", "Sse.Signal"], "pbt": ["Sse.retry", "Sse.largeRetry", "Sse.zeroRetry", "Sse.beforeBlank"]},
+      "retry": {"text": "Update the delay immediately for nonempty ASCII decimal digits, ignoring other values.", "spec": ["Sse.Milliseconds", "Abnf.Decimal.Represents", "Abnf.Decimal.parse_iff", "Sse.Applies", "Sse.Signal"], "pbt": ["Sse.retry", "Sse.largeRetry", "Sse.zeroRetry", "Sse.beforeBlank", "Sse.underscore"]},
       "commit": {"text": "Commit the ID even without data and keep the buffer for later events.", "spec": ["Sse.Applies", "Sse.Applies.blank", "Sse.Dispatch"], "pbt": ["Sse.inheritedId", "Sse.uncommittedId", "Sse.clearedId"]},
       "empty": {"text": "Suppress dispatch when the data buffer is empty.", "spec": ["Sse.Applies", "Sse.dataBuffer", "Sse.dataBuffer_empty"], "pbt": ["Sse.noData", "Sse.emptyData"]},
       "message": {"text": "Remove exactly the last LF. Set the type or default to message, using the final origin and last ID.", "spec": ["Sse.Dispatch", "Sse.Message", "Sse.dataBuffer", "Sse.dataBuffer_join"], "pbt": ["Sse.open", "Sse.defaultType", "Sse.named", "Sse.multiline", "Sse.inheritedId"]},

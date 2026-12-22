@@ -24,6 +24,10 @@ open Sse
 
 正しい UTF-8 でもこの区別が効きます。`data:x\r\n` は文法上、CR と LF を別々に導出できるため受理されます。受信側は CRLF を一つの改行として扱うので、`x` を送るにはもう一つ LF が必要です。
 
+[実行可能な例](../../examples/Sse.lean)には冒頭のコードも含まれます。`80 80` は厳密な検証では不正なバイト列ですが、受信側では二つの U+FFFD になります。先頭の BOM は [UTF-8 decode の手順](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decode)で処理します。[`Wire.decodes`](../../Spec/Sse.lean) は、送信側の文法に合う入力ではこの BOM の扱いを除いて両方の復号が一致することを示します。
+
+[`Milliseconds`](../../Spec/Sse/Events.lean) は URI の数値ポートと同じ [ASCII 十進数の定義](../../Spec/Abnf/Decimal.lean)を使います。`000` は待ち時間をゼロにします。空文字列、`1_000`、全角数字は待ち時間を変えません。
+
 ## 証明したこと
 
 [`Parser.feed_iff` と `read_iff`](../../Impl/SseLean.lean) が分割受信と一括受信の関数をそれぞれ [`Advances` と `Interprets`](../../Spec/Sse.lean) に結びます。`Parser.feed_chunks` は分割方法によらず再開時の状態と出力順が一致することを、`chunk_invariant` は `readChunks` が連結した入力への `read` と一致することを示します。BOM・文字・CRLF の途中での分割、空のチャンクや不正なバイトも含みます。

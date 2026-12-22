@@ -31,6 +31,8 @@ example : ¬ArrayIndex "01" := by
 
 この例を `PointerExample.lean` に保存し、`lake lean PointerExample.lean` で検査できる。自分で条文を転記するときは [ABNF の詳しい手順](abnf.ja.md)へ。
 
+原文の受理を主張するときは、版を選んで `Abnf.Source.read` に元の改行のまま渡す。`abnf%` は字下げと改行を補正する。たとえば行末に CRLF がない抜粋も展開できる。[両版を区別する例](../../examples/Abnf.lean)も参照。
+
 ## 2　構文から値の選択へ進む
 
 ここまでの議論に JSON の文書は必要なかった。配列から要素を選べないことは [`Step`](../../Spec/JsonPointer.lean) を使って別に示す。

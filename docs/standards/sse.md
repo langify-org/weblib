@@ -24,6 +24,10 @@ The first chunk commits ID `7` on a blank line without sending a message. It the
 
 The distinction matters even on valid UTF-8. The grammar admits `data:x\r\n` by deriving CR and LF separately. A recipient treats CRLF as a single line ending. Add one more LF to dispatch `x`.
 
+[The executable examples](../../examples/Sse.lean) include the guide above. The bytes `80 80` fail strict validation. A receiver emits two U+FFFD characters. The [UTF-8 decode hook](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decode) handles the initial BOM. [`Wire.decodes`](../../Spec/Sse.lean) shows how the two decoders agree on a conforming stream, allowing for that BOM.
+
+[`Milliseconds`](../../Spec/Sse/Events.lean) uses the same [ASCII decimal relation](../../Spec/Abnf/Decimal.lean) as numeric URI ports. The value `000` sets the delay to zero. An empty value, `1_000` or fullwidth digits leave it unchanged.
+
 ## What the proofs cover
 
 [`Parser.feed_iff` and `read_iff`](../../Impl/SseLean.lean) connect the streaming and whole-input functions to [`Advances` and `Interprets`](../../Spec/Sse.lean). `Parser.feed_chunks` preserves the entire resumable state and ordered outputs for any partition. `chunk_invariant` equates `readChunks` and `read` on the concatenation. This includes splits inside a BOM, a scalar or CRLF, as well as empty chunks and invalid bytes.

@@ -1,8 +1,9 @@
 import Sse.Run
 import Utf8
 
-/-! HTML §9.2.6 delegates error replacement to the Encoding Standard,
-§8.1.1. An out-of-range continuation ends the incomplete sequence.
+/-! HTML §9.2.6 uses the Encoding Standard's UTF-8 decode hook.
+The hook handles the BOM and uses replacement mode. In the decoder
+of §8.1.1 an out-of-range continuation ends the incomplete sequence.
 Read that byte again as a possible leading byte. -/
 namespace Sse
 

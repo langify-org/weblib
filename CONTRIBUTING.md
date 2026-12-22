@@ -6,15 +6,27 @@ A contribution can start with one clause. Identify the edition and section, then
 
 Read the [dependency, upstream and trust policy](policy/README.md) and the [reuse review](policy/reuse.md) before adding definitions. Include relevant reuse decisions and [upstream candidates](policy/upstream.md) in the PR.
 
+## Propose a target
+
+Check the [selection policy](standards/scope.md) and [current targets](docs/progress/targets.md). If the edition is missing, propose it with a link to the source and a concrete question the specification would help answer. Give a pair of cases that a proof should distinguish and explain which other specifications it needs.
+
+Follow the [list update procedure](standards/README.md#refresh-milestones). In the PR, distinguish new documents from existing IDs added to another collection. A target can be reviewed before any Lean code or inventory exists.
+
 ## Formalizing a clause
 
-1. Identify the [edition cited](docs/standards/references.md) and look for [existing definitions](docs/standards/README.md).
+1. Identify the edition in the [target list](docs/progress/targets.md) and check its source. Look for [existing definitions](docs/standards/README.md) and consult the [citation survey](docs/standards/references.md) where available.
 2. Follow the [porting guide](docs/standards/porting.md) to select contrasting examples and [choose suitable Lean types](docs/standards/reuse.md).
 3. For ABNF rules, [derive types and parsers from the grammar](docs/standards/abnf.md).
+
+For shared rules, run `python3 tools/progress dependents rfc5234` with the document ID you changed. It shows one shortest path to each consumer recorded in `uses` or `sourceRefs`, including indirect consumers. Check actual imports too. Keep a distinguishing case in `examples/` so the regular proof run checks the public API. When two editions differ, try that case under both.
 
 ## Record coverage
 
 Find the [target document](docs/progress/targets.md) and follow the [inventory rules](standards/README.md). Record unmodeled obligations alongside the Lean declarations. Link each proved operation to its contract, function and theorem. Attach observed conditions to the requirements tested by differential PBT. Describe remaining gaps and changes to the denominator in the review.
+
+For a large document, name the reviewed sections and mark the rest pending. [HTML](docs/progress/whatwg-html.md#scopes) shows how to report SSE within its parent document. Pin any referenced algorithms and check excerpts with `python3 tools/progress verify`. A new view of the same sections adds no credit.
+
+Identify which results come from existing implementations and which from independent models. For a disagreement, preserve the smallest reproducer, check the clause, and document the scope of any alternative comparison.
 
 Run `python3 tools/progress lint` for a quick structural check. Use `nix develop -c python3 tools/progress write` to regenerate both READMEs and the detailed reports. Include the generated changes. [Parallel assignments](AGENTS.md) can share one regeneration after integration.
 

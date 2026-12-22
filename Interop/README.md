@@ -25,12 +25,11 @@ The [progress report](../standards/README.md) also counts which conditions the g
 
 [Lean generates and shrinks inputs](WeblibInterop.lean). Node.js sends them to the executable and compares the results.
 
-- [Abnf](Abnf/Generate.lean) generates 640 inputs. Compare raw rulelists without newline repair, including prose, recursion and invalid syntax. For closed, finitely expandable grammars compare distinguishing words too. The Python visitor misreads a comment next to `=` as an extension, so that form is compared at the syntax layer. Folds inside expressions exercise word membership.
+- [Abnf](Abnf/Generate.lean) sends each of 640 rulelists to both Lean editions without newline repair. The [Python adapter](Abnf/peer.py) checks RFC 5234 syntax with `rfc5234.Rule` and the update with `ABNFGrammarRule`. Only the update accepts `%i` and `%s`. For accepted closed grammars both runs use the same Python visitor to test words. Prose, recursion, malformed rules and comments around `=` exercise syntax only. The visitor treats some such comments as extensions.
 - [JsonPointer](JsonPointer/Generate.lean) generates 128 strings. The comparison distinguishes decoded key sequences, the empty path for the root and invalid syntax. Nix adds [nlohmann/json](JsonPointer/keys.cpp) as a peer. This comparison stops before looking up a document location.
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
 - [Sse](Sse/Generate.lean) generates 1,024 byte streams and chunk boundaries. [Python](Sse/wire.py) checks strict UTF-8 and the producer grammar. Node’s `TextDecoder` and `MIMEType` check decoding and MIME essence. Compare eventsource-parser callbacks and committed IDs after each chunk, including splits inside BOM and CRLF. Check the numeric retry callback and recover the exact decimal value with `BigInt`. The model takes the origin and closed flag as inputs. It runs without a browser.
 - [Uri](Uri/Generate.lean) generates 1,440 cases. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
-  - The C library retains `/.` to serialize an authority-free path starting with `//`. Check that protective spelling before comparing the underlying components. The Python model separately covers cancellation at the start of a rootless path (`x:a/../b` yields `/b`) and case-insensitive scheme reuse (`X:g` against an `x` base). The C resolver drops the leading slash in the former case and compares scheme spellings literally in the latter.
 
 Each suite starts at seed `20261221` by default. For a mismatch that reproduces in isolation, the runner removes characters or requests while the failure persists. Replay the reported seed on the same commit.
 
@@ -41,6 +40,20 @@ nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 nix develop -c env WEBLIB_SEED=42 lake test -- Uri
 nix develop -c env WEBLIB_SEED=42 lake test -- Sse
 ```
+
+### A difference in the ABNF peer
+
+For `x = <a date>` followed by CRLF, Python abnf 2.5.1’s `rfc5234.Rule` rejects the rulelist. Its `element` omits `prose-val`, which [RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4) allows. For unprefixed prose we therefore compare both modes with the common production in `ABNFGrammarRule`. The [fixed example](../examples/Abnf.lean) checks both Lean editions separately. The two Python entry points belong to one library.
+
+### URI comparison boundaries
+
+For `/.//g` against `x:/a`, uriparser adds `/.` to preserve an authority-free path starting with `//` during serialization. [The adapter](Uri/peer.py) checks that spelling before comparing components. The C resolver drops the leading slash for `x:a/../b` and compares the spelling of `X:g` and an `x` base literally. We use a [Python model](../docs/progress/comparisons.md#obs-Uri.rootless) for rootless cancellation and case-insensitive scheme reuse.
+
+### SSE comparison boundaries
+
+`python3 tools/progress verify` checks the [grammar fixture](Sse/stream.abnf) against the HTML snapshot. The [runner](Sse/SseSuite.lean) restores CRLF and compiles it under both ABNF editions. It requires a single matching grammar and compares its acceptance with `validWire` on every generated input. This cross-check shares Weblib’s ABNF machinery. The independent producer check uses [Python](Sse/wire.py).
+
+The [JavaScript model](Sse/compare.mjs) supplies the final URL’s origin and the closed state. It pairs each numeric retry callback with an exact `BigInt` parsed from the line. The callback alone cannot distinguish `9007199254740993` from its rounded value. [Fixed regression cases](../examples/Sse.lean) run with the Lean examples and earn no generated hits.
 
 ## Counting published cases
 
@@ -58,7 +71,7 @@ The [format comparison](JsonSchema/Formats.lean) uses `false` for rejection and 
 
 ## Run without Nix
 
-Use Lean 4.37.1, Bash, Node.js 24, GNU tar and gzip. Pass a name from the first table to select one suite.
+Use Lean 4.37.1, Bash, Node.js 24, Python 3, GNU tar and gzip. Pass a name from the first table to select one suite.
 
 ```sh
 lake test -- interop > coverage.md
@@ -66,7 +79,9 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
-- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf skips when unset
+- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf, Uri and Sse skip when unset
+- `WEBLIB_SSE_PEER` — Path to the unpacked eventsource-parser 4.1.3 package containing `dist/index.js`. Sse skips when unset
+- `WEBLIB_URI_PEER` — Path to the [C++ adapter](Uri/peer.cpp) built with uriparser 1.0.3 and nlohmann/json as in [flake.nix](../flake.nix). Uri skips when unset
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset
 - `WEBLIB_SCHEMA_SUITE` — Pinned archive. If unset, the runner downloads it with curl on first use and checks the hash
 - `WEBLIB_POINTER_PEER` — Path to the C++ peer executable. When unset only the JavaScript comparison runs

@@ -66,6 +66,8 @@ example (b : ByteArray) :
 
 [パーセント復号](../../Spec/Uri/Percent.lean)は一回だけ行う。`%252F` は `%2F` になる。`%FF` は正しいパーセント表記だが、単独では UTF-8 にならない。ここで [Schema のアドレス](../../Spec/JsonSchema/Document/Address.lean)は得られない。この場合、インスタンスが不適合だとは結論できない。
 
+[`Identifies.layout_iff`](../../Spec/JsonSchema/Document/Address.lean) は成分の境界を文法だけで定めてアドレスを特徴付ける。`x:/a` を基底に `/.//new-host` を解決すると、authority のないパス `//new-host` が得られる。`x://new-host` と書くと authority が生じるため `resolveAddress` は `none` を返す。絶対基底と構文に合うフラグメントだけの参照については、[`resolveAddress_pointer_iff`](../../Spec/JsonSchema/Document/References.lean) が、アドレスにパスの符号化が入ることと `JsonPointer.decodeFragment` がそのパスを返すことの同値を示す。生成した表記のほか `#/a%7E1b` なども扱える。
+
 [`fragment_roundtrip`](../../Spec/JsonPointer/Fragment.lean) はどのキー列でもフラグメントから元に戻ることを示す。[`static_pointer`](../../Spec/JsonSchema/Document/References.lean) はさらに、生成したフラグメントによる静的参照が直接の索引検索と一致することを示す。空のキー、`/`、`~`、`%`、非 ASCII 文字に特別な仮定は要らない。
 
 ```lean
@@ -98,6 +100,8 @@ lake env lean examples/JsonSchema/References.lean
 ## URI を扱う
 
 `import UriLean` と `open Uri` を使う。たとえば `parse "x://h:?"` は authority にコロンを残し、クエリには `some ""` を返す。`parseAuthority "h:"` でポートも空文字列と分かる。RFC 3986 のポートの桁数には上限がない。
+
+[`port_iff`](../../Spec/Uri/Authority.lean) は空のポートと [1 桁以上の ASCII 十進数](../../Spec/Abnf/Decimal.lean)を分ける。`build` は表記を保つ。`normalize` はスキームの規則に従い、既定ポートが 80 なら `:` や `:00080` を省ける。[構文に合う `:65536`](../../examples/Uri.lean) も、どの TCP 方針でも `Contact` を満たさない。
 
 | 操作 | 証明した性質 |
 | --- | --- |

@@ -22,7 +22,7 @@ def generic : Profiles := fun _ => none
 
 def Elide (p : Option Profile) (port : String) : Prop :=
   ∃ scheme, p = some scheme ∧
-    (port = "" ∨ ∃ n, port.toNat? = some n ∧ scheme.defaultPort = some n)
+    (port = "" ∨ ∃ n, Abnf.Decimal.Represents port n ∧ scheme.defaultPort = some n)
 
 def PortKey (p : Option Profile) (input output : Option String) : Prop :=
   (output = none ∧ (input = none ∨ ∃ s, input = some s ∧ Elide p s)) ∨

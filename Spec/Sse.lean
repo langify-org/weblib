@@ -10,6 +10,13 @@ blank line from an event with one empty data field.
 -/
 namespace Sse
 
+/-- On producer-conformant bytes the strict decoder recovers a spelling
+in the grammar. Consumer decoding only removes an initial BOM. -/
+theorem Wire.decodes (h : Wire bytes) :
+    ∃ s : String, String.fromUTF8? bytes = some s ∧ Syntax s ∧ Decodes bytes (stripBom s.toList) := by
+  obtain ⟨s,rfl,syntaxOk⟩ := h
+  exact ⟨s, Utf8.decode_iff.mpr rfl, syntaxOk, decodes_utf8 s⟩
+
 /-- State between calls. The origin of the final URL is supplied by the
 caller once. No emitted tasks or already dispatched data are retained. -/
 @[ext] structure Parser where
