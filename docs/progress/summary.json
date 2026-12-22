@@ -229,6 +229,77 @@
     ],
     "status": "In Progress"
   },
+  "rfc9110": {
+    "byPeer": {
+      "combined": 0,
+      "implementation": 43,
+      "model": 0
+    },
+    "excluded": 6,
+    "impl": [
+      76,
+      77
+    ],
+    "interop": [
+      43,
+      100
+    ],
+    "partial": 1,
+    "pending": 285,
+    "scopes": {
+      "Content-Type \u00b7 \u00a78.3": {
+        "byPeer": {
+          "combined": 0,
+          "implementation": 16,
+          "model": 0
+        },
+        "excluded": 3,
+        "impl": [
+          31,
+          32
+        ],
+        "interop": [
+          16,
+          32
+        ],
+        "partial": 1,
+        "pending": 0,
+        "spec": [
+          31,
+          32
+        ],
+        "status": "In Progress"
+      },
+      "Fields \u00b7 \u00a75": {
+        "byPeer": {
+          "combined": 0,
+          "implementation": 27,
+          "model": 0
+        },
+        "excluded": 3,
+        "impl": [
+          47,
+          47
+        ],
+        "interop": [
+          27,
+          68
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          68,
+          68
+        ],
+        "status": "Formalized"
+      }
+    },
+    "spec": [
+      99,
+      100
+    ],
+    "status": "In Progress"
+  },
   "rpc": {
     "byPeer": {
       "combined": 0,

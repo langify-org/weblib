@@ -84,7 +84,7 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 <!-- progress:start -->
 ## Milestones
 
-**13 of 300 documents have an inventory** · 431 requirements · 134 operations identified so far
+**14 of 300 documents have an inventory** · 531 requirements · 211 operations identified so far
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
@@ -102,6 +102,9 @@ Showing the first 12 documents by Spec coverage.
 | [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
 | [HTML](docs/progress/whatwg-html.md) · Unclassified sections 1,238 | ? | ? | ? |
 | ↳ [SSE · HTML §§9.2.5–9.2.6](docs/progress/whatwg-html.md#scopes) | 25/25 (100.0%) | 16/16 (100.0%) | 25/25 (100.0%) |
+| [HTTP Semantics · RFC 9110](docs/progress/rfc9110.md) · Unclassified sections 285 | ? | ? | ? |
+| ↳ [Fields · §5](docs/progress/rfc9110.md#scopes) | 68/68 (100.0%) | 47/47 (100.0%) | 27/68 (39.7%) |
+| ↳ [Content-Type · §8.3](docs/progress/rfc9110.md#scopes) | 31/32 (96.9%) | 31/32 (96.9%) | 16/32 (50.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -124,8 +127,8 @@ Each document has one current stage and may belong to several collections.
 
 | Collection | Not started | In progress | Formalized | Interop tested | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 1 | 2 | 126 |
-| [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 120 | 3 | 1 | 2 | 126 |
+| [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 33 | 1 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
 | [IETF · CBOR](docs/progress/targets.md#cbor) | 12 | 0 | 0 | 0 | 12 |
@@ -142,7 +145,7 @@ Each document has one current stage and may belong to several collections.
 | [JSON Schema 2020-12](docs/progress/targets.md#schema) | 0 | 2 | 0 | 0 | 2 |
 | [JSON-RPC 2.0](docs/progress/targets.md#rpc) | 0 | 1 | 0 | 0 | 1 |
 | [OpenAPI & GraphQL](docs/progress/targets.md#apis) | 2 | 0 | 0 | 0 | 2 |
-| [Authentication, authorization & sessions](docs/progress/targets.md#identity) | 34 | 0 | 0 | 0 | 34 |
+| [Authentication, authorization & sessions](docs/progress/targets.md#identity) | 33 | 1 | 0 | 0 | 34 |
 
 </details>
 

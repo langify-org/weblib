@@ -157,7 +157,21 @@ The [URI adapter](Interop/Uri/peer.cpp) links against [uriparser 1.0.3](https://
 (BSD-3-Clause, 2007 Weijia Song and Sebastian Pipping) and uses [nlohmann/json](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT)
 (MIT, Niels Lohmann). Both are test-only dependencies supplied by Nix.
 
-The [ABNF](Interop/Abnf/), [URI](Interop/Uri/) and [SSE](Interop/Sse/) comparisons run the unmodified
+The [HTTP comparison](Interop/Http/) uses the [Go standard library](https://go.dev/LICENSE)
+(BSD-3-Clause), [Node.js](https://github.com/nodejs/node/blob/main/LICENSE) including
+[llhttp](https://github.com/nodejs/llhttp/blob/main/LICENSE) and
+[Undici](https://github.com/nodejs/undici/blob/main/LICENSE) (MIT),
+the [CPython standard library](https://docs.python.org/3/license.html) (PSF-2.0)
+and [h11](https://github.com/python-hyper/h11/blob/v0.16.0/LICENSE.txt)
+(MIT, © 2016 Nathaniel J. Smith and other contributors). All are test-only,
+provided by the Nixpkgs revision in [flake.lock](flake.lock).
+The [Java adapter](Interop/Http/Guava.java) uses
+[Guava 33.4.8-jre](https://github.com/google/guava/releases/tag/v33.4.8)
+([Apache-2.0](https://github.com/google/guava/blob/v33.4.8/guava/src/com/google/common/net/MediaType.java), Google Inc.).
+[Nix](Interop/Http/peer.nix) pins the unmodified Maven Central JAR for the HTTP suite alone.
+The checkout does not include the library.
+
+The [ABNF](Interop/Abnf/), [HTTP](Interop/Http/), [URI](Interop/Uri/) and [SSE](Interop/Sse/) comparisons run the unmodified
 [abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) wheel using its Python backend.
 Copyright 2020 Charles Yeomans. The wheel contains its MIT license in
 `abnf-2.5.1.dist-info/licenses/LICENSE.txt`. It is a test dependency only.

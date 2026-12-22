@@ -10,6 +10,36 @@
     ]
   },
   {
+    "id": "go-stdlib",
+    "name": "Go standard library (net/http, net/http/httputil, net/textproto, mime, mime/multipart)",
+    "url": "https://pkg.go.dev/std",
+    "license": "BSD-3-Clause",
+    "pin": "flake.lock",
+    "suites": [
+      "Http"
+    ]
+  },
+  {
+    "id": "guava",
+    "name": "Guava 33.4.8-jre (MediaType.parse and equals)",
+    "url": "https://github.com/google/guava/releases/tag/v33.4.8",
+    "license": "Apache-2.0",
+    "pin": "Interop/Http/peer.nix",
+    "suites": [
+      "Http"
+    ]
+  },
+  {
+    "id": "h11",
+    "name": "h11 (response headers and Connection lists)",
+    "url": "https://github.com/python-hyper/h11",
+    "license": "MIT",
+    "pin": "flake.lock",
+    "suites": [
+      "Http"
+    ]
+  },
+  {
     "id": "nlohmann-json",
     "name": "nlohmann/json",
     "url": "https://github.com/nlohmann/json",
@@ -21,11 +51,12 @@
   },
   {
     "id": "node-builtins",
-    "name": "Node.js built-in WHATWG TextDecoder and MIMEType",
+    "name": "Node.js built-ins (TextDecoder, MIMEType, http, llhttp and Response/Undici)",
     "url": "https://nodejs.org/api/util.html",
     "license": "MIT",
     "pin": "flake.lock",
     "suites": [
+      "Http",
       "Sse"
     ]
   },
@@ -37,17 +68,19 @@
     "pin": "Interop/peers/abnf-2.5.1.nix",
     "suites": [
       "Abnf",
+      "Http",
       "Sse",
       "Uri"
     ]
   },
   {
     "id": "python-stdlib",
-    "name": "CPython standard library (urllib.parse, ipaddress, codecs)",
+    "name": "CPython standard library (urllib.parse, ipaddress, codecs, email, urllib.request)",
     "url": "https://docs.python.org/3/library/",
     "license": "PSF-2.0",
     "pin": "flake.lock",
     "suites": [
+      "Http",
       "Sse",
       "Uri"
     ]

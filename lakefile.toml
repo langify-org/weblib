@@ -120,6 +120,11 @@ root = "UriSuite"
 srcDir = "Interop/Uri"
 
 [[lean_exe]]
+name = "httpSuite"
+root = "HttpSuite"
+srcDir = "Interop/Http"
+
+[[lean_exe]]
 name = "sseSuite"
 root = "SseSuite"
 srcDir = "Interop/Sse"

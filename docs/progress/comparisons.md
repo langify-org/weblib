@@ -9,6 +9,7 @@ Only a successful run with all suites available is published. A mismatch fails t
 | --- | --- | --- |
 | ABNF (Python abnf) | 640 matched | generated · seed 20261221 |
 | Greeting (Node.js) | 1 batch | 1 success, 2 invalid params, 1 silent notification |
+| HTTP fields and Content-Type | 3644 checked | generated · seed 20261221 · scopes and distinct profiles in Interop/README.md |
 | JSON Pointer keys (JS + C++) | 128 matched | generated · seed 20261221 |
 | JSON-RPC batches | 48 matched | generated · seed 20261221 |
 | Schema · document | 1392 / 1392 (100.0%) | 0 unsupported |
@@ -25,7 +26,7 @@ Only a successful run with all suites available is published. A mismatch fails t
 | SSE (eventsource-parser, TextDecoder, Python abnf) | 1024 matched | generated · seed 20261221 |
 | URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 8 passed, 0 skipped, 0 failed
+Interop suites: 9 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -67,6 +68,116 @@ Node v24.22.3 · 640 samples
 | --- | ---: |
 | <a id="obs-Abnf.prose"></a>`Abnf.prose` | 55 |
 | <a id="obs-Abnf.foldedDefinition"></a>`Abnf.foldedDefinition` | 20 |
+
+### [Http](../../Interop/Http/)
+
+Node v24.22.3 · 3644 samples
+
+- Implementation (`python-abnf`) · abnf RFC 9110 Rule.parse_all and named parse-tree nodes
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.fieldValue"></a>`Http.fieldValue` | 588 |
+| <a id="obs-Http.whitespace"></a>`Http.whitespace` | 588 |
+| <a id="obs-Http.quotedSyntax"></a>`Http.quotedSyntax` | 168 |
+| <a id="obs-Http.commentSyntax"></a>`Http.commentSyntax` | 84 |
+| <a id="obs-Http.senderList"></a>`Http.senderList` | 168 |
+| <a id="obs-Http.parameters"></a>`Http.parameters` | 80 |
+| <a id="obs-Http.typeSyntax"></a>`Http.typeSyntax` | 560 |
+| <a id="obs-Http.duplicateSyntax"></a>`Http.duplicateSyntax` | 80 |
+| <a id="obs-Http.equals"></a>`Http.equals` | 80 |
+| <a id="obs-Http.dateSyntax"></a>`Http.dateSyntax` | 384 |
+
+- Implementation (`node-builtins`, `python-abnf`) · Node validateHeaderName and abnf field-name/token
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.token"></a>`Http.token` | 588 |
+
+- Implementation (`node-builtins`) · Node http, llhttp and util.MIMEType
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.valueAlphabet"></a>`Http.valueAlphabet` | 588 |
+| <a id="obs-Http.once"></a>`Http.once` | 92 |
+| <a id="obs-Http.combination"></a>`Http.combination` | 85 |
+| <a id="obs-Http.cookies"></a>`Http.cookies` | 64 |
+| <a id="obs-Http.unquote"></a>`Http.unquote` | 84 |
+| <a id="obs-Http.optionalEscape"></a>`Http.optionalEscape` | 80 |
+| <a id="obs-Http.emptySlots"></a>`Http.emptySlots` | 80 |
+| <a id="obs-Http.tokenPair"></a>`Http.tokenPair` | 64 |
+| <a id="obs-Http.quoteStyle"></a>`Http.quoteStyle` | 64 |
+| <a id="obs-Http.preferred"></a>`Http.preferred` | 64 |
+
+- Implementation (`guava`) · Guava MediaType.parse and equals under the standard comparison profile
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.typePair"></a>`Http.typePair` | 128 |
+| <a id="obs-Http.multiplicity"></a>`Http.multiplicity` | 256 |
+| <a id="obs-Http.boundaryCase"></a>`Http.boundaryCase` | 128 |
+
+- Implementation (`h11`, `node-builtins`) · h11 Response.headers.raw_items and Node rawHeaders
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.order"></a>`Http.order` | 144 |
+
+- Implementation (`h11`) · h11 get_comma_header for Connection
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.options"></a>`Http.options` | 114 |
+| <a id="obs-Http.vacancies"></a>`Http.vacancies` | 61 |
+
+- Implementation (`python-stdlib`) · CPython urllib.request.parse_http_list on quoted items
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.quotedList"></a>`Http.quotedList` | 96 |
+
+- Implementation (`go-stdlib`, `node-builtins`) · Go textproto and Node headersDistinct, Go mime and Node MIMEType
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.selected"></a>`Http.selected` | 144 |
+| <a id="obs-Http.media"></a>`Http.media` | 80 |
+
+- Implementation (`go-stdlib`) · Go httputil.ReverseProxy, http.ParseTime and Time.Format
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.proxy"></a>`Http.proxy` | 144 |
+| <a id="obs-Http.connection"></a>`Http.connection` | 114 |
+| <a id="obs-Http.date"></a>`Http.date` | 256 |
+| <a id="obs-Http.imf"></a>`Http.imf` | 192 |
+
+- Implementation (`python-stdlib`) · CPython email.message.Message.get_content_charset
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.charset"></a>`Http.charset` | 37 |
+
+- Implementation (`python-stdlib`) · CPython EmailMessage.items and get_content_type on parsed parts
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.unfolded"></a>`Http.unfolded` | 64 |
+| <a id="obs-Http.partDefault"></a>`Http.partDefault` | 64 |
+
+- Implementation (`go-stdlib`) · Go multipart.Writer.SetBoundary, CreatePart and Close
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.boundary"></a>`Http.boundary` | 584 |
+| <a id="obs-Http.writes"></a>`Http.writes` | 72 |
+
+- Implementation (`go-stdlib`, `python-stdlib`) · Go mime/multipart and CPython email.parser.BytesParser
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.multipart"></a>`Http.multipart` | 160 |
+| <a id="obs-Http.transportPadding"></a>`Http.transportPadding` | 134 |
 
 ### [JsonPointer](../../Interop/JsonPointer/)
 
