@@ -4,6 +4,7 @@ import re
 import sys
 import unicodedata
 from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -12,22 +13,23 @@ ROOT = Path(__file__).resolve().parents[2]
 SINGLE_LANGUAGE_FILES = {
     Path("AGENTS.md"),
     Path("THIRD_PARTY_NOTICES.md"),
-    Path(".github/pull_request_template.md"),
 }
 SINGLE_LANGUAGE_DIRS = {
     Path("docs/progress"),
-    Path(".github/ISSUE_TEMPLATE"),
+    Path(".github"),
 }
 IGNORED_PARTS = {".git", ".lake", "__pycache__"}
 
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-INLINE_CODE_RE = re.compile(r"(`+)([^`]|(?!\1)`)*\1")
-COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
+CODE_OR_COMMENT_RE = re.compile(INLINE_CODE_RE.pattern + r"|<!--")
 HEADING_RE = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
-HTML_ID_RE = re.compile(r"""\b(?:id|name)=["']([^"']+)["']""")
-MD_LINK_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(\s*([^\s()]+)(?:\s+[\"'][^\"']*[\"'])?\s*\)")
-REF_LINK_RE = re.compile(r"^ {0,3}\[[^\]]+\]:\s*(\S+)", re.MULTILINE)
-HTML_ATTR_RE = re.compile(r"""\b(?:src|srcset|href)=["']([^"']+)["']""")
+HTML_TAG_RE = re.compile(r"<[a-zA-Z][^>]*>")
+HTML_ID_RE = re.compile(r"""\s(?:id|name)\s*=\s*["']([^"']+)["']""", re.I)
+HTML_ATTR_RE = re.compile(r"""\s(src|srcset|href)\s*=\s*["']([^"']+)["']""", re.I)
+MD_LABEL_RE = re.compile(r"!?\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*")
+MD_END_RE = re.compile(r"""(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)""")
+REF_LINK_RE = re.compile(r"^ {0,3}\[[^\]]+\]:\s*(<[^>\n]+>|\S+)", re.MULTILINE)
 LINE_ANCHOR_RE = re.compile(r"^L(\d+)(?:-L(\d+))?$")
 
 
@@ -41,33 +43,82 @@ def markdown_files(root: Path) -> list[Path]:
     return files
 
 
-def strip_code_and_comments(text: str) -> str:
-    text = COMMENT_RE.sub("", text)
-    out = []
+def visible_lines(text: str) -> Iterator[str]:
+    """Skip fences and comments. Keep inline code for the text of headings."""
     fence = None
+    in_comment = False
     for line in text.splitlines():
-        match = FENCE_RE.match(line)
-        if match:
-            marker = match.group(1)
-            if fence is None:
-                fence = (marker[0], len(marker))
-                continue
-            if marker[0] == fence[0] and len(marker) >= fence[1] and line.strip() == marker:
+        if fence is not None:
+            if fence.fullmatch(line):
                 fence = None
+            continue
+        if not in_comment and (match := FENCE_RE.match(line)):
+            marker = match.group(1)
+            fence = re.compile(r"^ {0,3}" + marker + marker[0] + r"*\s*$")
+            continue
+        start = 0
+        parts = []
+        while True:
+            if in_comment:
+                end = line.find("-->", start)
+                if end == -1:
+                    break
+                in_comment = False
+                start = end + 3
+            match = CODE_OR_COMMENT_RE.search(line, start)
+            if not match:
+                parts.append(line[start:])
+                break
+            in_comment = match[0] == "<!--"
+            parts.append(line[start:match.start() if in_comment else match.end()])
+            start = match.end()
+        yield "".join(parts)
+
+
+def inline_links(text: str) -> Iterator[tuple[int, int, str, str]]:
+    """Yield source spans, labels and destinations, allowing balanced parentheses."""
+    for label in MD_LABEL_RE.finditer(text):
+        start = end = label.end()
+        if text.startswith("<", start):
+            close = text.find(">", start)
+            if close == -1:
                 continue
-        if fence is None:
-            out.append(INLINE_CODE_RE.sub("", line))
-    return "\n".join(out)
+            end = close + 1
+        else:
+            depth = 0
+            while end < len(text) and not text[end].isspace():
+                if text[end] == "\\":
+                    end += 2
+                    continue
+                if text[end] == "(":
+                    depth += 1
+                elif text[end] == ")":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                end += 1
+            if depth:
+                continue
+        if closing := MD_END_RE.match(text, end):
+            yield label.start(), closing.end(), label[1], text[start:end]
 
 
 def strip_markdown_inline(heading: str) -> str:
-    heading = COMMENT_RE.sub("", heading)
-    heading = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", heading)
-    heading = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", heading)
-    heading = re.sub(r"`([^`]*)`", r"\1", heading)
-    heading = re.sub(r"<[^>]+>", "", heading)
-    heading = re.sub(r"[*_~]", "", heading)
-    return heading.strip()
+    for start, end, label, _ in reversed(list(inline_links(heading))):
+        heading = heading[:start] + label + heading[end:]
+
+    def plain(text: str) -> str:
+        text = re.sub(r"<[^>]+>", "", text)
+        return re.sub(r"(?<!\w)(_{1,2})(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", text)
+
+    # HTML and emphasis markers inside a code span are literal heading text.
+    parts = []
+    start = 0
+    for code in INLINE_CODE_RE.finditer(heading):
+        parts.extend([plain(heading[start:code.start()]), code[2]])
+        start = code.end()
+    parts.append(plain(heading[start:]))
+    return "".join(parts).strip()
 
 
 def gfm_slug(heading: str) -> str:
@@ -86,41 +137,46 @@ def gfm_slug(heading: str) -> str:
 
 
 def extract_anchors(text: str) -> set[str]:
-    anchors = set(HTML_ID_RE.findall(COMMENT_RE.sub("", text)))
+    anchors = set()
     counts: Counter[str] = Counter()
-    fence = None
-    for line in text.splitlines():
-        match = FENCE_RE.match(line)
-        if match:
-            marker = match.group(1)
-            if fence is None:
-                fence = (marker[0], len(marker))
-                continue
-            if marker[0] == fence[0] and len(marker) >= fence[1] and line.strip() == marker:
-                fence = None
-                continue
-        if fence is not None:
-            continue
+    for line in visible_lines(text):
+        for tag in HTML_TAG_RE.findall(INLINE_CODE_RE.sub("", line)):
+            anchors.update(HTML_ID_RE.findall(tag))
         heading = HEADING_RE.match(line)
         if heading:
             base = gfm_slug(heading.group(1))
             if not base:
                 continue
-            idx = counts[base]
-            counts[base] += 1
-            anchors.add(base if idx == 0 else f"{base}-{idx}")
+            slug = base
+            while slug in counts:
+                counts[base] += 1
+                slug = f"{base}-{counts[base]}"
+            counts[slug] = 0
+            anchors.add(slug)
     return anchors
 
 
+def markdown_destination(raw: str) -> str:
+    if raw.startswith("<") and raw.endswith(">"):
+        raw = raw[1:-1]
+    return re.sub(r"\\([()\\])", r"\1", raw)
+
+
 def extract_targets(text: str) -> list[str]:
-    cleaned = strip_code_and_comments(text)
-    targets = list(MD_LINK_RE.findall(cleaned))
-    targets.extend(REF_LINK_RE.findall(cleaned))
-    for attr in HTML_ATTR_RE.findall(cleaned):
-        for part in attr.split(","):
-            token = part.strip().split()[0] if part.strip() else ""
-            if token:
-                targets.append(token)
+    cleaned = "\n".join(INLINE_CODE_RE.sub("", line) for line in visible_lines(text))
+    targets = []
+    for _, _, label, raw in inline_links(cleaned):
+        if raw:
+            targets.append(markdown_destination(raw))
+        if "![" in label:
+            targets.extend(markdown_destination(src) for _, _, _, src in inline_links(label) if src)
+    targets.extend(markdown_destination(raw) for raw in REF_LINK_RE.findall(cleaned))
+    for tag in HTML_TAG_RE.findall(cleaned):
+        for name, value in HTML_ATTR_RE.findall(tag):
+            if name.lower() == "srcset":
+                targets.extend(part.split()[0] for part in value.split(",") if part.strip())
+            else:
+                targets.append(value)
     return targets
 
 
@@ -172,6 +228,7 @@ def check_links(root: Path, files: list[Path]) -> list[str]:
                 errors.append(f"{rel}: unsupported URI scheme in link '{raw}'")
                 continue
             path_part, sep, frag_part = raw.partition("#")
+            path_part = path_part.partition("?")[0]
             fragment = unquote(frag_part) if sep else ""
             if not path_part:
                 target = source_path

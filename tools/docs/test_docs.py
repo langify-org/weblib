@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from check import ROOT, check_repository, gfm_slug
+from check import ROOT, check_repository, extract_anchors, extract_targets, gfm_slug
 
 
 class DocsCheck(unittest.TestCase):
@@ -69,6 +69,59 @@ class DocsCheck(unittest.TestCase):
             self.assertIn("missing heading/anchor '#unknown'", joined)
             self.assertIn("escapes repository root", joined)
             self.assertIn("out-of-range line anchor '#L5'", joined)
+
+    def test_parentheses_in_link_destinations(self) -> None:
+        self.assertEqual(extract_targets(
+            '[link](docs/spec(v1).md "title") ![image](img(a(b)).png) '
+            r'[escaped](spec\(v1\).md) [spaces](<two words.md>)'
+        ), ["docs/spec(v1).md", "img(a(b)).png", "spec(v1).md", "two words.md"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, "AGENTS.md", "[missing](docs/spec(v1).md)")
+            _, errors = check_repository(root)
+            self.assertEqual(errors, ["AGENTS.md: broken relative link 'docs/spec(v1).md'"])
+
+    def test_only_visible_headings_and_html_anchors_count(self) -> None:
+        text = "\n".join([
+            "<!--", "## Removed", "-->",
+            "```html", '<a id="ghost"></a>', "```",
+            '`<a name="inline"></a>`', '<a id="real"></a>',
+            "## `parse_bytes`", "## _Example_ for parse_bytes",
+        ])
+        self.assertEqual(extract_anchors(text), {"real", "parse_bytes", "example-for-parse_bytes"})
+
+    def test_code_in_headings_preserves_literal_punctuation_and_text(self) -> None:
+        text = "## `_hidden_`\n## `<tag>`\n## [`parse_bytes`](spec(v1).md)"
+        self.assertEqual(extract_anchors(text), {"_hidden_", "tag", "parse_bytes"})
+
+    def test_linked_images_references_and_html_attributes(self) -> None:
+        text = "\n".join([
+            "[![logo](image(light).svg)](README.md)",
+            "[readme]: <file name.md>",
+            '<img src="a,b.png" srcset="img.png 1x, large.png 2x" data-id="ignored">',
+        ])
+        self.assertCountEqual(extract_targets(text), [
+            "image(light).svg", "README.md", "file name.md", "a,b.png", "img.png", "large.png",
+        ])
+        self.assertEqual(extract_anchors(text), set())
+
+    def test_relative_queries_keep_fragment_and_skip_query_for_lookup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, "AGENTS.md", "# Title\n[ok](AGENTS.md?plain=1#title) [bad](?plain=1#absent)")
+            _, errors = check_repository(root)
+            self.assertEqual(errors, ["AGENTS.md: missing heading/anchor '#absent' in AGENTS.md"])
+
+    def test_comment_markers_in_code_do_not_hide_real_links(self) -> None:
+        text = "`<!--` [one](1.md)\n~~~html\n<!--\n~~~\n[two](2.md)\n<!-- hidden -->"
+        self.assertEqual(extract_targets(text), ["1.md", "2.md"])
+
+    def test_github_files_are_exempt_from_pairing_but_links_still_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, ".github/SUPPORT.md", "[missing](missing.md)")
+            _, errors = check_repository(root)
+            self.assertEqual(errors, [".github/SUPPORT.md: broken relative link 'missing.md'"])
 
     def test_repository_markdown_passes(self) -> None:
         if (ROOT / "README.md").is_file():
