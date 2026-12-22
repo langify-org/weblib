@@ -1,0 +1,88 @@
+# Lean 4 coding, API and naming conventions
+
+[Normative policies](README.md) · [日本語](lean-style.ja.md) · [Architecture and trust](trust.md) · [Porting guide](../docs/standards/porting.md) · [Choosing Lean types](../docs/standards/reuse.md)
+
+Weblib aims for a coherent, reusable theorem library across dozens of Web standards. Contributors MUST follow these module, naming, documentation, representation and visibility rules so definitions compose cleanly across specifications and remain traceable by Weblib's audit tools.
+
+## Module layout and registration
+
+| Layer | File layout | Lake & audit registration |
+| --- | --- | --- |
+| **Formal specifications (`Spec/`)** | `Spec/<Subject>.lean` (root entry module) and optional `Spec/<Subject>/*.lean` submodules | Add a `[[lean_lib]]` with `name = "<Subject>"` and `srcDir = "Spec"` in [`lakefile.toml`](../lakefile.toml), and `import <Subject>` in [`Weblib.lean`](../Weblib.lean) |
+| **Reference implementations (`Impl/`)** | `Impl/<Subject>Lean.lean` (root entry module) and optional `Impl/<Subject>Lean/*.lean` submodules; shared implementation utilities use a dedicated library (such as `Impl/JsonData/`) | Add a `[[lean_lib]]` with `name = "<Subject>Lean"` and `srcDir = "Impl"` in [`lakefile.toml`](../lakefile.toml), and `import <Subject>Lean` in [`tools/AuditAll.lean`](../tools/AuditAll.lean) |
+| **Umbrella theory entry (`Weblib.lean`)** | [`Weblib.lean`](../Weblib.lean) at repository root (`roots = []`, `globs = ["Weblib"]`) | Imports `Spec` theories only—MUST NOT import `Impl`, `examples` or `Interop`, and MUST NOT claim `Weblib.*` submodules so downstream consumers can use `Weblib.*` in their own projects |
+| **Examples (`examples/`)** | `examples/<Subject>.lean` or `examples/<Subject>/*.lean` | Checked automatically by `lake test -- proofs` (except `examples/Mathlib/`, which is isolated so default consumers need only Lean); CLI binaries add `[[lean_exe]]` in `lakefile.toml` |
+| **External comparisons (`Interop/`)** | `Interop/<Subject>/check.sh` plus suite modules and generators | Discovered automatically by [`tools/WeblibTest.lean`](../tools/WeblibTest.lean); Lean test drivers register `[[lean_exe]]` in `lakefile.toml` |
+
+A subject MAY start with `Spec` alone. Import each new implementation entry point in [`tools/AuditAll.lean`](../tools/AuditAll.lean). Each layer’s audit entry point MUST reach all its modules, including files containing only imports. A missing module fails `lake test -- proofs` and prevents evidence generation.
+
+## Namespaces and naming conventions
+
+All namespaces, declarations and theorem names MUST use concise English identifiers:
+
+- **`UpperCamelCase`** for namespaces (`namespace JsonPointer`), types, structures, inductive relations and propositional predicates (`Syntax`, `Valid`, `Step`, `Selects`, `Conforms`).
+- Use `lowerCamelCase` for computable functions and decision procedures (`parse`, `decode`, `isValid`).
+- For theorems, preserve the spelling of the subject and separate property words with underscores (`isValid_iff`, `selects_append_iff`, `request_unique`). Within a namespace, a short name such as `Selects.unique` can suffice.
+
+Use Weblib's established vocabulary consistently across standards:
+
+| Concept | Standard naming pattern | Concrete examples in Weblib |
+| --- | --- | --- |
+| Surface grammar or wire spelling | `Syntax`, `Shape`, `Grammatical`, `Wire` | `JsonPointer.Syntax`, `FullDate.Shape`, `JsonText.Grammatical` |
+| Grammar derivation or reading | `Derives`, `Accepts`, `Reads`, `Compiles` | `Abnf.Derives`, `Abnf.Accepts`, `Abnf.Source.Reads` |
+| Semantic or domain validity | `Valid` | `Utf8.Valid`, `FullDate.Valid` |
+| Relational meaning or transition | `Represents`, `Selects`, `Resolves`, `Normalizes`, `Interprets`, `Advances`, `Judgment`, `Satisfies` | `FullDate.Represents`, `JsonPointer.Selects`, `Uri.Resolves`, `Sse.Interprets`, `Schema.Satisfies` |
+| Implementation contract | `Conforms`, `Compliant`, `ExactParser`, `Implements` | `JsonSchema.Conforms`, `JsonRpc.Compliant`, `JsonText.ExactParser` |
+| Computable boolean checker | `is<Concept>` or `validate` | `FullDate.isValid`, `JsonPointer.isPointer`, `Uuid.isUuid` |
+| Computable transformation | `parse`, `parseBytes`, `decode`, `encode`, `render`, `normalize`, `feed`, `read` | `JsonPointer.encode`, `JsonText.parseBytes`, `Sse.Parser.feed` |
+| Soundness & completeness bridge | `<fn>_iff` (`fn x = ... ↔ SpecRelation x ...`) | `FullDate.isValid_iff`, `Utf8.validate_iff`, `Sse.read_iff`, `Uri.resolve_iff` |
+| Relational determinism | `<Relation>.unique` or `unique` | `JsonPointer.Selects.unique`, `FullDate.unique`, `Sse.Interprets.unique` |
+| Contract satisfaction proof | `<fn>_conforms`, `<Subject>.compliant`, `<fn>_exact` | `Schema.validate_conforms`, `Server.compliant`, `JsonText.parse_exact` |
+| Algebraic & compositional laws | `*_roundtrip`, `*_append`, `*_chunks`, `*_invariant`, `equivalent_iff` | `fragment_roundtrip`, `selects_append_iff`, `chunk_invariant`, `Value.equivalent_iff` |
+
+In `Impl/<Subject>Lean.lean`, open or extend the subject's primary namespace (for example `namespace Sse` or `namespace JsonText`) when providing reference operations for `Spec/<Subject>.lean`, or use a dedicated sub-namespace when avoiding collisions.
+
+## Docstrings and source citations
+
+1. **Module header (`/-! ... -/`).** Every top-level `Spec/<Subject>.lean` and `Impl/<Subject>Lean.lean` module MUST begin with a module docstring stating:
+   - the standard title, pinned edition and exact sections or clauses covered (for example `RFC 6901 §§3–7` or `RFC 3339 §§5.6–5.7`),
+   - the primary entry definitions and theorems, and
+   - deliberate scope boundaries (such as assuming already-decoded Unicode strings, excluding network transport or omitting resource bounds).
+2. **Declaration docstrings (`/-- ... -/`).** Public specifications, non-obvious computable functions and key boundary theorems SHOULD carry `/-- ... -/` docstrings noting the governing clause (`§4`, `§7`), edge-case behavior (such as duplicate object members, trailing dashes, BOM handling or EOF truncation) and any representation assumptions.
+3. **Normative modality.** Distinguish `MUST` / validity requirements from `SHOULD` recommendations and `MAY` implementation freedoms in both types and docstrings; never bake an optional recommendation into the base grammar predicate.
+
+```lean
+import JsonPointer
+
+/-!
+# JSON Pointer syntax
+RFC 6901 (April 2013), §§3–4. `PointerExample.isPointer` checks syntax before lookup.
+-/
+
+namespace PointerExample
+
+/-- RFC 6901 (April 2013), §§3–4. A reader checks a decoded string.
+The empty string denotes the root. `/01` is valid even when array lookup would fail. -/
+def isPointer (s : String) : Bool := JsonPointer.isPointer s
+
+end PointerExample
+```
+
+## Type design and specification style
+
+- **Never collapse distinctions made by the source clause.** Before choosing a Lean or `Std` type, test two inputs the clause distinguishes:
+  - Keep `List (α × β)` rather than a deduplicating map (`Std.TreeMap` / `Lean.Json.obj`) at stages where key order or duplicate member names are observable (such as JSON syntax trees and JSON Pointer object steps).
+  - Preserve the original URI port spelling, for example with [`Option String`](../Spec/Uri/Authority.lean). Distinguish an absent port, an empty port, `080` and `80`. Converting to `Nat` loses leading zeros. RFC 3986 §3.2.3 allows `65536`, so impose `UInt16` bounds only in endpoint or access policy decisions.
+  - Preserve isolated UTF-16 surrogates in JSON string units until scalar decoding succeeds, and use `List.Perm` rather than `Set` or list equality when a protocol allows reordering while preserving multiplicity (such as JSON-RPC batch replies).
+- **Separate syntax, semantics and policy.** Model surface grammar, semantic interpretation, normalization and application-level acceptance as distinct definitions connected by theorems rather than a single monolithic parser.
+- **Keep `Spec` implementation-independent.** State core obligations as inductive propositions or `Prop`-valued relations (`Selects`, `Resolves`, `Interprets`) so any implementation—not just Weblib's `Impl`—can prove conformance. Deterministic, standard-prescribed functions (such as token escaping or ABNF decision procedures) MAY live in `Spec` alongside their relational equivalence theorems (`*_iff`).
+- **Write bidirectional conformance theorems.** An operation conformance theorem credited in `standards/inventory/<id>.json` MUST mention both the executable `function` and the `Spec` `contract` in its theorem type, and SHOULD establish full equivalence (`↔`, both soundness and completeness) rather than a one-sided implication.
+
+## Public API stability and `private` declarations
+
+- **Compatibility across consumers.** Keep public declaration names, argument orders and top-level imports stable whenever possible. Before changing an existing `Spec` signature or semantics, run `python3 tools/progress dependents <id>`, inspect downstream imports across `Spec/`, `Impl/`, `examples/` and `Interop/`, and add or retain a distinguishing regression example in `examples/`.
+- **Breaking changes.** Flag intentional breaks in the PR, explain the reason and show a before-and-after migration example. Update callers, documentation and inventory references together.
+- **Visibility and evidence indexing (`private`).**
+  - [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) audits **every** reachable and module-local declaration—including `private` helpers—for disallowed transitive axioms.
+  - However, `WeblibAudit.lean` **excludes `private` declarations (`!isPrivateName decl`) when writing the `WEBLIB_EVIDENCE` symbol index** consumed by `tools/progress`.
+  - Therefore, every declaration referenced in `standards/inventory/<id>.json` (`spec`, `function`, `contract`, `proof` or `candidate`) MUST be public, whereas internal proof steps, induction helpers and auxiliary definitions not intended for downstream consumers SHOULD be marked `private`.
