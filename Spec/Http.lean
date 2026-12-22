@@ -1,5 +1,6 @@
 import Http.Accounting
 import Http.Coalesce
+import Http.DateWitnesses
 import Http.Position
 import Http.Proxy
 
