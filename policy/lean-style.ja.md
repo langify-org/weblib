@@ -14,14 +14,15 @@ Weblib は多数の Web 標準を横断して定理を組み合わせられる�
 | **実例（`examples/`）** | `examples/<Subject>.lean` または `examples/<Subject>/*.lean` | `lake test -- proofs` が自動走査してコンパイル検査する（本体を Lean 単体で使えるよう分離した `examples/Mathlib/` のみ除外）。実行バイナリは `lakefile.toml` に `[[lean_exe]]` を登録する |
 | **外部照合（`Interop/`）** | `Interop/<Subject>/check.sh` と比較コード・生成器 | [`tools/WeblibTest.lean`](../tools/WeblibTest.lean) が自動検出する。Lean 製のテストドライバは `lakefile.toml` に `[[lean_exe]]` を登録する |
 
-新しい規格は `Spec` だけで着手して構いません（MAY）。`Impl` ライブラリを追加する場合は、必ず [`tools/AuditAll.lean`](../tools/AuditAll.lean) に `import <Subject>Lean` を登録しなければなりません（MUST）。登録を忘れると `lake test -- proofs` による公理監査が行われず、[`standards/inventory/`](../standards/inventory/) から参照する証拠シンボルも生成されません。
+新しい規格は `Spec` だけで着手できます。`Impl` を追加したら、[`tools/AuditAll.lean`](../tools/AuditAll.lean) から実装の入口を import します。各層の監査の入口から、import だけのファイルも含めて全モジュールに到達できるようにします。読み込み漏れがあると `lake test -- proofs` は失敗し、証拠インデックスを生成できません。
 
 ## 名前空間と命名規約
 
 名前空間・型・関数・定理の識別子はすべて簡潔な英語で命名します（MUST）。
 
 - **`UpperCamelCase`**: 名前空間（`namespace JsonPointer`）、型、構造体、帰納的関係、`Prop` 値の述語・契約（`Syntax`, `Valid`, `Step`, `Selects`, `Conforms`）。
-- **`lowerCamelCase`**: 実行可能な関数、判定手続き、および定理（`parse`, `decode`, `isValid`, `validate_iff`, `selects_append_iff`）。
+- 実行可能な関数と判定手続きには `lowerCamelCase` を使います（`parse`、`decode`、`isValid`）。
+- 定理では対象の識別子の大文字・小文字を保ち、性質を表す語を `_` でつなぎます（`isValid_iff`、`selects_append_iff`、`request_unique`）。名前空間の中では `Selects.unique` のように書けます。
 
 規格をまたいで見通しよく再利用できるよう、Weblib で確立している語彙を踏襲してください。
 
@@ -50,11 +51,28 @@ Weblib は多数の Web 標準を横断して定理を組み合わせられる�
 2. **宣言ごとの docstring（`/-- ... -/`）。** 公開する仕様定義、自明でない計算関数、および境界条件を表す主要な定理には、対応する条項番号（`§4`、`§7` など）、境界ケースの扱い（重複キー、配列末尾の `-`、先頭 BOM、EOF での途中切れなど）、および表現上の前提を記した `/-- ... -/` docstring を添えることを推奨します（SHOULD）。
 3. **規範語（Modality）の区別。** 原典の `MUST`（必須・妥当性条件）、`SHOULD`（推奨）、`MAY`（実装裁量）は型定義と docstring の双方で明確に区別し、任意の推奨事項を基本構文の受理条件に混ぜ込んではなりません。
 
+```lean
+import JsonPointer
+
+/-!
+# JSON Pointer syntax
+RFC 6901 (April 2013), §§3–4. `PointerExample.isPointer` checks syntax before lookup.
+-/
+
+namespace PointerExample
+
+/-- RFC 6901 (April 2013), §§3–4. A reader checks a decoded string.
+The empty string denotes the root. `/01` is valid even when array lookup would fail. -/
+def isPointer (s : String) : Bool := JsonPointer.isPointer s
+
+end PointerExample
+```
+
 ## 型設計と仕様記述の原則
 
 - **原典が区別するケースを型変換で潰さない。** Lean や `Std` の型を採用する前に、条文が区別する二つの入力を選んで違いが保たれるか確かめます。
   - キーの順序や重複メンバーの有無が意味を持つ段階（JSON の構文木や JSON Pointer のオブジェクト選択など）では、重複を潰すマップ（`Std.TreeMap` や `Lean.Json.obj`）ではなく `List (α × β)` を保持します。
-  - 汎用 URI 構文（`RFC 3986 §3.2.3` はポート `65536` を許容する）では元の数字列や上限のない `Nat` を保ち、`UInt16` の範囲制約は接続先やアクセス方針の判定（`TcpPolicy`）で初めて課します。
+  - 汎用 URI のポートは [`Option String`](../Spec/Uri/Authority.lean) などで、指定なし、空文字、`080`、`80` を区別します。`Nat` に変換すると先頭のゼロが失われます。RFC 3986 §3.2.3 は `65536` も許すため、`UInt16` の範囲制約は接続先やアクセス方針の判定時に課します。
   - JSON 文字列中の単独サロゲートは Unicode スカラー値への復号が成功するまで保持し、JSON-RPC のバッチ応答のように要素の重複回数を保ったまま順序変更を許す仕様には集合（`Set`）やリスト等号ではなく順列（`List.Perm`）を使います。
 - **構文・意味・利用方針の分離。** 表層の文法、意味的な解釈、正規化、アプリケーション固有の受理判断を一つの巨大なパーサーに押し込めず、独立した定義として切り分けて定理で結びます。
 - **実装に依存しない `Spec`。** 仕様の中核は帰納的命題や `Prop` 値の関係（`Selects`, `Resolves`, `Interprets`）として記述し、Weblib の `Impl` 以外の実装に対しても適合性を証明できるようにします。エスケープ処理や ABNF の判定器など、規格自体が定める決定的な計算関数は、関係定義との同値定理（`*_iff`）とともに `Spec` に置いて構いません（MAY）。
@@ -63,6 +81,7 @@ Weblib は多数の Web 標準を横断して定理を組み合わせられる�
 ## 公開 API の安定性と `private` 宣言の扱い
 
 - **利用側との互換性維持。** 公開している宣言名、引数順、トップレベルの import 構成は可能な限り互換に保ちます。既存の `Spec` の型や意味を変更する前には必ず `python3 tools/progress dependents <id>` を実行し、`Spec/`・`Impl/`・`examples/`・`Interop/` 全体への影響を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します。
+- **破壊的変更。** 意図的に互換性を変える場合は、理由と変更前後の移行例を PR に記載し、利用側のコード、文書、棚卸しで参照する宣言を一緒に更新します。
 - **`private` 宣言と証拠インデックスの連動。**
   - [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) は、`private` 宣言を含む監査対象モジュール内の**すべての宣言**に対して推移的な公理監査を行います。
   - 一方で、`WeblibAudit.lean` が `tools/progress` 向けに書き出す **`WEBLIB_EVIDENCE` シンボル一覧からは `private` 宣言（`isPrivateName decl`）が除外**されます。

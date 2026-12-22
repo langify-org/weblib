@@ -34,10 +34,10 @@ lake test -- proofs                                # Audit Spec/ + Impl/ + Greet
 python3 tools/policy/check.py                      # Verify lakefile.toml, lake-manifest.json & policy/lean.json
 python3 tools/docs/check.py                        # Verify Markdown relative links, anchors & .ja.md pairs
 python3 tools/progress lint                        # Validate inventory schemas, outlines & notice anchors
-python3 tools/progress dependents <doc-id>         # List direct & indirect consumers before shared changes
+python3 tools/progress dependents rfc5234          # Replace rfc5234 with the changed document ID
 python3 tools/progress verify                      # Verify pinned source SHA-256 hashes, headings & excerpts online
 nix develop -c python3 tools/progress write        # Run proofs + interop and regenerate READMEs & docs/progress/
-nix flake check -L --no-update-lock-file           # Full sandboxed CI verification (Linux + Nix)
+nix flake check -L --no-update-lock-file           # Sandboxed checks on Linux. Online verification is separate.
 ```
 
 ## Practical gotchas
@@ -46,9 +46,9 @@ nix flake check -L --no-update-lock-file           # Full sandboxed CI verificat
 - **README markers.** Keep hand-written edits in `README.md` and `README.ja.md` strictly outside `<!-- progress:start -->` and `<!-- progress:end -->`. Resolve conflicts in generated files by re-running `progress write`.
 - **Atomic Lake pins.** Update [`lakefile.toml`](lakefile.toml), [`lake-manifest.json`](lake-manifest.json) and [`policy/lean.json`](policy/lean.json) together; `WeblibAudit.lean` rejects both ungranted imports and unused grants.
 - **Visibility vs. evidence.** `WeblibAudit.lean` audits `private` declarations for axioms but omits `private` names from `WEBLIB_EVIDENCE`; every declaration cited in `standards/inventory/<id>.json` must be public.
-- **Shared rules.** Run `python3 tools/progress dependents <id>` and test a distinguishing input across affected public APIs (and both editions when two editions exist).
+- **Shared rules.** Use `dependents` above, inspect imports and test a distinguishing input through each affected public API and edition.
 - **Mandatory bilingual docs.** Every hand-written Markdown doc (except `AGENTS.md`, `THIRD_PARTY_NOTICES.md`, `docs/progress/*.md` and `.github/*`) must update `*.md` and `*.ja.md` together.
 
 ## Pull request readiness
 
-Follow [`.github/pull_request_template.md`](.github/pull_request_template.md): state the pinned edition/clauses and any denominator changes, record reuse/dependency/rights decisions, separate proved claims from test observations (noting `implementation` vs. `model` peers and any skips), and disclose AI assistance while confirming human review of source fidelity and rights.
+Use the [PR template](.github/pull_request_template.md). Identify the edition, clauses and denominator changes. Record reuse, dependency and rights decisions. Separate proofs from observations, name the peers and report any skips. AI disclosure is encouraged. The contributor remains responsible for source fidelity, rights and theorem assumptions.

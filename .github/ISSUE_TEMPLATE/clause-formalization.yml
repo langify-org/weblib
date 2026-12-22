@@ -1,12 +1,12 @@
 name: Clause Formalization or Proof / 条文の形式化・適合性証明
-description: Track formalizing clauses in Spec, proving an Impl operation, or adding differential PBT / 条文の Spec 形式化・Impl 適合性証明・差分 PBT 追加の作業トラッキング
+description: Formalize a clause, prove conformance or add a comparison / 条文の形式化・適合性証明・外部照合
 title: "[Formalize] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Consult [`CONTRIBUTING.md`](https://github.com/langify-org/weblib/blob/main/CONTRIBUTING.md) ([日本語](https://github.com/langify-org/weblib/blob/main/CONTRIBUTING.ja.md)) and [`policy/lean-style.md`](https://github.com/langify-org/weblib/blob/main/policy/lean-style.md) ([日本語](https://github.com/langify-org/weblib/blob/main/policy/lean-style.ja.md)). You may write in **English or Japanese**.
+        Consult [`CONTRIBUTING.md`](https://github.com/langify-org/weblib/blob/main/CONTRIBUTING.md) ([日本語](https://github.com/langify-org/weblib/blob/main/CONTRIBUTING.ja.md)) and [`policy/lean-style.md`](https://github.com/langify-org/weblib/blob/main/policy/lean-style.md) ([日本語](https://github.com/langify-org/weblib/blob/main/policy/lean-style.ja.md)). You may write in **English or Japanese**. / **英語・日本語のどちらでも記入できます。**
 
   - type: input
     id: target

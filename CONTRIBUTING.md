@@ -50,7 +50,7 @@ Choose the track matching your change. Every track has a concise Definition of D
 ## Language and bilingual (`.ja.md`) policy
 
 - **Canonical English.** Lean identifiers, module names, inventory keys and normative specifications use English as their canonical anchor.
-- **Mandatory `.ja.md` pairs.** Every hand-written human-facing Markdown file MUST maintain synchronized English (`*.md`) and Japanese (`*.ja.md`) versions at merge time (enforced in CI). The only single-language files are auto-generated reports (`docs/progress/*.md`), legal files ([`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), and agent or GitHub reserved files (`AGENTS.md`, `.github/*`).
+- **Mandatory `.ja.md` pairs.** Every hand-written human-facing Markdown file MUST maintain synchronized English (`*.md`) and Japanese (`*.ja.md`) versions at merge time. CI checks that both files exist. Reviewers check that their meanings agree. The only single-language files are auto-generated reports (`docs/progress/*.md`), legal files ([`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)), and agent or GitHub reserved files (`AGENTS.md`, `.github/*`).
 - **Issue/PR language and help for non-Japanese speakers.** You are welcome to write Issues, Discussions and Pull Requests in either **English or Japanese**. If you do not write Japanese, you may attach an AI-assisted draft `.ja.md` translation or check "Translation help requested from maintainer" in the PR template, and a maintainer will help finalize the Japanese version before merge.
 
 ## AI-assisted contributions
