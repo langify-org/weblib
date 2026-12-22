@@ -21,8 +21,6 @@ The [inventory](../../standards/inventory/whatwg-html.json) lists 1238 further h
 
 Source terms · WHATWG CC BY 4.0 and BSD 3-Clause for portions incorporated in source code. Adapted the SSE grammar and modeled §§9.2.5–9.2.6 with the Encoding Standard UTF-8 decoder. [Third-party notice](../../THIRD_PARTY_NOTICES.md#whatwg-html-and-encoding)
 
-Protocol roots · [`Sse.Interprets`](../../Spec/Sse.lean#L53), [`Sse.MediaType`](../../Spec/Sse/Grammar.lean#L9).
-
 Uses [rfc5234](rfc5234.md), [rfc3629](rfc3629.md).
 
 Pinned reference · whatwg-encoding · [encoders-and-decoders](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#encoders-and-decoders), [specification-hooks](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#specification-hooks), [utf-8-decoder](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder). This gives whatwg-encoding no coverage credit.

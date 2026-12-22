@@ -11,8 +11,6 @@ Sections 70 · Excluded requirements 0 · Partial requirements 18 · Sections aw
 
 Source terms · IETF Trust Legal Provisions. Modeled assertions and formats. The external test suite has separate terms.
 
-Protocol roots · [`JsonSchema.Schema`](../../Spec/JsonSchema/Schema.lean#L8).
-
 Uses [core](core.md), [rfc8259](rfc8259.md), [rfc3339](rfc3339.md), [rfc4122](rfc4122.md), [rfc6901](rfc6901.md), [relative](relative.md), [rfc3986](rfc3986.md).
 
 ## [External comparisons](comparisons.md)

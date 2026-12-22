@@ -7,7 +7,6 @@
   "sha256": "8fe1edfdca511d309e712e47447457ea5159b728ec02071a84593aed692aefeb",
   "outline": "b91e098e4e084488f81c6a44608a3984fd261bbad6e7310c49caaebd56e47fbe",
   "modules": ["JsonRpc", "JsonRpcLean", "JsonData"],
-  "roots": ["JsonRpc.Compliant"],
   "uses": [
     "rfc8259"
   ],

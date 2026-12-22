@@ -10,9 +10,7 @@ structure Symbol where
   line : Nat
   module : String := ""
   «theorem» : Bool
-  boolOnly : Bool := false
   typeRefs : List String
-  specDefs : List String := []
   deriving FromJson
 
 abbrev Symbols := Std.TreeMap String Symbol
@@ -25,96 +23,54 @@ def readSymbols (path : FilePath) : IO Symbols := do
     symbols := symbols.insert k (← IO.ofExcept (fromJson? v))
   return symbols
 
-private def specGraph (symbols : Symbols) : Std.HashMap String (List String) := Id.run do
-  let isSpecDef := fun name => match symbols[name]? with
-    | some s => s.file.startsWith "Spec/" && !s.theorem
-    | none => false
-  let addEdge := fun (m : Std.HashMap String (List String)) a b =>
-    let m := m.insert a (b :: m.getD a [])
-    m.insert b (a :: m.getD b [])
-  let mut adj : Std.HashMap String (List String) := ∅
-  for (name, sym) in symbols do
-    if sym.file.startsWith "Spec/" && !sym.theorem then
-      for dep in sym.specDefs do
-        if dep != name && isSpecDef dep then
-          adj := addEdge adj name dep
-  return adj
-
-private def reachableDefs (adj : Std.HashMap String (List String)) (seeds : List String) :
-    Std.HashSet String := Id.run do
-  let mut seen : Std.HashSet String := ∅
-  let mut queue : Array String := #[]
-  for s in seeds do
-    unless seen.contains s do
-      seen := seen.insert s
-      queue := queue.push s
-  let mut i := 0
-  while i < queue.size do
-    for next in adj.getD queue[i]! [] do
-      unless seen.contains next do
-        seen := seen.insert next
-        queue := queue.push next
-    i := i + 1
-  return seen
-
-private def inheritedRoots (key : String) (doc : Document) (allDocs : Documents) : List String := Id.run do
+private def allowedScope (key : String) (doc : Document) (allDocs : Documents) :
+    Std.HashSet String × Std.HashSet String := Id.run do
   let table := (key, doc) :: allDocs.filter (·.1 != key)
-  let mut seen : Std.HashSet String := {key}
+  let mut docs : Std.HashSet String := {key}
+  let mut mods : Std.HashSet String := ∅
   let mut queue : Array String := #[key]
-  let mut roots : List String := []
   let mut i := 0
   while i < queue.size do
     if let some d := table.lookup queue[i]! then
-      roots := roots ++ d.roots
+      for m in d.modules do
+        mods := mods.insert m
       for dep in d.uses do
-        unless seen.contains dep do
-          seen := seen.insert dep
+        unless docs.contains dep do
+          docs := docs.insert dep
           queue := queue.push dep
     i := i + 1
-  return roots.eraseDups
+  return (docs, mods)
 
 def checkEvidence (key : String) (doc : Document) (symbols : Symbols) (allDocs : Documents := []) :
     Check Unit := do
+  let (allowedDocs, allowedMods) := allowedScope key doc allDocs
   let resolve := fun (name kind : String) => do
     let some decl := symbols[name]? | throw s!"{key}: missing Lean {kind} {name}"
     check (kind == "declaration" || decl.theorem == (kind == "theorem")) s!"{key}: missing Lean {kind} {name}"
-    if kind == "contract" || kind == "root" then
+    if kind == "contract" then
       check (decl.file.startsWith "Spec/") s!"{key}: {kind} outside Spec: {name}"
+    check (allowedMods.contains decl.module)
+      s!"{key}: {name} belongs outside declared modules and uses"
     return decl
-  for root in doc.roots do
-    let decl ← resolve root "root"
-    check (!decl.boolOnly) s!"{key}: boolean-flag predicate cannot be a protocol root: {root}"
-    check (decl.module.isEmpty || doc.modules.contains decl.module)
-      s!"{key}: root {root} belongs outside declared modules"
-  let utf8Builtins := ["String.toUTF8", "String.fromUTF8?", "ByteArray.validateUTF8"]
-  let adj := specGraph symbols
-  let connected := reachableDefs adj (inheritedRoots key doc allDocs)
+  let utf8Builtins :=
+    if allowedDocs.contains "rfc3629" then ["String.toUTF8", "String.fromUTF8?", "ByteArray.validateUTF8"]
+    else []
   let rules := activeRequirements doc.sections
-  let mut citedDefs : Std.HashSet String := ∅
   for (name, rule) in rules do
     unless rule.spec.isEmpty do
-      check (!doc.roots.isEmpty) s!"{key}: declare roots for Spec evidence"
       let mut hasDef := false
       for dName in rule.spec do
         let decl ← resolve dName "declaration"
         check (decl.file.startsWith "Spec/") s!"{key}/{name}: include a definition and use only Spec evidence"
-        check (!decl.boolOnly) s!"{key}/{name}: {dName} is an unanchored boolean-flag predicate"
-        if decl.theorem then
-          check (decl.typeRefs.any fun r => connected.contains r || utf8Builtins.contains r)
-            s!"{key}/{name}: theorem {dName} does not reference any declaration connected to protocol roots"
-        else
+        if !decl.theorem then
           hasDef := true
-          citedDefs := citedDefs.insert dName
-          check (connected.contains dName)
-            s!"{key}/{name}: {dName} is disconnected from declared protocol roots"
       check hasDef s!"{key}/{name}: include a definition and use only Spec evidence"
-  for root in doc.roots do
-    check ((reachableDefs adj [root]).toList.any citedDefs.contains)
-      s!"{key}: unused protocol root {root}"
   for (name, op) in doc.operations do
     match op.evidence with
     | .missing => pure ()
-    | .candidate fn => discard <| resolve fn "function"
+    | .candidate fn =>
+      unless utf8Builtins.contains fn do
+        discard <| resolve fn "function"
     | .proved fn contract proof =>
       let thm ← resolve proof "theorem"
       discard <| resolve contract "contract"
@@ -127,8 +83,8 @@ def checkEvidence (key : String) (doc : Document) (symbols : Symbols) (allDocs :
         s!"{key}/{name}: theorem type must mention both {fn} and {contract}"
   for div in doc.divergences do
     let thm ← resolve div.proof "theorem"
-    check (thm.file.startsWith "Spec/" && thm.typeRefs.any connected.contains)
-      s!"{key}: divergence theorem {div.proof} must be a Spec theorem connected to protocol roots"
+    check (thm.file.startsWith "Spec/")
+      s!"{key}: divergence theorem {div.proof} must live in Spec"
 
 structure Peer where
   peers : List String := []
@@ -174,6 +130,8 @@ def hitsByTest (approved : ReviewedPeers) (runs : List Run) (requireAllGrants :=
       let model := peer.model.isSome
       check ((impl || model) && peer.implementation.all label && peer.model.all label)
         s!"{suite}: name the implementation or independent model for each observation"
+      check (!peer.hits.isEmpty) s!"{suite}: missing observations"
+      let positive := peer.hits.any (·.2 > 0)
       if impl then
         check (!peer.peers.isEmpty && names peer.peers)
           s!"{suite}: list reviewed peer IDs from policy/peers.json for implementation observations"
@@ -182,10 +140,10 @@ def hitsByTest (approved : ReviewedPeers) (runs : List Run) (requireAllGrants :=
             | throw s!"{suite}: unreviewed peer {pid}, register in policy/peers.json"
           check (rev.suites.contains suite)
             s!"{suite}: peer {pid} is not approved for suite {suite} in policy/peers.json"
-          usedGrants := usedGrants.insert (pid, suite)
+          if positive then
+            usedGrants := usedGrants.insert (pid, suite)
       else
         check peer.peers.isEmpty s!"{suite}: model-only observations must not claim reviewed peer IDs"
-      check (!peer.hits.isEmpty) s!"{suite}: missing observations"
       for (name, count) in peer.hits do
         let test := suite ++ "." ++ name
         check (identifier name && !hits.contains test) s!"{test}: invalid or duplicate observation"

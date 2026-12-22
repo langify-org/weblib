@@ -14,7 +14,7 @@ README の上段は Internet Standards と WHATWG のうち、**着手（In Prog
 
 | 指標 | 分子 | 分母 |
 | --- | --- | --- |
-| Spec | 監査済みかつ `roots` に連結した `Spec` 宣言が対応し、未対応の `gap` が残っていない有効要件 | 部分対応・未対応を含む特定済みの有効プロトコル要件（要件単位の `exclude` を除く） |
+| Spec | 監査済みの `Spec` 宣言が対応し、未対応の `gap` が残っていない有効要件 | 部分対応・未対応を含む特定済みの有効プロトコル要件（要件単位の `exclude` を除く） |
 | Impl | `function`・`contract`・監査済みの適合性定理 `proof` が揃った操作 | 未実装・未証明を含む全対象操作 |
 | Interop | 指定した全観測条件が差分 PBT で実際に出現して照合に成功し、かつ [`policy/peers.json`](peers.json) の審査済み外部実装（`implementation`）を少なくとも 1 つ含む要件 | 比較テスト未作成のものを含む、外部から観測可能な全有効要件 |
 
@@ -40,7 +40,7 @@ lake exe progress scaffold 'HTTP Semantics' 'RFC 9110' \
 ```
 
 3. 原典の目次と抽出結果を照合します。`numbered` は HTML の節・付録 ID、`headings` は明示された HTML 見出し ID、`draft` はプレーンテキストの番号付き見出しを読み取ります。番号のない本文、継続段落、表、アルゴリズム、注記、規範的な付録も確認します。新しいレイアウトに対応する場合は、原典の分類を始める**前に** [`tools/Progress/Sources.lean`](../tools/Progress/Sources.lean) を拡張し、小さなフィクスチャテストを追加しなければなりません（MUST）。抽出コマンドの成功だけでは網羅性の証明になりません。
-4. `standards/inventory/<id>.json` を作成します。`modules` に対応する Lean のトップレベルモジュール群、`roots` に中核となるプロトコル型または入口関係（`Spec` の証拠を追加した時点から必須）、`uses` にモデルが利用するほかの採用文書 ID、`comparisons` に各外部照合スイートの比較範囲、`divergences` に外部実装との不一致を裁定する `Spec` 定理と根拠を記載します。モジュールの共有と文書間の循環参照は許容されます。[引用関係の一覧](../docs/standards/references.ja.md)は原典の書誌引用や改訂関係を独立に追跡するものであり、JSON-RPC で RFC 8259 を採用したようにモデルの依存先として新しい版を選ぶこともできます。
+4. `standards/inventory/<id>.json` を作成します。`modules` に対応する Lean のトップレベルモジュール群、`uses` にモデルが利用するほかの採用文書 ID、`comparisons` に各外部照合スイートの比較範囲、`divergences` に外部実装との不一致を裁定する `Spec` 定理と根拠を記載します。モジュールの共有と文書間の循環参照は許容されます。[引用関係の一覧](../docs/standards/references.ja.md)は原典の書誌引用や改訂関係を独立に追跡するものであり、JSON-RPC で RFC 8259 を採用したようにモデルの依存先として新しい版を選ぶこともできます。
 5. **全見出しを網羅し、分母を保護する。** 未着手の節や未実装の要件をそのまま残して原典全体の見出しを分類します。文書内で安定した一意の要件 ID を付け、独立に判定できる挙動は分割して、一部の分岐の通過が未モデル化部分を隠さないようにします。主体、規範語の強さ、入力、例外、観測可能な結果を保持し、大文字の規範語がない文法・意味論・失敗処理も漏らさず含めます。`SHOULD`（推奨）と `MAY`（許可）は妥当性の必須条件と区別します。import の存在、ビルドの成功、例題の通過件数から完了を推測してはならず、**カバレッジ率を良く見せるために未対応の要件を削除・統合してはなりません（MUST NOT）**。
 6. 版ごとに `rights.terms` に原典の条件、`rights.use` に Weblib での利用内容を記録します。`rights.notice` には [`rfc6901.json`](../standards/inventory/rfc6901.json) の `rfc-6901` のように [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) の見出し ID を指定し、表示不要と確認できた場合にのみ `null` を使います。CI が記入とアンカーを検査し、法的な許諾範囲は人間が確認します。権利記録自体はカバレッジに加算されません。
 7. 証拠を登録してレポートを再生成します。分母の差分とコードの差分は個別にレビューし、要件の削除・分割・除外を行った場合はすべての理由を PR 説明に記録します。同じインベントリに対する並行変更を統合する際は、安定した要件 ID をキーにマージし、各要件が重複なく 1 回ずつ残るようにします。
@@ -65,9 +65,9 @@ lake exe progress scaffold 'HTTP Semantics' 'RFC 9110' \
 }
 ```
 
-- `text` のみの要件は未対応、`text` と `exclude` を持つ項目は混在節内の監査済みスコープ外項目です。`spec` には公開（非 `private`）された `Spec` の完全修飾宣言名を列挙します（[`private` 宣言の扱い](lean-style.ja.md#公開-api-の安定性と-private-宣言の扱い)を参照）。`Spec` の証拠を持つインベントリは `modules` 内の非定理の公開 `Spec` 宣言を `roots` に宣言しなければならず（MUST）、参照される全 `Spec` 定義は非定理の定義グラフ上で `roots`（または `uses` 先の `roots`）と連結し、参照される定理は連結した宣言を型に含む必要があり、未解釈の `Bool` フラグのみをとる述語（`(a b : Bool) → Prop`）は拒否されます。未対応の範囲が残る場合は `gap` に内容を明記して部分対応（分子への計上は 0）とします。関係を定義した上で、主張する帰結は別の定理として証明します。
+- `text` のみの要件は未対応、`text` と `exclude` を持つ項目は混在節内の監査済みスコープ外項目です。`spec` には公開（非 `private`）された `Spec` の完全修飾宣言名（少なくとも 1 件の非定理定義を含む）を列挙します（[`private` 宣言の扱い](lean-style.ja.md#公開-api-の安定性と-private-宣言の扱い)を参照）。`spec`・`operations`・`divergences` から参照される宣言はすべて、当該文書の `modules` または推移的な `uses` 先の `modules` に属さなければなりません（MUST）。未対応の範囲が残る場合は `gap` に内容を明記して部分対応（分子への計上は 0）とします。関係を定義した上で、主張する帰結は別の定理として証明します。
 - `pbt` には `スイート名.条件名` を列挙します。既定では比較可能かつ未検証の扱いとなります。`Interop` の分子に加算されるのは [`policy/peers.json`](peers.json) の審査済み外部実装（`implementation`）を含む要件のみであり、独立モデルのみの観測は加算されません。外部から観測可能な振る舞いを持たないプロトコル要件に限り `internal` に理由を記載します。外部実装が規格原典から逸脱している箇所は、監査済み `Spec` 定理を伴う `divergences`（`peer`・`section`・`theorem`・`note`）として記録します。比較相手の登録、シード固定、反例の扱いは[外部照合・差分 PBT 規約](interop.ja.md)に従います。
-- `operations` の各操作には `text` と 1 件以上の `requirements` を書きます。未証明の実装は `candidate` に記録し、分子には数えません。計上には `function`・`contract`・`proof` の 3 点が必須です。`proof` の定理の型には `function` と `Spec` の `contract` の両方が現れなければならず（MUST）、かつその `contract` が対象 `requirements` の少なくとも 1 件の `spec` に含まれていなければなりません。関数には `Impl` の関数、`Spec` 内の実行可能な定義、および [`tools/Progress/Evidence.lean`](../tools/Progress/Evidence.lean) が明示的に認める Lean 標準の UTF-8 プリミティブ 3 個を指定できます。レビュアーは定理の前提条件と向き（片方向の逆関数だけでは双方向の往復性を示せないことなど）を確認します。
+- `operations` の各操作には `text` と 1 件以上の `requirements` を書きます。未証明の実装は `candidate` に記録し、分子には数えません。計上には `function`・`contract`・`proof` の 3 点が必須です。`proof` の定理の型には `function` と `Spec` の `contract` の両方が現れなければならず（MUST）、かつその `contract` が対象 `requirements` の少なくとも 1 件の `spec` に含まれていなければなりません。関数には `Impl` の関数、`Spec` 内の実行可能な定義、および（`rfc3629` または `uses` でそれに依存する文書に限り）[`tools/Progress/Evidence.lean`](../tools/Progress/Evidence.lean) が明示的に認める Lean 標準の UTF-8 プリミティブ 3 個を指定できます。レビュアーは定理の前提条件と向き（片方向の逆関数だけでは双方向の往復性を示せないことなど）を確認します。
 - 宣言名とソース位置は [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) が公理監査と同時に収集します。機械検査が確認するのはシンボルの実在と型参照であり、選んだ定理が条文の意味を過不足なく表しているかは人間が原典と照合します。
 
 ### 検査と更新

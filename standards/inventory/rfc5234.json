@@ -7,15 +7,14 @@
   "sha256": "efad508f02e0b59974b64426885e6e277bb81e3f6a58b41cac686b435c005e9c",
   "outline": "6b0741595678eebe5f3dbef58623277e3ffef2b5c9ed5ec4b9f3815fe16ca5f1",
   "modules": ["Abnf", "AbnfLean"],
-  "roots": ["Abnf.Grammar"],
   "uses": [],
   "comparisons": {"Abnf": "Python abnf 2.5.1 checks the original syntax gate, then word membership for generated closed grammars. Unprefixed prose uses the shared parser. See the peer limitation in Interop/README.md."},
   "divergences": [
     {
       "peer": "python-abnf",
       "section": "section-4",
-      "theorem": "Abnf.Source.read_iff",
-      "note": "Python abnf 2.5.1 rfc5234.Rule omits prose-val from element; unprefixed prose-val inputs are compared through ABNFGrammarRule."
+      "theorem": "Abnf.Source.reads_prose",
+      "note": "Python abnf 2.5.1 rfc5234.Rule omits prose-val (<...>) from element; unprefixed prose-val inputs are compared through ABNFGrammarRule."
     }
   ],
   "sections": {

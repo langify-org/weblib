@@ -11,8 +11,6 @@ Sections 14 · Excluded requirements 0 · Partial requirements 0 · Sections awa
 
 Source terms · IETF Trust Legal Provisions. Modeled the draft’s prefix and suffix with JSON Pointer rules.
 
-Protocol roots · [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14).
-
 Uses [rfc6901](rfc6901.md), [rfc8259](rfc8259.md).
 
 ## [External comparisons](comparisons.md)

@@ -7,7 +7,6 @@
   "sha256": "5302d6ccb6cf221817bdd1f8cd7221661d4519372e0ac0b4cf641e11e8037de7",
   "outline": "bab461b9efaddd3959b984af3e8110dd0a595a65165cffe83e393b259c386eaf",
   "modules": ["JsonText", "JsonTextLean"],
-  "roots": ["JsonText.Value"],
   "uses": [
     "rfc5234",
     "rfc3629"

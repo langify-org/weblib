@@ -5,7 +5,7 @@
 ## Review focus / レビューの焦点
 
 <!-- For ordinary standards PRs (Spec / Impl / Interop / standards), note only what applies: -->
-- **`roots` & `Spec` fidelity:** <!-- Core types, preserved discretion (`MAY`/unspecified cases), theorem hypotheses -->
+- **`Spec` fidelity & discretion:** <!-- Core protocol types, preserved discretion (`MAY`/unspecified cases), theorem hypotheses -->
 - **`exclude` & denominators:** <!-- Any excluded prose items, `gap`/`internal` reasons or denominator changes -->
 - **`peers.json` & `divergences`:** <!-- External peers used, peer bug rulings with `Spec` theorems, or why a `model` has no external peer -->
 - **Rights & `lean.json`:** <!-- Source/fixture licenses (`THIRD_PARTY_NOTICES.md`) or Lake dependency pins -->

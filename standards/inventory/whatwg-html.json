@@ -7,7 +7,6 @@
   "sha256": "b0065977174f4858e21aeb68424b2475e76eac2dff736d9ca225ff6497a9b521",
   "outline": "48008d5f8f241aa369972275cebc2b83870089dd182de526f95d06026073b38b",
   "modules": ["Sse", "SseLean"],
-  "roots": ["Sse.Interprets", "Sse.MediaType"],
   "uses": ["rfc5234", "rfc3629"],
   "sourceRefs": {
     "whatwg-encoding": {

@@ -9,9 +9,6 @@
   "modules": [
     "JsonPointer"
   ],
-  "roots": [
-    "JsonPointer.Selects"
-  ],
   "uses": [
     "rfc5234",
     "rfc8259",

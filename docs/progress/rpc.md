@@ -11,8 +11,6 @@ Sections 11 · Excluded requirements 0 · Partial requirements 5 · Sections awa
 
 Source terms · JSON-RPC Working Group permission statement. Modeled protocol behavior and errors. [Third-party notice](../../THIRD_PARTY_NOTICES.md#json-rpc)
 
-Protocol roots · [`JsonRpc.Compliant`](../../Spec/JsonRpc/Server/Defs.lean#L34).
-
 Uses [rfc8259](rfc8259.md).
 
 ## [External comparisons](comparisons.md)

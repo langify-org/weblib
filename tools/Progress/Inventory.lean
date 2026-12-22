@@ -146,7 +146,6 @@ structure Document where
   scopes : Groups := []
   sourceRefs : Rows Reference := []
   excerpts : Rows String := []
-  roots : List String := []
   divergences : List Divergence := []
 
 abbrev Documents := Rows Document
@@ -154,18 +153,12 @@ abbrev Documents := Rows Document
 def Document.decode (v : Ordered) : Check Document := do
   v.schema ["name", "edition", "url", "rights", "format", "sha256", "outline", "modules",
     "uses", "comparisons", "sections", "operations"]
-    ["pendingSections", "scopes", "sourceRefs", "excerpts", "roots", "divergences"]
+    ["pendingSections", "scopes", "sourceRefs", "excerpts", "divergences"]
   let rights ← v.get "rights"
   rights.schema ["terms", "use", "notice"] []
   let sourceRefs ← v.table "sourceRefs" (required := false) fun value => do
     value.schema ["url", "sha256", "format", "sections"] []
     return {source := ← Source.decode value, sections := ← value.readAs "sections" : Reference}
-  let roots ← match (← v.fields).lookup "roots" with
-    | none => pure []
-    | some raw =>
-      let xs : List String ← raw.decode
-      check (!xs.isEmpty && names xs) "empty or duplicate roots"
-      pure xs
   let divergences ← match (← v.fields).lookup "divergences" with
     | none => pure []
     | some raw =>
@@ -182,7 +175,7 @@ def Document.decode (v : Ordered) : Check Document := do
     pendingSections := ← v.optional "pendingSections" []
     scopes := ← v.table "scopes" Ordered.decode false
     sourceRefs, excerpts := ← v.table "excerpts" Ordered.decode false
-    roots, divergences
+    divergences
   }
 
 def Document.sectionIds (doc : Document) : List String :=
@@ -270,7 +263,6 @@ def Document.validate (doc : Document) (key : String) (docs targets suites : Lis
     check (label name && names ids && !ids.isEmpty && ids.all known) s!"{key}: invalid section scope {name}"
   let mut seen : Std.HashSet String := ∅
   let mut active : Std.HashSet String := ∅
-  let mut hasSpec := false
   for (id, sec) in doc.sections do
     check (anchor id) s!"{key}#{id}: invalid section"
     let .rules rules := sec | continue
@@ -279,13 +271,8 @@ def Document.validate (doc : Document) (key : String) (docs targets suites : Lis
       check (identifier name && !seen.contains name) s!"{ref}: duplicate or invalid requirement"
       seen := seen.insert name
       if r.exclude.isNone then active := active.insert name
-      if !r.spec.isEmpty then hasSpec := true
       validateRule ref r doc.comparisons
     check (rules.any (·.2.exclude.isNone)) s!"{key}#{id}: classify a wholly excluded section at the section level"
-  if hasSpec then
-    check (!doc.roots.isEmpty && names doc.roots) s!"{key}: declare roots for Spec evidence"
-  else
-    check doc.roots.isEmpty s!"{key}: omit roots before adding Spec evidence"
   let mut seenDiv : Std.HashSet (String × String × String) := ∅
   for d in doc.divergences do
     let some rev := peers.lookup d.peer | throw s!"{key}: unknown reviewed peer {d.peer} in divergences"

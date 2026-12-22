@@ -73,4 +73,13 @@ def Compatible (base ref : String) (target : Components) : Prop :=
     then Transform b {r with scheme := none} target
     else Transform b r target
 
+/-- §5.2.2. Non-strict resolution folds ASCII case when matching a
+repeated scheme against the base URI's scheme. -/
+theorem compatible_scheme_case :
+    Compatible "x://a/b/c?q" "X:g" {scheme := some "x", authority := some "a", path := "/b/g"} := by
+  refine ⟨isAbsolute_iff.mp (by decide +kernel), isReference_iff.mp (by decide +kernel), ?_⟩
+  dsimp only
+  rw [ite_eq_left (by decide +kernel)]
+  exact transform_iff.mp (by decide +kernel)
+
 end Uri

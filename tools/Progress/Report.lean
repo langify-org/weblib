@@ -175,8 +175,6 @@ def detail (key url : String) (doc : Document) (result : Result) (symbols : Symb
   if let some anchor := doc.rights.notice then
     usage := usage ++ s!" [Third-party notice](../../THIRD_PARTY_NOTICES.md#{anchor})"
   lines := lines ++ #[usage, ""]
-  if !doc.roots.isEmpty then
-    lines := lines ++ #["Protocol roots · " ++ ", ".intercalate (doc.roots.map (symbol symbols)) ++ ".", ""]
   if !doc.uses.isEmpty then
     lines := lines ++ #["Uses " ++ ", ".intercalate (doc.uses.map fun name => s!"[{name}]({name}.md)") ++ ".", ""]
   for (name, ref) in doc.sourceRefs do

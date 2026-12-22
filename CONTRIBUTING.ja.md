@@ -23,7 +23,7 @@
 2. [条文の移植ガイド](docs/standards/porting.ja.md)、[型の選び方](docs/standards/reuse.ja.md)、および [Lean 4 コーディング規約](policy/lean-style.ja.md)に従い、原典が区別するケースを潰さない型表現を選びます。文法が ABNF で与えられている場合は[文法から型とパーサーを導出](docs/standards/abnf.ja.md)できます。
 3. 新規の `Spec/<Subject>.lean` ライブラリは [`lakefile.toml`](lakefile.toml)（`srcDir = "Spec"`）と [`Weblib.lean`](Weblib.lean) に登録し、固定した版と対象節を先頭の `/-! ... -/` docstring に明記します。
 4. ほかの規格から参照される共有規則を変更するときは、`lake exe progress dependents <id>` で `uses`・`sourceRefs` の直接・間接の利用側を調べ、実際の Lean import を確認した上で、公開 API の境界を検査する識別例を `examples/` に残します（複数の版がある場合は同じ入力を両版で試します）。
-5. [カバレッジ集計規約](policy/coverage.ja.md)に従って `standards/inventory/<id>.json` を更新し、プロトコルの `roots` を宣言し、プロトコル外のホスト UI・運用散文は孤立したフラグ述語を作らず `exclude` に分類した上で、未着手の節・未対応の要件・`rights` 情報を保持します。上流へ還元できる汎用補題があれば [`docs/records/upstream.ja.md`](docs/records/upstream.ja.md)（および英語版 `upstream.md`）に記録します。
+5. [カバレッジ集計規約](policy/coverage.ja.md)に従って `standards/inventory/<id>.json` を更新し、参照する宣言を当該文書の `modules` と `uses` の範囲に収め、プロトコル外のホスト UI・運用散文は孤立したフラグ述語を作らず `exclude` に分類した上で、未着手の節・未対応の要件・`rights` 情報を保持します。上流へ還元できる汎用補題があれば [`docs/records/upstream.ja.md`](docs/records/upstream.ja.md)（および英語版 `upstream.md`）に記録します。
 
 **完了定義（DoD）:** `lake test -- spec` が `sorry` なし・許可公理のみで通ること。インベントリから参照する宣言が非 `private`（公開）であること。分母が保護されていること（要件の分割・除外がある場合は PR で理由を説明）。`lake exe progress lint`（ピンや抜粋を変更した場合は `verify` も）が通ること。
 

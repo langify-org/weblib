@@ -84,64 +84,6 @@ private def checkImports (env : Environment) (inv : Inventory)
       unless used.contains name do
         throwError "unused {label} import permission for {pkg.name} module {name}"
 
-private partial def isBoolFlagType (e : Expr) : Bool :=
-  let fn := e.getAppFn
-  let args := e.getAppArgs
-  match fn with
-  | .const n _ =>
-    if n == ``Bool then true
-    else if [``Option, ``List, ``Array, ``Prod, ``Sum].contains n then
-      !args.isEmpty && args.all isBoolFlagType
-    else false
-  | _ => false
-
-private def isBoolOnlyPredicate (t : Expr) : Bool := Id.run do
-  let mut cur := t
-  let mut hasBinder := false
-  while cur.isForall do
-    let .forallE _ dom body _ := cur | break
-    if !isBoolFlagType dom then return false
-    hasBinder := true
-    cur := body
-  return hasBinder && (cur.isProp || cur.isConstOf ``Bool)
-
-private def directSpecNeighbors (env : Environment) (specDefs : Std.HashSet Name) (c : Name) :
-    Array Name := Id.run do
-  let some info := env.find? c | return #[]
-  let mut used := info.type.getUsedConstantsAsSet
-  if let some v := info.value? then
-    used := used.union v.getUsedConstantsAsSet
-  if let .inductInfo iv := info then
-    for ctor in iv.ctors do
-      if let some ci := env.find? ctor then
-        used := used.union ci.type.getUsedConstantsAsSet
-  if let .ctorInfo cv := info then
-    used := used.insert cv.induct
-  let mut out := #[]
-  for u in used do
-    if u != c && specDefs.contains u then
-      out := out.push u
-  return out
-
-private def publicSpecDeps (env : Environment) (specDefs publicDefs : Std.HashSet Name)
-    (start : Name) : Array String := Id.run do
-  let mut visited : Std.HashSet Name := {start}
-  let mut queue : Array Name := directSpecNeighbors env specDefs start
-  let mut out : Array String := #[]
-  let mut i := 0
-  while i < queue.size do
-    let cur := queue[i]!
-    i := i + 1
-    if visited.contains cur then continue
-    visited := visited.insert cur
-    if publicDefs.contains cur then
-      out := out.push cur.toString
-    else
-      for next in directSpecNeighbors env specDefs cur do
-        unless visited.contains next do
-          queue := queue.push next
-  return out.qsort (· < ·)
-
 def WeblibAudit.check (includeImpl : Bool) : Lean.Elab.Command.CommandElabM Unit := do
   let specs := (← modulesIn "Spec").push `Weblib
   let env ← getEnv
@@ -158,18 +100,6 @@ def WeblibAudit.check (includeImpl : Bool) : Lean.Elab.Command.CommandElabM Unit
   -- Only the full audit can produce the evidence index. The progress tool
   -- consumes this file from a fresh temporary directory after a successful run.
   let output ← if includeImpl then IO.getEnv "WEBLIB_EVIDENCE" else pure none
-  let mut specDefs : Std.HashSet Name := ∅
-  let mut publicDefs : Std.HashSet Name := ∅
-  if output.isSome then
-    for mod in specs do
-      if mod == `Weblib then continue
-      let some idx := env.getModuleIdx? mod | continue
-      for decl in env.header.moduleData[idx.toNat]!.constNames do
-        let some info := env.find? decl | continue
-        if !info.isTheorem then
-          specDefs := specDefs.insert decl
-          if !isPrivateName decl && (← findDeclarationRanges? decl).isSome then
-            publicDefs := publicDefs.insert decl
   let mut evidence := #[]
   let mut checked := 0
   for mod in modules do
@@ -183,18 +113,13 @@ def WeblibAudit.check (includeImpl : Bool) : Lean.Elab.Command.CommandElabM Unit
       if output.isSome && mod != `Greeting && mod != `Weblib && !isPrivateName decl then
         let some info := env.find? decl | continue
         let some ranges ← findDeclarationRanges? decl | continue
-        let isSpec := specs.contains mod
-        let root := if isSpec then "Spec" else "Impl"
+        let root := if specs.contains mod then "Spec" else "Impl"
         let path := root ++ "/" ++ mod.toString.replace "." "/" ++ ".lean"
         let refs := if info.isTheorem then info.type.getUsedConstants.map toString else #[]
-        let defs := if isSpec && !info.isTheorem then
-            publicSpecDeps env specDefs publicDefs decl
-          else #[]
-        let boolOnly := isSpec && !info.isTheorem && isBoolOnlyPredicate info.type
         evidence := evidence.push (decl.toString, Json.mkObj [
           ("file", toJson path), ("line", toJson ranges.selectionRange.pos.line),
           ("module", toJson mod.getRoot.toString), ("theorem", toJson info.isTheorem),
-          ("boolOnly", toJson boolOnly), ("typeRefs", toJson refs), ("specDefs", toJson defs)])
+          ("typeRefs", toJson refs)])
   if let some path := output then
     IO.FS.writeFile path (Json.mkObj evidence.toList).compress
   IO.println s!"Axiom audit: {checked} declarations in {modules.size} modules"

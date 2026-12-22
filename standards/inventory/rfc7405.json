@@ -7,7 +7,6 @@
   "sha256": "b3d04ffaa0d278582364aa363b60d27ce12a21d4ff2f3bd0a08eb327721bcef3",
   "outline": "fd972650685f553bbc3a9ed279795c40306b46a67faa138c958dee63ebe77809",
   "modules": ["Abnf", "AbnfLean"],
-  "roots": ["Abnf.Source.Reads"],
   "uses": ["rfc5234"],
   "comparisons": {"Abnf": "Python abnf 2.5.1 compares both prefix cases, omitted prefixes, word acceptance and malformed quoted text."},
   "sections": {

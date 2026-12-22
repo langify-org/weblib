@@ -75,7 +75,7 @@ end PointerExample
   - 汎用 URI のポートは [`Option String`](../Spec/Uri/Authority.lean) などで、指定なし、空文字、`080`、`80` を区別します。`Nat` に変換すると先頭のゼロが失われます。RFC 3986 §3.2.3 は `65536` も許すため、`UInt16` の範囲制約は接続先やアクセス方針の判定時に課します。
   - JSON 文字列中の単独サロゲートは Unicode スカラー値への復号が成功するまで保持し、JSON-RPC のバッチ応答のように要素の重複回数を保ったまま順序変更を許す仕様には集合（`Set`）やリスト等号ではなく順列（`List.Perm`）を使います。
 - **構文・意味・利用方針の分離。** 表層の文法、意味的な解釈、正規化、アプリケーション固有の受理判断を一つの巨大なパーサーに押し込めず、独立した定義として切り分けて定理で結びます。
-- **プロトコル型への接続と、孤立した `Bool` フラグ論理式の禁止。** インベントリから参照する `Spec` の定義はすべて、定理を介さない定義グラフ上で当該文書の `roots`（または `uses` 先の `roots`）と連結し、プロトコルの表現型（バイト列、文法、URI 成分、メッセージ、フィールド、状態遷移など）を拘束しなければなりません（MUST）。[`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) と [`tools/Progress/Evidence.lean`](../tools/Progress/Evidence.lean) は、未解釈の `Bool` フラグ群のみを引数にとる述語（`(a b : Bool) → Prop` の類）および `roots` から孤立した定義を拒否します。UI の確認画面・運用ログ体制・管理手続などプロトコル型に乗らない散文は、孤立述語を捏造したり中核構造体に不自然なフラグを寄生させたりせず、インベントリ上で `exclude` に分類してください。
+- **プロトコル型への接続と、孤立した `Bool` フラグ論理式の禁止。** インベントリから参照する `Spec` の定義はすべて、当該文書の `modules`（または推移的な `uses`）に属し、未解釈の `Bool` フラグ群のみを引数にとる述語（`(a b : Bool) → Prop` の類）やダミー引数ではなく、実際のプロトコル表現型（バイト列、文法、URI 成分、メッセージ、フィールド、状態遷移など）を拘束しなければなりません（MUST）。UI の確認画面・運用ログ体制・管理手続などプロトコル型に乗らない散文は、形式だけの恒真述語を捏造したり中核構造体に不自然なフラグを寄生させたりせず、インベントリ上で `exclude` に分類してください。
 - **実装に依存しない `Spec` と、規格が許す裁量の保持。** 仕様の中核は帰納的命題や `Prop` 値の関係（`Selects`, `Resolves`, `Interprets`）として記述し、Weblib の `Impl` 以外のあらゆる準拠実装に対しても適合性を証明できるようにします。原典がエラー回復・順序・拡張の扱いを未規定または実装裁量としている箇所で、単一の厳格なプロファイルを `Spec` の主契約として決め打ちしてはなりません（MUST NOT）。`Spec` では許容範囲を保ち、1 つの選択への固定は `Impl`（または明示的にパラメータ化したプロファイル）に閉じます。エスケープ処理や ABNF の判定器など、規格自体が定める決定的な計算関数は、関係定義との同値定理（`*_iff`）とともに `Spec` に置いて構いません（MAY）。
 - **双方向の適合性定理。** `standards/inventory/<id>.json` の操作（`operations`）に登録する適合性定理（`proof`）は、定理の型の中に実行対象の `function` と `Spec` の `contract` の双方を含まなければならず（MUST）、片方向の含意ではなく健全性と完全性の双方向（`↔`）を示すことを原則とします（SHOULD）。
 
@@ -86,7 +86,7 @@ end PointerExample
 - **`private` 宣言と証拠インデックスの連動。**
   - [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) は、`private` 宣言を含む監査対象モジュール内の**すべての宣言**に対して推移的な公理監査を行います。
   - 一方で、`WeblibAudit.lean` が `lake exe progress` 向けに書き出す **`WEBLIB_EVIDENCE` シンボル一覧からは `private` 宣言（`isPrivateName decl`）が除外**されます。
-  - したがって、`standards/inventory/<id>.json` から参照される宣言（`roots`・`spec`・`function`・`contract`・`proof`・`candidate`・`divergences`）はすべて非 `private`（公開）でなければならず（MUST）、逆に外部の利用者に公開しない証明用の補助補題や内部関数には `private` を付けて名前空間を清潔に保つことを推奨します（SHOULD）。
+  - したがって、`standards/inventory/<id>.json` から参照される宣言（`spec`・`function`・`contract`・`proof`・`candidate`・`divergences`）はすべて非 `private`（公開）でなければならず（MUST）、逆に外部の利用者に公開しない証明用の補助補題や内部関数には `private` を付けて名前空間を清潔に保つことを推奨します（SHOULD）。
 
 ## コンパイラ警告とビルトイン Linter
 
