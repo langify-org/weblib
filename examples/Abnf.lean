@@ -124,3 +124,24 @@ example : (phrase.parse []).isSome := by decide +kernel
 private def two := codec (abnf% "x = %x41 / %x41") "x"
 example : ∃ a b : two.Value, a ≠ b ∧ two.render a = two.render b := by
   exact ⟨.inl ⟨65, by decide⟩, .inr ⟨65, by decide⟩, (by intro h; cases h), rfl⟩
+
+-- Bounds count occurrences even on an alphabet where symbols may
+-- share the same terminal code. A positive minimum can accept the empty word.
+example (code : α → Nat) (xs : List α) (lo hi : Nat) :
+    Derives [] (.rep lo (some hi) .empty) (xs.map code) ↔ lo ≤ hi ∧ xs = [] := by
+  have silent (w : List α) :
+      Derives [] .empty (w.map code) ↔ ∃ _ : Unit, True ∧ w = [] := by
+    constructor
+    · intro h
+      generalize eq : w.map code = word at h
+      cases h
+      simpa using eq
+    · rintro ⟨_, _, rfl⟩
+      exact .empty
+  rw [Derives.repeats_iff code silent]
+  simp only [Repeats.spells (fun _ : Unit => ([] : List α)) (fun _ => True)]
+  constructor
+  · rintro ⟨vs, small, large, _, rfl⟩
+    exact ⟨Nat.le_trans small (large hi rfl), by simp⟩
+  · rintro ⟨ok, rfl⟩
+    exact ⟨List.replicate lo (), by simp [ok]⟩
