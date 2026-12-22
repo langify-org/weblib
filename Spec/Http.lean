@@ -1,6 +1,7 @@
-import Http.Combination
-import Http.Dictionary
+import Http.Accounting
+import Http.Coalesce
 import Http.Position
+import Http.Proxy
 
 /-!
 # HTTP Semantics — field semantics
