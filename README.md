@@ -176,6 +176,7 @@ The proofs for [URI syntax](Spec/Uri/Grammar.lean) and [UUID spelling](Spec/Uuid
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Strict rulelists, derivations and typed parsers for finitely expandable rules |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
 | [URI · RFC 3986](docs/standards/addresses.md) | URI syntax, resolution, normalization and comparison |
+| [HTTP · RFC 9110 §§5, 8.3](docs/standards/http.md) | Field order and combination, media type equivalence and Content-Type interpretation |
 | [SSE · HTML §§9.2.5–9.2.6](docs/standards/sse.md) | Incremental decoding, event processing and proof of chunk invariance |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |

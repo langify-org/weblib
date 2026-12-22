@@ -10,6 +10,7 @@
 | [U4](#u4) | [`Form.mem_readings`](../../Spec/Abnf/Source/Search.lean) | CSLib | Deferred |
 | [U5](#u5) | [`Uri.mapM_iff`](../../Impl/UriLean/Normalization.lean) | Lean Init | Prototype |
 | [U6](#u6) | [`Sse.drive_pipe` and `Sse.drive_iff`](../../Impl/SseLean/Run.lean) | CSLib | Prototype |
+| [U7](#u7) | [`Stops.unique`](../../Spec/Http/Span.lean) | Lean Init | Prototype |
 
 On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only the allowed axioms. Source searches covered [Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src), [Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) and related PR titles. Check for equivalent results again before proposing. No external submissions have been made.
 
@@ -42,6 +43,10 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 ## U6
 
 - [Streaming SSE](../../Impl/SseLean.lean) composes a byte decoder, a line scanner and an event processor. `drive_pipe` equates their fused run with successive passes, preserving both resumable states and every output in order. `drive_iff` lifts a single-step equivalence to [relational runs](../../Spec/Sse/Run.lean). An isolated proof and example used only `Init` on Lean 4.37.1. [CSLib transducers](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean) expose state and output separately. Checked Mathlib and open proposals as well. When another parser needs composition, relate the pair to `mtr` and `evalFrom` before proposing a general result.
+
+## U7
+
+- [Parameter layout](../../Spec/Http/Layout.lean) and [MIME continuation lines](../../Spec/Http/PartHeaders.lean) use this result. If `x ++ y = u ++ v`, all items of `x` and `u` satisfy `p`, and `y` and `v` are empty or start outside `p`, then `x = u ∧ y = v`. [Init lemmas](https://github.com/leanprover/lean4/blob/v4.37.1/src/Init/Data/List/TakeDrop.lean) recover the maximal prefix. [Mathlib](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/List/TakeDrop.lean) relates `span` to the pair `takeWhile` and `dropWhile`. Checked Batteries and open proposal titles too. Verified an isolated proof and an example on `[1,1,2]` with only `Init` on Lean 4.37.1. Look for a consumer outside HTTP before choosing between a uniqueness and a decomposition proposal.
 
 ## Updating this list
 

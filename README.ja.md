@@ -176,6 +176,7 @@ flowchart TD
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
 | [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
 | [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と参照の構文、解決、正規化、比較 |
+| [HTTP · RFC 9110 §§5, 8.3](docs/standards/http.ja.md) | フィールドの順序と結合、メディアタイプの同値性、Content-Type の解釈 |
 | [SSE · HTML §§9.2.5–9.2.6](docs/standards/sse.ja.md) | バイト列の分割受信、イベントの解釈、分割方法によらないことの証明 |
 | [日付 · RFC 3339 §§5.6–5.7](docs/standards/date.ja.md) | 年月日の書式と暦の条件 |
 | [UUID · RFC 4122](Spec/Uuid.lean) | ハイフンで区切った十六進表記 |

@@ -10,6 +10,7 @@
 
 - [ABNF](standards/abnf.ja.md) — 規則列の読み取り、語の導出、型付きパーサー
 - [URI](standards/addresses.ja.md) — 参照解決、比較、利用側の方針
+- [HTTP](standards/http.ja.md) — 行を結合できる条件と Content-Type による処理の選択
 - [Server-Sent Events](standards/sse.ja.md) — 送信側の文法、バイト列の分割受信、イベントの配信
 - [JSON](json/README.ja.md) — テキストの文法、構文木、値への変換
 - [JSON Schema](jsonschema/README.ja.md) — 値の制約、[参照を含む文書の評価](jsonschema/document.ja.md)、[文字列の形式](standards/formats.ja.md)
@@ -38,6 +39,7 @@ import JsonRpc
 | `JsonPointer.Relative` | [相対ポインター](standards/formats.ja.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
 | `Uri` | [参照解決](standards/addresses.ja.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
 | `UriLean` | [スキーム別の正規化](standards/addresses.ja.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
+| `Http` | [行の順序と抽出](standards/http.ja.md) | [`SameFields`](../Spec/Http/Fields.lean) | [`sameFields_iff`](../Spec/Http/Order.lean) |
 | `Sse` | [イベントストリームの解釈](standards/sse.ja.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Impl/SseLean.lean) |
 | `Utf8` | [バイト列](standards/addresses.ja.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID の表記](standards/formats.ja.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
@@ -46,6 +48,7 @@ import JsonRpc
 
 ## 利用例
 
+- HTTP の仕様だけで示す[プロキシの透過性](../examples/Http/Proxy.lean)と [SSE への受け渡し](../examples/Http/Events.lean)
 - [Lean 入門　日付の書式と暦](standards/date.ja.md)
 - [JSON-RPC の引数を JSON Schema で検査する](../examples/README.ja.md)
 
@@ -54,6 +57,7 @@ import JsonRpc
 | 解説 | import | 実装についての証明 |
 | --- | --- | --- |
 | [ABNF 規則の合成](standards/abnf.ja.md) | `AbnfLean` | [`compile_iff`](../Impl/AbnfLean.lean) |
+| [HTTP Content-Type](standards/http.ja.md) | `HttpLean` | [`ContentType.present_iff`](../Impl/HttpLean/ContentType.lean) |
 | [JSON のパーサー](json/implementation.ja.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
 | [JSON Schema の判定器](jsonschema/implementation.ja.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
 | [JSON-RPC の逐次サーバー](jsonrpc/implementation.ja.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |

@@ -10,6 +10,7 @@
 
 - [ABNF](standards/abnf.md) — Reading rulelists, deriving words and building typed parsers
 - [URI](standards/addresses.md) — Reference resolution, comparison and application policies
+- [HTTP](standards/http.md) — When to combine lines and how to select a handler by Content-Type
 - [Server-sent events](standards/sse.md) — Producer grammar, byte chunks and event dispatch
 - [JSON](json/README.md) — Grammar, syntax trees and interpretation
 - [JSON Schema](jsonschema/README.md) — Constraints on values, [document evaluation](jsonschema/document.md) and [string formats](standards/formats.md)
@@ -38,6 +39,7 @@ import JsonRpc
 | `JsonPointer.Relative` | [Relative pointers](standards/formats.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
 | `Uri` | [Reference resolution](standards/addresses.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
 | `UriLean` | [Scheme profiles](standards/addresses.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
+| `Http` | [Field order and selection](standards/http.md) | [`SameFields`](../Spec/Http/Fields.lean) | [`sameFields_iff`](../Spec/Http/Order.lean) |
 | `Sse` | [Interpreting event streams](standards/sse.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Impl/SseLean.lean) |
 | `Utf8` | [Byte sequences](standards/addresses.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID syntax](standards/formats.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
@@ -46,6 +48,7 @@ import JsonRpc
 
 ## Examples
 
+- [Forwarding fields](../examples/Http/Proxy.lean) and [dispatching SSE](../examples/Http/Events.lean) using only the specifications
 - [First steps in Lean with calendar dates](standards/date.md)
 - [Checking JSON-RPC arguments with JSON Schema](../examples/README.md)
 
@@ -54,6 +57,7 @@ import JsonRpc
 | Guide | import | Implementation theorem |
 | --- | --- | --- |
 | [ABNF compilation](standards/abnf.md) | `AbnfLean` | [`compile_iff`](../Impl/AbnfLean.lean) |
+| [HTTP Content-Type](standards/http.md) | `HttpLean` | [`ContentType.present_iff`](../Impl/HttpLean/ContentType.lean) |
 | [JSON parser](json/implementation.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
 | [JSON Schema validator](jsonschema/implementation.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
 | [Sequential JSON-RPC server](jsonrpc/implementation.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
