@@ -40,9 +40,11 @@ Web 標準の形式化では、曖昧さを含む規格原文の精読、微妙�
 
 ## 報告窓口
 
-虐待的、ハラスメント的、またはその他の許容されない行動を見聞きした場合は、プロジェクトメンテナ（`@shin-sakata`）へ非公開で報告してください（他に非公開の連絡手段がない場合は、[GitHub Private Vulnerability Reporting](https://github.com/langify-org/weblib/security/advisories/new) のタイトル先頭に `[CoC]` を付けて送信することも可能です）。
+GitHub 上のハラスメントや不適切な行為は、[GitHub の通報手順](https://docs.github.com/ja/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam)に従って報告してください。投稿のメニューにリポジトリ管理者への報告が表示される場合は、そこからメンテナに知らせることができます。
 
-すべての報告は速やかかつ公正に調査・検討されます。メンテナには報告者のプライバシーと安全を守る義務があります。
+メンテナ本人が関係する場合や、管理者への報告を選べない場合は、[GitHub Support の不正行為報告フォーム](https://support.github.com/contact/report-abuse?category=report-abuse&report=other&report_type=unspecified)から GitHub に直接報告できます。被害の詳細や個人情報は公開の Issue やコメントに書かないでください。脆弱性の報告には[セキュリティ窓口](SECURITY.ja.md)を使ってください。
+
+メンテナが受け取った報告は速やかかつ公正に調査・検討されます。メンテナには報告者のプライバシーと安全を守る義務があります。
 
 ## 措置のガイドライン
 

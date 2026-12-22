@@ -40,9 +40,11 @@ This Code of Conduct applies within all project spaces—including GitHub issues
 
 ## Reporting
 
-Instances of abusive, harassing or otherwise unacceptable behavior may be reported directly to the project maintainer (`@shin-sakata`) via a private contact channel on GitHub (including [GitHub Private Vulnerability Reporting](https://github.com/langify-org/weblib/security/advisories/new) when no other private channel is available; prefix the title with `[CoC]`).
+To report harassment or abuse on GitHub, follow [GitHub’s reporting instructions](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam). If the content menu offers “Report to repository admins”, you can use it to notify maintainers.
 
-All complaints will be reviewed and investigated promptly and fairly. Maintainers are obligated to respect the privacy and security of the reporter of any incident.
+If a maintainer is involved or the admin reporting option is unavailable, use [GitHub Support’s abuse report form](https://support.github.com/contact/report-abuse?category=report-abuse&report=other&report_type=unspecified) to contact GitHub directly. Keep sensitive details and personal information out of public issues and comments. Use the [security reporting channel](SECURITY.md) for vulnerabilities.
+
+Reports received by maintainers will be reviewed and investigated promptly and fairly. Maintainers are obligated to respect the privacy and security of the reporter of any incident.
 
 ## Enforcement guidelines
 

@@ -50,7 +50,7 @@
 ## 言語と日英バイリンガル（`.ja.md`）ポリシー
 
 - **英語正本。** Lean の識別子、モジュール名、インベントリのキー、および規範定義の解釈上の正本は英語とします。
-- **`.ja.md` ペアの必須維持。** 人間向けの手書き Markdown ファイルはすべて、マージ時点で英語版（`*.md`）と日本語版（`*.ja.md`）が揃っていることを必須とし、CI で機械検査します。単一言語とする例外は、自動生成レポート（`docs/progress/*.md`）、法務・権利ファイル（[`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)）、およびエージェント・GitHub 予約ファイル（`AGENTS.md`, `.github/*`）のみです。
+- **`.ja.md` ペアの必須維持。** 人間向けの手書き Markdown ファイルはすべて、マージ時点で英語版（`*.md`）と日本語版（`*.ja.md`）が揃っていることを必須とします。ペアの存在は CI で検査し、翻訳内容が一致しているかは人が確認します。単一言語とする例外は、自動生成レポート（`docs/progress/*.md`）、法務・権利ファイル（[`LICENSE`](LICENSE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)）、およびエージェント・GitHub 予約ファイル（`AGENTS.md`, `.github/*`）のみです。
 - **Issue / PR の言語と非日本語話者へのサポート。** Issue、Discussions、Pull Request での議論や説明は**英語・日本語どちらで書いても構いません**。日本語を書かないコントリビューターがドキュメントを編集する場合は、AI 翻訳による `.ja.md` 下書きを添付するか、PR テンプレートの「Translation help requested from maintainer」にチェックを入れてメンテナに翻訳サポートを依頼できます。
 
 ## AI 支援コントリビューションの方針

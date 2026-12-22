@@ -1,5 +1,5 @@
 name: Specification Discrepancy or Counterexample / 原典との齟齬・反例報告
-description: Report a mismatch between a Weblib definition/theorem/comparison and the pinned specification / 原典条文と定義・定理・外部照合の食い違いや反例の報告
+description: Report a discrepancy with the pinned specification / 固定した原典との齟齬や反例を報告
 title: "[Discrepancy] "
 labels: ["bug"]
 body:
