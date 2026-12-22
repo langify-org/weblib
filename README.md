@@ -84,7 +84,7 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 <!-- progress:start -->
 ## Milestones
 
-**14 of 300 documents have an inventory** · 485 requirements · 184 operations identified so far
+**14 of 302 documents have an inventory** · 904 requirements · 525 operations identified so far
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
@@ -102,8 +102,16 @@ Showing the first 12 documents by Spec coverage.
 | [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
 | [HTML](docs/progress/whatwg-html.md) · Unclassified sections 1,238 | ? | ? | ? |
 | ↳ [SSE · HTML §§9.2.5–9.2.6](docs/progress/whatwg-html.md#scopes) | 25/25 (100.0%) | 16/16 (100.0%) | 25/25 (100.0%) |
-| [HTTP Semantics · RFC 9110](docs/progress/rfc9110.md) · Unclassified sections 286 | ? | ? | ? |
+| [HTTP Semantics · RFC 9110](docs/progress/rfc9110.md) · Unclassified sections 139 | ? | ? | ? |
 | ↳ [Fields and media types · §§5–5.6.6, 8.3–8.3.3](docs/progress/rfc9110.md#scopes) | 54/54 (100.0%) | 50/50 (100.0%) | 54/54 (100.0%) |
+| ↳ [Identifiers, targets and authoritative access · §§4, 7.1–2, 7.4](docs/progress/rfc9110.md#scopes) | 44/44 (100.0%) | 34/34 (100.0%) | 44/44 (100.0%) |
+| ↳ [Versions, actors, messages and dates · §§2.5, 3.3–9, 5.6.7, 6, 7.5, 10.2.3](docs/progress/rfc9110.md#scopes) | 57/57 (100.0%) | 54/54 (100.0%) | 57/57 (100.0%) |
+| ↳ [Selection, coding, language, length and location · §§3.2, 8.1–2, 8.4–7](docs/progress/rfc9110.md#scopes) | 35/35 (100.0%) | 33/33 (100.0%) | 35/35 (100.0%) |
+| ↳ [Method semantics, retries and diagnostics · §§3.1, 7.6.2, 9, 10.2.1](docs/progress/rfc9110.md#scopes) | 64/64 (100.0%) | 56/56 (100.0%) | 64/64 (100.0%) |
+| ↳ [Routing, forwarding, transformations and upgrades · §§7, 7.3, 7.6–8](docs/progress/rfc9110.md#scopes) | 46/46 (100.0%) | 40/40 (100.0%) | 46/46 (100.0%) |
+| ↳ [Request and response context, transfer weights · §§10, 12.4.2](docs/progress/rfc9110.md#scopes) | 49/49 (100.0%) | 55/55 (100.0%) | 49/49 (100.0%) |
+| ↳ [Status classes, success and redirection · §§15–15.4.9 except 15.3.7.1–3](docs/progress/rfc9110.md#scopes) | 65/65 (100.0%) | 52/52 (100.0%) | 65/65 (100.0%) |
+| ↳ [Client and server errors · §§15.5–15.6.6](docs/progress/rfc9110.md#scopes) | 59/59 (100.0%) | 28/28 (100.0%) | 59/59 (100.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -140,7 +148,7 @@ Each document has one current stage and may belong to several collections.
 | [Ecma · ECMA-262 & ECMA-402](docs/progress/targets.md#ecma) | 2 | 0 | 0 | 0 | 2 |
 | [Unicode 17 · Core](docs/progress/targets.md#unicode) | 1 | 0 | 0 | 0 | 1 |
 | [Unicode 17 · Standard Annexes](docs/progress/targets.md#uax) | 15 | 0 | 0 | 0 | 15 |
-| [Dates, UUID & pointers](docs/progress/targets.md#formats) | 0 | 4 | 0 | 0 | 4 |
+| [Dates, UUID, mail, language tags & pointers](docs/progress/targets.md#formats) | 2 | 4 | 0 | 0 | 6 |
 | [JSON Schema 2020-12](docs/progress/targets.md#schema) | 0 | 2 | 0 | 0 | 2 |
 | [JSON-RPC 2.0](docs/progress/targets.md#rpc) | 0 | 1 | 0 | 0 | 1 |
 | [OpenAPI & GraphQL](docs/progress/targets.md#apis) | 2 | 0 | 0 | 0 | 2 |

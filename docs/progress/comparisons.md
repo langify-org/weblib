@@ -10,6 +10,14 @@ Only a successful run with all suites available is published. A mismatch fails t
 | ABNF (Python abnf) | 640 matched | generated · seed 20261221 |
 | Greeting (Node.js) | 1 batch | 1 success, 2 invalid params, 1 silent notification |
 | HTTP fields (abnf, Node HTTP, Headers and MIMEType) | 1024 matched | generated · seed 20261221 |
+| HTTP context, expectations and quality values (abnf, URL, JS) | 1536 matched | generated · seed 20261221 |
+| HTTP failures, diagnostics and retry (abnf, Node, JS) | 1024 matched | generated · seed 20261221 |
+| HTTP dates, message roles, versions and trailers (abnf, UTC, JS) | 1024 matched | generated · seed 20261221 |
+| HTTP methods, intended effects and retry policy (abnf, Node HTTP, JS) | 1152 matched | generated · seed 20261221 |
+| HTTP representation metadata (abnf, BigInt, URL, zlib, JS) | 1024 matched | generated · seed 20261221 |
+| HTTP forwarding, Via and protocol switch (abnf, JS) | 1536 matched | generated · seed 20261221 |
+| HTTP classes, success and redirect (abnf, HTTPStatus, urllib, Node, JS) | 2048 matched | generated · seed 20261221 |
+| HTTP targets and authority (abnf, ipaddress, URL, JS) | 768 matched | generated · seed 20261221 |
 | JSON Pointer keys (JS + C++) | 128 matched | generated · seed 20261221 |
 | JSON-RPC batches | 48 matched | generated · seed 20261221 |
 | Schema · document | 1392 / 1392 (100.0%) | 0 unsupported |
@@ -26,7 +34,7 @@ Only a successful run with all suites available is published. A mismatch fails t
 | SSE (eventsource-parser, TextDecoder, Python abnf) | 1024 matched | generated · seed 20261221 |
 | URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 9 passed, 0 skipped, 0 failed
+Interop suites: 17 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -212,6 +220,847 @@ Node v24.22.3 · 1024 samples
 | <a id="obs-Http.fallback"></a>`Http.fallback` | 454 |
 | <a id="obs-Http.repeatedType"></a>`Http.repeatedType` | 62 |
 | <a id="obs-Http.invalidType"></a>`Http.invalidType` | 28 |
+
+### [HttpContext](../../Interop/HttpContext/)
+
+Node v24.22.3 · 1536 samples
+
+- Implementation · abnf 2.5.1 RFC 9110 and imported mail/URI productions
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpContext.expect"></a>`HttpContext.expect` | 1008 |
+| <a id="obs-HttpContext.badExpect"></a>`HttpContext.badExpect` | 397 |
+| <a id="obs-HttpContext.mailbox"></a>`HttpContext.mailbox` | 1153 |
+| <a id="obs-HttpContext.badMailbox"></a>`HttpContext.badMailbox` | 383 |
+| <a id="obs-HttpContext.agent"></a>`HttpContext.agent` | 1035 |
+| <a id="obs-HttpContext.badAgent"></a>`HttpContext.badAgent` | 501 |
+| <a id="obs-HttpContext.server"></a>`HttpContext.server` | 1025 |
+| <a id="obs-HttpContext.badServer"></a>`HttpContext.badServer` | 511 |
+| <a id="obs-HttpContext.te"></a>`HttpContext.te` | 1195 |
+| <a id="obs-HttpContext.badTe"></a>`HttpContext.badTe` | 231 |
+| <a id="obs-HttpContext.referer"></a>`HttpContext.referer` | 1223 |
+| <a id="obs-HttpContext.badReferer"></a>`HttpContext.badReferer` | 313 |
+| <a id="obs-HttpContext.location"></a>`HttpContext.location` | 1325 |
+| <a id="obs-HttpContext.badLocation"></a>`HttpContext.badLocation` | 211 |
+| <a id="obs-HttpContext.qvalue"></a>`HttpContext.qvalue` | 977 |
+| <a id="obs-HttpContext.badQuality"></a>`HttpContext.badQuality` | 559 |
+| <a id="obs-HttpContext.weight"></a>`HttpContext.weight` | 819 |
+| <a id="obs-HttpContext.badWeight"></a>`HttpContext.badWeight` | 717 |
+
+- Implementation · Node URL on shared HTTP reference resolution cases
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpContext.source"></a>`HttpContext.source` | 664 |
+| <a id="obs-HttpContext.relative"></a>`HttpContext.relative` | 218 |
+| <a id="obs-HttpContext.absolute"></a>`HttpContext.absolute` | 193 |
+
+- Independent model · JS timing decisions, software, privacy, integer quality and transfer capabilities
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpContext.zero"></a>`HttpContext.zero` | 282 |
+| <a id="obs-HttpContext.least"></a>`HttpContext.least` | 105 |
+| <a id="obs-HttpContext.top"></a>`HttpContext.top` | 306 |
+| <a id="obs-HttpContext.order"></a>`HttpContext.order` | 152 |
+| <a id="obs-HttpContext.omitted"></a>`HttpContext.omitted` | 115 |
+| <a id="obs-HttpContext.precision"></a>`HttpContext.precision` | 89 |
+| <a id="obs-HttpContext.htab"></a>`HttpContext.htab` | 170 |
+| <a id="obs-HttpContext.trailers"></a>`HttpContext.trailers` | 318 |
+| <a id="obs-HttpContext.ranked"></a>`HttpContext.ranked` | 181 |
+| <a id="obs-HttpContext.bws"></a>`HttpContext.bws` | 95 |
+| <a id="obs-HttpContext.quoted"></a>`HttpContext.quoted` | 238 |
+| <a id="obs-HttpContext.nominate"></a>`HttpContext.nominate` | 548 |
+| <a id="obs-HttpContext.absent"></a>`HttpContext.absent` | 662 |
+| <a id="obs-HttpContext.ambiguous"></a>`HttpContext.ambiguous` | 465 |
+| <a id="obs-HttpContext.asked"></a>`HttpContext.asked` | 636 |
+| <a id="obs-HttpContext.other"></a>`HttpContext.other` | 648 |
+| <a id="obs-HttpContext.noContent"></a>`HttpContext.noContent` | 317 |
+| <a id="obs-HttpContext.noExpect"></a>`HttpContext.noExpect` | 250 |
+| <a id="obs-HttpContext.early"></a>`HttpContext.early` | 292 |
+| <a id="obs-HttpContext.indefinite"></a>`HttpContext.indefinite` | 179 |
+| <a id="obs-HttpContext.retry"></a>`HttpContext.retry` | 47 |
+| <a id="obs-HttpContext.old"></a>`HttpContext.old` | 200 |
+| <a id="obs-HttpContext.ready"></a>`HttpContext.ready` | 106 |
+| <a id="obs-HttpContext.omit"></a>`HttpContext.omit` | 57 |
+| <a id="obs-HttpContext.now"></a>`HttpContext.now` | 45 |
+| <a id="obs-HttpContext.continue"></a>`HttpContext.continue` | 61 |
+| <a id="obs-HttpContext.wait"></a>`HttpContext.wait` | 106 |
+| <a id="obs-HttpContext.proxy"></a>`HttpContext.proxy` | 106 |
+| <a id="obs-HttpContext.legacy"></a>`HttpContext.legacy` | 63 |
+| <a id="obs-HttpContext.finish"></a>`HttpContext.finish` | 106 |
+| <a id="obs-HttpContext.closed"></a>`HttpContext.closed` | 219 |
+| <a id="obs-HttpContext.signal"></a>`HttpContext.signal` | 284 |
+| <a id="obs-HttpContext.modern"></a>`HttpContext.modern` | 830 |
+| <a id="obs-HttpContext.obsolete"></a>`HttpContext.obsolete` | 323 |
+| <a id="obs-HttpContext.configured"></a>`HttpContext.configured` | 399 |
+| <a id="obs-HttpContext.robot"></a>`HttpContext.robot` | 106 |
+| <a id="obs-HttpContext.auth"></a>`HttpContext.auth` | 1151 |
+| <a id="obs-HttpContext.product"></a>`HttpContext.product` | 735 |
+| <a id="obs-HttpContext.comment"></a>`HttpContext.comment` | 290 |
+| <a id="obs-HttpContext.advertise"></a>`HttpContext.advertise` | 97 |
+| <a id="obs-HttpContext.version"></a>`HttpContext.version` | 369 |
+| <a id="obs-HttpContext.orderProduct"></a>`HttpContext.orderProduct` | 114 |
+| <a id="obs-HttpContext.detail"></a>`HttpContext.detail` | 377 |
+| <a id="obs-HttpContext.limit"></a>`HttpContext.limit` | 397 |
+| <a id="obs-HttpContext.disabled"></a>`HttpContext.disabled` | 240 |
+| <a id="obs-HttpContext.optional"></a>`HttpContext.optional` | 511 |
+| <a id="obs-HttpContext.forbidden"></a>`HttpContext.forbidden` | 230 |
+| <a id="obs-HttpContext.blank"></a>`HttpContext.blank` | 26 |
+| <a id="obs-HttpContext.downgrade"></a>`HttpContext.downgrade` | 103 |
+| <a id="obs-HttpContext.cross"></a>`HttpContext.cross` | 107 |
+| <a id="obs-HttpContext.truncate"></a>`HttpContext.truncate` | 29 |
+| <a id="obs-HttpContext.port"></a>`HttpContext.port` | 109 |
+| <a id="obs-HttpContext.emptyUser"></a>`HttpContext.emptyUser` | 114 |
+| <a id="obs-HttpContext.created"></a>`HttpContext.created` | 246 |
+| <a id="obs-HttpContext.redirect"></a>`HttpContext.redirect` | 569 |
+| <a id="obs-HttpContext.fragment"></a>`HttpContext.fragment` | 172 |
+| <a id="obs-HttpContext.empty"></a>`HttpContext.empty` | 92 |
+| <a id="obs-HttpContext.inappropriate"></a>`HttpContext.inappropriate` | 75 |
+| <a id="obs-HttpContext.comma"></a>`HttpContext.comma` | 32 |
+| <a id="obs-HttpContext.duplicate"></a>`HttpContext.duplicate` | 398 |
+
+### [HttpError](../../Interop/HttpError/)
+
+Node v24.22.3 · 1024 samples
+
+- Implementation · abnf 2.5.1 RFC 9110 fields
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpError.allow"></a>`HttpError.allow` | 814 |
+| <a id="obs-HttpError.badAllow"></a>`HttpError.badAllow` | 210 |
+| <a id="obs-HttpError.length"></a>`HttpError.length` | 712 |
+| <a id="obs-HttpError.badLength"></a>`HttpError.badLength` | 312 |
+| <a id="obs-HttpError.upgrade"></a>`HttpError.upgrade` | 663 |
+| <a id="obs-HttpError.badUpgrade"></a>`HttpError.badUpgrade` | 361 |
+
+- Implementation · Node HTTP STATUS_CODES and Fetch Response on emitted error codes
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpError.client"></a>`HttpError.client` | 1024 |
+| <a id="obs-HttpError.server"></a>`HttpError.server` | 1016 |
+
+- Independent model · JS failure witnesses, roles, response field obligations and retry constraints
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpError.s400"></a>`HttpError.s400` | 262 |
+| <a id="obs-HttpError.s401"></a>`HttpError.s401` | 253 |
+| <a id="obs-HttpError.s403"></a>`HttpError.s403` | 265 |
+| <a id="obs-HttpError.s404"></a>`HttpError.s404` | 767 |
+| <a id="obs-HttpError.s405"></a>`HttpError.s405` | 307 |
+| <a id="obs-HttpError.s406"></a>`HttpError.s406` | 270 |
+| <a id="obs-HttpError.s407"></a>`HttpError.s407` | 514 |
+| <a id="obs-HttpError.s408"></a>`HttpError.s408` | 239 |
+| <a id="obs-HttpError.s409"></a>`HttpError.s409` | 504 |
+| <a id="obs-HttpError.s410"></a>`HttpError.s410` | 243 |
+| <a id="obs-HttpError.s411"></a>`HttpError.s411` | 150 |
+| <a id="obs-HttpError.s412"></a>`HttpError.s412` | 778 |
+| <a id="obs-HttpError.s413"></a>`HttpError.s413` | 474 |
+| <a id="obs-HttpError.s414"></a>`HttpError.s414` | 522 |
+| <a id="obs-HttpError.s415"></a>`HttpError.s415` | 510 |
+| <a id="obs-HttpError.s416"></a>`HttpError.s416` | 785 |
+| <a id="obs-HttpError.s417"></a>`HttpError.s417` | 761 |
+| <a id="obs-HttpError.s421"></a>`HttpError.s421` | 520 |
+| <a id="obs-HttpError.s422"></a>`HttpError.s422` | 117 |
+| <a id="obs-HttpError.s426"></a>`HttpError.s426` | 260 |
+| <a id="obs-HttpError.s500"></a>`HttpError.s500` | 257 |
+| <a id="obs-HttpError.s501"></a>`HttpError.s501` | 820 |
+| <a id="obs-HttpError.s502"></a>`HttpError.s502` | 343 |
+| <a id="obs-HttpError.s503"></a>`HttpError.s503` | 794 |
+| <a id="obs-HttpError.s504"></a>`HttpError.s504` | 314 |
+| <a id="obs-HttpError.s505"></a>`HttpError.s505` | 520 |
+| <a id="obs-HttpError.noCause"></a>`HttpError.noCause` | 1024 |
+| <a id="obs-HttpError.explain"></a>`HttpError.explain` | 632 |
+| <a id="obs-HttpError.head"></a>`HttpError.head` | 177 |
+| <a id="obs-HttpError.display"></a>`HttpError.display` | 268 |
+| <a id="obs-HttpError.challenge"></a>`HttpError.challenge` | 487 |
+| <a id="obs-HttpError.origin"></a>`HttpError.origin` | 394 |
+| <a id="obs-HttpError.again"></a>`HttpError.again` | 128 |
+| <a id="obs-HttpError.forbidden"></a>`HttpError.forbidden` | 143 |
+| <a id="obs-HttpError.conceal"></a>`HttpError.conceal` | 168 |
+| <a id="obs-HttpError.unknown"></a>`HttpError.unknown` | 497 |
+| <a id="obs-HttpError.gone"></a>`HttpError.gone` | 257 |
+| <a id="obs-HttpError.advertise"></a>`HttpError.advertise` | 155 |
+| <a id="obs-HttpError.wrong"></a>`HttpError.wrong` | 869 |
+| <a id="obs-HttpError.choices"></a>`HttpError.choices` | 452 |
+| <a id="obs-HttpError.proxyChallenge"></a>`HttpError.proxyChallenge` | 499 |
+| <a id="obs-HttpError.proxy"></a>`HttpError.proxy` | 374 |
+| <a id="obs-HttpError.fresh"></a>`HttpError.fresh` | 147 |
+| <a id="obs-HttpError.timeout"></a>`HttpError.timeout` | 133 |
+| <a id="obs-HttpError.conflict"></a>`HttpError.conflict` | 432 |
+| <a id="obs-HttpError.retry"></a>`HttpError.retry` | 159 |
+| <a id="obs-HttpError.mismatch"></a>`HttpError.mismatch` | 188 |
+| <a id="obs-HttpError.stop"></a>`HttpError.stop` | 528 |
+| <a id="obs-HttpError.close"></a>`HttpError.close` | 496 |
+| <a id="obs-HttpError.temporary"></a>`HttpError.temporary` | 249 |
+| <a id="obs-HttpError.prohibited"></a>`HttpError.prohibited` | 324 |
+| <a id="obs-HttpError.coding"></a>`HttpError.coding` | 179 |
+| <a id="obs-HttpError.media"></a>`HttpError.media` | 162 |
+| <a id="obs-HttpError.bytes"></a>`HttpError.bytes` | 129 |
+| <a id="obs-HttpError.omit"></a>`HttpError.omit` | 398 |
+| <a id="obs-HttpError.refuse"></a>`HttpError.refuse` | 332 |
+| <a id="obs-HttpError.nonIdempotent"></a>`HttpError.nonIdempotent` | 81 |
+| <a id="obs-HttpError.same"></a>`HttpError.same` | 492 |
+| <a id="obs-HttpError.protocols"></a>`HttpError.protocols` | 506 |
+| <a id="obs-HttpError.version"></a>`HttpError.version` | 255 |
+
+### [HttpMessage](../../Interop/HttpMessage/)
+
+Node v24.22.3 · 1024 samples
+
+- Implementation · Python abnf 2.5.1 (HTTP-date, Retry-After, Trailer)
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpMessage.imf"></a>`HttpMessage.imf` | 106 |
+| <a id="obs-HttpMessage.rfc850"></a>`HttpMessage.rfc850` | 206 |
+| <a id="obs-HttpMessage.asctime"></a>`HttpMessage.asctime` | 164 |
+| <a id="obs-HttpMessage.case"></a>`HttpMessage.case` | 73 |
+| <a id="obs-HttpMessage.whitespace"></a>`HttpMessage.whitespace` | 70 |
+| <a id="obs-HttpMessage.delay"></a>`HttpMessage.delay` | 366 |
+| <a id="obs-HttpMessage.negative"></a>`HttpMessage.negative` | 173 |
+| <a id="obs-HttpMessage.names"></a>`HttpMessage.names` | 152 |
+| <a id="obs-HttpMessage.badNames"></a>`HttpMessage.badNames` | 395 |
+
+- Implementation · Node UTC Date arithmetic, weekday and IMF formatting
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpMessage.generated"></a>`HttpMessage.generated` | 380 |
+| <a id="obs-HttpMessage.february"></a>`HttpMessage.february` | 74 |
+| <a id="obs-HttpMessage.calendar"></a>`HttpMessage.calendar` | 59 |
+| <a id="obs-HttpMessage.weekday"></a>`HttpMessage.weekday` | 13 |
+
+- Independent model · JavaScript timestamp policies, capability negotiation, roles, framing, correlation and trailer fold
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpMessage.sender"></a>`HttpMessage.sender` | 214 |
+| <a id="obs-HttpMessage.obsolete"></a>`HttpMessage.obsolete` | 206 |
+| <a id="obs-HttpMessage.leap"></a>`HttpMessage.leap` | 40 |
+| <a id="obs-HttpMessage.noLeap"></a>`HttpMessage.noLeap` | 38 |
+| <a id="obs-HttpMessage.limit"></a>`HttpMessage.limit` | 32 |
+| <a id="obs-HttpMessage.past"></a>`HttpMessage.past` | 25 |
+| <a id="obs-HttpMessage.fallback"></a>`HttpMessage.fallback` | 39 |
+| <a id="obs-HttpMessage.strict"></a>`HttpMessage.strict` | 33 |
+| <a id="obs-HttpMessage.unsynced"></a>`HttpMessage.unsynced` | 259 |
+| <a id="obs-HttpMessage.stale"></a>`HttpMessage.stale` | 201 |
+| <a id="obs-HttpMessage.sent"></a>`HttpMessage.sent` | 98 |
+| <a id="obs-HttpMessage.omitted"></a>`HttpMessage.omitted` | 530 |
+| <a id="obs-HttpMessage.required"></a>`HttpMessage.required` | 184 |
+| <a id="obs-HttpMessage.clockless"></a>`HttpMessage.clockless` | 248 |
+| <a id="obs-HttpMessage.optional"></a>`HttpMessage.optional` | 68 |
+| <a id="obs-HttpMessage.record"></a>`HttpMessage.record` | 142 |
+| <a id="obs-HttpMessage.insert"></a>`HttpMessage.insert` | 110 |
+| <a id="obs-HttpMessage.replace"></a>`HttpMessage.replace` | 144 |
+| <a id="obs-HttpMessage.retained"></a>`HttpMessage.retained` | 102 |
+| <a id="obs-HttpMessage.long"></a>`HttpMessage.long` | 178 |
+| <a id="obs-HttpMessage.elapsed"></a>`HttpMessage.elapsed` | 177 |
+| <a id="obs-HttpMessage.absolute"></a>`HttpMessage.absolute` | 131 |
+| <a id="obs-HttpMessage.service"></a>`HttpMessage.service` | 76 |
+| <a id="obs-HttpMessage.redirect"></a>`HttpMessage.redirect` | 167 |
+| <a id="obs-HttpMessage.syntax"></a>`HttpMessage.syntax` | 438 |
+| <a id="obs-HttpMessage.malformed"></a>`HttpMessage.malformed` | 586 |
+| <a id="obs-HttpMessage.implied"></a>`HttpMessage.implied` | 390 |
+| <a id="obs-HttpMessage.major"></a>`HttpMessage.major` | 477 |
+| <a id="obs-HttpMessage.minor"></a>`HttpMessage.minor` | 267 |
+| <a id="obs-HttpMessage.extend"></a>`HttpMessage.extend` | 280 |
+| <a id="obs-HttpMessage.high"></a>`HttpMessage.high` | 154 |
+| <a id="obs-HttpMessage.bound"></a>`HttpMessage.bound` | 633 |
+| <a id="obs-HttpMessage.prohibited"></a>`HttpMessage.prohibited` | 753 |
+| <a id="obs-HttpMessage.lower"></a>`HttpMessage.lower` | 326 |
+| <a id="obs-HttpMessage.noAttempt"></a>`HttpMessage.noAttempt` | 160 |
+| <a id="obs-HttpMessage.compatible"></a>`HttpMessage.compatible` | 212 |
+| <a id="obs-HttpMessage.line"></a>`HttpMessage.line` | 247 |
+| <a id="obs-HttpMessage.pseudo"></a>`HttpMessage.pseudo` | 549 |
+| <a id="obs-HttpMessage.same"></a>`HttpMessage.same` | 33 |
+| <a id="obs-HttpMessage.shared"></a>`HttpMessage.shared` | 516 |
+| <a id="obs-HttpMessage.log"></a>`HttpMessage.log` | 98 |
+| <a id="obs-HttpMessage.prior"></a>`HttpMessage.prior` | 233 |
+| <a id="obs-HttpMessage.refuse"></a>`HttpMessage.refuse` | 168 |
+| <a id="obs-HttpMessage.gateway"></a>`HttpMessage.gateway` | 262 |
+| <a id="obs-HttpMessage.outbound"></a>`HttpMessage.outbound` | 492 |
+| <a id="obs-HttpMessage.other"></a>`HttpMessage.other` | 270 |
+| <a id="obs-HttpMessage.blind"></a>`HttpMessage.blind` | 266 |
+| <a id="obs-HttpMessage.altered"></a>`HttpMessage.altered` | 497 |
+| <a id="obs-HttpMessage.stored"></a>`HttpMessage.stored` | 132 |
+| <a id="obs-HttpMessage.unusable"></a>`HttpMessage.unusable` | 892 |
+| <a id="obs-HttpMessage.body"></a>`HttpMessage.body` | 423 |
+| <a id="obs-HttpMessage.none"></a>`HttpMessage.none` | 203 |
+| <a id="obs-HttpMessage.empty"></a>`HttpMessage.empty` | 398 |
+| <a id="obs-HttpMessage.request"></a>`HttpMessage.request` | 524 |
+| <a id="obs-HttpMessage.response"></a>`HttpMessage.response` | 500 |
+| <a id="obs-HttpMessage.short"></a>`HttpMessage.short` | 498 |
+| <a id="obs-HttpMessage.exact"></a>`HttpMessage.exact` | 163 |
+| <a id="obs-HttpMessage.end"></a>`HttpMessage.end` | 503 |
+| <a id="obs-HttpMessage.close"></a>`HttpMessage.close` | 264 |
+| <a id="obs-HttpMessage.fail"></a>`HttpMessage.fail` | 264 |
+| <a id="obs-HttpMessage.head"></a>`HttpMessage.head` | 175 |
+| <a id="obs-HttpMessage.interim"></a>`HttpMessage.interim` | 188 |
+| <a id="obs-HttpMessage.silent"></a>`HttpMessage.silent` | 118 |
+| <a id="obs-HttpMessage.tunnel"></a>`HttpMessage.tunnel` | 63 |
+| <a id="obs-HttpMessage.stream"></a>`HttpMessage.stream` | 422 |
+| <a id="obs-HttpMessage.reset"></a>`HttpMessage.reset` | 24 |
+| <a id="obs-HttpMessage.target"></a>`HttpMessage.target` | 206 |
+| <a id="obs-HttpMessage.modified"></a>`HttpMessage.modified` | 27 |
+| <a id="obs-HttpMessage.parts"></a>`HttpMessage.parts` | 16 |
+| <a id="obs-HttpMessage.conflict"></a>`HttpMessage.conflict` | 16 |
+| <a id="obs-HttpMessage.claim"></a>`HttpMessage.claim` | 75 |
+| <a id="obs-HttpMessage.verified"></a>`HttpMessage.verified` | 351 |
+| <a id="obs-HttpMessage.unknown"></a>`HttpMessage.unknown` | 143 |
+| <a id="obs-HttpMessage.ordered"></a>`HttpMessage.ordered` | 126 |
+| <a id="obs-HttpMessage.identified"></a>`HttpMessage.identified` | 100 |
+| <a id="obs-HttpMessage.unmatched"></a>`HttpMessage.unmatched` | 237 |
+| <a id="obs-HttpMessage.early"></a>`HttpMessage.early` | 87 |
+| <a id="obs-HttpMessage.continue"></a>`HttpMessage.continue` | 131 |
+| <a id="obs-HttpMessage.stop"></a>`HttpMessage.stop` | 263 |
+| <a id="obs-HttpMessage.timeout"></a>`HttpMessage.timeout` | 274 |
+| <a id="obs-HttpMessage.separate"></a>`HttpMessage.separate` | 830 |
+| <a id="obs-HttpMessage.merge"></a>`HttpMessage.merge` | 498 |
+| <a id="obs-HttpMessage.rejectMerge"></a>`HttpMessage.rejectMerge` | 332 |
+| <a id="obs-HttpMessage.unframed"></a>`HttpMessage.unframed` | 371 |
+| <a id="obs-HttpMessage.blocked"></a>`HttpMessage.blocked` | 202 |
+| <a id="obs-HttpMessage.illegalRepeat"></a>`HttpMessage.illegalRepeat` | 207 |
+| <a id="obs-HttpMessage.list"></a>`HttpMessage.list` | 42 |
+| <a id="obs-HttpMessage.essential"></a>`HttpMessage.essential` | 60 |
+| <a id="obs-HttpMessage.advertised"></a>`HttpMessage.advertised` | 219 |
+| <a id="obs-HttpMessage.missing"></a>`HttpMessage.missing` | 535 |
+| <a id="obs-HttpMessage.tolerate"></a>`HttpMessage.tolerate` | 133 |
+| <a id="obs-HttpMessage.downstream"></a>`HttpMessage.downstream` | 211 |
+| <a id="obs-HttpMessage.willing"></a>`HttpMessage.willing` | 57 |
+
+### [HttpMethods](../../Interop/HttpMethods/)
+
+Node v24.22.3 · 1152 samples
+
+- Implementation · Python abnf 2.5.1 (method, Allow, Max-Forwards and Host)
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpMethods.method"></a>`HttpMethods.method` | 980 |
+| <a id="obs-HttpMethods.invalid"></a>`HttpMethods.invalid` | 172 |
+| <a id="obs-HttpMethods.allow"></a>`HttpMethods.allow` | 733 |
+| <a id="obs-HttpMethods.empty"></a>`HttpMethods.empty` | 256 |
+| <a id="obs-HttpMethods.malformed"></a>`HttpMethods.malformed` | 163 |
+| <a id="obs-HttpMethods.numeric"></a>`HttpMethods.numeric` | 820 |
+| <a id="obs-HttpMethods.badDepth"></a>`HttpMethods.badDepth` | 332 |
+| <a id="obs-HttpMethods.host"></a>`HttpMethods.host` | 916 |
+| <a id="obs-HttpMethods.badHost"></a>`HttpMethods.badHost` | 236 |
+
+- Implementation · Node HTTP METHODS within the generated vocabulary
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpMethods.standard"></a>`HttpMethods.standard` | 679 |
+| <a id="obs-HttpMethods.differs"></a>`HttpMethods.differs` | 229 |
+| <a id="obs-HttpMethods.extension"></a>`HttpMethods.extension` | 72 |
+
+- Independent model · JavaScript method table, intended resource transitions, forwarding, caches and service policies
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpMethods.required"></a>`HttpMethods.required` | 268 |
+| <a id="obs-HttpMethods.missing"></a>`HttpMethods.missing` | 884 |
+| <a id="obs-HttpMethods.specialized"></a>`HttpMethods.specialized` | 252 |
+| <a id="obs-HttpMethods.unknown"></a>`HttpMethods.unknown` | 473 |
+| <a id="obs-HttpMethods.unimplemented"></a>`HttpMethods.unimplemented` | 319 |
+| <a id="obs-HttpMethods.forbidden"></a>`HttpMethods.forbidden` | 256 |
+| <a id="obs-HttpMethods.permitted"></a>`HttpMethods.permitted` | 104 |
+| <a id="obs-HttpMethods.safe"></a>`HttpMethods.safe` | 350 |
+| <a id="obs-HttpMethods.unsafe"></a>`HttpMethods.unsafe` | 329 |
+| <a id="obs-HttpMethods.disable"></a>`HttpMethods.disable` | 295 |
+| <a id="obs-HttpMethods.distinguish"></a>`HttpMethods.distinguish` | 440 |
+| <a id="obs-HttpMethods.readOnly"></a>`HttpMethods.readOnly` | 437 |
+| <a id="obs-HttpMethods.replace"></a>`HttpMethods.replace` | 901 |
+| <a id="obs-HttpMethods.remove"></a>`HttpMethods.remove` | 563 |
+| <a id="obs-HttpMethods.process"></a>`HttpMethods.process` | 903 |
+| <a id="obs-HttpMethods.retry"></a>`HttpMethods.retry` | 141 |
+| <a id="obs-HttpMethods.proxy"></a>`HttpMethods.proxy` | 280 |
+| <a id="obs-HttpMethods.unapplied"></a>`HttpMethods.unapplied` | 16 |
+| <a id="obs-HttpMethods.proven"></a>`HttpMethods.proven` | 68 |
+| <a id="obs-HttpMethods.again"></a>`HttpMethods.again` | 588 |
+| <a id="obs-HttpMethods.extensionCache"></a>`HttpMethods.extensionCache` | 276 |
+| <a id="obs-HttpMethods.unspecified"></a>`HttpMethods.unspecified` | 284 |
+| <a id="obs-HttpMethods.cache"></a>`HttpMethods.cache` | 77 |
+| <a id="obs-HttpMethods.restricted"></a>`HttpMethods.restricted` | 843 |
+| <a id="obs-HttpMethods.headCache"></a>`HttpMethods.headCache` | 77 |
+| <a id="obs-HttpMethods.postCache"></a>`HttpMethods.postCache` | 22 |
+| <a id="obs-HttpMethods.stale"></a>`HttpMethods.stale` | 225 |
+| <a id="obs-HttpMethods.invalidated"></a>`HttpMethods.invalidated` | 221 |
+| <a id="obs-HttpMethods.other"></a>`HttpMethods.other` | 195 |
+| <a id="obs-HttpMethods.noCache"></a>`HttpMethods.noCache` | 118 |
+| <a id="obs-HttpMethods.get"></a>`HttpMethods.get` | 84 |
+| <a id="obs-HttpMethods.head"></a>`HttpMethods.head` | 72 |
+| <a id="obs-HttpMethods.late"></a>`HttpMethods.late` | 81 |
+| <a id="obs-HttpMethods.changed"></a>`HttpMethods.changed` | 607 |
+| <a id="obs-HttpMethods.retarget"></a>`HttpMethods.retarget` | 65 |
+| <a id="obs-HttpMethods.direct"></a>`HttpMethods.direct` | 22 |
+| <a id="obs-HttpMethods.content"></a>`HttpMethods.content` | 101 |
+| <a id="obs-HttpMethods.private"></a>`HttpMethods.private` | 117 |
+| <a id="obs-HttpMethods.excluded"></a>`HttpMethods.excluded` | 224 |
+| <a id="obs-HttpMethods.created"></a>`HttpMethods.created` | 6 |
+| <a id="obs-HttpMethods.badReport"></a>`HttpMethods.badReport` | 59 |
+| <a id="obs-HttpMethods.seeOther"></a>`HttpMethods.seeOther` | 143 |
+| <a id="obs-HttpMethods.new"></a>`HttpMethods.new` | 76 |
+| <a id="obs-HttpMethods.existing"></a>`HttpMethods.existing` | 72 |
+| <a id="obs-HttpMethods.conflict"></a>`HttpMethods.conflict` | 115 |
+| <a id="obs-HttpMethods.unknownFields"></a>`HttpMethods.unknownFields` | 878 |
+| <a id="obs-HttpMethods.transformed"></a>`HttpMethods.transformed` | 290 |
+| <a id="obs-HttpMethods.validator"></a>`HttpMethods.validator` | 71 |
+| <a id="obs-HttpMethods.different"></a>`HttpMethods.different` | 279 |
+| <a id="obs-HttpMethods.chooseTarget"></a>`HttpMethods.chooseTarget` | 551 |
+| <a id="obs-HttpMethods.redirect"></a>`HttpMethods.redirect` | 48 |
+| <a id="obs-HttpMethods.wrongStatus"></a>`HttpMethods.wrongStatus` | 548 |
+| <a id="obs-HttpMethods.check"></a>`HttpMethods.check` | 529 |
+| <a id="obs-HttpMethods.transform"></a>`HttpMethods.transform` | 623 |
+| <a id="obs-HttpMethods.configure"></a>`HttpMethods.configure` | 314 |
+| <a id="obs-HttpMethods.explain"></a>`HttpMethods.explain` | 164 |
+| <a id="obs-HttpMethods.pending"></a>`HttpMethods.pending` | 560 |
+| <a id="obs-HttpMethods.done"></a>`HttpMethods.done` | 311 |
+| <a id="obs-HttpMethods.report"></a>`HttpMethods.report` | 281 |
+| <a id="obs-HttpMethods.noPort"></a>`HttpMethods.noPort` | 96 |
+| <a id="obs-HttpMethods.emptyPort"></a>`HttpMethods.emptyPort` | 114 |
+| <a id="obs-HttpMethods.invalidPort"></a>`HttpMethods.invalidPort` | 101 |
+| <a id="obs-HttpMethods.tunnel"></a>`HttpMethods.tunnel` | 405 |
+| <a id="obs-HttpMethods.directTunnel"></a>`HttpMethods.directTunnel` | 305 |
+| <a id="obs-HttpMethods.proxyTunnel"></a>`HttpMethods.proxyTunnel` | 104 |
+| <a id="obs-HttpMethods.origin"></a>`HttpMethods.origin` | 101 |
+| <a id="obs-HttpMethods.deny"></a>`HttpMethods.deny` | 367 |
+| <a id="obs-HttpMethods.restrictedPort"></a>`HttpMethods.restrictedPort` | 100 |
+| <a id="obs-HttpMethods.configured"></a>`HttpMethods.configured` | 97 |
+| <a id="obs-HttpMethods.switch"></a>`HttpMethods.switch` | 326 |
+| <a id="obs-HttpMethods.failed"></a>`HttpMethods.failed` | 550 |
+| <a id="obs-HttpMethods.close"></a>`HttpMethods.close` | 237 |
+| <a id="obs-HttpMethods.drop"></a>`HttpMethods.drop` | 709 |
+| <a id="obs-HttpMethods.excess"></a>`HttpMethods.excess` | 206 |
+| <a id="obs-HttpMethods.methods"></a>`HttpMethods.methods` | 159 |
+| <a id="obs-HttpMethods.disabled"></a>`HttpMethods.disabled` | 36 |
+| <a id="obs-HttpMethods.must"></a>`HttpMethods.must` | 50 |
+| <a id="obs-HttpMethods.optional"></a>`HttpMethods.optional` | 566 |
+| <a id="obs-HttpMethods.modified"></a>`HttpMethods.modified` | 272 |
+| <a id="obs-HttpMethods.zero"></a>`HttpMethods.zero` | 321 |
+| <a id="obs-HttpMethods.decrement"></a>`HttpMethods.decrement` | 169 |
+| <a id="obs-HttpMethods.limit"></a>`HttpMethods.limit` | 171 |
+| <a id="obs-HttpMethods.absent"></a>`HttpMethods.absent` | 174 |
+| <a id="obs-HttpMethods.ignored"></a>`HttpMethods.ignored` | 820 |
+| <a id="obs-HttpMethods.star"></a>`HttpMethods.star` | 601 |
+| <a id="obs-HttpMethods.resource"></a>`HttpMethods.resource` | 277 |
+| <a id="obs-HttpMethods.features"></a>`HttpMethods.features` | 344 |
+| <a id="obs-HttpMethods.type"></a>`HttpMethods.type` | 43 |
+| <a id="obs-HttpMethods.badType"></a>`HttpMethods.badType` | 545 |
+| <a id="obs-HttpMethods.final"></a>`HttpMethods.final` | 152 |
+| <a id="obs-HttpMethods.body"></a>`HttpMethods.body` | 588 |
+| <a id="obs-HttpMethods.sensitive"></a>`HttpMethods.sensitive` | 390 |
+| <a id="obs-HttpMethods.safeRequest"></a>`HttpMethods.safeRequest` | 174 |
+| <a id="obs-HttpMethods.via"></a>`HttpMethods.via` | 684 |
+| <a id="obs-HttpMethods.redact"></a>`HttpMethods.redact` | 584 |
+
+### [HttpRepresentation](../../Interop/HttpRepresentation/)
+
+Node v24.22.3 · 1024 samples
+
+- Implementation · Python abnf 2.5.1, RFC 9110, 5646 and 3986 grammars
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpRepresentation.digits"></a>`HttpRepresentation.digits` | 467 |
+| <a id="obs-HttpRepresentation.invalid"></a>`HttpRepresentation.invalid` | 557 |
+| <a id="obs-HttpRepresentation.encodings"></a>`HttpRepresentation.encodings` | 358 |
+| <a id="obs-HttpRepresentation.badCoding"></a>`HttpRepresentation.badCoding` | 264 |
+| <a id="obs-HttpRepresentation.tag"></a>`HttpRepresentation.tag` | 609 |
+| <a id="obs-HttpRepresentation.badTag"></a>`HttpRepresentation.badTag` | 415 |
+| <a id="obs-HttpRepresentation.irregular"></a>`HttpRepresentation.irregular` | 51 |
+| <a id="obs-HttpRepresentation.private"></a>`HttpRepresentation.private` | 47 |
+| <a id="obs-HttpRepresentation.languages"></a>`HttpRepresentation.languages` | 365 |
+| <a id="obs-HttpRepresentation.badLanguages"></a>`HttpRepresentation.badLanguages` | 386 |
+| <a id="obs-HttpRepresentation.absolute"></a>`HttpRepresentation.absolute` | 162 |
+| <a id="obs-HttpRepresentation.fragment"></a>`HttpRepresentation.fragment` | 171 |
+
+- Implementation · Node BigInt, URL and zlib framing/CRC validation
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpRepresentation.leading"></a>`HttpRepresentation.leading` | 110 |
+| <a id="obs-HttpRepresentation.huge"></a>`HttpRepresentation.huge` | 118 |
+| <a id="obs-HttpRepresentation.zero"></a>`HttpRepresentation.zero` | 123 |
+| <a id="obs-HttpRepresentation.relative"></a>`HttpRepresentation.relative` | 101 |
+| <a id="obs-HttpRepresentation.empty"></a>`HttpRepresentation.empty` | 80 |
+| <a id="obs-HttpRepresentation.zlib"></a>`HttpRepresentation.zlib` | 66 |
+| <a id="obs-HttpRepresentation.rawDeflate"></a>`HttpRepresentation.rawDeflate` | 77 |
+| <a id="obs-HttpRepresentation.gzip"></a>`HttpRepresentation.gzip` | 146 |
+| <a id="obs-HttpRepresentation.badCRC"></a>`HttpRepresentation.badCRC` | 130 |
+
+- Independent model · JavaScript selection, lengths, stack order, intended audience and resolved Content-Location
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpRepresentation.mismatch"></a>`HttpRepresentation.mismatch` | 127 |
+| <a id="obs-HttpRepresentation.combined"></a>`HttpRepresentation.combined` | 64 |
+| <a id="obs-HttpRepresentation.duplicate"></a>`HttpRepresentation.duplicate` | 197 |
+| <a id="obs-HttpRepresentation.padded"></a>`HttpRepresentation.padded` | 143 |
+| <a id="obs-HttpRepresentation.reject"></a>`HttpRepresentation.reject` | 261 |
+| <a id="obs-HttpRepresentation.budget"></a>`HttpRepresentation.budget` | 120 |
+| <a id="obs-HttpRepresentation.forward"></a>`HttpRepresentation.forward` | 68 |
+| <a id="obs-HttpRepresentation.wrong"></a>`HttpRepresentation.wrong` | 74 |
+| <a id="obs-HttpRepresentation.request"></a>`HttpRepresentation.request` | 507 |
+| <a id="obs-HttpRepresentation.encourage"></a>`HttpRepresentation.encourage` | 34 |
+| <a id="obs-HttpRepresentation.avoid"></a>`HttpRepresentation.avoid` | 221 |
+| <a id="obs-HttpRepresentation.declared"></a>`HttpRepresentation.declared` | 192 |
+| <a id="obs-HttpRepresentation.head"></a>`HttpRepresentation.head` | 68 |
+| <a id="obs-HttpRepresentation.conditional"></a>`HttpRepresentation.conditional` | 81 |
+| <a id="obs-HttpRepresentation.forbidden"></a>`HttpRepresentation.forbidden` | 228 |
+| <a id="obs-HttpRepresentation.tunnel"></a>`HttpRepresentation.tunnel` | 31 |
+| <a id="obs-HttpRepresentation.size"></a>`HttpRepresentation.size` | 13 |
+| <a id="obs-HttpRepresentation.transfer"></a>`HttpRepresentation.transfer` | 511 |
+| <a id="obs-HttpRepresentation.absent"></a>`HttpRepresentation.absent` | 80 |
+| <a id="obs-HttpRepresentation.order"></a>`HttpRepresentation.order` | 197 |
+| <a id="obs-HttpRepresentation.reversed"></a>`HttpRepresentation.reversed` | 62 |
+| <a id="obs-HttpRepresentation.omitted"></a>`HttpRepresentation.omitted` | 93 |
+| <a id="obs-HttpRepresentation.reserved"></a>`HttpRepresentation.reserved` | 119 |
+| <a id="obs-HttpRepresentation.unknown"></a>`HttpRepresentation.unknown` | 238 |
+| <a id="obs-HttpRepresentation.registered"></a>`HttpRepresentation.registered` | 280 |
+| <a id="obs-HttpRepresentation.unsupported"></a>`HttpRepresentation.unsupported` | 188 |
+| <a id="obs-HttpRepresentation.declined"></a>`HttpRepresentation.declined` | 178 |
+| <a id="obs-HttpRepresentation.supported"></a>`HttpRepresentation.supported` | 323 |
+| <a id="obs-HttpRepresentation.alias"></a>`HttpRepresentation.alias` | 141 |
+| <a id="obs-HttpRepresentation.lzw"></a>`HttpRepresentation.lzw` | 137 |
+| <a id="obs-HttpRepresentation.case"></a>`HttpRepresentation.case` | 143 |
+| <a id="obs-HttpRepresentation.stack"></a>`HttpRepresentation.stack` | 296 |
+| <a id="obs-HttpRepresentation.error"></a>`HttpRepresentation.error` | 413 |
+| <a id="obs-HttpRepresentation.folded"></a>`HttpRepresentation.folded` | 251 |
+| <a id="obs-HttpRepresentation.all"></a>`HttpRepresentation.all` | 530 |
+| <a id="obs-HttpRepresentation.multi"></a>`HttpRepresentation.multi` | 216 |
+| <a id="obs-HttpRepresentation.tolerance"></a>`HttpRepresentation.tolerance` | 40 |
+| <a id="obs-HttpRepresentation.none"></a>`HttpRepresentation.none` | 176 |
+| <a id="obs-HttpRepresentation.ties"></a>`HttpRepresentation.ties` | 496 |
+| <a id="obs-HttpRepresentation.best"></a>`HttpRepresentation.best` | 352 |
+| <a id="obs-HttpRepresentation.enclosed"></a>`HttpRepresentation.enclosed` | 448 |
+| <a id="obs-HttpRepresentation.hypothetical"></a>`HttpRepresentation.hypothetical` | 47 |
+| <a id="obs-HttpRepresentation.selected"></a>`HttpRepresentation.selected` | 478 |
+| <a id="obs-HttpRepresentation.same"></a>`HttpRepresentation.same` | 158 |
+| <a id="obs-HttpRepresentation.different"></a>`HttpRepresentation.different` | 133 |
+| <a id="obs-HttpRepresentation.negotiated"></a>`HttpRepresentation.negotiated` | 104 |
+| <a id="obs-HttpRepresentation.created"></a>`HttpRepresentation.created` | 20 |
+| <a id="obs-HttpRepresentation.report"></a>`HttpRepresentation.report` | 156 |
+| <a id="obs-HttpRepresentation.shared"></a>`HttpRepresentation.shared` | 147 |
+| <a id="obs-HttpRepresentation.claim"></a>`HttpRepresentation.claim` | 182 |
+| <a id="obs-HttpRepresentation.wrongClaim"></a>`HttpRepresentation.wrongClaim` | 507 |
+| <a id="obs-HttpRepresentation.stale"></a>`HttpRepresentation.stale` | 251 |
+| <a id="obs-HttpRepresentation.history"></a>`HttpRepresentation.history` | 329 |
+| <a id="obs-HttpRepresentation.transient"></a>`HttpRepresentation.transient` | 360 |
+| <a id="obs-HttpRepresentation.immutable"></a>`HttpRepresentation.immutable` | 97 |
+
+### [HttpRouting](../../Interop/HttpRouting/)
+
+Node v24.22.3 · 1536 samples
+
+- Implementation · abnf 2.5.1, RFC 9110 field grammars
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpRouting.options"></a>`HttpRouting.options` | 1077 |
+| <a id="obs-HttpRouting.badOption"></a>`HttpRouting.badOption` | 344 |
+| <a id="obs-HttpRouting.via"></a>`HttpRouting.via` | 298 |
+| <a id="obs-HttpRouting.badVia"></a>`HttpRouting.badVia` | 966 |
+| <a id="obs-HttpRouting.protocols"></a>`HttpRouting.protocols` | 724 |
+| <a id="obs-HttpRouting.badUpgrade"></a>`HttpRouting.badUpgrade` | 676 |
+
+- Independent model · JS ordered field filter, hop history, authority and upgrade negotiation
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpRouting.present"></a>`HttpRouting.present` | 1092 |
+| <a id="obs-HttpRouting.absent"></a>`HttpRouting.absent` | 361 |
+| <a id="obs-HttpRouting.empty"></a>`HttpRouting.empty` | 29 |
+| <a id="obs-HttpRouting.invalid"></a>`HttpRouting.invalid` | 54 |
+| <a id="obs-HttpRouting.producer"></a>`HttpRouting.producer` | 76 |
+| <a id="obs-HttpRouting.forbidden"></a>`HttpRouting.forbidden` | 64 |
+| <a id="obs-HttpRouting.disabled"></a>`HttpRouting.disabled` | 756 |
+| <a id="obs-HttpRouting.ignored"></a>`HttpRouting.ignored` | 1172 |
+| <a id="obs-HttpRouting.reserved"></a>`HttpRouting.reserved` | 371 |
+| <a id="obs-HttpRouting.strip"></a>`HttpRouting.strip` | 932 |
+| <a id="obs-HttpRouting.extra"></a>`HttpRouting.extra` | 657 |
+| <a id="obs-HttpRouting.pass"></a>`HttpRouting.pass` | 1368 |
+| <a id="obs-HttpRouting.alias"></a>`HttpRouting.alias` | 364 |
+| <a id="obs-HttpRouting.cache"></a>`HttpRouting.cache` | 769 |
+| <a id="obs-HttpRouting.proxy"></a>`HttpRouting.proxy` | 385 |
+| <a id="obs-HttpRouting.origin"></a>`HttpRouting.origin` | 382 |
+| <a id="obs-HttpRouting.chain"></a>`HttpRouting.chain` | 1350 |
+| <a id="obs-HttpRouting.dispatch"></a>`HttpRouting.dispatch` | 193 |
+| <a id="obs-HttpRouting.mismatch"></a>`HttpRouting.mismatch` | 758 |
+| <a id="obs-HttpRouting.secure"></a>`HttpRouting.secure` | 46 |
+| <a id="obs-HttpRouting.insecure"></a>`HttpRouting.insecure` | 732 |
+| <a id="obs-HttpRouting.self"></a>`HttpRouting.self` | 372 |
+| <a id="obs-HttpRouting.protected"></a>`HttpRouting.protected` | 374 |
+| <a id="obs-HttpRouting.local"></a>`HttpRouting.local` | 367 |
+| <a id="obs-HttpRouting.unknown"></a>`HttpRouting.unknown` | 190 |
+| <a id="obs-HttpRouting.buffered"></a>`HttpRouting.buffered` | 1536 |
+| <a id="obs-HttpRouting.fqdn"></a>`HttpRouting.fqdn` | 405 |
+| <a id="obs-HttpRouting.domain"></a>`HttpRouting.domain` | 177 |
+| <a id="obs-HttpRouting.rewrite"></a>`HttpRouting.rewrite` | 385 |
+| <a id="obs-HttpRouting.path"></a>`HttpRouting.path` | 764 |
+| <a id="obs-HttpRouting.transform"></a>`HttpRouting.transform` | 379 |
+| <a id="obs-HttpRouting.noTransform"></a>`HttpRouting.noTransform` | 381 |
+| <a id="obs-HttpRouting.signal"></a>`HttpRouting.signal` | 188 |
+| <a id="obs-HttpRouting.noSignal"></a>`HttpRouting.noSignal` | 589 |
+| <a id="obs-HttpRouting.header"></a>`HttpRouting.header` | 47 |
+| <a id="obs-HttpRouting.nested"></a>`HttpRouting.nested` | 60 |
+| <a id="obs-HttpRouting.spelling"></a>`HttpRouting.spelling` | 57 |
+| <a id="obs-HttpRouting.fallback"></a>`HttpRouting.fallback` | 166 |
+| <a id="obs-HttpRouting.noDefault"></a>`HttpRouting.noDefault` | 142 |
+| <a id="obs-HttpRouting.proxyVia"></a>`HttpRouting.proxyVia` | 86 |
+| <a id="obs-HttpRouting.gateway"></a>`HttpRouting.gateway` | 399 |
+| <a id="obs-HttpRouting.optional"></a>`HttpRouting.optional` | 275 |
+| <a id="obs-HttpRouting.pseudonym"></a>`HttpRouting.pseudonym` | 396 |
+| <a id="obs-HttpRouting.comment"></a>`HttpRouting.comment` | 777 |
+| <a id="obs-HttpRouting.hide"></a>`HttpRouting.hide` | 399 |
+| <a id="obs-HttpRouting.disclose"></a>`HttpRouting.disclose` | 372 |
+| <a id="obs-HttpRouting.merged"></a>`HttpRouting.merged` | 734 |
+| <a id="obs-HttpRouting.conflict"></a>`HttpRouting.conflict` | 406 |
+| <a id="obs-HttpRouting.caution"></a>`HttpRouting.caution` | 499 |
+| <a id="obs-HttpRouting.intervening"></a>`HttpRouting.intervening` | 174 |
+| <a id="obs-HttpRouting.match"></a>`HttpRouting.match` | 725 |
+| <a id="obs-HttpRouting.version"></a>`HttpRouting.version` | 811 |
+| <a id="obs-HttpRouting.missing"></a>`HttpRouting.missing` | 377 |
+| <a id="obs-HttpRouting.preference"></a>`HttpRouting.preference` | 579 |
+| <a id="obs-HttpRouting.old"></a>`HttpRouting.old` | 703 |
+| <a id="obs-HttpRouting.layers"></a>`HttpRouting.layers` | 52 |
+| <a id="obs-HttpRouting.unoffered"></a>`HttpRouting.unoffered` | 233 |
+| <a id="obs-HttpRouting.switch"></a>`HttpRouting.switch` | 30 |
+| <a id="obs-HttpRouting.required"></a>`HttpRouting.required` | 249 |
+| <a id="obs-HttpRouting.advertise"></a>`HttpRouting.advertise` | 85 |
+| <a id="obs-HttpRouting.honor"></a>`HttpRouting.honor` | 60 |
+| <a id="obs-HttpRouting.optionsSwitch"></a>`HttpRouting.optionsSwitch` | 65 |
+| <a id="obs-HttpRouting.wait"></a>`HttpRouting.wait` | 383 |
+| <a id="obs-HttpRouting.move"></a>`HttpRouting.move` | 1156 |
+| <a id="obs-HttpRouting.resume"></a>`HttpRouting.resume` | 403 |
+| <a id="obs-HttpRouting.repeated"></a>`HttpRouting.repeated` | 773 |
+| <a id="obs-HttpRouting.pending"></a>`HttpRouting.pending` | 378 |
+
+### [HttpStatus](../../Interop/HttpStatus/)
+
+Node v24.22.3 · 2048 samples
+
+- Implementation · abnf 2.5.1 using 3DIGIT
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpStatus.digits"></a>`HttpStatus.digits` | 990 |
+| <a id="obs-HttpStatus.malformed"></a>`HttpStatus.malformed` | 1058 |
+| <a id="obs-HttpStatus.leading"></a>`HttpStatus.leading` | 621 |
+
+- Implementation · Python http.HTTPStatus classes and urllib.request.HTTPRedirectHandler
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpStatus.interim"></a>`HttpStatus.interim` | 164 |
+| <a id="obs-HttpStatus.ok"></a>`HttpStatus.ok` | 313 |
+| <a id="obs-HttpStatus.redirect"></a>`HttpStatus.redirect` | 307 |
+| <a id="obs-HttpStatus.client"></a>`HttpStatus.client` | 329 |
+| <a id="obs-HttpStatus.server"></a>`HttpStatus.server` | 119 |
+| <a id="obs-HttpStatus.moved"></a>`HttpStatus.moved` | 140 |
+| <a id="obs-HttpStatus.found"></a>`HttpStatus.found` | 140 |
+| <a id="obs-HttpStatus.retrieve"></a>`HttpStatus.retrieve` | 144 |
+| <a id="obs-HttpStatus.keep307"></a>`HttpStatus.keep307` | 104 |
+| <a id="obs-HttpStatus.keep308"></a>`HttpStatus.keep308` | 68 |
+| <a id="obs-HttpStatus.discard"></a>`HttpStatus.discard` | 67 |
+
+- Implementation · Node HTTP STATUS_CODES and Fetch Response
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpStatus.defined"></a>`HttpStatus.defined` | 1033 |
+| <a id="obs-HttpStatus.success"></a>`HttpStatus.success` | 387 |
+| <a id="obs-HttpStatus.failure"></a>`HttpStatus.failure` | 1065 |
+| <a id="obs-HttpStatus.follow"></a>`HttpStatus.follow` | 1126 |
+
+- Independent model · JS status vocabulary, sequence, framing and redirection policy
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpStatus.invalid"></a>`HttpStatus.invalid` | 339 |
+| <a id="obs-HttpStatus.unknown"></a>`HttpStatus.unknown` | 746 |
+| <a id="obs-HttpStatus.known"></a>`HttpStatus.known` | 863 |
+| <a id="obs-HttpStatus.recover"></a>`HttpStatus.recover` | 185 |
+| <a id="obs-HttpStatus.complete"></a>`HttpStatus.complete` | 480 |
+| <a id="obs-HttpStatus.multiple"></a>`HttpStatus.multiple` | 258 |
+| <a id="obs-HttpStatus.incorrect"></a>`HttpStatus.incorrect` | 1123 |
+| <a id="obs-HttpStatus.empty"></a>`HttpStatus.empty` | 49 |
+| <a id="obs-HttpStatus.extension"></a>`HttpStatus.extension` | 514 |
+| <a id="obs-HttpStatus.deprecated"></a>`HttpStatus.deprecated` | 33 |
+| <a id="obs-HttpStatus.reserved"></a>`HttpStatus.reserved` | 51 |
+| <a id="obs-HttpStatus.payment"></a>`HttpStatus.payment` | 33 |
+| <a id="obs-HttpStatus.unused"></a>`HttpStatus.unused` | 45 |
+| <a id="obs-HttpStatus.h200"></a>`HttpStatus.h200` | 53 |
+| <a id="obs-HttpStatus.h203"></a>`HttpStatus.h203` | 38 |
+| <a id="obs-HttpStatus.h204"></a>`HttpStatus.h204` | 45 |
+| <a id="obs-HttpStatus.h206"></a>`HttpStatus.h206` | 45 |
+| <a id="obs-HttpStatus.h300"></a>`HttpStatus.h300` | 47 |
+| <a id="obs-HttpStatus.h301"></a>`HttpStatus.h301` | 38 |
+| <a id="obs-HttpStatus.h308"></a>`HttpStatus.h308` | 37 |
+| <a id="obs-HttpStatus.h404"></a>`HttpStatus.h404` | 48 |
+| <a id="obs-HttpStatus.h405"></a>`HttpStatus.h405` | 50 |
+| <a id="obs-HttpStatus.h410"></a>`HttpStatus.h410` | 37 |
+| <a id="obs-HttpStatus.h414"></a>`HttpStatus.h414` | 36 |
+| <a id="obs-HttpStatus.h501"></a>`HttpStatus.h501` | 32 |
+| <a id="obs-HttpStatus.heuristic"></a>`HttpStatus.heuristic` | 506 |
+| <a id="obs-HttpStatus.allowed"></a>`HttpStatus.allowed` | 163 |
+| <a id="obs-HttpStatus.blocked"></a>`HttpStatus.blocked` | 380 |
+| <a id="obs-HttpStatus.old"></a>`HttpStatus.old` | 135 |
+| <a id="obs-HttpStatus.unexpected"></a>`HttpStatus.unexpected` | 125 |
+| <a id="obs-HttpStatus.forward"></a>`HttpStatus.forward` | 60 |
+| <a id="obs-HttpStatus.requested"></a>`HttpStatus.requested` | 66 |
+| <a id="obs-HttpStatus.content"></a>`HttpStatus.content` | 201 |
+| <a id="obs-HttpStatus.continue"></a>`HttpStatus.continue` | 639 |
+| <a id="obs-HttpStatus.noExpect"></a>`HttpStatus.noExpect` | 519 |
+| <a id="obs-HttpStatus.switch"></a>`HttpStatus.switch` | 29 |
+| <a id="obs-HttpStatus.post"></a>`HttpStatus.post` | 254 |
+| <a id="obs-HttpStatus.read"></a>`HttpStatus.read` | 246 |
+| <a id="obs-HttpStatus.head"></a>`HttpStatus.head` | 283 |
+| <a id="obs-HttpStatus.action"></a>`HttpStatus.action` | 513 |
+| <a id="obs-HttpStatus.options"></a>`HttpStatus.options` | 251 |
+| <a id="obs-HttpStatus.trace"></a>`HttpStatus.trace` | 264 |
+| <a id="obs-HttpStatus.tunnel"></a>`HttpStatus.tunnel` | 237 |
+| <a id="obs-HttpStatus.zero"></a>`HttpStatus.zero` | 178 |
+| <a id="obs-HttpStatus.prefer"></a>`HttpStatus.prefer` | 506 |
+| <a id="obs-HttpStatus.missing"></a>`HttpStatus.missing` | 113 |
+| <a id="obs-HttpStatus.pair"></a>`HttpStatus.pair` | 202 |
+| <a id="obs-HttpStatus.current"></a>`HttpStatus.current` | 651 |
+| <a id="obs-HttpStatus.created"></a>`HttpStatus.created` | 526 |
+| <a id="obs-HttpStatus.target"></a>`HttpStatus.target` | 542 |
+| <a id="obs-HttpStatus.noNew"></a>`HttpStatus.noNew` | 980 |
+| <a id="obs-HttpStatus.accepted"></a>`HttpStatus.accepted` | 248 |
+| <a id="obs-HttpStatus.monitor"></a>`HttpStatus.monitor` | 374 |
+| <a id="obs-HttpStatus.changed"></a>`HttpStatus.changed` | 266 |
+| <a id="obs-HttpStatus.save"></a>`HttpStatus.save` | 487 |
+| <a id="obs-HttpStatus.reset"></a>`HttpStatus.reset` | 1056 |
+| <a id="obs-HttpStatus.end204"></a>`HttpStatus.end204` | 33 |
+| <a id="obs-HttpStatus.end304"></a>`HttpStatus.end304` | 29 |
+| <a id="obs-HttpStatus.empty205"></a>`HttpStatus.empty205` | 34 |
+| <a id="obs-HttpStatus.partial"></a>`HttpStatus.partial` | 192 |
+| <a id="obs-HttpStatus.length"></a>`HttpStatus.length` | 63 |
+| <a id="obs-HttpStatus.inspect"></a>`HttpStatus.inspect` | 754 |
+| <a id="obs-HttpStatus.required"></a>`HttpStatus.required` | 750 |
+| <a id="obs-HttpStatus.minimized"></a>`HttpStatus.minimized` | 666 |
+| <a id="obs-HttpStatus.conditional"></a>`HttpStatus.conditional` | 704 |
+| <a id="obs-HttpStatus.extra"></a>`HttpStatus.extra` | 1282 |
+| <a id="obs-HttpStatus.unknownRedirect"></a>`HttpStatus.unknownRedirect` | 123 |
+| <a id="obs-HttpStatus.unsafe"></a>`HttpStatus.unsafe` | 557 |
+| <a id="obs-HttpStatus.cycle"></a>`HttpStatus.cycle` | 525 |
+| <a id="obs-HttpStatus.review"></a>`HttpStatus.review` | 1543 |
+| <a id="obs-HttpStatus.rebuild"></a>`HttpStatus.rebuild` | 963 |
+| <a id="obs-HttpStatus.body"></a>`HttpStatus.body` | 129 |
+| <a id="obs-HttpStatus.permanent"></a>`HttpStatus.permanent` | 230 |
+| <a id="obs-HttpStatus.temporary"></a>`HttpStatus.temporary` | 239 |
+| <a id="obs-HttpStatus.edit"></a>`HttpStatus.edit` | 64 |
+| <a id="obs-HttpStatus.location"></a>`HttpStatus.location` | 586 |
+| <a id="obs-HttpStatus.choices"></a>`HttpStatus.choices` | 100 |
+| <a id="obs-HttpStatus.listed"></a>`HttpStatus.listed` | 801 |
+| <a id="obs-HttpStatus.automatic"></a>`HttpStatus.automatic` | 496 |
+| <a id="obs-HttpStatus.indirect"></a>`HttpStatus.indirect` | 873 |
+| <a id="obs-HttpStatus.note"></a>`HttpStatus.note` | 826 |
+| <a id="obs-HttpStatus.stored"></a>`HttpStatus.stored` | 79 |
+| <a id="obs-HttpStatus.reuse"></a>`HttpStatus.reuse` | 1027 |
+| <a id="obs-HttpStatus.outbound"></a>`HttpStatus.outbound` | 530 |
+| <a id="obs-HttpStatus.postGet"></a>`HttpStatus.postGet` | 134 |
+| <a id="obs-HttpStatus.preserve"></a>`HttpStatus.preserve` | 166 |
+
+### [HttpTarget](../../Interop/HttpTarget/)
+
+Node v24.22.3 · 768 samples
+
+- Implementation · Python abnf 2.5.1 (RFC 9110 and RFC 3986)
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpTarget.double"></a>`HttpTarget.double` | 217 |
+| <a id="obs-HttpTarget.badPath"></a>`HttpTarget.badPath` | 239 |
+| <a id="obs-HttpTarget.partial"></a>`HttpTarget.partial` | 376 |
+| <a id="obs-HttpTarget.badPartial"></a>`HttpTarget.badPartial` | 392 |
+| <a id="obs-HttpTarget.http"></a>`HttpTarget.http` | 92 |
+| <a id="obs-HttpTarget.https"></a>`HttpTarget.https` | 108 |
+| <a id="obs-HttpTarget.fragment"></a>`HttpTarget.fragment` | 263 |
+| <a id="obs-HttpTarget.host"></a>`HttpTarget.host` | 523 |
+| <a id="obs-HttpTarget.badHost"></a>`HttpTarget.badHost` | 214 |
+
+- Implementation · Python ipaddress and Node net.isIP
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpTarget.v4"></a>`HttpTarget.v4` | 70 |
+| <a id="obs-HttpTarget.v6"></a>`HttpTarget.v6` | 271 |
+| <a id="obs-HttpTarget.mixed"></a>`HttpTarget.mixed` | 70 |
+| <a id="obs-HttpTarget.future"></a>`HttpTarget.future` | 67 |
+
+- Implementation · Node URL, common relative references
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpTarget.relative"></a>`HttpTarget.relative` | 77 |
+| <a id="obs-HttpTarget.client"></a>`HttpTarget.client` | 235 |
+| <a id="obs-HttpTarget.emptyQuery"></a>`HttpTarget.emptyQuery` | 69 |
+
+- Independent model · URI components and comparison keys, host sources, transport and verifier evidence (JavaScript)
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-HttpTarget.small"></a>`HttpTarget.small` | 523 |
+| <a id="obs-HttpTarget.capable"></a>`HttpTarget.capable` | 245 |
+| <a id="obs-HttpTarget.noHost"></a>`HttpTarget.noHost` | 42 |
+| <a id="obs-HttpTarget.user"></a>`HttpTarget.user` | 138 |
+| <a id="obs-HttpTarget.plain"></a>`HttpTarget.plain` | 194 |
+| <a id="obs-HttpTarget.httpPort"></a>`HttpTarget.httpPort` | 107 |
+| <a id="obs-HttpTarget.tlsPort"></a>`HttpTarget.tlsPort` | 111 |
+| <a id="obs-HttpTarget.large"></a>`HttpTarget.large` | 54 |
+| <a id="obs-HttpTarget.zeros"></a>`HttpTarget.zeros` | 54 |
+| <a id="obs-HttpTarget.options"></a>`HttpTarget.options` | 14 |
+| <a id="obs-HttpTarget.slash"></a>`HttpTarget.slash` | 40 |
+| <a id="obs-HttpTarget.unescape"></a>`HttpTarget.unescape` | 52 |
+| <a id="obs-HttpTarget.escaped"></a>`HttpTarget.escaped` | 55 |
+| <a id="obs-HttpTarget.equivalent"></a>`HttpTarget.equivalent` | 42 |
+| <a id="obs-HttpTarget.conflict"></a>`HttpTarget.conflict` | 86 |
+| <a id="obs-HttpTarget.separate"></a>`HttpTarget.separate` | 166 |
+| <a id="obs-HttpTarget.invalid"></a>`HttpTarget.invalid` | 81 |
+| <a id="obs-HttpTarget.absolute"></a>`HttpTarget.absolute` | 76 |
+| <a id="obs-HttpTarget.star"></a>`HttpTarget.star` | 213 |
+| <a id="obs-HttpTarget.tunnel"></a>`HttpTarget.tunnel` | 44 |
+| <a id="obs-HttpTarget.wrong"></a>`HttpTarget.wrong` | 186 |
+| <a id="obs-HttpTarget.regular"></a>`HttpTarget.regular` | 544 |
+| <a id="obs-HttpTarget.missing"></a>`HttpTarget.missing` | 36 |
+| <a id="obs-HttpTarget.pseudo"></a>`HttpTarget.pseudo` | 63 |
+| <a id="obs-HttpTarget.first"></a>`HttpTarget.first` | 143 |
+| <a id="obs-HttpTarget.late"></a>`HttpTarget.late` | 107 |
+| <a id="obs-HttpTarget.duplicate"></a>`HttpTarget.duplicate` | 135 |
+| <a id="obs-HttpTarget.regName"></a>`HttpTarget.regName` | 22 |
+| <a id="obs-HttpTarget.numericName"></a>`HttpTarget.numericName` | 35 |
+| <a id="obs-HttpTarget.dns"></a>`HttpTarget.dns` | 228 |
+| <a id="obs-HttpTarget.exact"></a>`HttpTarget.exact` | 72 |
+| <a id="obs-HttpTarget.differs"></a>`HttpTarget.differs` | 90 |
+| <a id="obs-HttpTarget.untrusted"></a>`HttpTarget.untrusted` | 410 |
+| <a id="obs-HttpTarget.special"></a>`HttpTarget.special` | 329 |
+| <a id="obs-HttpTarget.confirm"></a>`HttpTarget.confirm` | 80 |
+| <a id="obs-HttpTarget.log"></a>`HttpTarget.log` | 41 |
+| <a id="obs-HttpTarget.disable"></a>`HttpTarget.disable` | 200 |
+| <a id="obs-HttpTarget.terminate"></a>`HttpTarget.terminate` | 57 |
+| <a id="obs-HttpTarget.secured"></a>`HttpTarget.secured` | 52 |
+| <a id="obs-HttpTarget.exposed"></a>`HttpTarget.exposed` | 371 |
+| <a id="obs-HttpTarget.leak"></a>`HttpTarget.leak` | 176 |
+| <a id="obs-HttpTarget.tcp"></a>`HttpTarget.tcp` | 38 |
+| <a id="obs-HttpTarget.indirect"></a>`HttpTarget.indirect` | 11 |
+| <a id="obs-HttpTarget.mismatch"></a>`HttpTarget.mismatch` | 291 |
+| <a id="obs-HttpTarget.secureOne"></a>`HttpTarget.secureOne` | 4 |
+| <a id="obs-HttpTarget.multiplex"></a>`HttpTarget.multiplex` | 18 |
+| <a id="obs-HttpTarget.assertion"></a>`HttpTarget.assertion` | 67 |
+| <a id="obs-HttpTarget.delegated"></a>`HttpTarget.delegated` | 50 |
+| <a id="obs-HttpTarget.interim"></a>`HttpTarget.interim` | 170 |
+| <a id="obs-HttpTarget.wrongTarget"></a>`HttpTarget.wrongTarget` | 18 |
+| <a id="obs-HttpTarget.shared"></a>`HttpTarget.shared` | 194 |
+| <a id="obs-HttpTarget.gateway"></a>`HttpTarget.gateway` | 173 |
+| <a id="obs-HttpTarget.reject"></a>`HttpTarget.reject` | 309 |
 
 ### [JsonPointer](../../Interop/JsonPointer/)
 

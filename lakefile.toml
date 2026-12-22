@@ -125,6 +125,46 @@ root = "HttpSuite"
 srcDir = "Interop/Http"
 
 [[lean_exe]]
+name = "httpTargetSuite"
+root = "HttpTargetSuite"
+srcDir = "Interop/HttpTarget"
+
+[[lean_exe]]
+name = "httpMessageSuite"
+root = "HttpMessageSuite"
+srcDir = "Interop/HttpMessage"
+
+[[lean_exe]]
+name = "httpRepresentationSuite"
+root = "HttpRepresentationSuite"
+srcDir = "Interop/HttpRepresentation"
+
+[[lean_exe]]
+name = "httpMethodsSuite"
+root = "HttpMethodsSuite"
+srcDir = "Interop/HttpMethods"
+
+[[lean_exe]]
+name = "httpRoutingSuite"
+root = "HttpRoutingSuite"
+srcDir = "Interop/HttpRouting"
+
+[[lean_exe]]
+name = "httpContextSuite"
+root = "HttpContextSuite"
+srcDir = "Interop/HttpContext"
+
+[[lean_exe]]
+name = "httpStatusSuite"
+root = "HttpStatusSuite"
+srcDir = "Interop/HttpStatus"
+
+[[lean_exe]]
+name = "httpErrorSuite"
+root = "HttpErrorSuite"
+srcDir = "Interop/HttpError"
+
+[[lean_exe]]
 name = "sseSuite"
 root = "SseSuite"
 srcDir = "Interop/Sse"

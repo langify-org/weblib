@@ -21,7 +21,7 @@ def groupTitles : Rows String := [
   ("whatwg", "WHATWG · Living Standards"), ("css", "W3C · CSS Snapshot 2024 §2.1"),
   ("w3c", "W3C · SVG, WebAssembly, WCAG"), ("ecma", "Ecma · ECMA-262 & ECMA-402"),
   ("unicode", "Unicode 17 · Core"), ("uax", "Unicode 17 · Standard Annexes"),
-  ("formats", "Dates, UUID & pointers"), ("schema", "JSON Schema 2020-12"),
+  ("formats", "Dates, UUID, mail, language tags & pointers"), ("schema", "JSON Schema 2020-12"),
   ("rpc", "JSON-RPC 2.0"), ("apis", "OpenAPI & GraphQL"),
   ("identity", "Authentication, authorization & sessions")]
 

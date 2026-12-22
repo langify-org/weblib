@@ -221,21 +221,43 @@
   },
   "rfc9110": {
     "byPeer": {
-      "combined": 14,
-      "implementation": 7,
-      "model": 33
+      "combined": 68,
+      "implementation": 25,
+      "model": 380
     },
     "impl": [
-      50,
-      50
+      391,
+      391
     ],
     "interop": [
-      54,
-      54
+      473,
+      473
     ],
     "partial": 0,
-    "pending": 286,
+    "pending": 139,
     "scopes": {
+      "Client and server errors \u00b7 \u00a7\u00a715.5\u201315.6.6": {
+        "byPeer": {
+          "combined": 8,
+          "implementation": 0,
+          "model": 51
+        },
+        "impl": [
+          28,
+          28
+        ],
+        "interop": [
+          59,
+          59
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          59,
+          59
+        ],
+        "status": "Interop Tested"
+      },
       "Fields and media types \u00b7 \u00a7\u00a75\u20135.6.6, 8.3\u20138.3.3": {
         "byPeer": {
           "combined": 14,
@@ -257,11 +279,165 @@
           54
         ],
         "status": "Interop Tested"
+      },
+      "Identifiers, targets and authoritative access \u00b7 \u00a7\u00a74, 7.1\u20132, 7.4": {
+        "byPeer": {
+          "combined": 8,
+          "implementation": 4,
+          "model": 32
+        },
+        "impl": [
+          34,
+          34
+        ],
+        "interop": [
+          44,
+          44
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          44,
+          44
+        ],
+        "status": "Interop Tested"
+      },
+      "Method semantics, retries and diagnostics \u00b7 \u00a7\u00a73.1, 7.6.2, 9, 10.2.1": {
+        "byPeer": {
+          "combined": 5,
+          "implementation": 2,
+          "model": 57
+        },
+        "impl": [
+          56,
+          56
+        ],
+        "interop": [
+          64,
+          64
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          64,
+          64
+        ],
+        "status": "Interop Tested"
+      },
+      "Request and response context, transfer weights \u00b7 \u00a7\u00a710, 12.4.2": {
+        "byPeer": {
+          "combined": 7,
+          "implementation": 3,
+          "model": 39
+        },
+        "impl": [
+          55,
+          55
+        ],
+        "interop": [
+          49,
+          49
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          49,
+          49
+        ],
+        "status": "Interop Tested"
+      },
+      "Routing, forwarding, transformations and upgrades \u00b7 \u00a7\u00a77, 7.3, 7.6\u20138": {
+        "byPeer": {
+          "combined": 2,
+          "implementation": 1,
+          "model": 43
+        },
+        "impl": [
+          40,
+          40
+        ],
+        "interop": [
+          46,
+          46
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          46,
+          46
+        ],
+        "status": "Interop Tested"
+      },
+      "Selection, coding, language, length and location \u00b7 \u00a7\u00a73.2, 8.1\u20132, 8.4\u20137": {
+        "byPeer": {
+          "combined": 6,
+          "implementation": 5,
+          "model": 24
+        },
+        "impl": [
+          33,
+          33
+        ],
+        "interop": [
+          35,
+          35
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          35,
+          35
+        ],
+        "status": "Interop Tested"
+      },
+      "Status classes, success and redirection \u00b7 \u00a7\u00a715\u201315.4.9 except 15.3.7.1\u20133": {
+        "byPeer": {
+          "combined": 12,
+          "implementation": 2,
+          "model": 51
+        },
+        "impl": [
+          52,
+          52
+        ],
+        "interop": [
+          65,
+          65
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          65,
+          65
+        ],
+        "status": "Interop Tested"
+      },
+      "Versions, actors, messages and dates \u00b7 \u00a7\u00a72.5, 3.3\u20139, 5.6.7, 6, 7.5, 10.2.3": {
+        "byPeer": {
+          "combined": 6,
+          "implementation": 1,
+          "model": 50
+        },
+        "impl": [
+          54,
+          54
+        ],
+        "interop": [
+          57,
+          57
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          57,
+          57
+        ],
+        "status": "Interop Tested"
       }
     },
     "spec": [
-      54,
-      54
+      473,
+      473
     ],
     "status": "In Progress"
   },

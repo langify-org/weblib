@@ -55,6 +55,52 @@ as a [table](Spec/Abnf/Source/Core.lean) and checks it against a compact
 Copyright (C) The IETF Trust 2008.  This version of this ABNF grammar is part of RFC
 5234; see the RFC itself for full legal notices.
 
+## RFC 5322
+
+[Internet Message Format](https://www.rfc-editor.org/rfc/rfc5322.html) supplies the
+calendar requirements of HTTP-date and the mailbox production referenced by From.
+The Lean definitions use HTTP field octets. No mail corpus is redistributed.
+See [RFC 3978 §5.6](https://www.rfc-editor.org/rfc/rfc3978.html#section-5.6)
+as updated by [RFC 4748 §2.8](https://www.rfc-editor.org/rfc/rfc4748.html#section-2.8).
+
+Copyright (C) The IETF Trust 2008.  This version of this ABNF grammar is part of RFC
+5322; see the RFC itself for full legal notices.
+
+## RFC 5646
+
+[Tags for Identifying Languages §2.1](https://www.rfc-editor.org/rfc/rfc5646.html#section-2.1)
+supplies the language of [Content-Language](Spec/Http/Language.lean). The
+[publication record](https://datatracker.ietf.org/doc/rfc5646/history/) places
+this edition under [IETF Trust Legal Provisions 2.0 §4.c](https://trustee.ietf.org/wp-content/uploads/IETF-TLP-2.pdf).
+The RFC carries the pre-5378 notice. The recognizer independently expresses
+the constraints on sequences of subtags. No source excerpt or registry is bundled.
+
+Copyright (c) 2009 IETF Trust and the persons identified as authors of the code. All
+rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of Internet Society, IETF or IETF Trust, nor the names of specific contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES,
+LOSS OF USE, DATA, OR PROFITS, OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 ## RFC 6901
 
 [JSON Pointer](Spec/JsonPointer/Grammar.lean) combines the pointer and index rules from
@@ -75,7 +121,7 @@ IETF Documents (http://trustee.ietf.org/license-info).
 ## RFC 9110
 
 [HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) was published in June 2022.
-The [HTTP specification](Spec/Http/) expresses the field and media type productions
+The [HTTP specification](Spec/Http/) expresses the field, message and representation productions
 as typed Lean grammar rules, with independent definitions, proofs and tests.
 No RFC text fixture is distributed. The RFC carries the pre-5378 notice.
 For [Code Components](https://trustee.ietf.org/documents/trust-legal-provisions/code-components-list-3/)
@@ -157,11 +203,15 @@ The [URI adapter](Interop/Uri/peer.cpp) links against [uriparser 1.0.3](https://
 (BSD-3-Clause, 2007 Weijia Song and Sebastian Pipping) and uses [nlohmann/json](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT)
 (MIT, Niels Lohmann). Both are test-only dependencies supplied by Nix.
 
-[HTTP](Interop/Http/) uses Node.js 24.22.3 from the locked Nixpkgs input for its
-HTTP, Fetch Headers and MIMEType APIs. See the [Node.js license and included
+The [HTTP](Interop/Http/) suites use Node.js 24.22.3 from the locked Nixpkgs input for its
+HTTP, Fetch Headers and Response, MIMEType, URL, net.isIP, zlib and UTC Date APIs. See the [Node.js license and included
 components](https://github.com/nodejs/node/blob/v24.22.3/LICENSE) (MIT, Node.js
 contributors, with separate terms for bundled components). The runtime remains
-a test tool outside the library.
+a test tool outside the library. The same Nixpkgs lock supplies Python and its
+[ipaddress](https://docs.python.org/3/library/ipaddress.html) module for checking packed
+addresses, [HTTPStatus](https://docs.python.org/3/library/http.html#http.HTTPStatus) for
+class membership and [urllib.request](https://docs.python.org/3/library/urllib.request.html)
+for redirect decisions on synthetic requests ([Python Software Foundation License](https://docs.python.org/3/license.html)).
 
 The [ABNF](Interop/Abnf/), [URI](Interop/Uri/), [HTTP](Interop/Http/) and [SSE](Interop/Sse/) comparisons run the unmodified
 [abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) wheel using its Python backend.

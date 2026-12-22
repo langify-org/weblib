@@ -3,7 +3,7 @@
 
 [Overview](../../README.md#milestones) · [Selection policy](../../policy/scope.md) · [Counting rules](../../policy/coverage.md)
 
-**300 distinct documents** across 19 collections. A document keeps the same stage wherever it appears. Listing a target gives no coverage credit.
+**302 distinct documents** across 19 collections. A document keeps the same stage wherever it appears. Listing a target gives no coverage credit.
 
 The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12-21. The STD list counts RFC documents. Working group lists use current Standards Track status and omit obsoleted RFCs. [Curated collections](../../standards/collections.json) draw on both the catalog and [additional selections](../../standards/selected.json).
 
@@ -357,12 +357,14 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [UAX #57 · Unicode Egyptian Hieroglyph Database (Unikemet)](https://www.unicode.org/reports/tr57/tr57-5.html) | Not Started |
 
 <a id="formats"></a>
-## Dates, UUID & pointers (4)
+## Dates, UUID, mail, language tags & pointers (6)
 
 | Document | Stage |
 | --- | --- |
 | [RFC 3339 · Timestamps](https://www.rfc-editor.org/rfc/rfc3339.html) | [In Progress](rfc3339.md) |
 | [RFC 4122 · UUID (superseded by RFC 9562)](https://www.rfc-editor.org/rfc/rfc4122.html) | [In Progress](rfc4122.md) |
+| [RFC 5322 · Internet Message Format](https://www.rfc-editor.org/rfc/rfc5322.html) | Not Started |
+| [RFC 5646 · Tags for Identifying Languages](https://www.rfc-editor.org/rfc/rfc5646.html) | Not Started |
 | [RFC 6901 · JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901.html) | [In Progress](rfc6901.md) |
 | [Relative JSON Pointers · draft -01](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01) | [In Progress](relative.md) |
 
