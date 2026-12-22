@@ -1,6 +1,6 @@
 # Running and interpreting external comparisons
 
-[Weblib](../README.md) · [日本語](README.ja.md) · [What to prove](../docs/principles.md)
+[Weblib](../README.md) · [日本語](README.ja.md) · [Interop policy](../policy/interop.md) · [What to prove](../docs/principles.md)
 
 These comparisons run Weblib executables against other implementations, models and published examples. To reproduce the [case counts](../docs/progress/comparisons.md), run the following at the repository root on Linux. Nix pins the tools and test data.
 
@@ -8,7 +8,7 @@ These comparisons run Weblib executables against other implementations, models a
 nix run .#coverage > coverage.md
 ```
 
-The [progress report](../standards/README.md) also counts which conditions the generated inputs reached. The report below lists results by comparison and counts passed, skipped and failed suites. Build logs and a breakdown of unsupported features go to stderr.
+The [coverage rules](../policy/coverage.md) also count which conditions the generated inputs reached. The report below lists results by comparison and counts passed, skipped and failed suites. Build logs and a breakdown of unsupported features go to stderr.
 
 | Name | What is observed | External dependencies |
 | --- | --- | --- |
@@ -121,8 +121,6 @@ The [comparison program](JsonSchema/Document.lean) uses a depth bound of 128 and
 
 ## Adding a comparison
 
-The [runner](../tools/WeblibTest.lean) discovers `<subject>/check.sh` directly under this directory and runs it with Bash from the repository root. The [smallest example](Greeting/check.sh) builds its executable and calls a comparison in two lines. Each subject chooses its language, observations and inputs.
+Follow the [external comparison policy](../policy/interop.md) for exit codes (`0`, `77`, non-zero), deterministic `WEBLIB_SEED` handling, counterexample shrinking and `observations` peer attribution (`implementation` vs. `model`).
 
-Report the cases run and any exclusions. Return 0 for success, 77 for an unavailable optional dataset and a different nonzero code for discrepancies or execution failures. The runner counts suites by outcome.
-
-Optionally print rows of the form `| comparison | result | scope |` to stdout. Only successful suites contribute rows. Otherwise the runner shows the suite name and outcome.
+The [runner](../tools/WeblibTest.lean) discovers `<subject>/check.sh` directly under this directory and runs it with Bash from the repository root. The [smallest example](Greeting/check.sh) builds its executable and calls a comparison in two lines. Optionally print rows of the form `| comparison | result | scope |` to stdout on success.

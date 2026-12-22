@@ -4,7 +4,7 @@
 
 Weblib expresses clauses as Lean definitions and proves consequences of those definitions. A reader should be able to understand a rule and use its consequences without studying a particular implementation.
 
-The [selection policy](../standards/scope.md) explains which rules we want to share across applications. The [target list](progress/targets.md) records planned work alongside the status of each document.
+The [selection policy](../policy/scope.md) explains which rules we want to share across applications. The [target list](progress/targets.md) records planned work alongside the status of each document.
 
 ## Relationships between definitions
 

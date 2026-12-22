@@ -1,0 +1,41 @@
+# External comparisons and differential PBT
+
+[Normative policies](README.md) · [日本語](interop.ja.md) · [Coverage rules](coverage.md) · [Architecture and trust](trust.md) · [Running comparisons](../Interop/README.md)
+
+Lean's kernel verifies that a reference implementation satisfies a formal definition, not that the formal definition matches the standard's prose. Weblib uses external comparisons and differential property-based testing (PBT) under `Interop/` to test proved operations against independent peers and published test suites. See [`Interop/README.md`](../Interop/README.md) for local commands and suite-by-suite replay guides.
+
+## Runner contract and exit codes
+
+[`tools/WeblibTest.lean`](../tools/WeblibTest.lean) discovers every `Interop/<Subject>/check.sh` script and executes it from the repository root with `bash -euo pipefail`.
+
+| Exit code | Meaning | Report publication (`tools/progress write` / `check`) |
+| ---: | --- | --- |
+| `0` | All comparisons in the suite matched | Permitted when every discovered suite exits `0` |
+| `77` | Optional external peer or dataset unavailable in an unpinned local checkout | Blocked (`incomplete comparison run`; Nix pins all peers so CI never skips) |
+| Any other non-zero (`1`–`76`, `78`–`255`) | Behavioral mismatch against a peer, invalid configuration or execution error | Blocked; fails `lake test` and CI immediately |
+
+- On exit `0`, a suite MAY print Markdown table rows of the form `| comparison | result | scope |` to `stdout`. Diagnostic logs, build output and unsupported-feature breakdowns MUST go to `stderr` (or non-table lines that the runner forwards to `stderr`).
+- Supplying an explicit path to a nonexistent dataset or peer binary MUST fail with a non-`77` error rather than silently skipping.
+
+## Seeds, shrinking and counterexamples
+
+- **Deterministic seeds.** Differential suites MUST read `WEBLIB_SEED` when set and default to the repository's pinned seed (`20261221` during `nix flake check` and `tools/progress write`) so observation counts are reproducible on the same commit.
+- **Reproducible failures and shrinking.** Every unexpected mismatch between Weblib and a peer MUST fail the suite with a non-zero (non-`77`) exit code and report a minimal or shrunk counterexample together with the seed or replay command needed to reproduce it in isolation.
+- **Separate generated inputs from fixed corpora.** Keep generated differential PBT inputs separate from published test suites (such as `JSONTestSuite` or `JSON-Schema-Test-Suite`) and fixed regression examples in `examples/`. Only generated inputs that pass differential comparison may record `pbt` observation hits; fixed regression examples belong in `examples/` or suite assertions without inflating generated hit counts.
+
+## Peer attribution and observation groups
+
+Suites record reached conditions through [`observations(suite, inputs, ...groups)`](../Interop/observations.mjs) **only after** all peer comparisons in that run succeed.
+
+1. **Group by the source of the expected answer.** Each group passed to `observations` MUST identify whether expected results for its `predicates` come from:
+   - `implementation`: an existing third-party library, compiler or runtime (for example `uriparser 1.0.3`, `Python abnf 2.5.1`, `nlohmann/json`, `eventsource-parser 4.1.3`, Node.js `TextDecoder`),
+   - `model`: an independent reference model written specifically for comparison (for example `Interop/JsonRpc/store.mjs`), or
+   - both `implementation` and `model` when both check the same observation on every counted input.
+2. **Adapter language does not determine peer kind.** Credit the component that actually computes the expected verdict, not the glue script invoking it. Each observation key (`Suite.condition`) MUST appear in at most one group per suite, and hit counts MUST NOT exceed the suite's sample count.
+
+## Observation boundaries, editions and peer limitations
+
+- **State observation boundaries explicitly.** Document what a comparison observes and what it excludes (for example, JSON Pointer key decoding vs. document lookup, sequential reply order vs. protocol-permitted batch permutations, or fixed evaluation depth bounds). Never claim Interop coverage for requirements outside the observed boundary.
+- **Exercise edition differences.** When Weblib models multiple editions or profiles (such as RFC 5234 vs. RFC 7405 case-sensitive string literals in ABNF), differential generators MUST exercise inputs that separate the editions and check each edition against an appropriate peer entry point.
+- **Document peer bugs without corrupting `Spec`.** When a third-party peer deviates from the standard, DO NOT weaken `Spec` or `Impl` to match the bug. Verify the clause in the pinned source text, preserve a minimal reproducer in `examples/` or `Interop/`, narrow or redirect only the affected comparison path to a faithful peer or independent model, and document both the reproducer and the governing clause in [`Interop/README.md`](../Interop/README.md).
+- **Pin and license external artifacts.** All peers, wheels, tarballs and test corpora used in CI MUST be pinned by cryptographic hash in [`flake.nix`](../flake.nix) with no live network access during comparisons, and their licenses MUST be recorded in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md#external-test-data) under the [trust policy](trust.md#source-material-and-third-party-rights).
