@@ -119,4 +119,4 @@ example (serverOk : Compliant api server)
 
 ### 新しいモジュールを公開する
 
-独立した規格 `Foo` なら `Spec/Foo.lean` を入口にする。[`lakefile.toml`](../../lakefile.toml) に `srcDir = "Spec"` のライブラリを登録し、[`Weblib.lean`](../../Weblib.lean) に `import Foo` を加える。リポジトリのルートで `lake test -- spec` を実行する。参照実装も追加した場合は [`AuditAll.lean`](../../tools/AuditAll.lean) にその入口を加え、`lake test -- proofs` を実行する。
+仕様と参照実装は[モジュールの登録規約](../../policy/lean-style.ja.md#モジュールを公開する)に従う。たとえば [JsonPointer](../../Spec/JsonPointer.lean) は文法とトークンの定義を読み込む。この手引きの冒頭のように、利用側は `import JsonPointer` だけで両方を使える。

@@ -37,7 +37,7 @@ You can already use [ABNF grammars](docs/standards/abnf.md), [URI reference reso
 | OpenAPI Initiative | [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) |
 | GraphQL Specification Project | [GraphQL September 2025](https://spec.graphql.org/September2025/) |
 
-See [how we select targets](standards/scope.md) and [which parts are already formalized](#milestones).
+See [how we select targets](policy/scope.md) and [which parts are already formalized](#milestones).
 
 ## Example · Combining JSON-RPC 2.0 and JSON Schema
 
@@ -79,7 +79,7 @@ All three implementations could share a misreading. A disagreement fails the tes
 
 The [comparison report](docs/progress/comparisons.md) separates generated inputs from published cases and lists unsupported cases. Follow a hit count in the [JSON Pointer requirements](docs/progress/rfc6901.md#requirements) to see whether the comparison used an existing implementation, an independent model or both.
 
-[Reproduce the comparisons](Interop/README.md) · [Dependency and axiom audits](policy/README.md)
+[Reproduce the comparisons](Interop/README.md) · [Dependency and axiom audits](policy/trust.md)
 
 <!-- progress:start -->
 ## Milestones
@@ -148,7 +148,7 @@ Each document has one current stage and may belong to several collections.
 
 Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements compared with existing implementations or independent models in differential property tests. Each denominator comes from the document’s inventory.
 
-[Counting rules](standards/README.md) · [Comparison results and published cases](docs/progress/comparisons.md) · [All targets](docs/progress/targets.md)
+[Counting rules](policy/coverage.md) · [Comparison results and published cases](docs/progress/comparisons.md) · [All targets](docs/progress/targets.md)
 <!-- progress:end -->
 
 ## Design
@@ -214,7 +214,7 @@ For any string `s` and list of keys `keys`, the parser returns `keys` if and onl
 - [Module and theorem index](docs/README.md)
 - [Using JSON Schema with JSON-RPC](examples/README.md)
 - [Contributing a specification](CONTRIBUTING.md)
-- [Dependencies, upstream contributions and trust](policy/README.md)
+- [Project policies and review checklist](policy/README.md)
 
 ## License
 

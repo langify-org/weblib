@@ -1,21 +1,21 @@
 # Working on Weblib
 
-Start with [Contributing](CONTRIBUTING.md), [coverage rules](standards/README.md) and the relevant [report](docs/progress/targets.md). Japanese versions of the [contribution guide](CONTRIBUTING.ja.md) and [coverage rules](standards/README.ja.md) are available.
+Start with [Contributing](CONTRIBUTING.md), [policies](policy/README.md), [coverage rules](policy/coverage.md) and the relevant [report](docs/progress/targets.md). Japanese versions of the [contribution guide](CONTRIBUTING.ja.md) and [coverage rules](policy/coverage.ja.md) are available.
 
 ## Changes to the target list
 
-- Follow the [selection policy](standards/scope.md) ([日本語](standards/scope.ja.md)). Explain the reusable rule, source edition and change in **distinct** document count. Check existing IDs before adding sources.
-- Put additional sources in `standards/selected.json` and curated memberships in `standards/collections.json`. Refer to indexed documents by ID. Only run `refresh` for a deliberate index update. Follow the [regeneration steps](standards/README.md#refresh-milestones) even for a target-only change.
+- Follow the [selection policy](policy/scope.md) ([日本語](policy/scope.ja.md)). Explain the reusable rule, source edition and change in **distinct** document count. Check existing IDs before adding sources.
+- Put additional sources in `standards/selected.json` and curated memberships in `standards/collections.json`. Refer to indexed documents by ID. Only run `refresh` for a deliberate index update. Follow the [regeneration steps](policy/coverage.md#refresh-milestones) even for a target-only change.
 - A listed target can remain unstarted. Do not create placeholder inventories, claims or tests to signal adoption.
 
 ## Reuse and review
 
-- Before implementing, read the [dependency, upstream and trust policy](policy/README.md) ([日本語](policy/README.ja.md)). Check the [reuse review](policy/reuse.md), Weblib, the bundled libraries and relevant Lean projects. Compare hypotheses and at least one input that distinguishes the representations. Reuse matching results or explain the gap.
+- Before implementing, read the [dependency, upstream and trust policy](policy/trust.md) ([日本語](policy/trust.ja.md)). Check the [reuse review](docs/records/reuse.md), Weblib, the bundled libraries and relevant Lean projects. Compare hypotheses and at least one input that distinguishes the representations. Reuse matching results or explain the gap.
 - When a shared rule changes, run `python3 tools/progress dependents <id>` to find inventory consumers. Check public imports and a distinguishing case through each affected API. Review changes to the meaning of a requirement even if its ID or count is unchanged.
 - Track reused inventories in `uses`. For a normative dependency without an inventory, pin the target and cited headings in `sourceRefs`. Record exact source fixtures under `excerpts` where supported. Review source terms, exercise both sides of each boundary and run `python3 tools/progress verify`. References and fixed examples earn no coverage by themselves.
 - Spec may import reviewed external modules. Keep it independent of Impl, examples and Interop. For a package change update the Lake configuration, lock and [reviews](policy/lean.json) together. Check all transitive changes and run `python3 tools/policy/check.py` before building. Keep package choices and new imports narrow.
 - Record source terms and use in each inventory's `rights` field. Check the edition before copying grammar, examples or fixtures. Preserve required notices in source and [third-party notices](THIRD_PARTY_NOTICES.md). Only Weblib's original work carries the [project license](LICENSE).
-- After proving a reusable result, check upstream sources and open proposals. Record viable [upstream candidates](policy/upstream.md) with consumers and next steps. Get explicit authorization before submitting externally.
+- After proving a reusable result, check upstream sources and open proposals. Record viable [upstream candidates](docs/records/upstream.md) with consumers and next steps. Get explicit authorization before submitting externally.
 - Use the [PR prompts](.github/pull_request_template.md) for handoff. Include relevant reuse decisions, changes to trust assumptions, verification results and remaining gaps.
 
 ## One assignment

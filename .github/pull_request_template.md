@@ -2,7 +2,7 @@
 
 <!-- Describe the behavior or clause, its edition and any change to coverage denominators. -->
 <!-- For partial documents, name the reviewed sections and pending headings. Report shared operations once per document. Identify pinned dependencies and any source excerpts checked by verify. -->
-<!-- For target changes, explain the shared rule, source edition, selection rationale, new or removed IDs and reused memberships. See standards/scope.md. -->
+<!-- For target changes, explain the shared rule, source edition, selection rationale, new or removed IDs and reused memberships. See policy/scope.md. -->
 
 ## Reuse and trust
 
@@ -11,7 +11,7 @@
 - Existing definitions checked, decision and a distinguishing example
 - Dependency changes, including transitive revisions, licenses, affected layers and rollback
 - Source terms, adapted material and required notices for this edition
-- General results worth sharing upstream and their IDs in policy/upstream.md
+- General results worth sharing upstream and their IDs in docs/records/upstream.md
 
 ## Verification
 

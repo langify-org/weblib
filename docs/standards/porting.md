@@ -119,4 +119,4 @@ Keep theorems near their definitions and share rules that other subjects need. F
 
 ### Publish a new module
 
-For a standalone subject `Foo`, create `Spec/Foo.lean`. Register its library with `srcDir = "Spec"` in [`lakefile.toml`](../../lakefile.toml), add `import Foo` to [`Weblib.lean`](../../Weblib.lean) and run `lake test -- spec` from the root. If you add a reference implementation, import it in [`AuditAll.lean`](../../tools/AuditAll.lean) and run `lake test -- proofs`.
+Follow the [module registration rules](../../policy/lean-style.md#publish-a-module) for the specification and any reference implementation. For example, [JsonPointer](../../Spec/JsonPointer.lean) imports its grammar and token definitions. A client can use both with the single `import JsonPointer` at the start of this guide.

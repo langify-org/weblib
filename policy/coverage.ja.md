@@ -1,6 +1,6 @@
 # 規格のカバレッジを測る
 
-[マイルストーン](../README.ja.md#マイルストーン) · [English](README.md) · [選定基準](scope.ja.md) · [対象一覧](../docs/progress/targets.md) · [外部照合の結果](../docs/progress/comparisons.md)
+[規約一覧](README.ja.md) · [マイルストーン](../README.ja.md#マイルストーン) · [English](coverage.md) · [選定基準](scope.ja.md) · [対象一覧](../docs/progress/targets.md) · [外部照合の結果](../docs/progress/comparisons.md)
 
 Weblib は版を特定した文書ごとに進捗を測ります。割合の基準は、**原典を読んで棚卸しした要件と操作**です。文章の行数や実装の正しさの確率を表すものではありません。要件の抜け、誤訳、弱すぎる契約は機械検査を通ることがあるため、原典と一覧を突き合わせてレビューします。
 
@@ -31,7 +31,9 @@ README の上段は Internet Standards と WHATWG のうち、**着手**以降�
 
 ## 文書の追加と改訂
 
-1. [取得した一覧](catalog.json)または[個別に選んだ一覧](selected.json)で ID を確認します。同じ対象の更新時は ID を維持し、併用する版は分けます。たとえば JSON Schema が参照する UUID は RFC 9562 によって廃止された RFC 4122 です。個別の対象として残しています。
+一つの版と対象の節または安定した要件 ID を選び、固定した原典と未対応の要件を確認します。既存の根拠を探すには `python3 tools/progress find <id>` に文書 ID または宣言の完全修飾名を渡します。通常の条文の変更ではカタログを更新しません。
+
+1. [取得した一覧](../standards/catalog.json)または[個別に選んだ一覧](../standards/selected.json)で ID を確認します。同じ対象の更新時は ID を維持し、併用する版は分けます。たとえば JSON Schema が参照する UUID は RFC 9562 によって廃止された RFC 4122 です。個別の対象として残しています。
 2. 取得元と版を固定します。WHATWG にはコミット別スナップショットを使います。新しい文書ではまず一時ファイルに節を抽出します。
 
 ```sh
@@ -40,20 +42,20 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 ```
 
 3. 原典の目次と抽出結果を照合します。`numbered` は HTML の節・付録 ID、`headings` は HTML の見出し ID、`draft` はテキストの番号付き見出しを読みます。番号のない本文、表、アルゴリズム、注記、規範的な付録も確認します。新形式では[抽出器](../tools/progress/sources.py)と小さなテストを先に追加します。
-4. `inventory/<id>.json` を作成します。`modules` は対応する Lean のトップレベルモジュール名、`uses` はモデルが利用するほかの文書 ID、`comparisons` はスイート別の比較範囲です。モジュールの共有と文書の循環参照を許します。[引用関係の一覧](../docs/standards/references.ja.md)は原典の引用や更新関係を別に管理します。JSON-RPC で RFC 8259 を採用したように、モデルの依存先と原典の引用先は異なる場合があります。
+4. `standards/inventory/<id>.json` を作成します。`modules` は対応する Lean のトップレベルモジュール名、`uses` はモデルが利用するほかの文書 ID、`comparisons` はスイート別の比較範囲です。モジュールの共有と文書の循環参照を許します。[引用関係の一覧](../docs/standards/references.ja.md)は原典の引用や更新関係を別に管理します。JSON-RPC で RFC 8259 を採用したように、モデルの依存先と原典の引用先は異なる場合があります。
 5. 未着手の要件も含めて原典全体を分類します。文書内で一意な ID を決め、独立に判断できる挙動を分けます。主体、義務の強さ、入力、例外、観測可能な結果を残します。大文字の規範語がない文法・意味論・エラー処理も対象です。SHOULD は推奨、MAY は許可として扱い、受理の必須条件とは区別します。
-6. 版ごとに `rights.terms` に原典の条件、`rights.use` に利用方法を記録します。`rights.notice` は[第三者の権利表示](../THIRD_PARTY_NOTICES.md)の見出し ID です。例は [RFC 6901](inventory/rfc6901.json) の `rfc-6901` です。表示が不要と確認した場合だけ `null` を使います。CI は記入と参照先を検査し、許諾範囲は人が確認します。カバレッジには加算しません。
-7. 根拠を登録して再生成します。分母の差分とコードの差分を個別にレビューし、要件の削除・分割・除外には理由を残します。
+6. 版ごとに `rights.terms` に原典の条件、`rights.use` に利用方法を記録します。`rights.notice` は[第三者の権利表示](../THIRD_PARTY_NOTICES.md)の見出し ID です。例は [RFC 6901](../standards/inventory/rfc6901.json) の `rfc-6901` です。表示が不要と確認した場合だけ `null` を使います。CI は記入と参照先を検査し、許諾範囲は人が確認します。カバレッジには加算しません。
+7. 根拠を登録して再生成します。分母の差分とコードの差分を個別にレビューし、要件の削除・分割・除外には理由を残します。割合を上げるために未対応の要件を削除してはいけません。ビルドの成功、import、成功した実例の件数だけでは加算しません。
 
 ### データ形式
 
-各節には要件 ID と内容の組を並べます。要件のない節や未分類の節には、`info`（説明）、`exclude`（対象外）、`pending`（分類待ち）のいずれか一つと理由を書きます。説明と要件が混在する節では要件を残します。[RFC 6901 の全体例](inventory/rfc6901.json)も参照してください。
+各節には要件 ID と内容の組を並べます。要件のない節や未分類の節には、`info`（説明）、`exclude`（対象外）、`pending`（分類待ち）のいずれか一つと理由を書きます。説明と要件が混在する節では要件を残します。[RFC 6901 の全体例](../standards/inventory/rfc6901.json)も参照してください。
 
-大きな文書では、[HTML の例](inventory/whatwg-html.json)のように未分類の見出し ID を `pendingSections` にまとめられます。`sections` と重複させず、合わせて原典の全見出しを網羅します。未分類が残る間、文書全体の割合は `?` です。任意の `scopes` に表示名と `sections` 内の見出し ID のリストを登録すると、その範囲も同じ基準で集計します。範囲内の要件を一つでも参照する操作を数えます。範囲は文書数や要件の総数に加算しません。
+大きな文書では、[HTML の例](../standards/inventory/whatwg-html.json)のように未分類の見出し ID を `pendingSections` にまとめられます。`sections` と重複させず、合わせて原典の全見出しを網羅します。変更しない節と未対応の要件を残します。未分類が残る間、文書全体の割合は `?` です。部分的な割合を公開できるのは、含まれる節をすべて分類した名前付きの範囲だけです。任意の `scopes` に表示名と `sections` 内の見出し ID のリストを登録すると、その範囲も同じ基準で集計します。範囲内の要件を一つでも参照する操作を数えます。範囲は文書数や要件の総数に加算しません。
 
-棚卸し記録のある依存先は `uses` に入れます。記録のない対象文書から特定のアルゴリズムを利用する場合は、対象 ID をキーとして `sourceRefs` に記録します。`url`、`sha256`、`format`、参照した見出し ID のリスト `sections` を固定し、すべての利用側で版を揃えます。棚卸しを始めたら版を確認して `uses` に移します。`dependents` は両方をたどります。参照しただけでは依存先の進捗に加算しません。
+棚卸し記録のある依存先は `uses` に入れます。記録のない対象文書の規範に依存する場合は、対象 ID をキーとして `sourceRefs` に記録します。`url`、`sha256`、`format`、参照した見出し ID のリスト `sections` を固定し、すべての利用側で版を揃えます。棚卸しを始めたら版を確認して `uses` に移します。`dependents` は両方をたどります。参照しただけでは依存先の進捗に加算しません。
 
-`headings` 形式では、`excerpts` で節 ID と宣言済みの `Interop/<suite>/` 配下のテキストファイルを対応付けられます。転載条件を確認してから追加します。`verify` はその見出しの下の `pre` ブロック全文と照合し、改行形式と前後の改行の違いだけを許します。変更を加えたものは別に管理します。[HTML からの抜粋](../Interop/Sse/stream.abnf)と [Lean 用に組み替えた文法](../Spec/Sse/Grammar.lean)が一例です。
+`headings` 形式で原文をそのまま利用するテストデータは、`excerpts` で節 ID と宣言済みの `Interop/<suite>/` 配下のテキストファイルを対応付けます。転載条件を確認してから追加します。`verify` はその見出しの下の `pre` ブロック全文と照合し、改行形式と前後の改行の違いだけを許します。変更を加えたものは別に管理します。[HTML からの抜粋](../Interop/Sse/stream.abnf)と [Lean 用に組み替えた文法](../Spec/Sse/Grammar.lean)が一例です。
 
 ```json
 {
@@ -66,10 +68,13 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 ```
 
 - `text` だけなら未対応です。`spec` に定義を含む Spec の完全修飾宣言名を列挙します。部分対応なら `gap` に未対応の範囲を書きます。関係を定義した上で、そこから従うと主張する性質を証明します。
-- `pbt` に `スイート名.条件名` を列挙します。既定では比較対象かつ未検証です。外部から観測できない要件だけ `internal` に理由を書きます。[記録用関数](../Interop/observations.mjs)は比較が成功した後に条件ごとの該当件数を記録します。一つの入力が複数の条件に該当することもあります。再現手順、比較相手、反例の扱いは [Interop](../Interop/README.ja.md) を参照してください。
-- `observations(suite, inputs, ...groups)` には比較相手ごとに `predicates` と `implementation`、`model` の一方または両方の名前を渡します。比較処理の記述言語だけでは判別できないので、各条件の期待値を何から得たかを記録します。[JSON Pointer の例](../Interop/JsonPointer/keys.mjs)も参照してください。
+- `pbt` に `スイート名.条件名` を列挙します。既定では比較対象かつ未検証です。外部から観測できない要件だけ `internal` に理由を書きます。比較元ごとの観測条件のまとめ方、件数の記録、失敗の再現は[外部照合の規約](interop.ja.md#観測条件ごとに出典を記録する)に従います。
 - 各操作に `text` と1件以上の `requirements` を書きます。証明待ちのコードは `candidate` とし、分子には数えません。`function` と `contract` が `proof` の定理の型に両方現れることを確認します。対象要件の少なくとも一つで、同じ契約を Spec の根拠に登録します。Impl の関数、Spec 内の実行可能な定義、検査器で明示した Lean 標準の UTF-8 関数3個が対象です。仮定や証明の向きも確認します。片方向の逆関数の証明だけでは双方向の往復性は示せません。
 - [Lean の監査](../tools/WeblibAudit.lean)で宣言名と位置を取り出し、許可外の公理への依存を検査します。選んだ定理が要件を十分に満たすかは原典を読んで判断します。
+
+### 共有する規則の変更をレビューする
+
+共有する規則を変えたら `python3 tools/progress dependents <id>` を実行します。`uses` と `sourceRefs` から直接・間接の利用箇所を調べられます。実際の import も確認します。影響を受ける公開 API ごとに違いが出る例を試し、版による違いがあれば両方の版で確認します。ID や件数が同じでも要件の意味の変更をレビューします。
 
 ### 検査と更新
 
@@ -87,9 +92,11 @@ nix develop -c python3 tools/progress write
 nix flake check -L
 ```
 
-`find` には文書 ID も渡せます。`verify` は採用した原典を再取得し、SHA-256 と節 ID の集合を確認します。JSON Schema は配信用マークアップの揺れを避けるため、公式リポジトリのコミットを固定しています。Relative JSON Pointer は保存版のテキストで照合し、同じ版の HTML の節へリンクします。版を更新するときは、原典全体の差分と依存先への影響を確認してからハッシュを更新します。
+固定版、参照する見出し、抜粋など原典に関わる変更では `verify` を実行します。採用した原典を再取得し、SHA-256 と節 ID の集合を確認します。JSON Schema は配信用マークアップの揺れを避けるため、公式リポジトリのコミットを固定しています。Relative JSON Pointer は保存版のテキストで照合し、同じ版の HTML の節へリンクします。版を更新するときは、原典全体の差分と依存先への影響を確認してからハッシュを更新します。検査を通すためだけにハッシュを差し替えてはいけません。
 
 `write` は証明の監査、使用例と全比較の検査を実行し、日英 README と[詳細レポート](../docs/progress/)を更新します。書き換えずに検査するときは `check` を使います。Git 作業ツリー内の Nix では、新しいファイルをステージするか `git add -N` で登録してから検査します。CI は証明と比較を実行した Nix ビルドの結果から再集計して、基準リビジョンとの差分を表示します。オンラインの原典照合は独立したステップです。
+
+棚卸しの競合は安定した ID で突き合わせ、各要件を一度ずつ残します。README は進捗マーカーの外を編集します。マーカー内や生成レポートの競合は変更を統合してから一度再生成して解消し、`nix flake check -L` を実行します。
 
 ## マイルストーンの更新
 
@@ -97,15 +104,15 @@ nix flake check -L
 
 ### 規格群を手で選ぶ
 
-1. [自動収集した一覧](catalog.json)と[個別に選んだ一覧](selected.json)で文書 ID と原典の URL を調べます。新しい文書には安定した ID を付け、表題と重複のない HTTPS の URL を `selected.json` に登録します。RFC の ID は `rfc` に番号を続けます。
-2. [collections.json](collections.json) に表示順に ID を並べます。同じ ID を複数の規格群で 1 回ずつ使えます。規格群を新設するときは [`GROUPS`](../tools/progress/inventory.py) にも見出しを追加します。自動収集の規格群はカタログ側で決まります。
+1. [自動収集した一覧](../standards/catalog.json)と[個別に選んだ一覧](../standards/selected.json)で文書 ID と原典の URL を調べます。新しい文書には安定した ID を付け、表題と重複のない HTTPS の URL を `standards/selected.json` に登録します。RFC の ID は `rfc` に番号を続けます。
+2. [collections.json](../standards/collections.json) に表示順に ID を並べます。同じ ID を複数の規格群で 1 回ずつ使えます。規格群を新設するときは [`GROUPS`](../tools/progress/inventory.py) にも見出しを追加します。自動収集の規格群はカタログ側で決まります。
 3. `python3 tools/progress lint` を実行して[レポートを再生成](#検査と更新)します。重複を除いた文書数の変化と、各規格群の件数の変化を別々に確認します。棚卸しは各文書の作業を始めるときに行えます。
 
 たとえば[認証・認可の規格群](../docs/progress/targets.md#identity)では、自動収集済みの RFC 9110 を再利用し、RFC 9700 を個別に選んでいます。後者は Best Current Practice（BCP）で、Standards Track の絞り込みから外れます。分野別に選ぶときは、この条件を変えずに BCP、Informational、ほかの団体の仕様も含められます。
 
 ### 自動収集の一覧を更新する
 
-自動収集の見直しを提案するときだけ、`python3 tools/progress refresh` で[カタログ](catalog.json)を再取得します。追加・削除・選定条件・ハッシュを確認します。個別に選んだ文書が自動収集の対象に入ったら、`selected.json` からその項目を外し、規格群の ID は維持します。規格群や棚卸しで使う文書が自動収集から外れたら、個別の対象に移して手動の規格群に含めます。カタログを更新しても棚卸しで固定した版は変わりません。
+自動収集の見直しを提案するときだけ、`python3 tools/progress refresh` で[カタログ](../standards/catalog.json)を再取得します。追加・削除・選定条件・ハッシュを確認します。個別に選んだ文書が自動収集の対象に入ったら、`standards/selected.json` からその項目を外し、規格群の ID は維持します。規格群や棚卸しで使う文書が自動収集から外れたら、個別の対象に移して手動の規格群に含めます。カタログを更新しても棚卸しで固定した版は変わりません。
 
 - [RFC Index](https://www.rfc-editor.org/rfc-index.xml)　`obsoleted-by` がある文書を除外します。STD は現在 Internet Standard の RFC を文書単位で数えます。WG 別は `wg_acronym` ごとに Internet・Draft・Proposed Standard を集めます。JSON と JSONbis は別の WG です。
 - [WHATWG](https://spec.whatwg.org/)　公式一覧の各文書を数えます。

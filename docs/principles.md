@@ -4,7 +4,7 @@
 
 Weblib expresses clauses as Lean definitions and proves consequences of those definitions. A reader should be able to understand a rule and use its consequences without studying a particular implementation.
 
-The [selection policy](../standards/scope.md) explains which rules we want to share across applications. The [target list](progress/targets.md) records planned work alongside the status of each document.
+The [selection policy](../policy/scope.md) explains which rules we want to share across applications. The [target list](progress/targets.md) records planned work alongside the status of each document.
 
 ## Relationships between definitions
 
@@ -19,6 +19,8 @@ Two JSON-RPC calls with the same ID still require two replies. [Section 6](https
 Keep syntax, comparison and decisions about use separate. [RFC 3986 allows](../Spec/Uri/Authority.lean) `x://a:65536/`. [`Contact.port_bound`](../Spec/Uri/Access.lean) rules out a TCP connection under every `TcpPolicy` in our model. Normalization takes a scheme profile, while a connection decision needs resolved addresses and an access policy. [The example](../examples/Uri.lean) checks both sides of the boundary.
 
 ## Protocols with state
+
+[Assumptions to document](../policy/lean-style.md#preserve-distinctions-in-the-source)
 
 The same message can require a different reply after a state change. In a protocol model, identify the actors, the initial state and the permitted transitions. Specify what an observer can see and what a history records.
 

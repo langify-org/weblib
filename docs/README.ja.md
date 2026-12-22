@@ -2,9 +2,9 @@
 
 [Weblib](../README.ja.md) · [English](README.md) · [設計方針](principles.ja.md) · [開発に参加する](../CONTRIBUTING.ja.md)
 
-[規格の選定基準](../standards/scope.ja.md) · [マイルストーンの対象](progress/targets.md) · [カバレッジの読み方](../standards/README.ja.md) · [比較結果](progress/comparisons.md)
+[規格の選定基準](../policy/scope.ja.md) · [マイルストーンの対象](progress/targets.md) · [カバレッジの読み方](../policy/coverage.ja.md) · [比較結果](progress/comparisons.md)
 
-[依存・還元・信頼性の方針](../policy/README.ja.md) · [再利用の棚卸し](../policy/reuse.ja.md) · [還元候補](../policy/upstream.md)
+[規約とレビューの分担](../policy/README.ja.md) · [再利用の棚卸し](records/reuse.ja.md) · [還元候補](records/upstream.ja.md)
 
 ## 規格別ガイド
 

@@ -1,14 +1,14 @@
 # 外部照合の実行と読み方
 
-[Weblib](../README.ja.md) · [English](README.md) · [何を証明するか](../docs/principles.ja.md)
+[Weblib](../README.ja.md) · [English](README.md) · [外部照合の規約](../policy/interop.ja.md) · [何を証明するか](../docs/principles.ja.md)
 
-外部照合は Weblib の実行結果を別の実装や公開された事例と比較します。リポジトリのルートで次を実行すると、[比較事例の件数](../docs/progress/comparisons.md)を再現できます。Linux の Nix 環境で比較相手とテスト集の版を固定しています。
+外部照合は Weblib の実行結果を既存実装、独立モデル、公開された事例と比較します。リポジトリのルートで次を実行すると、[比較事例の件数](../docs/progress/comparisons.md)を再現できます。Linux の Nix 環境で比較相手とテスト集の版を固定しています。
 
 ```sh
 nix run .#coverage > coverage.md
 ```
 
-`coverage.md` に比較ごとの結果と実行・未実行・失敗の集計が入ります。[進捗レポート](../standards/README.ja.md)では、生成入力が満たした条件も別途数えます。ビルドログと未対応の内訳は標準エラーに出ます。
+`coverage.md` に比較ごとの結果と成功・未実行・失敗の集計が入ります。ビルドログと未対応の内訳は標準エラーに出ます。[観測結果の表](../docs/progress/comparisons.md#generated-inputs-by-observation)では、生成入力が満たした条件と期待値の出典を確認できます。[集計方法](../policy/coverage.ja.md)も参照してください。
 
 | 名前 | 比較するもの | 外部の依存先 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ nix run .#coverage > coverage.md
 - [Sse](Sse/Generate.lean) は 1,024 件のバイト列と分割位置を生成します。[Python](Sse/wire.py) で厳密な UTF-8 と送信側の文法を照合します。Node.js の `TextDecoder` と `MIMEType`、eventsource-parser のコールバックで、BOM、改行、チャンクごとの通知順と確定した ID を調べます。`retry` はコールバックの数値と元の十進表記から得た `BigInt` を照合します。オリジンと実行時の閉鎖状態は入力として与え、ブラウザは使いません。
 - [Uri](Uri/Generate.lean) は 1,440 件を生成します。[uriparser](Uri/peer.cpp) で成分の境界、解決、ポート表記を保つ正規化を照合します。[Python](Uri/peer.py) では abnf の文法と標準の符号変換・アドレス・URL 処理を使います。台帳・既定値・別名の根拠・メディア型・アクセス制約は独立したモデルで比較します。IDNA は国際化ラベル 1 種を使い、DNS 問い合わせや通信は行いません。
 
-各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
+既定のシードは `20261221` です。同じコミットで次の `42` を報告された `WEBLIB_SEED` に置き換えます。単独で再現できるときは `reduced input` で縮小後の入力を確認します。`batch failure` の場合はバッチ全体を再実行します。
 
 ```sh
 nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
@@ -47,13 +47,13 @@ nix develop -c env WEBLIB_SEED=42 lake test -- Sse
 
 ### URI の比較範囲
 
-基底 `x:/a` に対する `/.//g` では、uriparser は authority がなく `//` で始まるパスを文字列に戻すために `/.` を補います。[照合コード](Uri/peer.py)はその表記を確認してから成分を比較します。C 側では `x:a/../b` のパスの先頭の `/` が消え、基底 `x` に対する `X:g` では大小文字を区別します。この 2 種類の処理は [Python モデル](../docs/progress/comparisons.md#obs-Uri.rootless)で比較します。
+基底 `x:/a` に対する `/.//g` では、uriparser は authority がなく `//` で始まるパスを[文字列に戻す](../docs/progress/rfc3986.md#req-render)ために `/.` を補います。[照合コード](Uri/peer.py)はその表記を確認してから成分を比較します。C 側では `x:a/../b` のパスの先頭の `/` が消え、基底 `x` に対する `X:g` では大小文字を区別します。ルートのないパスでの[ドットセグメントの除去](../docs/progress/rfc3986.md#req-dots)と[大小文字を区別しないスキームの再利用](../docs/progress/rfc3986.md#req-compat)は [Python モデル](../docs/progress/comparisons.md#obs-Uri.rootless)で比較します。
 
 ### SSE の比較範囲
 
 `python3 tools/progress verify` は[原文の文法](Sse/stream.abnf)と HTML の固定版を照合します。[検査コード](Sse/SseSuite.lean)は改行を CRLF に戻し、ABNF の両版で同一の文法が一つだけ得られることを確認し、すべての生成入力で `validWire` と受理判定を比べます。ここでは Weblib の ABNF 処理を共有します。独立した送信側の検査には [Python](Sse/wire.py) を使います。
 
-[JavaScript モデル](Sse/compare.mjs)は最終 URL のオリジンと実行時の閉鎖状態を与え、`retry` のコールバック値を行から `BigInt` で求めた正確な値と対応付けます。コールバックの数値だけでは `9007199254740993` と丸めた値を区別できません。[固定の回帰テスト](../examples/Sse.lean)は Lean の例として実行し、生成件数には加えません。
+[JavaScript モデル](Sse/compare.mjs)は最終 URL のオリジンと実行時の閉鎖状態を与え、[`retry`](../docs/progress/whatwg-html.md#req-retry) のコールバック値を行から `BigInt` で求めた正確な値と対応付けます。コールバックの数値だけでは `9007199254740993` と丸めた値を区別できません。[固定の回帰テスト](../examples/Sse.lean)は `lake test -- proofs` で実行します。
 
 ## 公開テスト集で数えているもの
 
@@ -119,10 +119,4 @@ lake test -- JsonSchema
 
 [CLI の既知の未対応箇所](JsonSchema/unsupported.json)は固定版のファイル名と、絞り込み前の `/tests` 配列の添字で表す。全件を実行し、これまで判定できた箇所が未対応に変われば、その位置を報告する。新たに判定できた箇所は公式の期待値と照合したうえで成功とし、以後も保護するにはその添字を一覧から外す。テスト集の版を変えるときは添字も見直す。
 
-## 照合を増やす
-
-[ランナー](../tools/WeblibTest.lean)は直下の `<対象>/check.sh` を探し、リポジトリのルートから Bash で実行する。[最小の例](Greeting/check.sh)は実行ファイルをビルドして比較を呼ぶ二行。比較に使う言語、観測する値、入力の生成方法は対象ごとに決める。
-
-実行した件数と除外した範囲を出力し、成功は終了コード 0、任意のデータが未指定なら 77、それ以外の不一致や実行失敗は別の非ゼロ値で返す。ランナーは対象ごとに集計する。
-
-任意で標準出力に `| 対象 | 結果 | 範囲 |` の形で行を出せる。成功時にだけ表に載る。行がなければランナーが対象名と実行結果を表示する。
+[照合を追加する規約](../policy/interop.ja.md) · [最小の実例](Greeting/check.sh)

@@ -1,6 +1,6 @@
 # Running and interpreting external comparisons
 
-[Weblib](../README.md) · [日本語](README.ja.md) · [What to prove](../docs/principles.md)
+[Weblib](../README.md) · [日本語](README.ja.md) · [Comparison policy](../policy/interop.md) · [What to prove](../docs/principles.md)
 
 These comparisons run Weblib executables against other implementations, models and published examples. To reproduce the [case counts](../docs/progress/comparisons.md), run the following at the repository root on Linux. Nix pins the tools and test data.
 
@@ -8,7 +8,7 @@ These comparisons run Weblib executables against other implementations, models a
 nix run .#coverage > coverage.md
 ```
 
-The [progress report](../standards/README.md) also counts which conditions the generated inputs reached. The report below lists results by comparison and counts passed, skipped and failed suites. Build logs and a breakdown of unsupported features go to stderr.
+Open `coverage.md` for results by comparison and the totals for passed, skipped and failed suites. Build logs and unsupported features go to stderr. The [observation table](../docs/progress/comparisons.md#generated-inputs-by-observation) shows which conditions the generated inputs reached and who supplied each expected result. See [how coverage is counted](../policy/coverage.md).
 
 | Name | What is observed | External dependencies |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The [progress report](../standards/README.md) also counts which conditions the g
 - [Sse](Sse/Generate.lean) generates 1,024 byte streams and chunk boundaries. [Python](Sse/wire.py) checks strict UTF-8 and the producer grammar. Node’s `TextDecoder` and `MIMEType` check decoding and MIME essence. Compare eventsource-parser callbacks and committed IDs after each chunk, including splits inside BOM and CRLF. Check the numeric retry callback and recover the exact decimal value with `BigInt`. The model takes the origin and closed flag as inputs. It runs without a browser.
 - [Uri](Uri/Generate.lean) generates 1,440 cases. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
 
-Each suite starts at seed `20261221` by default. For a mismatch that reproduces in isolation, the runner removes characters or requests while the failure persists. Replay the reported seed on the same commit.
+The default seed is `20261221`. On the same commit, replace `42` below with the reported `WEBLIB_SEED`. Look for `reduced input` if the failure reproduces in isolation. For `batch failure`, replay the whole batch.
 
 ```sh
 nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
@@ -47,13 +47,13 @@ For `x = <a date>` followed by CRLF, Python abnf 2.5.1’s `rfc5234.Rule` reject
 
 ### URI comparison boundaries
 
-For `/.//g` against `x:/a`, uriparser adds `/.` to preserve an authority-free path starting with `//` during serialization. [The adapter](Uri/peer.py) checks that spelling before comparing components. The C resolver drops the leading slash for `x:a/../b` and compares the spelling of `X:g` and an `x` base literally. We use a [Python model](../docs/progress/comparisons.md#obs-Uri.rootless) for rootless cancellation and case-insensitive scheme reuse.
+For `/.//g` against `x:/a`, uriparser adds `/.` to preserve an authority-free path starting with `//` during [serialization](../docs/progress/rfc3986.md#req-render). [The adapter](Uri/peer.py) checks that spelling before comparing components. The C resolver drops the leading slash for `x:a/../b` and compares the spelling of `X:g` and an `x` base literally. We use a [Python model](../docs/progress/comparisons.md#obs-Uri.rootless) for [dot removal](../docs/progress/rfc3986.md#req-dots) in rootless paths and [case-insensitive scheme reuse](../docs/progress/rfc3986.md#req-compat).
 
 ### SSE comparison boundaries
 
 `python3 tools/progress verify` checks the [grammar fixture](Sse/stream.abnf) against the HTML snapshot. The [runner](Sse/SseSuite.lean) restores CRLF and compiles it under both ABNF editions. It requires a single matching grammar and compares its acceptance with `validWire` on every generated input. This cross-check shares Weblib’s ABNF machinery. The independent producer check uses [Python](Sse/wire.py).
 
-The [JavaScript model](Sse/compare.mjs) supplies the final URL’s origin and the closed state. It pairs each numeric retry callback with an exact `BigInt` parsed from the line. The callback alone cannot distinguish `9007199254740993` from its rounded value. [Fixed regression cases](../examples/Sse.lean) run with the Lean examples and earn no generated hits.
+The [JavaScript model](Sse/compare.mjs) supplies the final URL’s origin and the closed state. It pairs each numeric [retry](../docs/progress/whatwg-html.md#req-retry) callback with an exact `BigInt` parsed from the line. The callback alone cannot distinguish `9007199254740993` from its rounded value. Run [fixed regression cases](../examples/Sse.lean) with `lake test -- proofs`.
 
 ## Counting published cases
 
@@ -119,10 +119,4 @@ The [comparison program](JsonSchema/Document.lean) uses a depth bound of 128 and
 
 [Known CLI gaps](JsonSchema/unsupported.json) are file names and zero-based indices into the pinned files' original `/tests` arrays, before filtering. All selected cases run. A newly unsupported group fails with its location. New support passes when it matches upstream. Remove that index from the list to protect the improvement against future regressions. Review the indices when changing the upstream revision.
 
-## Adding a comparison
-
-The [runner](../tools/WeblibTest.lean) discovers `<subject>/check.sh` directly under this directory and runs it with Bash from the repository root. The [smallest example](Greeting/check.sh) builds its executable and calls a comparison in two lines. Each subject chooses its language, observations and inputs.
-
-Report the cases run and any exclusions. Return 0 for success, 77 for an unavailable optional dataset and a different nonzero code for discrepancies or execution failures. The runner counts suites by outcome.
-
-Optionally print rows of the form `| comparison | result | scope |` to stdout. Only successful suites contribute rows. Otherwise the runner shows the suite name and outcome.
+[Adding a comparison](../policy/interop.md) · [Minimal example](Greeting/check.sh)

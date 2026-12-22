@@ -37,7 +37,7 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 | OpenAPI Initiative | [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) |
 | GraphQL Specification Project | [GraphQL September 2025](https://spec.graphql.org/September2025/) |
 
-[対象を選ぶ基準](standards/scope.ja.md)と、規格ごとの[着手状況・証明済みの範囲](#マイルストーン)を公開しています。
+[対象を選ぶ基準](policy/scope.ja.md)と、規格ごとの[着手状況・証明済みの範囲](#マイルストーン)を公開しています。
 
 ## 使用例　JSON-RPC 2.0 と JSON Schema を組み合わせる
 
@@ -79,7 +79,7 @@ flowchart TD
 
 [比較結果](docs/progress/comparisons.md)では、生成した入力と公開テスト集の結果を分け、未対応のケースも示しています。[要件ごとの観測件数](docs/progress/rfc6901.md#requirements)から、その条件を既存実装、独立モデル、または両方のどれと比較したかをたどれます。
 
-[比較の再現手順](Interop/README.ja.md) · [依存ライブラリと公理の監査](policy/README.ja.md)
+[比較の再現手順](Interop/README.ja.md) · [依存ライブラリと公理の監査](policy/trust.ja.md)
 
 <!-- progress:start -->
 ## マイルストーン
@@ -148,7 +148,7 @@ Spec カバレッジ上位 12 文書を表示しています。
 
 Spec は形式化した要件、Impl は証明付きの操作、Interop は既存実装や独立モデルと差分 PBT で比較した要件の割合です。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。
 
-[集計方法](standards/README.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md) · [全対象](docs/progress/targets.md)
+[集計方法](policy/coverage.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md) · [全対象](docs/progress/targets.md)
 <!-- progress:end -->
 
 ## 設計方針
@@ -214,7 +214,7 @@ example (s : String) (keys : List String) :
 - [モジュールと定理の索引](docs/README.ja.md)
 - [JSON Schema と JSON-RPC を組み合わせた実例](examples/README.ja.md)
 - [規格の形式化に参加する](CONTRIBUTING.ja.md)
-- [依存・還元・信頼性の方針](policy/README.ja.md)
+- [プロジェクトの規約とレビュー項目](policy/README.ja.md)
 
 ## ライセンス
 
