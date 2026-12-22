@@ -1,6 +1,7 @@
 ## Change and scope
 
 <!-- Describe the behavior or clause, its edition and any change to coverage denominators. -->
+<!-- For partial documents, name the reviewed sections and pending headings. Report shared operations once per document. Identify pinned dependencies and any source excerpts checked by verify. -->
 <!-- For target changes, explain the shared rule, source edition, selection rationale, new or removed IDs and reused memberships. See standards/scope.md. -->
 
 ## Reuse and trust

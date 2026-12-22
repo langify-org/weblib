@@ -1,6 +1,7 @@
 import Weblib
 import AbnfLean
 import UriLean
+import SseLean
 import JsonTextLean
 import JsonSchemaLean
 import JsonRpcLean

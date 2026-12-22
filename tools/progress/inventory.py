@@ -5,7 +5,7 @@ from datetime import date
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
-from sources import ROOT, STANDARDS, INDEXES, WGS, outline_hash, read, require
+from sources import ROOT, STANDARDS, INDEXES, WGS, outline_hash, read, require, section_ids
 
 GROUPS = {
     "std": "Internet Standards (STD)",
@@ -53,7 +53,19 @@ def names(values):
 
 
 def pin(data, key):
-    require(https(data["url"]) and re.fullmatch("[a-f0-9]{64}", data["sha256"]), f"{key}: invalid pin")
+    require(https(data["url"]) and isinstance(data["sha256"], str)
+            and re.fullmatch("[a-f0-9]{64}", data["sha256"]), f"{key}: invalid pin")
+
+
+def check_source(key, source):
+    pin(source, key)
+    require(source["format"] in {"headings", "numbered", "draft"}, f"{key}: unknown source format")
+    if key.startswith("whatwg-"):
+        host = re.escape(key.removeprefix("whatwg-") + ".spec.whatwg.org")
+        require(re.fullmatch(rf"https://{host}/commit-snapshots/[0-9a-f]{{40}}/", source["url"]),
+                f"{key}: pin a WHATWG snapshot from the same standard")
+    if re.fullmatch(r"rfc\d+", key):
+        require(source["url"] == f"https://www.rfc-editor.org/rfc/{key}.html", f"{key}: wrong RFC")
 
 
 def target_lists(indexed, selected, collections):
@@ -100,8 +112,12 @@ def load():
     docs = {p.stem: read(p) for p in sorted((STANDARDS / "inventory").glob("*.json"))}
     require(docs and docs.keys() <= targets.keys(), f"check inventory targets: {docs.keys() - targets.keys()}")
     notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    references = {}
     for key, doc in docs.items():
-        validate(key, doc, docs)
+        validate(key, doc, docs, targets)
+        for name, ref in doc.get("sourceRefs", {}).items():
+            edition = ref["url"], ref["sha256"], ref["format"]
+            require(references.setdefault(name, edition) == edition, f"{name}: conflicting reference editions")
         check_notice(key, doc["rights"]["notice"], notices)
     # A module family can serve several standards. Owning it does not earn
     # coverage. New families and suites must have an inventory entry.
@@ -117,11 +133,11 @@ def load():
 
 def dependent_paths(docs, root):
     """One shortest path per consumer, including through cyclic inventory dependencies."""
-    require(root in docs, f"no inventory for {root}")
     users = {key: [] for key in docs}
     for key in sorted(docs):
-        for dependency in docs[key]["uses"]:
-            users[dependency].append(key)
+        for dependency in [*docs[key]["uses"], *docs[key].get("sourceRefs", {})]:
+            users.setdefault(dependency, []).append(key)
+    require(root in users, f"no inventory or tracked reference for {root}")
     seen = {root}
     pending = deque([(root,)])
     while pending:
@@ -133,8 +149,11 @@ def dependent_paths(docs, root):
                 pending.append((*path, key))
 
 
-def requirements(doc):
-    return {name: row for rows in doc["sections"].values() for name, row in rows.items()
+def requirements(doc, ids=None):
+    sections = doc["sections"]
+    if ids is None:
+        ids = sections
+    return {name: row for section in ids for name, row in sections[section].items()
             if name not in CLASSIFICATIONS}
 
 
@@ -145,28 +164,48 @@ def check_notice(key, notice, text):
     require(label(notice) and headings.count(notice) == 1, f"{key}: missing or ambiguous third-party notice")
 
 
-def validate(key, doc, docs):
-    require(set(doc) == {"name", "edition", "url", "rights", "format", "sha256", "outline",
-                         "modules", "uses", "comparisons", "sections", "operations"}, f"{key}: invalid document fields")
-    pin(doc, key)
+def validate(key, doc, docs, targets=None):
+    required = {"name", "edition", "url", "rights", "format", "sha256", "outline",
+                "modules", "uses", "comparisons", "sections", "operations"}
+    require(set(doc) - {"pendingSections", "scopes", "sourceRefs", "excerpts"} == required,
+            f"{key}: invalid document fields")
+    check_source(key, doc)
     rights = doc["rights"]
     require(isinstance(rights, dict) and set(rights) == {"terms", "use", "notice"}
             and label(rights["terms"]) and label(rights["use"]), f"{key}: record source terms and use")
     require(label(doc["name"]) and label(doc["edition"]), f"{key}: missing name or edition")
-    require(doc["format"] in {"headings", "numbered", "draft"}, f"{key}: unknown source format")
-    if key.startswith("whatwg-"):
-        host = re.escape(key.removeprefix("whatwg-") + ".spec.whatwg.org")
-        require(re.fullmatch(rf"https://{host}/commit-snapshots/[0-9a-f]{{40}}/", doc["url"]),
-                f"{key}: pin a WHATWG snapshot from the same standard")
-    if re.fullmatch(r"rfc\d+", key):
-        require(doc["url"] == f"https://www.rfc-editor.org/rfc/{key}.html", f"{key}: wrong RFC")
     require(names(doc["modules"]), f"{key}: invalid module names")
     require(names(doc["uses"]) and set(doc["uses"]) <= docs.keys() - {key}, f"{key}: unknown dependency")
+    refs = doc.get("sourceRefs", {})
+    require(isinstance(refs, dict), f"{key}: invalid source references")
+    for name, ref in refs.items():
+        require(name in (targets or {}) and name not in docs and name != key,
+                f"{key}: reference must be a target without an inventory, use 'uses' for inventories")
+        require(isinstance(ref, dict) and set(ref) == {"url", "sha256", "format", "sections"}
+                and names(ref["sections"]) and ref["sections"]
+                and not any(re.search(r"\s", i) for i in ref["sections"]), f"{key}: invalid reference {name}")
+        check_source(name, ref)
     for suite, scope in doc["comparisons"].items():
         require(re.fullmatch("[A-Za-z0-9-]+", suite) and (ROOT / "Interop" / suite / "check.sh").is_file()
                 and label(scope), f"{key}: unknown or unexplained comparison {suite}")
     sections = doc["sections"]
-    require(sections and doc["outline"] == outline_hash(sections), f"{key}: source section list changed")
+    excerpts = doc.get("excerpts", {})
+    require(isinstance(excerpts, dict) and excerpts.keys() <= sections.keys(),
+            f"{key}: unknown excerpt section")
+    for section, file in excerpts.items():
+        match = label(file) and re.fullmatch(r"Interop/([A-Za-z0-9-]+)/[A-Za-z0-9_.-]+", file)
+        require(doc["format"] == "headings" and match and match[1] in doc["comparisons"]
+                and (ROOT / file).is_file() and (ROOT / file).resolve().is_relative_to(ROOT / "Interop" / match[1]),
+                f"{key}#{section}: expected an excerpt in the declared Interop suite")
+    pending = doc.get("pendingSections", [])
+    require(names(pending) and not set(pending) & sections.keys()
+            and not any(re.search(r"\s", name) for name in pending), f"{key}: invalid pending sections")
+    require(sections and doc["outline"] == outline_hash(section_ids(doc)), f"{key}: source section list changed")
+    scopes = doc.get("scopes", {})
+    require(isinstance(scopes, dict), f"{key}: invalid scopes")
+    for name, ids in scopes.items():
+        require(label(name) and names(ids) and ids and set(ids) <= sections.keys(),
+                f"{key}: invalid section scope {name}")
     seen = set()
     for section, rows in sections.items():
         where = f"{key}#{section}"
@@ -264,9 +303,21 @@ def hits_by_test(observations):
 
 def measure(key, doc, symbols, hits):
     check_evidence(key, doc, symbols)
-    rules = requirements(doc)
-    ops = doc["operations"]
-    pending = sum("pending" in section for section in doc["sections"].values())
+
+    def counts(ids, remaining=0):
+        rules = requirements(doc, ids)
+        # A cross-section operation is included in every relevant scope.
+        ops = {n: op for n, op in doc["operations"].items() if rules.keys() & set(op["requirements"])}
+        pending = remaining + sum("pending" in doc["sections"][i] for i in ids)
+        return score(key, rules, ops, pending, hits)
+
+    result = counts(doc["sections"], len(doc.get("pendingSections", [])))
+    if doc.get("scopes"):
+        result["scopes"] = {name: counts(ids) for name, ids in doc["scopes"].items()}
+    return result
+
+
+def score(key, rules, ops, pending, hits):
     spec = sum("spec" in r and "gap" not in r for r in rules.values())
     partial = sum("gap" in r for r in rules.values())
     proved = sum("proof" in op for op in ops.values())

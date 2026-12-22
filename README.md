@@ -20,7 +20,7 @@ When a browser loads `<img src="../logo.svg">`, which URL does it request, and w
 
 Our [authentication, authorization and session targets](docs/progress/targets.md#identity) follow the same idea. A booking site decides who can cancel a reservation. Other sites can reuse the rule for checking whether an ID Token lists their client ID among its intended audiences (`aud`).
 
-You can already use [ABNF grammars](docs/standards/abnf.md), [URI reference resolution](docs/standards/addresses.md), [UTF-8 validation](Spec/Utf8.lean) and the [JSON grammar](docs/json/README.md) in Lean. The table lists selected [long-term targets](docs/progress/targets.md) by standards body or project.
+You can already use [ABNF grammars](docs/standards/abnf.md), [URI reference resolution](docs/standards/addresses.md), [UTF-8 validation](Spec/Utf8.lean), [server-sent event parsing](docs/standards/sse.md) and the [JSON grammar](docs/json/README.md) in Lean. The table lists selected [long-term targets](docs/progress/targets.md) by standards body or project.
 
 | Organization or project | Selected specifications |
 | --- | --- |
@@ -84,12 +84,14 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 <!-- progress:start -->
 ## Milestones
 
-**12 of 300 documents inventoried** · 406 requirements · 118 operations
+**13 of 300 documents have an inventory** · 431 requirements · 134 operations identified so far
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
   <img src="docs/progress/dashboard.svg" width="800" alt="Documents started and coverage by document. Expand the tables below for values and links.">
 </picture>
+
+Showing the first 12 documents by Spec coverage.
 
 <details>
 <summary>Counts and reports by document</summary>
@@ -98,6 +100,8 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 | --- | ---: | ---: | ---: |
 | [ABNF · RFC 5234](docs/progress/rfc5234.md) | 18/18 (100.0%) | 6/6 (100.0%) | 17/17 (100.0%) |
 | [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
+| [HTML](docs/progress/whatwg-html.md) · Unclassified sections 1,238 | ? | ? | ? |
+| ↳ [SSE · HTML §§9.2.5–9.2.6](docs/progress/whatwg-html.md#scopes) | 25/25 (100.0%) | 16/16 (100.0%) | 25/25 (100.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -108,6 +112,8 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 | [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 53/53 (100.0%) |
 | [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
 | [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
+
+↳ shows a group of sections within a document. A ? marks a scope with unclassified sections.
 
 </details>
 
@@ -126,7 +132,7 @@ Each document has one current stage and may belong to several collections.
 | [IETF · JSON · json](docs/progress/targets.md#json) | 2 | 0 | 0 | 0 | 2 |
 | [IETF · JSON · jsonbis](docs/progress/targets.md#jsonbis) | 0 | 1 | 0 | 0 | 1 |
 | [IETF · JSONPath](docs/progress/targets.md#jsonpath) | 2 | 0 | 0 | 0 | 2 |
-| [WHATWG · Living Standards](docs/progress/targets.md#whatwg) | 27 | 0 | 0 | 0 | 27 |
+| [WHATWG · Living Standards](docs/progress/targets.md#whatwg) | 26 | 1 | 0 | 0 | 27 |
 | [W3C · CSS Snapshot 2024 §2.1](docs/progress/targets.md#css) | 24 | 0 | 0 | 0 | 24 |
 | [W3C · SVG, WebAssembly, WCAG](docs/progress/targets.md#w3c) | 3 | 0 | 0 | 0 | 3 |
 | [Ecma · ECMA-262 & ECMA-402](docs/progress/targets.md#ecma) | 2 | 0 | 0 | 0 | 2 |
@@ -167,6 +173,7 @@ The proofs for [URI syntax](Spec/Uri/Grammar.lean) and [UUID spelling](Spec/Uuid
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Strict rulelists, derivations and typed parsers for finitely expandable rules |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
 | [URI · RFC 3986](docs/standards/addresses.md) | URI syntax, resolution, normalization and comparison |
+| [SSE · HTML §§9.2.5–9.2.6](docs/standards/sse.md) | Incremental decoding, event processing and proof of chunk invariance |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |
 | [JSON · RFC 8259](docs/json/README.md) | Text grammar, trees and value interpretation |

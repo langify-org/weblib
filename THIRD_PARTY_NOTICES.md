@@ -93,13 +93,53 @@ WARRANTIES, EXPRESS OR IMPLIED are DISCLAIMED, INCLUDING BUT NOT LIMITED TO ANY
 WARRANTY THAT THE USE OF THE INFORMATION HEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY
 IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
 
+## WHATWG HTML and Encoding
+
+Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
+
+[HTML §§9.2.5–9.2.6](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream) · [Encoding §8.1.1](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder) · [Publication terms](https://whatwg.org/ipr-policy#71-copyright-license-for-whatwg-publications)
+
+The [ABNF fixture](Interop/Sse/stream.abnf) reproduces HTML §9.2.5 with LF line endings.
+The [Lean grammar](Spec/Sse/Grammar.lean) and [Python comparison](Interop/Sse/wire.py)
+factor the character classes and line productions differently from the source.
+Weblib models decoding, line processing and event dispatch as relations and programs.
+The publications use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Portions incorporated into source code use the [BSD 3-Clause License](https://opensource.org/license/bsd-3-clause).
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES,
+LOSS OF USE, DATA, OR PROFITS, OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 ## External test data
+
+The [SSE comparison](Interop/Sse/) uses the [eventsource-parser 4.1.3](https://www.npmjs.com/package/eventsource-parser/v/4.1.3)
+distribution (MIT, © 2026 Espen Hovlandsdal). Nix unpacks its LICENSE with the
+JavaScript modules for tests only.
 
 The [URI adapter](Interop/Uri/peer.cpp) links against [uriparser 1.0.3](https://github.com/uriparser/uriparser/blob/uriparser-1.0.3/COPYING.BSD-3-Clause)
 (BSD-3-Clause, 2007 Weijia Song and Sebastian Pipping) and uses [nlohmann/json](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT)
 (MIT, Niels Lohmann). Both are test-only dependencies supplied by Nix.
 
-The [ABNF](Interop/Abnf/) and [URI](Interop/Uri/) comparisons run the unmodified
+The [ABNF](Interop/Abnf/), [URI](Interop/Uri/) and [SSE](Interop/Sse/) comparisons run the unmodified
 [abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) wheel using its Python backend.
 Copyright 2020 Charles Yeomans. The wheel contains its MIT license in
 `abnf-2.5.1.dist-info/licenses/LICENSE.txt`. It is a test dependency only.

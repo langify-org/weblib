@@ -121,6 +121,8 @@ example (word : List Nat) :
 
 [URI の文法](../../Spec/Uri/Grammar.lean)はこの手順で判定器を得た。[`excludes_sound`](../../Spec/Abnf/Alphabet.lean) も同じ文法を使い、`absolute-URI` 全体に `#` が現れないことを示す。続きは[バイト列から参照先まで](addresses.ja.md)へ。
 
+[ASCII の十進数字](../../Spec/Abnf/Decimal.lean)は、どこまで共有できるかの一例だ。URI のポートは空でもよい（`*DIGIT`）。[SSE の待ち時間](sse.ja.md)には 1 桁以上が必要で、先頭のゼロを許す。JSON Pointer の配列添字は、`0` 一文字のときだけ先頭のゼロを許す。各構文を確認した後の桁の計算は三者で共有できる。
+
 ## 厳密な構文と抜粋の扱い
 
 [原文の文法](../../Spec/Abnf/Source/Syntax.lean) は [RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4) に対応します。`.rfc7405` では [RFC 7405](https://www.rfc-editor.org/rfc/rfc7405.html) の接頭辞も使えます。たとえば末尾が CRLF の `x = %s"A"` は新版だけが受理し、大文字の A だけに一致します。接頭辞を省略した場合と `%i` の場合は位置ごとに ASCII の大小文字を無視します。

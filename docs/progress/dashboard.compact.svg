@@ -30,8 +30,9 @@ text { font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; fill:#
 <rect class="track" x="14" y="35" width="372.0000" height="6" rx="3"/>
 <rect class="started" x="14" y="35" width="14.7619" height="6" rx="3"/>
 <text x="14" y="69" class="heading" text-anchor="start">WHATWG</text>
-<text x="386" y="69" class="number muted" text-anchor="end">0 / 27 started</text>
+<text x="386" y="69" class="number muted" text-anchor="end">1 / 27 started</text>
 <rect class="track" x="14" y="79" width="372.0000" height="6" rx="3"/>
+<rect class="started" x="14" y="79" width="13.7778" height="6" rx="3"/>
 <rect class="band" x="1" y="106" width="398" height="36"/>
 <text x="14" y="129" class="heading" text-anchor="start">Document</text>
 <text x="206" y="129" class="heading" text-anchor="middle">Spec</text>

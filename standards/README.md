@@ -8,6 +8,8 @@ Weblib tracks a document at a specific edition. A percentage describes the **rev
 
 The README shows how many Internet Standards and WHATWG documents have reached **In Progress** or a later stage. The chart below those counts shows up to 12 documents, ordered by Spec coverage. Expand the tables for exact fractions, links to every inventory and the breakdown by collection. The same command generates the English and Japanese charts for desktop and mobile.
 
+A document with a partial inventory contributes only its identified requirements and operations to the totals. For example, [HTML](../docs/progress/whatwg-html.md#scopes) is in progress. Its SSE row covers two sections. Each row uses the same evidence and peer classification rules. Scopes can overlap, so do not sum the rows.
+
 For [JSON Pointer](../docs/progress/rfc6901.md), the generated tests compare decoded keys against JavaScript and nlohmann/json. A pointer to a missing member can decode perfectly. Those tests give no credit for selecting a value from a document.
 
 | Column | Numerator | Denominator |
@@ -46,6 +48,12 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 ### Record format
 
 Each section contains named requirement objects, or exactly one of `info` (explanatory material), `exclude` (out of scope with justification) and `pending` (classification outstanding). The value of each classification is a nonempty explanation. For mixed sections keep the requirements. See [RFC 6901](inventory/rfc6901.json) for a complete example.
+
+For large documents, list unclassified heading IDs in `pendingSections` as in [HTML](inventory/whatwg-html.json). Together with `sections` they must cover the source outline exactly once. Any pending section keeps the document fractions at `?`. Optional `scopes` map display names to lists of IDs in `sections`. Score each scope by the same rules, counting each operation that references at least one requirement in it. These views add no documents or requirements to the totals.
+
+Use `uses` for dependencies with their own inventory. If the model relies on a specific algorithm from a target without an inventory, add a `sourceRefs` entry keyed by the target ID. Pin its `url`, `sha256`, `format` and the cited heading IDs in `sections`. All consumers must use the same edition. When an inventory is added, move the dependency to `uses` and review the edition. Both kinds of dependency appear in `dependents`. A source reference earns no credit for the referenced target.
+
+For a source in `headings` format, `excerpts` can map a section ID to a text fixture in a declared `Interop/<suite>/` directory. Check its terms before copying. `verify` matches the entire text of a `pre` block under that heading, allowing only line-ending normalization and surrounding newlines. Keep any adaptation separate. See the [HTML fixture](../Interop/Sse/stream.abnf) and [adapted grammar](../Spec/Sse/Grammar.lean).
 
 ```json
 {

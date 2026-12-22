@@ -262,7 +262,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [Fetch](https://fetch.spec.whatwg.org/) | Not Started |
 | [File System](https://fs.spec.whatwg.org/) | Not Started |
 | [Fullscreen API](https://fullscreen.spec.whatwg.org/) | Not Started |
-| [HTML](https://html.spec.whatwg.org/multipage/) | Not Started |
+| [HTML](https://html.spec.whatwg.org/multipage/) | [In Progress](whatwg-html.md) |
 | [Infra](https://infra.spec.whatwg.org/) | Not Started |
 | [MIME Sniffing](https://mimesniff.spec.whatwg.org/) | Not Started |
 | [Notifications API](https://notifications.spec.whatwg.org/) | Not Started |

@@ -22,9 +22,10 @@ Only a successful run with all suites available is published. A mismatch fails t
 | Schema · uri-reference | 25 matched | published format cases |
 | Schema · uuid | 23 matched | published format cases |
 | JSONTestSuite | 283 required cases matched | discretionary · 21 accepted, 14 rejected |
+| SSE (eventsource-parser, TextDecoder, Python abnf) | 1024 matched | generated · seed 20261221 |
 | URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 7 passed, 0 skipped, 0 failed
+Interop suites: 8 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -99,6 +100,86 @@ Node v24.22.3 · 48 samples
 | <a id="obs-JsonRpc.invalid"></a>`JsonRpc.invalid` | 39 |
 | <a id="obs-JsonRpc.method"></a>`JsonRpc.method` | 37 |
 | <a id="obs-JsonRpc.params"></a>`JsonRpc.params` | 36 |
+
+### [Sse](../../Interop/Sse/)
+
+Node v24.22.3 · 1024 samples
+
+- Implementation · Node MIMEType
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Sse.mime"></a>`Sse.mime` | 279 |
+| <a id="obs-Sse.otherMime"></a>`Sse.otherMime` | 490 |
+
+- Implementation · Python UTF-8 codec and abnf 2.5.1
+- Independent model · Independent Python grammar for HTML §9.2.5
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Sse.wire"></a>`Sse.wire` | 731 |
+| <a id="obs-Sse.invalid"></a>`Sse.invalid` | 293 |
+| <a id="obs-Sse.empty"></a>`Sse.empty` | 9 |
+| <a id="obs-Sse.unicode"></a>`Sse.unicode` | 233 |
+| <a id="obs-Sse.nul"></a>`Sse.nul` | 118 |
+
+- Implementation · Node TextDecoder
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Sse.splitBom"></a>`Sse.splitBom` | 93 |
+| <a id="obs-Sse.bom"></a>`Sse.bom` | 221 |
+| <a id="obs-Sse.doubleBom"></a>`Sse.doubleBom` | 197 |
+| <a id="obs-Sse.replacement"></a>`Sse.replacement` | 91 |
+| <a id="obs-Sse.truncated"></a>`Sse.truncated` | 21 |
+
+- Implementation · eventsource-parser 4.1.3 and Node TextDecoder
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Sse.crlf"></a>`Sse.crlf` | 392 |
+| <a id="obs-Sse.cr"></a>`Sse.cr` | 348 |
+| <a id="obs-Sse.lf"></a>`Sse.lf` | 339 |
+| <a id="obs-Sse.across"></a>`Sse.across` | 179 |
+| <a id="obs-Sse.splitScalar"></a>`Sse.splitScalar` | 33 |
+| <a id="obs-Sse.reprocessByte"></a>`Sse.reprocessByte` | 2 |
+| <a id="obs-Sse.early"></a>`Sse.early` | 567 |
+| <a id="obs-Sse.emptyChunk"></a>`Sse.emptyChunk` | 498 |
+| <a id="obs-Sse.comment"></a>`Sse.comment` | 53 |
+| <a id="obs-Sse.literal"></a>`Sse.literal` | 49 |
+| <a id="obs-Sse.unknown"></a>`Sse.unknown` | 76 |
+| <a id="obs-Sse.noColon"></a>`Sse.noColon` | 201 |
+| <a id="obs-Sse.space"></a>`Sse.space` | 65 |
+| <a id="obs-Sse.tab"></a>`Sse.tab` | 66 |
+| <a id="obs-Sse.multiline"></a>`Sse.multiline` | 162 |
+| <a id="obs-Sse.emptyData"></a>`Sse.emptyData` | 266 |
+| <a id="obs-Sse.noData"></a>`Sse.noData` | 43 |
+| <a id="obs-Sse.named"></a>`Sse.named` | 123 |
+| <a id="obs-Sse.reset"></a>`Sse.reset` | 67 |
+| <a id="obs-Sse.defaultType"></a>`Sse.defaultType` | 47 |
+| <a id="obs-Sse.inheritedId"></a>`Sse.inheritedId` | 64 |
+| <a id="obs-Sse.clearedId"></a>`Sse.clearedId` | 64 |
+| <a id="obs-Sse.nulId"></a>`Sse.nulId` | 43 |
+| <a id="obs-Sse.uncommittedId"></a>`Sse.uncommittedId` | 64 |
+| <a id="obs-Sse.discard"></a>`Sse.discard` | 51 |
+
+- Implementation · eventsource-parser 4.1.3 and Node TextDecoder
+- Independent model · ASCII digit check and exact decimal value using BigInt
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Sse.retry"></a>`Sse.retry` | 58 |
+| <a id="obs-Sse.largeRetry"></a>`Sse.largeRetry` | 54 |
+| <a id="obs-Sse.zeroRetry"></a>`Sse.zeroRetry` | 65 |
+| <a id="obs-Sse.beforeBlank"></a>`Sse.beforeBlank` | 64 |
+| <a id="obs-Sse.underscore"></a>`Sse.underscore` | 5 |
+
+- Independent model · JavaScript task delivery with caller-supplied origin and closed state
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Sse.open"></a>`Sse.open` | 568 |
+| <a id="obs-Sse.closed"></a>`Sse.closed` | 294 |
 
 ### [Uri](../../Interop/Uri/)
 

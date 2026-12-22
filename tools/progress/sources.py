@@ -1,4 +1,5 @@
 """Source acquisition is separate from offline validation and reporting."""
+import gzip
 import hashlib
 import json
 import re
@@ -43,8 +44,10 @@ def fetch(url):
     require(urlsplit(url).scheme == "https", f"expected HTTPS: {url}")
     for attempt in range(3):
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Weblib/1.0"}), timeout=45) as response:
-                return response.read()
+            headers = {"User-Agent": "Weblib/1.0", "Accept-Encoding": "gzip"}
+            with urlopen(Request(url, headers=headers), timeout=45) as response:
+                data = response.read()
+                return gzip.decompress(data) if response.headers.get("Content-Encoding") == "gzip" else data
         except OSError:
             if attempt == 2:
                 raise
@@ -52,15 +55,22 @@ def fetch(url):
 
 
 class Anchors(HTMLParser):
-    def __init__(self, text, mode):
+    def __init__(self, text, mode, excerpts=None):
         super().__init__()
         self.mode = mode
         self.ids = []
+        self.excerpts = {key: [] for key in excerpts or {}}
+        self.heading = self.block = None
         self.feed(text)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         anchor = dict(attrs).get("id")
+        if self.excerpts:
+            if re.fullmatch("h[1-6]", tag):
+                self.heading = anchor
+            if tag == "pre" and self.heading in self.excerpts:
+                self.block = []
         if not anchor:
             return
         if self.mode == "numbered":
@@ -69,13 +79,27 @@ class Anchors(HTMLParser):
         elif self.mode == "headings" and re.fullmatch("h[1-6]", tag):
             self.ids.append(anchor)
 
+    def handle_data(self, data):
+        if self.block is not None:
+            self.block.append(data)
 
-def anchors(data, mode):
+    def handle_endtag(self, tag):
+        if tag == "pre" and self.block is not None:
+            self.excerpts[self.heading].append("".join(self.block).replace("\r\n", "\n").strip("\n"))
+            self.block = None
+
+
+def anchors(data, mode, excerpts=None):
     text = data.decode("utf-8")
     if mode == "draft":
         ids = ["section-" + n for n in re.findall(r"^(\d+(?:\.\d+)*)\. +\S", text, re.M)]
     else:
-        ids = Anchors(text, mode).ids
+        parser = Anchors(text, mode, excerpts)
+        ids = parser.ids
+        for section, file in (excerpts or {}).items():
+            expected = (ROOT / file).read_text(encoding="utf-8").strip("\n")
+            require(expected and expected in parser.excerpts[section],
+                    f"{file}: excerpt differs from the source at #{section}")
     require(ids and len(ids) == len(set(ids)), f"{mode}: empty or ambiguous section list")
     return ids
 
@@ -94,14 +118,24 @@ def scaffold(name, edition, url, mode):
             "operations": {}}
 
 
+def section_ids(doc):
+    return set(doc["sections"]) | set(doc.get("pendingSections", []))
+
+
 def verify(key, doc):
     data = fetch(doc["url"])
-    ids = anchors(data, doc["format"])
-    missing = set(doc["sections"]) - set(ids)
-    added = set(ids) - set(doc["sections"])
+    ids = anchors(data, doc["format"], doc.get("excerpts"))
+    missing = section_ids(doc) - set(ids)
+    added = set(ids) - section_ids(doc)
     require(not missing and not added, f"{key}: removed {sorted(missing)}, new {sorted(added)}")
     require(digest(data) == doc["sha256"], f"{key}: content changed, review before adopting")
     print(f"{key}: SHA-256 and {len(ids)} sections verified")
+    for name, ref in doc.get("sourceRefs", {}).items():
+        data = fetch(ref["url"])
+        missing = set(ref["sections"]) - set(anchors(data, ref["format"]))
+        require(not missing, f"{key}: {name} missing referenced sections {sorted(missing)}")
+        require(digest(data) == ref["sha256"], f"{key}: {name} reference content changed")
+        print(f"{key} → {name}: SHA-256 and {len(ref['sections'])} referenced sections verified")
 
 
 def rfc_targets(xml):

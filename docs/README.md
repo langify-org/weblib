@@ -10,6 +10,7 @@
 
 - [ABNF](standards/abnf.md) — Reading rulelists, deriving words and building typed parsers
 - [URI](standards/addresses.md) — Reference resolution, comparison and application policies
+- [Server-sent events](standards/sse.md) — Producer grammar, byte chunks and event dispatch
 - [JSON](json/README.md) — Grammar, syntax trees and interpretation
 - [JSON Schema](jsonschema/README.md) — Constraints on values, [document evaluation](jsonschema/document.md) and [string formats](standards/formats.md)
 - [JSON-RPC](jsonrpc/README.md) — Requests, responses, notifications, batches and [method contracts](jsonrpc/design.md)
@@ -37,6 +38,7 @@ import JsonRpc
 | `JsonPointer.Relative` | [Relative pointers](standards/formats.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
 | `Uri` | [Reference resolution](standards/addresses.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
 | `UriLean` | [Scheme profiles](standards/addresses.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
+| `Sse` | [Interpreting event streams](standards/sse.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Impl/SseLean.lean) |
 | `Utf8` | [Byte sequences](standards/addresses.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID syntax](standards/formats.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Source` | [Source syntax](standards/abnf.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |

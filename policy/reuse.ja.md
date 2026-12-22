@@ -18,11 +18,12 @@
 | --- | --- |
 | [Abnf](../Spec/Abnf.lean) | 言語演算には上記の接続例を使う。再帰的な参照や曖昧な選択を含む導出関係と、値を返す [Codec](../Spec/Abnf/Codec/Basic.lean) の契約を区別する |
 | [Abnf.Source](../Spec/Abnf/Source.lean) | 厳密な規則列と `abnf%` が同じ読み取り処理を共有する。字下げと改行を補正するのは抜粋だけ。解析途中の選択肢を保持する理由は[型の選択](../docs/standards/reuse.ja.md)を参照 |
-| [Abnf.Decimal](../Spec/Abnf/Decimal.lean) | Lean 4.37.1 の `String.toNat?` は `1_000` を許す。1 桁以上の ASCII 数字列には `parse_iff`、`*DIGIT` には `star_iff` を使う。[JSON の数値](../Spec/JsonText/Number.lean)は独自の構文を確認した後の桁の計算を共有する |
+| [Abnf.Decimal](../Spec/Abnf/Decimal.lean) | Lean 4.37.1 の `String.toNat?` は `1_000` を許す。1 桁以上の ASCII 数字列には `parse_iff`、`*DIGIT` には `star_iff` を使う。[SSE の待ち時間](../Spec/Sse/Events.lean)は数値が必須で、[URI のポート](../Spec/Uri/Authority.lean)は空でもよい。[JSON の数値](../Spec/JsonText/Number.lean)は独自の構文を確認した後の桁の計算を共有する |
 | [FullDate](../Spec/FullDate.lean) | ABNF で桁数を、`Std.Time.PlainDate` で暦を扱う。2 月 30 日にも綴りはある |
 | [Uuid](../Spec/Uuid.lean) | 表記の判定には既存の `Abnf.check_iff` を使う。UUID の生成や版の意味は含めない |
 | [Utf8](../Spec/Utf8.lean) | `ByteArray.validateUTF8` と構文の一致を再利用する。文字列への復号の補題は還元候補 |
 | [Uri](../Spec/Uri/Grammar.lean) | 汎用のポートは文字列のまま保持する。[ポートの例](../examples/Porting/Port.lean)で接続先を表す型との差を確認する |
+| [Sse](../Spec/Sse.lean) | 送信側は ABNF と `Utf8.decode_iff` を再利用する。受信時は `80 80` を二つの U+FFFD に置換する。Lean 4.37.1 の `String.fromUTF8Lossy` は一つにまとめる |
 | [JsonPointer](../Spec/JsonPointer/Derived.lean) | ABNF と [List.splitOn を使う復号](../Spec/JsonPointer/Token.lean)の一致を利用する。`~01` の復号結果は `~1` |
 | [JsonText](../Spec/JsonText/Model.lean) | 上記の Batteries 候補。重複キーや単独サロゲートを残し、解釈時に受信条件を適用する |
 | [JsonRpc](../Spec/JsonRpc/Batch/Permutation.lean) | `List.Perm` で応答 ID の重複回数を保つ。通知への無応答はプロトコルで規定する |

@@ -10,6 +10,7 @@
 
 - [ABNF](standards/abnf.ja.md) — 規則列の読み取り、語の導出、型付きパーサー
 - [URI](standards/addresses.ja.md) — 参照解決、比較、利用側の方針
+- [Server-Sent Events](standards/sse.ja.md) — 送信側の文法、バイト列の分割受信、イベントの配信
 - [JSON](json/README.ja.md) — テキストの文法、構文木、値への変換
 - [JSON Schema](jsonschema/README.ja.md) — 値の制約、[参照を含む文書の評価](jsonschema/document.ja.md)、[文字列の形式](standards/formats.ja.md)
 - [JSON-RPC](jsonrpc/README.ja.md) — 要求と応答、通知、バッチ、[メソッドの契約](jsonrpc/design.ja.md)
@@ -37,6 +38,7 @@ import JsonRpc
 | `JsonPointer.Relative` | [相対ポインター](standards/formats.ja.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
 | `Uri` | [参照解決](standards/addresses.ja.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
 | `UriLean` | [スキーム別の正規化](standards/addresses.ja.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
+| `Sse` | [イベントストリームの解釈](standards/sse.ja.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Impl/SseLean.lean) |
 | `Utf8` | [バイト列](standards/addresses.ja.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID の表記](standards/formats.ja.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Source` | [原文の読み取り](standards/abnf.ja.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |

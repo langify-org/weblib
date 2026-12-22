@@ -18,11 +18,12 @@ In a separate checkout we used the [example review](README.md), imported `Batter
 | --- | --- |
 | [Abnf](../Spec/Abnf.lean) | Use the bridge for language operations. Distinguish derivations with recursion and ambiguous choice from the [Codec](../Spec/Abnf/Codec/Basic.lean) contract for returning a value |
 | [Abnf.Source](../Spec/Abnf/Source.lean) | The strict reader and `abnf%` share a grammar. Only excerpts get margin and newline repair. See [why search retains all alternatives](../docs/standards/reuse.md) |
-| [Abnf.Decimal](../Spec/Abnf/Decimal.lean) | `String.toNat?` in Lean 4.37.1 accepts `1_000`. Use `parse_iff` for nonempty ASCII digits, `star_iff` for `*DIGIT`. [JSON numbers](../Spec/JsonText/Number.lean) reuse the positional value after checking their own grammar |
+| [Abnf.Decimal](../Spec/Abnf/Decimal.lean) | `String.toNat?` in Lean 4.37.1 accepts `1_000`. Use `parse_iff` for nonempty ASCII digits, `star_iff` for `*DIGIT`. [SSE delays](../Spec/Sse/Events.lean) require a value. [URI ports](../Spec/Uri/Authority.lean) may be empty. [JSON numbers](../Spec/JsonText/Number.lean) reuse the positional value after checking their own grammar |
 | [FullDate](../Spec/FullDate.lean) | Use ABNF for field widths and `Std.Time.PlainDate` for the calendar. February 30 has a grammatical spelling |
 | [Uuid](../Spec/Uuid.lean) | Use `Abnf.check_iff` for spelling. Generation and version semantics remain separate |
 | [Utf8](../Spec/Utf8.lean) | Reuse the proof relating `ByteArray.validateUTF8` to the grammar. The string decoding lemma is an upstream candidate |
 | [Uri](../Spec/Uri/Grammar.lean) | Preserve port spelling. The [port example](../examples/Porting/Port.lean) distinguishes generic syntax from an endpoint |
+| [Sse](../Spec/Sse.lean) | Reuse ABNF and `Utf8.decode_iff` for producers. Each byte in `80 80` must produce U+FFFD on receipt. Lean 4.37.1 `String.fromUTF8Lossy` groups them into one replacement |
 | [JsonPointer](../Spec/JsonPointer/Derived.lean) | Exploit agreement between ABNF and the [List.splitOn decoder](../Spec/JsonPointer/Token.lean). Decoding `~01` produces `~1` |
 | [JsonText](../Spec/JsonText/Model.lean) | See the Batteries trial above. Preserve duplicate names and lone surrogates until interpretation applies a receiver profile |
 | [JsonRpc](../Spec/JsonRpc/Batch/Permutation.lean) | Use `List.Perm` to preserve ID multiplicity. The protocol defines silence on notification |

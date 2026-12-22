@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from inventory import dependent_paths, hits_by_test, load, requirements
-from report import REPORT, generate, ratio
+from report import REPORT, cell, generate, peer_counts, ratio
 from sources import ROOT, read, refresh, require, scaffold, verify
 
 
@@ -74,12 +74,23 @@ def find(target):
 
 
 def summary(before):
-    current = read(ROOT / REPORT / "summary.json")
-    old = read(before) if before else {}
-    print("## Weblib coverage\n\n| Document | Stage | Spec | Impl | Interop |\n| --- | --- | ---: | ---: | ---: |")
+    def rows(path):
+        result = {}
+        for key, entry in read(path).items():
+            result[key] = entry
+            for title, scope in entry.get("scopes", {}).items():
+                result[f"{key} ↳ {cell(title)}"] = scope
+        return result
+
+    current = rows(ROOT / REPORT / "summary.json")
+    old = rows(before) if before else {}
+    print("## Weblib coverage\n\n"
+          "Indented scopes are included in their document. Pending sections keep fractions unknown.\n\n"
+          "| Document or scope | Stage | Pending sections | Spec | Impl | Interop | Implementation only / model only / both |\n"
+          "| --- | --- | ---: | ---: | ---: | ---: | ---: |")
     for k in sorted(current.keys() | old.keys()):
         if k not in current:
-            print(f"| {k} | Removed | — | — | — |")
+            print(f"| {k} | Removed | — | — | — | — | — |")
             continue
         now, prev = current[k], old.get(k)
         def change(field):
@@ -88,7 +99,8 @@ def summary(before):
             if prev and value(prev) != value(now):
                 return value(prev) + " → " + value(now)
             return value(now)
-        print(f"| {k} | {now['status']} | {change('spec')} | {change('impl')} | {change('interop')} |")
+        print(f"| {k} | {now['status']} | {now['pending']:,} | {change('spec')} | {change('impl')} "
+              f"| {change('interop')} | {peer_counts(now)} |")
     if not before:
         print("\nFirst report. No comparison baseline.")
     comparisons = (ROOT / REPORT / "comparisons.md").read_text()
