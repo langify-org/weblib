@@ -269,7 +269,7 @@ try {
     }
   }
   if (!process.env.WEBLIB_HTTP_REPLAY) {
-    record(generated);
+    record(results);
     console.log("| HTTP fields and Content-Type | " + generated.length +
       " checked | generated · seed " + seed + " · scopes and distinct profiles in Interop/README.md |");
   }

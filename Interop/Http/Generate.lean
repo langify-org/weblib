@@ -131,13 +131,14 @@ private def partFields : IO Unit := do
   let body := String.join pieces ++ "--" ++ boundary ++ "--"
   IO.println (toJson ({kind := "partFields", raw, body} : Row)).compress
 
-/-- Test both positions of the full octet alphabet and the length
-boundary. For the sender comparison use collision-free binary payloads.
-The writer and the Lean composer see only the decoded delimiter and
+/-- Test initial, internal and final positions of the full octet alphabet
+and the length boundary. For the sender comparison use collision-free binary
+payloads. The writer and the Lean composer see only the decoded delimiter and
 payloads, with no serialized envelope in the input. -/
 private def composition : IO Unit := do
   for i in [:256] do
     let b := String.singleton (Char.ofNat i)
+    send "boundary" (b ++ (← alpha))
     send "boundary" ((← alpha) ++ b ++ (← alpha))
     send "boundary" ((← alpha) ++ b)
   for i in [:72] do

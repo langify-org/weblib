@@ -186,7 +186,7 @@
       }
     },
     "section-5.1": {
-      "fieldName": {"text": "Use the token production for field names.", "spec": ["Http.Token", "Http.grammar", "Http.fieldName_iff"], "pbt": ["Http.token"]},
+      "fieldName": {"text": "Use the token production for field names.", "spec": ["Http.Token", "Http.grammar", "Http.fieldName_iff"], "pbt": ["Http.token", "Http.invalidToken"]},
       "nameCase": {
         "text": "Match field names case-insensitively while retaining received spellings.",
         "spec": ["Http.SameName", "Http.Selects", "Http.SameName.values_eq", "Http.lower_names"],
@@ -346,7 +346,7 @@
       "fieldValue": {
         "text": "Recognize the complete field-value language over octets, including empty input and opaque octets but excluding initial and final whitespace.",
         "spec": ["Http.FieldValue", "Http.grammar", "Http.fieldValue_iff"],
-        "pbt": ["Http.fieldValue"]
+        "pbt": ["Http.emptyValue", "Http.fieldValue", "Http.invalidFieldValue"]
       },
       "trim": {
         "text": "Where a version permits surrounding SP or HTAB, parsers MUST remove it before evaluation without altering interior bytes.",
@@ -360,12 +360,12 @@
           "Http.Media.Represents.extracted",
           "Http.Witness.trailing_ows"
         ],
-        "pbt": ["Http.order"]
+        "pbt": ["Http.trimmedLine"]
       },
       "alphabet": {
         "text": "After excluding surrounding whitespace only field-vchar and linear whitespace octets are allowed.",
         "spec": ["Http.fieldVChar", "Http.fieldOctet", "Http.Trimmed.fieldValue"],
-        "pbt": ["Http.valueAlphabet"]
+        "pbt": ["Http.valueAlphabet", "Http.invalidValueAlphabet"]
       },
       "ascii": {
         "text": "New field specifications SHOULD restrict their value language to visible ASCII, SP and HTAB.",
@@ -441,7 +441,7 @@
       "tokenList": {
         "text": "For the unbounded token list used for Connection (§7.6.1), allow absence of the expansion or a nonempty separated sequence of options.",
         "spec": ["Http.ListRule.TokenMember", "Http.ListRule.Sends", "Http.ListRule.token_iff"],
-        "pbt": ["Http.senderList"]
+        "pbt": ["Http.emptySenderList", "Http.senderList", "Http.invalidSenderList"]
       }
     },
     "section-5.6.1.2": {
@@ -481,14 +481,14 @@
       "token": {
         "text": "A token contains one or more tchar octets, without whitespace or reserved delimiters.",
         "spec": ["Http.Token", "Http.tchar", "Http.tchar_symbol", "Http.token_iff"],
-        "pbt": ["Http.token"]
+        "pbt": ["Http.token", "Http.invalidToken"]
       }
     },
     "section-5.6.3": {
       "whitespace": {
         "text": "Recognize OWS, RWS and BWS. Only RWS requires at least one SP or HTAB.",
         "spec": ["Http.Space.Reads", "Http.OWS", "Http.RWS", "Http.ows_iff", "Http.rws_iff", "Http.bws_iff"],
-        "pbt": ["Http.whitespace"]
+        "pbt": ["Http.emptyOws", "Http.rws", "Http.nonWhitespace"]
       },
       "optional": {
         "text": "A sender SHOULD use one SP for readable OWS and SHOULD otherwise omit OWS except as needed for an in-place overwrite.",
@@ -509,7 +509,7 @@
       "quoted": {
         "text": "Treat a double-quoted string as one value. Retain qdtext and two-octet quoted-pair spellings separately.",
         "spec": ["Http.Quoted.Reads", "Http.Fragment.Valid", "Http.QuotedPair", "Http.quotedPair_iff", "Http.Quoted.syntax_iff", "Http.Quoted.Reads.unique"],
-        "pbt": ["Http.quotedSyntax"]
+        "pbt": ["Http.quotedSyntax", "Http.invalidQuoted"]
       },
       "unquote": {
         "text": "Recipients processing a quoted string MUST interpret every quoted-pair as the octet after the backslash, including an otherwise ordinary letter.",
@@ -534,7 +534,7 @@
       "comment": {
         "text": "Recognize nested comments with ctext and quoted-pair, preserving delimiters and escapes.",
         "spec": ["Http.Comment.Body", "Http.Comment.Reads", "Http.Comment.syntax_iff", "Http.Comment.Reads.lossless"],
-        "pbt": ["Http.commentSyntax"]
+        "pbt": ["Http.commentSyntax", "Http.invalidComment"]
       }
     },
     "section-5.6.6": {
@@ -549,7 +549,7 @@
           "Http.Parameters.Reads.unique_layout",
           "Http.Witness.ambiguous_ows"
         ],
-        "pbt": ["Http.parameters"]
+        "pbt": ["Http.parameters", "Http.emptyParameterSlots", "Http.invalidParameters"]
       },
       "assignment": {
         "text": "Require token names, token or quoted values and no whitespace on either side of the equals sign.",
@@ -561,13 +561,13 @@
           "Http.Witness.before_equals",
           "Http.Witness.after_equals"
         ],
-        "pbt": ["Http.parameters", "Http.equals"]
+        "pbt": ["Http.parameters", "Http.invalidParameters", "Http.beforeEquals", "Http.afterEquals"]
       },
       "parameterCase": {"text": "Match parameter names case-insensitively.", "spec": ["Http.ParameterRules.interpret", "Http.Media.normalize"], "pbt": ["Http.media"]},
       "valueCase": {
         "text": "Whether values are case-sensitive depends on the parameter's semantics.",
         "spec": ["Http.Comparison", "Http.ParameterRules.comparison", "Http.ParameterRules.interpret"],
-        "pbt": ["Http.typePair", "Http.boundaryCase"]
+        "pbt": ["Http.typePair", "Http.typeMismatch", "Http.boundaryCase", "Http.boundaryMismatch"]
       },
       "tokenOrQuoted": {
         "text": "A token value may be sent using either syntax with the same decoded value.",
@@ -579,12 +579,12 @@
       "dateSyntax": {
         "text": "Recognize IMF-fixdate, rfc850-date and asctime-date with case-sensitive literals and exact numeric widths.",
         "spec": ["Http.grammar", "Http.Date.syntaxTree", "Http.Date.spell", "Http.Date.Reads", "Http.Date.syntax_iff", "Http.Date.unambiguous", "Http.Date.Reads.unique"],
-        "pbt": ["Http.dateSyntax"]
+        "pbt": ["Http.dateSyntax", "Http.invalidDateSyntax"]
       },
       "dateRead": {
         "text": "Recipients parsing an HTTP-date MUST accept all three valid formats as UTC, including the asctime form without an explicit zone.",
         "spec": ["Http.Date.Receives", "Http.Date.Interprets", "Http.Date.Receives.unique", "Http.Date.Sends.receive"],
-        "pbt": ["Http.date"]
+        "pbt": ["Http.imfDate", "Http.rfc850Date", "Http.asctimeDate", "Http.invalidDate"]
       },
       "calendar": {
         "text": "Interpret day, month, year, weekday and time as in RFC 5322 §3.3. The calendar date must exist and the weekday must agree.",
@@ -617,7 +617,7 @@
       "contentSyntax": {
         "text": "The Content-Type value has media-type syntax, including the common parameter production.",
         "spec": ["Http.MediaType.Reads", "Http.MediaType.contentType_iff", "Http.ContentType.Value"],
-        "pbt": ["Http.typeSyntax"]
+        "pbt": ["Http.typeSyntax", "Http.invalidMediaType"]
       },
       "indication": {
         "text": "A single Content-Type header indicates the associated media type. Preserve the distinction between an enclosed and a selected representation.",
@@ -698,7 +698,7 @@
           "Http.MediaType.reads_iff_tree",
           "Http.MediaType.render_eq_iff"
         ],
-        "pbt": ["Http.typeSyntax"]
+        "pbt": ["Http.typeSyntax", "Http.invalidMediaType"]
       },
       "essence": {
         "text": "Interpret type and subtype case-insensitively.",
@@ -740,7 +740,7 @@
           "Http.Media.normalized_values",
           "Http.Media.Equivalent.values"
         ],
-        "pbt": ["Http.typePair", "Http.multiplicity"]
+        "pbt": ["Http.typePair", "Http.typeMismatch", "Http.multiplicity", "Http.multiplicityMismatch"]
       },
       "preferredType": {
         "text": "Prefer the compact lowercase spelling for the HTML UTF-8 example among the equivalent spellings given.",
@@ -773,7 +773,7 @@
           "Http.Charset.Label.transfer",
           "Http.Charset.Label.unique"
         ],
-        "pbt": ["Http.charset", "Http.typePair"]
+        "pbt": ["Http.charset", "Http.typePair", "Http.typeMismatch"]
       },
       "charsetToken": {
         "text": "Plain charset tokens are compared without regard to case (Accept-Charset per verified erratum 7419). The corrected primary-name syntax for text in RFC 2978 §2.3 fits HTTP token syntax.",
@@ -798,12 +798,12 @@
       "boundarySyntax": {
         "text": "Accept the boundary alphabet and length of RFC 2046 §5.1.1. Internal and initial SP are allowed, final SP is forbidden.",
         "spec": ["Http.Multipart.Boundary"],
-        "pbt": ["Http.boundary"]
+        "pbt": ["Http.initialSpaceBoundary", "Http.internalSpaceBoundary", "Http.trailingSpaceBoundary", "Http.invalidBoundary"]
       },
       "boundaryCase": {
         "text": "Match a boundary parameter value case-sensitively even when the parameter name or type changes case.",
         "spec": ["Http.Multipart.Declares", "Http.Multipart.Declares.transfer", "Http.ParameterRules.boundary"],
-        "pbt": ["Http.boundaryCase"]
+        "pbt": ["Http.boundaryCase", "Http.boundaryMismatch"]
       },
       "envelope": {
         "text": "Recognize one or more encapsulated parts using the declared boundary, ignoring preamble and epilogue.",
@@ -892,7 +892,7 @@
       "partDefault": {
         "text": "An undeclared part defaults to message/rfc822 in multipart/digest and text/plain otherwise (RFC 2046 §5.1.1).",
         "spec": ["Http.Multipart.DefaultType", "Http.Multipart.DefaultType.transfer"],
-        "pbt": ["Http.partDefault"]
+        "pbt": ["Http.textDefault", "Http.digestDefault"]
       },
       "discardText": {
         "text": "Outside the parts use ASCII discard-text in the unextended sender grammar (RFC 2046 §5.1.1, verified erratum 508). Recipients ignore the preamble and epilogue.",
