@@ -159,6 +159,12 @@
             python3 tools/progress check --nix-evidence ${self.packages.${system}.default.evidence}
             touch "$out"
           '';
+          checks.docs = pkgs.runCommand "weblib-docs" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            cd ${self}
+            python3 -m unittest discover -s tools/docs
+            python3 tools/docs/check.py
+            touch "$out"
+          '';
 
           packages.coverage = compare "interop";
           packages.jsonschema = compare "JsonSchema";

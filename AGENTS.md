@@ -32,6 +32,7 @@ Weblib is a Lean 4 library of formal specifications, proofs, reference implement
 lake test -- spec                                  # Audit Spec/ and Weblib.lean imports & axioms
 lake test -- proofs                                # Audit Spec/ + Impl/ + Greeting and check examples/
 python3 tools/policy/check.py                      # Verify lakefile.toml, lake-manifest.json & policy/lean.json
+python3 tools/docs/check.py                        # Verify Markdown relative links, anchors & .ja.md pairs
 python3 tools/progress lint                        # Validate inventory schemas, outlines & notice anchors
 python3 tools/progress dependents <doc-id>         # List direct & indirect consumers before shared changes
 python3 tools/progress verify                      # Verify pinned source SHA-256 hashes, headings & excerpts online
