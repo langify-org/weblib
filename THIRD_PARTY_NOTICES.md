@@ -72,6 +72,24 @@ permitted pursuant to, and subject to the license terms contained in, the Simpli
 BSD License set forth in Section 4.c of the IETF Trust’s Legal Provisions Relating to
 IETF Documents (http://trustee.ietf.org/license-info).
 
+## RFC 9110
+
+[HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) was published in June 2022.
+The [HTTP specification](Spec/Http/) expresses the field and media type productions
+as typed Lean grammar rules, with independent definitions, proofs and tests.
+No RFC text fixture is distributed. The RFC carries the pre-5378 notice.
+For [Code Components](https://trustee.ietf.org/documents/trust-legal-provisions/code-components-list-3/)
+including ABNF, see [IETF Trust Legal Provisions 5.0](https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/),
+§§4 and 6.d.
+
+Copyright (c) 2022 IETF Trust and the persons identified as authors of the code. All
+rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, is
+permitted pursuant to, and subject to the license terms contained in, the Revised
+BSD License set forth in Section 4.c of the IETF Trust’s Legal Provisions Relating to
+IETF Documents (https://trustee.ietf.org/license-info).
+
 ## JSON-RPC
 
 [JSON-RPC 2.0](https://www.jsonrpc.org/specification) supplies the protocol rules modeled
@@ -139,7 +157,13 @@ The [URI adapter](Interop/Uri/peer.cpp) links against [uriparser 1.0.3](https://
 (BSD-3-Clause, 2007 Weijia Song and Sebastian Pipping) and uses [nlohmann/json](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT)
 (MIT, Niels Lohmann). Both are test-only dependencies supplied by Nix.
 
-The [ABNF](Interop/Abnf/), [URI](Interop/Uri/) and [SSE](Interop/Sse/) comparisons run the unmodified
+[HTTP](Interop/Http/) uses Node.js 24.22.3 from the locked Nixpkgs input for its
+HTTP, Fetch Headers and MIMEType APIs. See the [Node.js license and included
+components](https://github.com/nodejs/node/blob/v24.22.3/LICENSE) (MIT, Node.js
+contributors, with separate terms for bundled components). The runtime remains
+a test tool outside the library.
+
+The [ABNF](Interop/Abnf/), [URI](Interop/Uri/), [HTTP](Interop/Http/) and [SSE](Interop/Sse/) comparisons run the unmodified
 [abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) wheel using its Python backend.
 Copyright 2020 Charles Yeomans. The wheel contains its MIT license in
 `abnf-2.5.1.dist-info/licenses/LICENSE.txt`. It is a test dependency only.

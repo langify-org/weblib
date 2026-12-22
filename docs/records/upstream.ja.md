@@ -10,6 +10,7 @@
 | [U4](#u4) | [`Form.mem_readings`](../../Spec/Abnf/Source/Search.lean) | CSLib | 保留（Deferred） |
 | [U5](#u5) | [`Uri.mapM_iff`](../../Impl/UriLean/Normalization.lean) | Lean Init | 試証済み（Prototype） |
 | [U6](#u6) | [`Sse.drive_pipe` と `Sse.drive_iff`](../../Impl/SseLean/Run.lean) | CSLib | 試証済み（Prototype） |
+| [U7](#u7) | [`Http.mapM_iff`](../../Impl/HttpLean/Recovery.lean) | Lean Init | 保留（Deferred） |
 
 2026-12-21 に U1・U2 を Lean 4.37.1 で個別に試証し、使用公理はすべて許可範囲内でした。[Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src)・[Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) のソースと関連 PR の表題を調査しています。提案前に同等の成果が追加されていないか再確認します。外部への投稿はまだ行っていません。
 
@@ -46,3 +47,7 @@
 ## 記録の更新手順
 
 各候補の ID（`U1`〜）を維持したまま、Weblib 内の利用箇所、一般化した主張、上流の調査結果、次の判断を追記します。提案時は外部 PR/Issue の URL を、決定後は結果と Weblib で採用したリビジョンを記録してください。保留する場合は再検討のトリガーを明記します。上流にすでに同等の補題が存在する場合は[再利用の棚卸し](reuse.ja.md)に記録します。
+
+## U7
+
+[フィールド値の回復](../../Impl/HttpLean/Recovery.lean)では、1 オクテットの関係をリスト上の要素ごとの関係へ持ち上げる。`Option` を返す部分関数 `f` に対する `xs.mapM f = some ys` は、両リストの長さが等しく各位置が関数のグラフの関係を満たすことと同値になる。Lean 4.37.1 では帰納段階に `List.mapM_cons` を使える。`Init` のみで個別に証明と例を確認し、使用公理は `propext` と `Quot.sound` だった。他の分野でも同じ形の関係が必要になったら再検討し、提案前に既存のリスト間の関係と走査の補題で足りるか調べる。

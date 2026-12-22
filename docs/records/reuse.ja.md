@@ -22,6 +22,7 @@
 | [FullDate](../../Spec/FullDate.lean) | ABNF で桁数を、`Std.Time.PlainDate` で暦を扱う。2 月 30 日にも綴りはある |
 | [Uuid](../../Spec/Uuid.lean) | 表記の判定には既存の `Abnf.check_iff` を使う。UUID の生成や版の意味は含めない |
 | [Utf8](../../Spec/Utf8.lean) | `ByteArray.validateUTF8` と構文の一致を再利用する。文字列への復号の補題は還元候補 |
+| [HTTP フィールド](../standards/http.ja.md) | 型付きの読みには `Abnf.Source.Form` を使う。Lean 4.37.1 の `Std.Http.Header.Name.ofString?` は前後の空白を削り小文字にする。` X ` の不正な空白と `X` の元の綴りを識別できるよう、比較・回復前の行をセクションごとにリストで持つ |
 | [Uri](../../Spec/Uri/Grammar.lean) | 汎用のポートは文字列のまま保持する。[ポートの例](../../examples/Porting/Port.lean)で接続先を表す型との差を確認する |
 | [Sse](../../Spec/Sse.lean) | 送信側は ABNF と `Utf8.decode_iff` を再利用する。受信時は `80 80` を二つの U+FFFD に置換する。Lean 4.37.1 の `String.fromUTF8Lossy` は一つにまとめる |
 | [JsonPointer](../../Spec/JsonPointer/Derived.lean) | ABNF と [`List.splitOn` を使う復号](../../Spec/JsonPointer/Token.lean)の一致を利用する。`~01` の復号結果は `~1` |

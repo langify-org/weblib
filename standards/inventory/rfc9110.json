@@ -1,0 +1,212 @@
+{
+  "name": "HTTP Semantics",
+  "edition": "RFC 9110 · June 2022",
+  "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+  "rights": {"terms": "IETF Trust Legal Provisions 5.0, Revised BSD for Code Components. Pre-5378 notice in the RFC", "use": "Independently expressed the field and media type grammars as typed Lean productions. No verbatim RFC excerpts.", "notice": "rfc-9110"},
+  "format": "numbered",
+  "sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5",
+  "outline": "3878cb73a485ba8c4e67d760d74ece72ce24aac514f322912b57b1bcecd07304",
+  "modules": ["Http", "HttpLean"],
+  "uses": ["rfc5234"],
+  "comparisons": {
+    "Http": "Python abnf 2.5.1 RFC 9110 grammar, Node HTTP field validation, Headers and MIMEType projections plus an independent JavaScript model of interpretation, recovery, limits and policy. No I/O, live registries or MIME body inspection."
+  },
+  "scopes": {
+    "Fields and media types · §§5–5.6.6, 8.3–8.3.3": ["section-5", "section-5.1", "section-5.2", "section-5.3", "section-5.4", "section-5.5", "section-5.6", "section-5.6.1", "section-5.6.1.1", "section-5.6.1.2", "section-5.6.2", "section-5.6.3", "section-5.6.4", "section-5.6.5", "section-5.6.6", "section-8.3", "section-8.3.1", "section-8.3.2", "section-8.3.3"]
+  },
+  "sections": {
+    "section-5": {
+      "fields": {"text": "Keep separate ordered header and trailer sections with name/value occurrences.", "spec": ["Http.Field", "Http.Fields", "Http.Sections", "Http.Field.Syntax"], "pbt": ["Http.single", "Http.mixed", "Http.unknownTrailer", "Http.across"]}
+    },
+    "section-5.1": {
+      "field-name": {"text": "Require a token for the field name.", "spec": ["Http.Token", "Http.Field.Syntax", "Http.Grammar.token_iff"], "pbt": ["Http.token", "Http.badToken", "Http.emptyName"]},
+      "field-case": {"text": "Match names case-insensitively while retaining the line spelling.", "spec": ["Http.SameName", "Http.SameName.trans", "Http.Selects"], "pbt": ["Http.mixed", "Http.cookies", "Http.distinct"]},
+      "field-register": {"text": "Prefer registered field names. Registration is independent of syntax.", "spec": ["Http.Registry", "Http.Registry.FieldRegistered", "Http.Registry.Recommended"], "pbt": ["Http.registered", "Http.unregistered", "Http.fieldUnknown"]},
+      "field-versions": {"text": "Use the same meaning across minor versions for a supplied field. Absence permits different defaults.", "spec": ["Http.Dictionary", "Http.Dictionary.Interprets", "Http.Dictionary.stable"], "pbt": ["Http.versions", "Http.absent"]},
+      "field-core": {"text": "Host and Connection ought to be recognized even outside HTTP/1.1.", "spec": ["Http.RecognizesCore"], "pbt": ["Http.core", "Http.missingCore"]},
+      "field-extension": {"text": "For a version-independent extension check that ignoring the new field preserves meaning in the application domain.", "spec": ["Http.SafeExtension", "Http.Ignorable"], "pbt": ["Http.extension", "Http.ignored"]},
+      "field-proxy": {"text": "A proxy must forward unknown headers unless nominated by Connection, blocked or transformed by configuration.", "spec": ["Http.Proxy.Required", "Http.Proxy.Forwards", "Http.Proxy.Projects", "Http.Proxy.Passes"], "pbt": ["Http.forward", "Http.nominated", "Http.blocked", "Http.transformed", "Http.dropped"]},
+      "field-ignore": {"text": "Other recipients should ignore unrecognized headers and trailers.", "spec": ["Http.Relevant", "Http.Sections"], "pbt": ["Http.unknownHeader", "Http.unknownTrailer"]}
+    },
+    "section-5.2": {
+      "field-lines": {"text": "Select all and only the lines of a name in one section, in order. Distinguish no line from a single value.", "spec": ["Http.Selects", "Http.Selects.append", "Http.Selects.unique", "Http.Views"], "pbt": ["Http.absent", "Http.single", "Http.mixed"]},
+      "field-join": {"text": "For recombinable names concatenate successive values with a comma in between, retaining existing list members.", "spec": ["Http.Combines", "Http.Views"], "pbt": ["Http.join", "Http.separator", "Http.multipleMembers"]}
+    },
+    "section-5.3": {
+      "combine-choice": {"text": "A recipient may keep occurrences or join a list field in order with comma and OWS. Prefer comma SP for consistency.", "spec": ["Http.Combines", "Http.canCombine", "Http.Space.Preferred"], "pbt": ["Http.separate", "Http.join", "Http.separator", "Http.invalidJoin"]},
+      "field-order": {"text": "A proxy must preserve same-name order. Independent names may interleave differently. Compare before optional recombination.", "spec": ["Http.Selects", "Http.SameOrder", "Http.Proxy.Forwards"], "pbt": ["Http.reordered", "Http.reversed"]},
+      "field-repeat": {"text": "A sender must avoid duplicate names across both sections unless recombination is defined or the cookie exception applies.", "spec": ["Http.MayRepeat", "Http.Sections.Producer"], "pbt": ["Http.producer", "Http.duplicate", "Http.across"]},
+      "set-cookie": {"text": "Treat Set-Cookie as exceptional and preserve separate lines.", "spec": ["Http.Views", "Http.cookie_separate"], "pbt": ["Http.cookies"]},
+      "first-control": {"text": "Prefer control fields before other fields.", "spec": ["Http.ControlFirst"], "pbt": ["Http.first", "Http.priority"]},
+      "header-barrier": {"text": "Withhold request application until all headers have arrived even when otherwise permitted.", "spec": ["Http.MayApply", "Http.MayApply.complete"], "pbt": ["Http.partial", "Http.complete"]}
+    },
+    "section-5.4": {
+      "field-limit": {"text": "Apply local bounds on individual lines, combined values and the whole section.", "spec": ["Http.Limits.Fits", "Http.FieldSizes"], "pbt": ["Http.fits", "Http.overflow"]},
+      "server-limit": {"text": "For excessive request headers a server must respond with an appropriate 4xx, never silently skip them.", "spec": ["Http.Limits.Server", "Http.Limits.must_respond"], "pbt": ["Http.silent", "Http.overflow", "Http.wrongStatus"]},
+      "client-limit": {"text": "A client may discard or truncate excessive field lines only if both framing and response semantics survive.", "spec": ["Http.ClientLimit", "Http.Excess"], "pbt": ["Http.unsafe", "Http.truncate", "Http.discard"]}
+    },
+    "section-5.5": {
+      "field-value": {"text": "Check the field octet alphabet, including opaque obs-text and empty values, with no whitespace at either end.", "spec": ["Http.FieldValue", "Http.fieldVChar", "Http.octetText", "Http.octetText_roundtrip", "Http.FieldValue.no_danger"], "pbt": ["Http.field", "Http.badField", "Http.obs"]},
+      "field-trim": {"text": "A parser must remove any surrounding SP and HTAB allowed by the transport before interpretation.", "spec": ["Http.WithoutLeading", "Http.Trimmed"], "pbt": ["Http.trim", "Http.badField"]},
+      "new-field": {"text": "New field definitions should limit values to visible ASCII, SP and HTAB.", "spec": ["Http.NewFieldValue"], "pbt": ["Http.ascii", "Http.obs"]},
+      "opaque": {"text": "Receivers should retain obs-text opaquely.", "spec": ["Http.RecoversOctet", "Http.RecoversOctet.opaque", "Http.Recovers"], "pbt": ["Http.obs", "Http.opaque"]},
+      "danger": {"text": "Reject CR, LF or NUL in field data or replace each with SP before use.", "spec": ["Http.dangerous", "Http.Recovers", "Http.RecoversOctet", "Http.Recovers.safe"], "pbt": ["Http.control", "Http.reject", "Http.replace"]},
+      "safe-controls": {"text": "Allow other invalid control octets to survive only in a safe context.", "spec": ["Http.Recovers", "Http.RecoversOctet"], "pbt": ["Http.keepCtl", "Http.rejectCtl"]},
+      "field-delimit": {"text": "Delimit embedded commas to separate member data from list separators. Use standard quoting and preserve token meaning.", "spec": ["Http.ListOf", "Http.Grammar.value", "Http.Grammar.quoted", "Http.ParameterRules.transmit_token"], "pbt": ["Http.comma", "Http.sameParameter"]}
+    },
+    "section-5.6": {"info": "Heading for the common productions classified below."},
+    "section-5.6.1": {
+      "list-count": {"text": "Apply both cardinality bounds to actual members, with comma and optional surrounding whitespace.", "spec": ["Http.Bounds.Allows", "Http.Grammar.slots", "Http.ListOf", "Http.ListOf.count"], "pbt": ["Http.list", "Http.zero", "Http.min", "Http.max"]}
+    },
+    "section-5.6.1.1": {
+      "list-send": {"text": "A sender must generate no empty elements, including at the ends. An empty list can have zero members.", "spec": ["Http.ListRole", "Http.ListOf", "Http.ListOf.no_empty"], "pbt": ["Http.zero", "Http.list", "Http.tolerated"]}
+    },
+    "section-5.6.1.2": {
+      "list-receive": {"text": "Parse and ignore a reasonable number of empty elements. Apply the local resource budget separately from cardinality.", "spec": ["Http.ListRole.budget", "Http.ListOf", "Http.ListOf.receive"], "pbt": ["Http.tolerated", "Http.exhausted", "Http.min", "Http.comma"]}
+    },
+    "section-5.6.2": {
+      "token": {"text": "Recognize a nonempty sequence of tchar with no delimiters or whitespace.", "spec": ["Http.tchar", "Http.Token", "Http.Grammar.token", "Http.Grammar.Reads", "Http.Grammar.token_iff"], "pbt": ["Http.token", "Http.badToken", "Http.emptyName"]}
+    },
+    "section-5.6.3": {
+      "whitespace": {"text": "Distinguish zero-or-more OWS and BWS from one-or-more RWS over SP and HTAB.", "spec": ["Http.wsp", "Http.Space.Syntax", "Http.Grammar.ows", "Http.Grammar.rws"], "pbt": ["Http.ows", "Http.rws", "Http.bws", "Http.badSpace"]},
+      "space-preference": {"text": "Prefer one SP for RWS and readability OWS. Otherwise avoid OWS except for in-place overwrites.", "spec": ["Http.Space.Preferred"], "pbt": ["Http.readable", "Http.overwrite", "Http.longSpace"]},
+      "space-replace": {"text": "OWS and RWS have the semantics of SP. Canonicalization is optional.", "spec": ["Http.Space.Interprets"], "pbt": ["Http.ows", "Http.longSpace"]},
+      "bws-send": {"text": "Senders must generate no BWS.", "spec": ["Http.Space.Producer"], "pbt": ["Http.noBws"]},
+      "bws-receive": {"text": "Recipients must parse and remove BWS before interpretation.", "spec": ["Http.Space.Interprets"], "pbt": ["Http.bws", "Http.noBws"]}
+    },
+    "section-5.6.4": {
+      "quoted": {"text": "Accept one DQUOTE-delimited unit of qdtext or quoted pairs.", "spec": ["Http.Grammar.Reads", "Http.Grammar.quoted", "Http.Grammar.quotedOctet", "Http.Grammar.pairChar"], "pbt": ["Http.quote", "Http.badQuote"]},
+      "quoted-pair": {"text": "A recipient must interpret a quoted pair as its second octet.", "spec": ["Http.Unquotes", "Http.Quoted.text"], "pbt": ["Http.escaped", "Http.unnecessary"]},
+      "quote-send": {"text": "Senders should escape only DQUOTE and backslash in strings. In comments prefer escapes only for parentheses and backslash.", "spec": ["Http.Quoted.Preferred", "Http.Grammar.commentBody"], "pbt": ["Http.escaped", "Http.unnecessary", "Http.commentEscape"]}
+    },
+    "section-5.6.5": {
+      "comment": {"text": "Recognize arbitrarily nested balanced comments with ctext and quoted pairs only in positions defined to admit comments.", "spec": ["Http.Comment", "Http.Grammar.comment", "Http.Grammar.commentBody"], "pbt": ["Http.nested", "Http.badComment", "Http.denied", "Http.permitted"]}
+    },
+    "section-5.6.6": {
+      "parameter": {"text": "Preserve semicolon slots, optional parameters and token names. No whitespace around the equals sign.", "spec": ["Http.ReadsParameters", "Http.Grammar.parameters", "Http.Grammar.parameter", "Http.Grammar.value"], "pbt": ["Http.params", "Http.badEquals", "Http.emptySlot", "Http.unquoted", "Http.quoted"]},
+      "parameter-meaning": {"text": "Fold parameter names, applying value case rules supplied by their definitions. Token and quoted versions convey the same value.", "spec": ["Http.ParameterValue.text", "Http.ParameterRules.meaning", "Http.ParameterRules.transmit_token", "Http.MediaType.Normalizes"], "pbt": ["Http.sameParameter", "Http.case", "Http.different"]}
+    },
+    "section-8.3": {
+      "content-type": {"text": "Associate Content-Type with enclosed or selected representation data after decoding content codings.", "spec": ["Http.Association", "Http.Describes"], "pbt": ["Http.enclosed", "Http.selected", "Http.coded"]},
+      "type-syntax": {"text": "Content-Type is a singleton media type. Strictly distinguish malformed and duplicate declarations from absence.", "spec": ["Http.ContentType", "Http.ContentType.no_duplicates", "Http.MediaType.Syntax"], "pbt": ["Http.declared", "Http.invalidType", "Http.repeatedType"]},
+      "type-send": {"text": "Senders with content should state its media type unless unknown.", "spec": ["Http.SendsType"], "pbt": ["Http.declared", "Http.omit", "Http.missing"]},
+      "type-absent": {"text": "Without a declaration the recipient may use application/octet-stream or inspect the data.", "spec": ["Http.ContentType", "Http.TypeDecision.Resolves"], "pbt": ["Http.missing", "Http.fallback", "Http.examine", "Http.inspectionFailed"]},
+      "type-policy": {"text": "Allow the user to disable inspection. Inspection is an external input.", "spec": ["Http.ChosenType", "Http.TypeDecision.Resolves"], "pbt": ["Http.examine", "Http.fallback", "Http.declared"]}
+    },
+    "section-8.3.1": {
+      "media-type": {"text": "Parse media type and subtype tokens separated by slash with optional parameters.", "spec": ["Http.MediaType.Syntax", "Http.Grammar.mediaType"], "pbt": ["Http.media", "Http.badMedia", "Http.params", "Http.duplicateParams"]},
+      "media-case": {"text": "Fold type and subtype. Compare decoded parameters according to their definitions, including presence and case.", "spec": ["Http.MediaType.essence", "Http.MediaType.Equivalent", "Http.MediaType.Normalizes", "Http.MediaType.Normalizes.unique", "Http.MediaType.Equivalent.refl", "Http.MediaType.Equivalent.symm", "Http.MediaType.Equivalent.trans"], "pbt": ["Http.essence", "Http.equivalent", "Http.different", "Http.duplicateParams", "Http.sameParameter"]},
+      "media-register": {"text": "Media types ought to be registered with IANA.", "spec": ["Http.Registry.MediaRegistered", "Http.Registry.Recommended"], "pbt": ["Http.registered", "Http.mediaUnknown"]}
+    },
+    "section-8.3.2": {
+      "charset": {"text": "Match charset names case-insensitively in parameters and as plain tokens (erratum 7419).", "spec": ["Http.CharsetMatches", "Http.ParameterRules.meaning"], "pbt": ["Http.charset", "Http.case"]},
+      "charset-register": {"text": "Prefer registered character set names.", "spec": ["Http.Registry.CharsetsRegistered", "Http.Registry.Recommended"], "pbt": ["Http.charsetKnown", "Http.charsetUnknown"]}
+    },
+    "section-8.3.3": {
+      "multipart-boundary": {"text": "Require a boundary for multipart, interpreted at the MIME layer independently of HTTP framing.", "spec": ["Http.Multipart"], "pbt": ["Http.multipart", "Http.noBoundary"]},
+      "multipart-break": {"text": "Senders must use only CRLF between body parts.", "spec": ["Http.Multipart"], "pbt": ["Http.multipart", "Http.bareBreak"]}
+    }
+  },
+  "pendingSections": [
+    "section-1", "section-1.1", "section-1.2", "section-1.3", "section-1.4", "section-2",
+    "section-2.1", "section-2.2", "section-2.3", "section-2.4", "section-2.5", "section-3",
+    "section-3.1", "section-3.2", "section-3.3", "section-3.4", "section-3.5", "section-3.6",
+    "section-3.7", "section-3.8", "section-3.9", "section-4", "section-4.1", "section-4.2",
+    "section-4.2.1", "section-4.2.2", "section-4.2.3", "section-4.2.4", "section-4.2.5", "section-4.3",
+    "section-4.3.1", "section-4.3.2", "section-4.3.3", "section-4.3.4", "section-4.3.5", "section-5.6.7",
+    "section-6", "section-6.1", "section-6.2", "section-6.3", "section-6.4", "section-6.4.1",
+    "section-6.4.2", "section-6.5", "section-6.5.1", "section-6.5.2", "section-6.6", "section-6.6.1",
+    "section-6.6.2", "section-7", "section-7.1", "section-7.2", "section-7.3", "section-7.3.1",
+    "section-7.3.2", "section-7.3.3", "section-7.4", "section-7.5", "section-7.6", "section-7.6.1",
+    "section-7.6.2", "section-7.6.3", "section-7.7", "section-7.8", "section-8", "section-8.1",
+    "section-8.2", "section-8.4", "section-8.4.1", "section-8.4.1.1", "section-8.4.1.2", "section-8.4.1.3",
+    "section-8.5", "section-8.5.1", "section-8.6", "section-8.7", "section-8.8", "section-8.8.1",
+    "section-8.8.2", "section-8.8.2.1", "section-8.8.2.2", "section-8.8.3", "section-8.8.3.1", "section-8.8.3.2",
+    "section-8.8.3.3", "section-9", "section-9.1", "section-9.2", "section-9.2.1", "section-9.2.2",
+    "section-9.2.3", "section-9.3", "section-9.3.1", "section-9.3.2", "section-9.3.3", "section-9.3.4",
+    "section-9.3.5", "section-9.3.6", "section-9.3.7", "section-9.3.8", "section-10", "section-10.1",
+    "section-10.1.1", "section-10.1.2", "section-10.1.3", "section-10.1.4", "section-10.1.5", "section-10.2",
+    "section-10.2.1", "section-10.2.2", "section-10.2.3", "section-10.2.4", "section-11", "section-11.1",
+    "section-11.2", "section-11.3", "section-11.4", "section-11.5", "section-11.6", "section-11.6.1",
+    "section-11.6.2", "section-11.6.3", "section-11.7", "section-11.7.1", "section-11.7.2", "section-11.7.3",
+    "section-12", "section-12.1", "section-12.2", "section-12.3", "section-12.4", "section-12.4.1",
+    "section-12.4.2", "section-12.4.3", "section-12.5", "section-12.5.1", "section-12.5.2", "section-12.5.3",
+    "section-12.5.4", "section-12.5.5", "section-13", "section-13.1", "section-13.1.1", "section-13.1.2",
+    "section-13.1.3", "section-13.1.4", "section-13.1.5", "section-13.2", "section-13.2.1", "section-13.2.2",
+    "section-14", "section-14.1", "section-14.1.1", "section-14.1.2", "section-14.2", "section-14.3",
+    "section-14.4", "section-14.5", "section-14.6", "section-15", "section-15.1", "section-15.2",
+    "section-15.2.1", "section-15.2.2", "section-15.3", "section-15.3.1", "section-15.3.2", "section-15.3.3",
+    "section-15.3.4", "section-15.3.5", "section-15.3.6", "section-15.3.7", "section-15.3.7.1", "section-15.3.7.2",
+    "section-15.3.7.3", "section-15.4", "section-15.4.1", "section-15.4.2", "section-15.4.3", "section-15.4.4",
+    "section-15.4.5", "section-15.4.6", "section-15.4.7", "section-15.4.8", "section-15.4.9", "section-15.5",
+    "section-15.5.1", "section-15.5.2", "section-15.5.3", "section-15.5.4", "section-15.5.5", "section-15.5.6",
+    "section-15.5.7", "section-15.5.8", "section-15.5.9", "section-15.5.10", "section-15.5.11", "section-15.5.12",
+    "section-15.5.13", "section-15.5.14", "section-15.5.15", "section-15.5.16", "section-15.5.17", "section-15.5.18",
+    "section-15.5.19", "section-15.5.20", "section-15.5.21", "section-15.5.22", "section-15.6", "section-15.6.1",
+    "section-15.6.2", "section-15.6.3", "section-15.6.4", "section-15.6.5", "section-15.6.6", "section-16",
+    "section-16.1", "section-16.1.1", "section-16.1.2", "section-16.2", "section-16.2.1", "section-16.2.2",
+    "section-16.3", "section-16.3.1", "section-16.3.2", "section-16.3.2.1", "section-16.3.2.2", "section-16.4",
+    "section-16.4.1", "section-16.4.2", "section-16.5", "section-16.5.1", "section-16.5.2", "section-16.6",
+    "section-16.6.1", "section-16.6.2", "section-16.7", "section-17", "section-17.1", "section-17.2",
+    "section-17.3", "section-17.4", "section-17.5", "section-17.6", "section-17.7", "section-17.8",
+    "section-17.9", "section-17.10", "section-17.11", "section-17.12", "section-17.13", "section-17.14",
+    "section-17.15", "section-17.16", "section-17.16.1", "section-17.16.2", "section-17.16.3", "section-17.16.4",
+    "section-18", "section-18.1", "section-18.2", "section-18.3", "section-18.4", "section-18.5",
+    "section-18.6", "section-18.7", "section-18.8", "section-18.9", "section-18.10", "section-19",
+    "section-19.1", "section-19.2", "appendix-A", "appendix-B", "appendix-B.1", "appendix-B.2",
+    "appendix-B.3", "appendix-B.4", "appendix-B.5", "appendix-B.6", "appendix-B.7", "appendix-B.8",
+    "appendix-B.9", "appendix-C", "appendix-D", "appendix-E"
+  ],
+  "operations": {
+    "parse": {"text": "Enumerate complete typed readings, including nested comments.", "requirements": ["token", "quoted", "comment", "parameter", "media-type"], "function": "Http.Grammar.parse", "contract": "Http.Grammar.Reads", "proof": "Http.Grammar.parse_iff"},
+    "accept": {"text": "Recognize a complete production.", "requirements": ["token", "quoted", "comment", "parameter", "media-type"], "function": "Http.Grammar.accepts", "contract": "Http.Grammar.Reads", "proof": "Http.Grammar.accepts_iff"},
+    "token": {"text": "Check the token alphabet and nonemptiness.", "requirements": ["token", "field-name"], "function": "Http.isToken", "contract": "Http.Token", "proof": "Http.isToken_iff"},
+    "field": {"text": "Validate an individual field occurrence.", "requirements": ["fields", "field-value"], "function": "Http.Field.check", "contract": "Http.Field.Syntax", "proof": "Http.Field.check_iff"},
+    "field-name": {"text": "Compare names.", "requirements": ["field-case"], "function": "Http.sameName", "contract": "Http.SameName", "proof": "Http.sameName_iff"},
+    "interpret": {"text": "Interpret supplied lines and absent defaults.", "requirements": ["field-versions"], "function": "Http.Dictionary.meaning", "contract": "Http.Dictionary.Interprets", "proof": "Http.Dictionary.meaning_iff"},
+    "ignore": {"text": "Test removal against application semantics for a given message.", "requirements": ["field-extension"], "function": "Http.ignorable", "contract": "Http.Ignorable", "proof": "Http.ignorable_iff"},
+    "project": {"text": "Select same-name lines.", "requirements": ["field-lines", "field-order"], "function": "Http.values", "contract": "Http.Selects", "proof": "Http.values_iff"},
+    "order": {"text": "Check stable same-name order across a whole section.", "requirements": ["field-order"], "function": "Http.sameOrder", "contract": "Http.SameOrder", "proof": "Http.sameOrder_iff"},
+    "repeat": {"text": "Classify the repeat permission.", "requirements": ["field-repeat", "set-cookie"], "function": "Http.mayRepeat", "contract": "Http.MayRepeat", "proof": "Http.mayRepeat_iff"},
+    "send-fields": {"text": "Check field syntax and duplicates across sections.", "requirements": ["fields", "field-repeat"], "function": "Http.Sections.check", "contract": "Http.Sections.Producer", "proof": "Http.Sections.check_iff"},
+    "view": {"text": "Present selected lines under a recombination policy.", "requirements": ["field-lines", "set-cookie"], "function": "Http.view", "contract": "Http.Views", "proof": "Http.view_iff"},
+    "combine": {"text": "Combine values or signal a conflict.", "requirements": ["field-join", "combine-choice", "set-cookie"], "function": "Http.combine", "contract": "Http.Combines", "proof": "Http.combine_iff"},
+    "required": {"text": "Check exceptions to forwarding.", "requirements": ["field-proxy"], "function": "Http.Proxy.required", "contract": "Http.Proxy.Required", "proof": "Http.Proxy.required_iff"},
+    "forward": {"text": "Forward required unknown lines in input order.", "requirements": ["field-proxy"], "function": "Http.Proxy.forward", "contract": "Http.Proxy.Projects", "proof": "Http.Proxy.forward_iff"},
+    "forward-check": {"text": "Verify stable projection of all required lines in a proposed output.", "requirements": ["field-proxy", "field-order"], "function": "Http.Proxy.check", "contract": "Http.Proxy.Forwards", "proof": "Http.Proxy.check_iff"},
+    "relevant": {"text": "Filter unrecognized fields.", "requirements": ["field-ignore"], "function": "Http.relevant", "contract": "Http.Relevant", "proof": "Http.relevant_iff"},
+    "core": {"text": "Check core recognition.", "requirements": ["field-core"], "function": "Http.recognizesCore", "contract": "Http.RecognizesCore", "proof": "Http.recognizesCore_iff"},
+    "priority": {"text": "Check control-first guidance.", "requirements": ["first-control"], "function": "Http.controlFirst", "contract": "Http.ControlFirst", "proof": "Http.controlFirst_iff"},
+    "apply": {"text": "Gate request application on completion.", "requirements": ["header-barrier"], "function": "Http.mayApply", "contract": "Http.MayApply", "proof": "Http.mayApply_iff"},
+    "fits": {"text": "Check local size limits.", "requirements": ["field-limit"], "function": "Http.Limits.fits", "contract": "Http.Limits.Fits", "proof": "Http.Limits.fits_iff"},
+    "server": {"text": "Validate the response to a size check.", "requirements": ["server-limit"], "function": "Http.Limits.server", "contract": "Http.Limits.Server", "proof": "Http.Limits.server_iff"},
+    "client": {"text": "Apply a safe excess-line policy.", "requirements": ["client-limit"], "function": "Http.clientLimit", "contract": "Http.ClientLimit", "proof": "Http.clientLimit_iff"},
+    "value": {"text": "Check an extracted field value.", "requirements": ["field-value"], "function": "Http.isFieldValue", "contract": "Http.FieldValue", "proof": "Http.isFieldValue_iff"},
+    "ascii": {"text": "Test the advice for a new field value.", "requirements": ["new-field"], "function": "Http.newFieldValue", "contract": "Http.NewFieldValue", "proof": "Http.newFieldValue_iff"},
+    "trim": {"text": "Extract a whitespace-free boundary.", "requirements": ["field-trim"], "function": "Http.trim", "contract": "Http.Trimmed", "proof": "Http.trim_iff"},
+    "octet": {"text": "Apply recovery to a single octet.", "requirements": ["danger", "opaque", "safe-controls"], "function": "Http.recoverOctet", "contract": "Http.RecoversOctet", "proof": "Http.recoverOctet_iff"},
+    "recover": {"text": "Check every octet then exclude outer whitespace.", "requirements": ["danger", "opaque", "safe-controls", "field-trim"], "function": "Http.recover", "contract": "Http.Recovers", "proof": "Http.recover_iff"},
+    "bounds": {"text": "Check a member count.", "requirements": ["list-count"], "function": "Http.Bounds.check", "contract": "Http.Bounds.Allows", "proof": "Http.Bounds.check_iff"},
+    "list": {"text": "Parse a list by role, member production, cardinality and budget.", "requirements": ["list-send", "list-receive", "field-delimit"], "function": "Http.parseList", "contract": "Http.ListOf", "proof": "Http.parseList_iff"},
+    "space": {"text": "Check a whitespace production.", "requirements": ["whitespace"], "function": "Http.Space.check", "contract": "Http.Space.Syntax", "proof": "Http.Space.check_iff"},
+    "generate": {"text": "Check sender whitespace constraints.", "requirements": ["bws-send"], "function": "Http.Space.generate", "contract": "Http.Space.Producer", "proof": "Http.Space.generate_iff"},
+    "prefer": {"text": "Check whitespace recommendations.", "requirements": ["space-preference"], "function": "Http.Space.preferred", "contract": "Http.Space.Preferred", "proof": "Http.Space.preferred_iff"},
+    "normalize-space": {"text": "Choose the semantic whitespace representative.", "requirements": ["space-replace", "bws-receive"], "function": "Http.Space.normalize", "contract": "Http.Space.Interprets", "proof": "Http.Space.normalize_iff"},
+    "unquote": {"text": "Decode quoted pairs.", "requirements": ["quoted-pair"], "function": "Http.unquote", "contract": "Http.Unquotes", "proof": "Http.unquote_iff"},
+    "escapes": {"text": "Check escape preferences.", "requirements": ["quote-send"], "function": "Http.Quoted.preferred", "contract": "Http.Quoted.Preferred", "proof": "Http.Quoted.preferred_iff"},
+    "comment": {"text": "Parse a comment where permitted and check preferred escapes.", "requirements": ["comment", "quote-send"], "function": "Http.parseComment", "contract": "Http.Comment", "proof": "Http.parseComment_iff"},
+    "parameters": {"text": "Read optional parameter slots.", "requirements": ["parameter"], "function": "Http.parseParameters", "contract": "Http.ReadsParameters", "proof": "Http.parseParameters_iff"},
+    "media": {"text": "Parse a media type.", "requirements": ["media-type", "type-syntax"], "function": "Http.parseMedia", "contract": "Http.MediaType.Syntax", "proof": "Http.parseMedia_iff"},
+    "normalize": {"text": "Form a media comparison key.", "requirements": ["media-case", "parameter-meaning"], "function": "Http.MediaType.normalize", "contract": "Http.MediaType.Normalizes", "proof": "Http.MediaType.normalize_iff"},
+    "compare": {"text": "Compare media types under parameter semantics.", "requirements": ["media-case"], "function": "Http.MediaType.equivalent", "contract": "Http.MediaType.Equivalent", "proof": "Http.MediaType.equivalent_iff"},
+    "charset": {"text": "Check token syntax and charset equality.", "requirements": ["charset"], "function": "Http.charsetMatches", "contract": "Http.CharsetMatches", "proof": "Http.charsetMatches_iff"},
+    "charset-registry": {"text": "Check registration of each specified charset.", "requirements": ["charset-register"], "function": "Http.Registry.charsetsRegistered", "contract": "Http.Registry.CharsetsRegistered", "proof": "Http.Registry.charsetsRegistered_iff"},
+    "registry": {"text": "Evaluate registration recommendations against supplied registries.", "requirements": ["field-register", "media-register", "charset-register"], "function": "Http.Registry.recommended", "contract": "Http.Registry.Recommended", "proof": "Http.Registry.recommended_iff"},
+    "association": {"text": "Identify the affected representation after content decoding.", "requirements": ["content-type"], "function": "Http.describes", "contract": "Http.Describes", "proof": "Http.describes_iff"},
+    "send-type": {"text": "Check the Content-Type recommendation.", "requirements": ["type-send"], "function": "Http.sendsType", "contract": "Http.SendsType", "proof": "Http.sendsType_iff"},
+    "content-type": {"text": "Retrieve the singleton or enumerate permitted defaults.", "requirements": ["type-syntax", "type-absent"], "function": "Http.contentTypes", "contract": "Http.ContentType", "proof": "Http.contentTypes_iff"},
+    "choose": {"text": "Select a fallback policy.", "requirements": ["type-policy"], "function": "Http.chooseType", "contract": "Http.ChosenType", "proof": "Http.chooseType_iff"},
+    "resolve-type": {"text": "Determine a type given any inspection result.", "requirements": ["type-absent", "type-policy"], "function": "Http.TypeDecision.resolve", "contract": "Http.TypeDecision.Resolves", "proof": "Http.TypeDecision.resolve_iff"},
+    "multipart": {"text": "Check MIME boundary and inter-part breaks.", "requirements": ["multipart-boundary", "multipart-break"], "function": "Http.multipart", "contract": "Http.Multipart", "proof": "Http.multipart_iff"}
+  }
+}

@@ -22,6 +22,7 @@ In a separate checkout we used the [example review](../../policy/trust.md#add-up
 | [FullDate](../../Spec/FullDate.lean) | Use ABNF for field widths and `Std.Time.PlainDate` for the calendar. February 30 has a grammatical spelling |
 | [Uuid](../../Spec/Uuid.lean) | Use `Abnf.check_iff` for spelling. Generation and version semantics remain separate |
 | [Utf8](../../Spec/Utf8.lean) | Reuse the proof relating `ByteArray.validateUTF8` to the grammar. The string decoding lemma is an upstream candidate |
+| [HTTP fields](../standards/http.md) | Reuse `Abnf.Source.Form` for typed readings. Lean 4.37.1 `Std.Http.Header.Name.ofString?` trims and lowercases, so a raw ` X ` would lose its invalid whitespace and `X` its spelling. Keep a list of original occurrences per section before comparison and recovery |
 | [Uri](../../Spec/Uri/Grammar.lean) | Preserve port spelling. The [port example](../../examples/Porting/Port.lean) distinguishes generic syntax from an endpoint |
 | [Sse](../../Spec/Sse.lean) | Reuse ABNF and `Utf8.decode_iff` for producers. Each byte in `80 80` must produce U+FFFD on receipt. Lean 4.37.1 `String.fromUTF8Lossy` groups them into one replacement |
 | [JsonPointer](../../Spec/JsonPointer/Derived.lean) | Exploit agreement between ABNF and the [`List.splitOn` decoder](../../Spec/JsonPointer/Token.lean). Decoding `~01` produces `~1` |

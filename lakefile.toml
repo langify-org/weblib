@@ -28,6 +28,10 @@ name = "Uri"
 srcDir = "Spec"
 
 [[lean_lib]]
+name = "Http"
+srcDir = "Spec"
+
+[[lean_lib]]
 name = "Sse"
 srcDir = "Spec"
 
@@ -63,6 +67,10 @@ srcDir = "Impl"
 
 [[lean_lib]]
 name = "UriLean"
+srcDir = "Impl"
+
+[[lean_lib]]
+name = "HttpLean"
 srcDir = "Impl"
 
 [[lean_lib]]
@@ -110,6 +118,11 @@ srcDir = "Interop/Abnf"
 name = "uriSuite"
 root = "UriSuite"
 srcDir = "Interop/Uri"
+
+[[lean_exe]]
+name = "httpSuite"
+root = "HttpSuite"
+srcDir = "Interop/Http"
 
 [[lean_exe]]
 name = "sseSuite"

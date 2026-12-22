@@ -21,6 +21,7 @@ The [coverage rules](../policy/coverage.md) also count which conditions the gene
 | [JsonSchema](JsonSchema/suite.mjs) | Document evaluation and the CLI on the same upstream cases, plus separate format assertions | Node.js regex search and a [pinned archive](JsonSchema/upstream.json) |
 | [JsonText](JsonText/Suite.lean) | Byte acceptance and rejection, recording discretionary cases separately | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
 | [Uri](Uri/compare.mjs) | Syntax, component boundaries, resolution, comparison and application decisions | [uriparser 1.0.3](https://uriparser.github.io/), Python abnf 2.5.1 and the Python standard library |
+| [Http](Http/compare.mjs) | Field grammar, list and media type readings, recovery and message policies | Python abnf 2.5.1, Node HTTP, Headers, MIMEType and an independent JavaScript model |
 | [Sse](Sse/compare.mjs) | Wire grammar, decoding, per-chunk callbacks and committed ID, final state | [eventsource-parser 4.1.3](https://www.npmjs.com/package/eventsource-parser/v/4.1.3), Node.js, Python abnf 2.5.1 |
 
 ## Replaying differential property tests
@@ -30,6 +31,7 @@ The [coverage rules](../policy/coverage.md) also count which conditions the gene
 - [Abnf](Abnf/Generate.lean) sends each of 640 rulelists to both Lean editions without newline repair. The [Python adapter](Abnf/peer.py) checks RFC 5234 syntax with `rfc5234.Rule` and the update with `ABNFGrammarRule`. Only the update accepts `%i` and `%s`. For accepted closed grammars both runs use the same Python visitor to test words. Prose, recursion, malformed rules and comments around `=` exercise syntax only. The visitor treats some such comments as extensions.
 - [JsonPointer](JsonPointer/Generate.lean) generates 128 strings. The comparison distinguishes decoded key sequences, the empty path for the root and invalid syntax. Nix adds [nlohmann/json](JsonPointer/keys.cpp) as a peer. This comparison stops before looking up a document location.
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
+- [Http](Http/Generate.lean) generates 1,024 cases, including nested comments, arbitrary octets, quoted delimiters, order changes, separate sections and resource limits. [Python](Http/grammar.py) uses the RFC 9110 grammar distributed with abnf. [JavaScript](Http/model.mjs) separately scans octets and interprets the input with the supplied policies.
 - [Sse](Sse/Generate.lean) generates 1,024 byte streams and chunk boundaries. [Python](Sse/wire.py) checks strict UTF-8 and the producer grammar. Node’s `TextDecoder` and `MIMEType` check decoding and MIME essence. Compare eventsource-parser callbacks and committed IDs after each chunk, including splits inside BOM and CRLF. Check the numeric retry callback and recover the exact decimal value with `BigInt`. The model takes the origin and closed flag as inputs. It runs without a browser.
 - [Uri](Uri/Generate.lean) generates 1,440 cases. [Node.js](Uri/compare.mjs) launches the C++ and Python peers separately and compares normalization directly with C++. Models that consume components receive them alongside the original input. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
 
@@ -41,6 +43,7 @@ nix develop .#jsonpointer -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop .#jsonrpc -c env WEBLIB_SEED=42 lake test -- JsonRpc
 nix develop .#uri -c env WEBLIB_SEED=42 lake test -- Uri
 nix develop .#sse -c env WEBLIB_SEED=42 lake test -- Sse
+nix develop .#http -c env WEBLIB_SEED=42 lake test -- Http
 ```
 
 ### A difference in the ABNF peer
@@ -50,6 +53,12 @@ For `x = <a date>` followed by CRLF, Python abnf 2.5.1’s `rfc5234.Rule` reject
 ### URI comparison boundaries
 
 For `/.//g` against `x:/a`, uriparser adds `/.` to preserve an authority-free path starting with `//` during serialization. [The adapter](Uri/peer.py) checks that spelling before comparing components. The C resolver drops the leading slash for `x:a/../b` and compares the spelling of `X:g` and an `x` base literally. We use a [Python model](../docs/progress/comparisons.md#obs-Uri.rootless) for rootless cancellation and case-insensitive scheme reuse.
+
+### HTTP fields
+
+Node HTTP validates names and the field-value alphabet. The adapter checks endpoints for SP and HTAB. Fetch Headers observes the comma-SP view of valid fields and separate Set-Cookie values. The independent model checks singleton conflicts, other separators, list budgets, forwarding exceptions and size policy. It treats the registration tables, safety context, content coding state and MIME part breaks as inputs. The tests use no network or content sniffer.
+
+For `a/b;x=1;X=2`, Node 24.22.3 `new MIMEType(s).params` retains only `x=1`. [RFC 9110 §5.6.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-5.6.6) admits both occurrences and leaves value semantics to the definition. Compare the first value per name and the essence with Node on syntactically valid inputs. The [model](Http/model.mjs) checks every occurrence and the [regression](../examples/Http.lean) keeps both. Node's permissive MIME parser does not decide HTTP syntax.
 
 ### SSE comparison boundaries
 
@@ -81,7 +90,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
-- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf, Uri and Sse skip when unset
+- `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf, Uri, Http and Sse skip when unset
 - `WEBLIB_SSE_PEER` — Path to the unpacked eventsource-parser 4.1.3 package containing `dist/index.js`. Sse skips when unset
 - `WEBLIB_URI_PEER` — Path to the [C++ adapter](Uri/peer.cpp) built with uriparser 1.0.3 and nlohmann/json as in [Uri/peer.nix](Uri/peer.nix). Uri skips when unset
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset

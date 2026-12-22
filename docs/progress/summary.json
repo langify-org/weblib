@@ -219,6 +219,52 @@
     ],
     "status": "In Progress"
   },
+  "rfc9110": {
+    "byPeer": {
+      "combined": 14,
+      "implementation": 7,
+      "model": 33
+    },
+    "impl": [
+      50,
+      50
+    ],
+    "interop": [
+      54,
+      54
+    ],
+    "partial": 0,
+    "pending": 286,
+    "scopes": {
+      "Fields and media types \u00b7 \u00a7\u00a75\u20135.6.6, 8.3\u20138.3.3": {
+        "byPeer": {
+          "combined": 14,
+          "implementation": 7,
+          "model": 33
+        },
+        "impl": [
+          50,
+          50
+        ],
+        "interop": [
+          54,
+          54
+        ],
+        "partial": 0,
+        "pending": 0,
+        "spec": [
+          54,
+          54
+        ],
+        "status": "Interop Tested"
+      }
+    },
+    "spec": [
+      54,
+      54
+    ],
+    "status": "In Progress"
+  },
   "rpc": {
     "byPeer": {
       "combined": 0,
