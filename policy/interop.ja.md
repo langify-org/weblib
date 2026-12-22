@@ -8,7 +8,7 @@ Lean のカーネルが保証するのは「参照実装が Lean 上の形式仕
 
 [`tools/WeblibTest.lean`](../tools/WeblibTest.lean) は `Interop/<Subject>/check.sh` を自動検出し、リポジトリのルートから `bash -euo pipefail` で実行します。
 
-各スイートは `check.sh` と同じディレクトリに `peer.nix` を置き、`packages` に実行系、必要に応じて `env` に固定した比較用データのパスを宣言します。[Nix 側の検出処理](../Interop/default.nix)は全件実行時もスイートごとに環境を分けます。Python は Python 実装と比較するスイートだけで宣言します。
+各スイートは `check.sh` と同じディレクトリに `peer.nix` を置き、`packages` に実行系、必要に応じて `env` に固定した比較用データのパスを宣言します。[Nix 側の検出処理](../Interop/default.nix)は全件実行時もスイートごとに環境を分けます。各スイートは、その比較相手が直接必要とする実行系のみを宣言します。
 
 | 終了コード | 意味 | レポート更新（`lake exe progress write` / `check`）の可否 |
 | ---: | --- | --- |
