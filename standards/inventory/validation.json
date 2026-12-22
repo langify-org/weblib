@@ -11,6 +11,9 @@
     "JsonSchemaLean",
     "JsonData"
   ],
+  "roots": [
+    "JsonSchema.Schema"
+  ],
   "uses": [
     "core",
     "rfc8259",

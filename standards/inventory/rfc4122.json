@@ -9,6 +9,9 @@
   "modules": [
     "Uuid"
   ],
+  "roots": [
+    "Uuid.Syntax"
+  ],
   "uses": [
     "rfc5234"
   ],

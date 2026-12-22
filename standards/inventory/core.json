@@ -11,6 +11,9 @@
     "JsonSchemaLean",
     "JsonData"
   ],
+  "roots": [
+    "JsonSchema.Draft202012.Judgment"
+  ],
   "uses": [
     "rfc8259",
     "rfc6901",

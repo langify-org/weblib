@@ -106,10 +106,10 @@ Showing the first 12 documents by Spec coverage.
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
 | [JSON Schema Validation](docs/progress/validation.md) | 45/88 (51.1%) | 8/24 (33.3%) | 0/87 (0.0%) |
-| [JSON-RPC](docs/progress/rpc.md) | 18/25 (72.0%) | 9/10 (90.0%) | 9/24 (37.5%) |
+| [JSON-RPC](docs/progress/rpc.md) | 18/25 (72.0%) | 9/10 (90.0%) | 0/24 (0.0%) |
 | [Relative JSON Pointer](docs/progress/relative.md) | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
 | [Timestamps · FullDate · RFC 3339](docs/progress/rfc3339.md) | 3/15 (20.0%) | 2/6 (33.3%) | 0/15 (0.0%) |
-| [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 53/53 (100.0%) |
+| [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 45/53 (84.9%) |
 | [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
 | [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
 
@@ -124,7 +124,7 @@ Each document has one current stage and may belong to several collections.
 
 | Collection | Not started | In progress | Formalized | Interop tested | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 0 | 3 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 1 | 2 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -146,7 +146,7 @@ Each document has one current stage and may belong to several collections.
 
 </details>
 
-Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements compared with existing implementations or independent models in differential property tests. Each denominator comes from the document’s inventory.
+Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements compared with reviewed external implementations in differential property tests (independent models alone earn no Interop credit). Each denominator comes from the document’s inventory.
 
 [Counting rules](policy/coverage.md) · [Comparison results and published cases](docs/progress/comparisons.md) · [All targets](docs/progress/targets.md)
 <!-- progress:end -->

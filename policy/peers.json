@@ -1,0 +1,65 @@
+[
+  {
+    "id": "eventsource-parser",
+    "name": "eventsource-parser 4.1.3",
+    "url": "https://www.npmjs.com/package/eventsource-parser/v/4.1.3",
+    "license": "MIT",
+    "pin": "Interop/Sse/peer.nix",
+    "suites": [
+      "Sse"
+    ]
+  },
+  {
+    "id": "nlohmann-json",
+    "name": "nlohmann/json",
+    "url": "https://github.com/nlohmann/json",
+    "license": "MIT",
+    "pin": "Interop/JsonPointer/peer.nix",
+    "suites": [
+      "JsonPointer"
+    ]
+  },
+  {
+    "id": "node-builtins",
+    "name": "Node.js built-in WHATWG TextDecoder and MIMEType",
+    "url": "https://nodejs.org/api/util.html",
+    "license": "MIT",
+    "pin": "flake.lock",
+    "suites": [
+      "Sse"
+    ]
+  },
+  {
+    "id": "python-abnf",
+    "name": "Python abnf 2.5.1",
+    "url": "https://pypi.org/project/abnf/2.5.1/",
+    "license": "MIT",
+    "pin": "Interop/peers/abnf-2.5.1.nix",
+    "suites": [
+      "Abnf",
+      "Sse",
+      "Uri"
+    ]
+  },
+  {
+    "id": "python-stdlib",
+    "name": "CPython standard library (urllib.parse, ipaddress, codecs)",
+    "url": "https://docs.python.org/3/library/",
+    "license": "PSF-2.0",
+    "pin": "flake.lock",
+    "suites": [
+      "Sse",
+      "Uri"
+    ]
+  },
+  {
+    "id": "uriparser",
+    "name": "uriparser 1.0.3",
+    "url": "https://uriparser.github.io/",
+    "license": "BSD-3-Clause",
+    "pin": "Interop/Uri/peer.nix",
+    "suites": [
+      "Uri"
+    ]
+  }
+]

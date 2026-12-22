@@ -7,8 +7,17 @@
   "sha256": "28869fb6d1a48e86b4faaf03f9f1b1391ecd191cc619a51931a04cfaf328caac",
   "outline": "e6b7f0e559c7aec9e81fca4f8d6683e7fb5736648c10b769523bd18539956a25",
   "modules": ["Uri", "UriLean"],
+  "roots": ["Uri.Components", "Uri.SameText"],
   "uses": ["rfc5234", "rfc3629"],
   "comparisons": {"JsonSchema": "Published uri and uri-reference syntax assertions. Resolution examples in examples/Uri.lean are separate.", "Uri": "uriparser 1.0.3, Python abnf 2.5.1 and Python codecs, address and URL tools. Independent Python fixtures for application choices and boundaries described in Interop/README.md."},
+  "divergences": [
+    {
+      "peer": "uriparser",
+      "section": "section-5.2.2",
+      "theorem": "Uri.transform_iff",
+      "note": "uriparser 1.0.3 drops the leading slash on rootless base dot-segment resolution (x:a/../b) and compares repeated schemes case-sensitively (X:g against base x)."
+    }
+  ],
   "sections": {
     "section-1": {"info": "Introduction, terminology, design notes and conventions."},
     "section-1.1": {"info": "Introduction, terminology, design notes and conventions."},

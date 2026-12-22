@@ -5,6 +5,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       4,
       12
@@ -27,6 +28,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       1,
       3
@@ -49,6 +51,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       2,
       6
@@ -71,6 +74,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       3,
       5
@@ -93,12 +97,13 @@
       "implementation": 14,
       "model": 8
     },
+    "excluded": 0,
     "impl": [
       34,
       34
     ],
     "interop": [
-      53,
+      45,
       53
     ],
     "partial": 0,
@@ -107,7 +112,7 @@
       53,
       53
     ],
-    "status": "Interop Tested"
+    "status": "Formalized"
   },
   "rfc4122": {
     "byPeer": {
@@ -115,6 +120,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       1,
       7
@@ -137,6 +143,7 @@
       "implementation": 17,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       6,
       6
@@ -159,6 +166,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       5,
       7
@@ -181,6 +189,7 @@
       "implementation": 3,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       1,
       1
@@ -203,6 +212,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       2,
       3
@@ -225,12 +235,13 @@
       "implementation": 0,
       "model": 9
     },
+    "excluded": 0,
     "impl": [
       9,
       10
     ],
     "interop": [
-      9,
+      0,
       24
     ],
     "partial": 5,
@@ -247,6 +258,7 @@
       "implementation": 0,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       8,
       24
@@ -269,6 +281,7 @@
       "implementation": 18,
       "model": 0
     },
+    "excluded": 0,
     "impl": [
       16,
       16
@@ -286,6 +299,7 @@
           "implementation": 18,
           "model": 0
         },
+        "excluded": 0,
         "impl": [
           16,
           16

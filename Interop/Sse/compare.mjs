@@ -74,11 +74,13 @@ const incompleteTail = bytes => [[226,130], [240,159,146], [239,187]].some(prefi
   prefix.every((byte,i) => bytes.at(i-prefix.length) === byte));
 
 observations("Sse", cases, {
+  peers: ["node-builtins"],
   implementation: "Node MIMEType",
   predicates: {
     mime: r => r.type && r.mime !== "text/event-stream", otherMime: r => !r.type,
   },
 }, {
+  peers: ["python-stdlib", "python-abnf"],
   implementation: "Python UTF-8 codec and abnf 2.5.1",
   model: "Independent Python grammar for HTML §9.2.5",
   predicates: {
@@ -86,6 +88,7 @@ observations("Sse", cases, {
     unicode: r => r.wire && /京|💡|尾/.test(r.text), nul: r => r.wire && r.text.includes("\0"),
   },
 }, {
+  peers: ["node-builtins"],
   implementation: "Node TextDecoder",
   predicates: {
     splitBom: r => startsBom(r.bytes) && r.chunks[0].length === 1,
@@ -95,6 +98,7 @@ observations("Sse", cases, {
     truncated: r => incompleteTail(r.bytes) && !r.wire && r.text.endsWith("�"),
   },
 }, {
+  peers: ["eventsource-parser", "node-builtins"],
   implementation: callbacks,
   predicates: {
     crlf: r => r.text.includes("\r\n"), cr: r => /\r(?!\n)/.test(r.text),
@@ -123,6 +127,7 @@ observations("Sse", cases, {
     discard: r => r.text.endsWith("data") && r.text.includes("id: pending") && r.events.length === 1,
   },
 }, {
+  peers: ["eventsource-parser", "node-builtins"],
   implementation: callbacks,
   model: "ASCII digit check and exact decimal value using BigInt",
   predicates: {

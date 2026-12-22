@@ -133,8 +133,18 @@ private def graphs : IO Unit := do
   rejects ({d with sourceRefs := [(key, bad)]}.validate "x" ["x"] [key] []) "snapshot"
 
 private def symbols : Symbols := Std.TreeMap.ofList (β := Symbol) [
-  ("Requirement", ⟨"Spec/Test.lean", 1, false, []⟩), ("decide", ⟨"Impl/Test.lean", 2, false, []⟩),
-  ("correct", ⟨"Impl/Test.lean", 3, true, ["decide", "Requirement"]⟩)]
+  ("Requirement", {file := "Spec/Test.lean", line := 1, module := "Test", «theorem» := false, typeRefs := [], specDefs := ["Helper"]}),
+  ("Helper", {file := "Spec/Test.lean", line := 4, module := "Test", «theorem» := false, typeRefs := []}),
+  ("Island", {file := "Spec/Test.lean", line := 5, module := "Test", «theorem» := false, typeRefs := []}),
+  ("FlagOnly", {file := "Spec/Test.lean", line := 6, module := "Test", «theorem» := false, boolOnly := true, typeRefs := ["Requirement"], specDefs := ["Requirement"]}),
+  ("Foreign", {file := "Spec/Other.lean", line := 1, module := "Other", «theorem» := false, typeRefs := []}),
+  ("island_thm", {file := "Spec/Test.lean", line := 7, module := "Test", «theorem» := true, typeRefs := ["Island"]}),
+  ("root_thm", {file := "Spec/Test.lean", line := 8, module := "Test", «theorem» := true, typeRefs := ["Requirement"]}),
+  ("decide", {file := "Impl/Test.lean", line := 2, module := "TestLean", «theorem» := false, typeRefs := []}),
+  ("correct", {file := "Impl/Test.lean", line := 3, module := "TestLean", «theorem» := true, typeRefs := ["decide", "Requirement"]})]
+
+private def approvedPeers : ReviewedPeers := [
+  ("nlohmann-json", ⟨"nlohmann/json", "https://github.com/nlohmann/json", "MIT", "Interop/JsonPointer/peer.nix", ["JsonPointer"]⟩)]
 
 private def hits : Hits := Std.TreeMap.ofList (β := Observation) [
   ("JsonPointer.root", ⟨2, true, false⟩), ("JsonPointer.nested", ⟨1, false, true⟩)]
@@ -144,9 +154,11 @@ private def proof : Operation := ⟨"A decision", ["rule"], .proved "decide" "Re
 private def rule : Rule := {text := "A condition", spec := ["Requirement"]}
 
 private def withRule (doc : Document) (r : Rule) (other := Section.classified "info" "Background") : Document :=
-  {doc with sections := [("a", .rules [("rule", r)]), ("b", other)]}
+  let hasSpec := !r.spec.isEmpty || (match other with | .rules rs => rs.any (!·.2.spec.isEmpty) | _ => false)
+  {doc with modules := ["Test"], roots := if hasSpec then ["Requirement"] else [],
+            sections := [("a", .rules [("rule", r)]), ("b", other)]}
 
-private def validate (doc : Document) := doc.validate "x" ["x"] ["x"] ["JsonPointer"]
+private def validate (doc : Document) := doc.validate "x" ["x"] ["x"] ["JsonPointer"] approvedPeers
 
 private def result (doc : Document) (observations := hits) : IO Result := do
   IO.ofExcept (validate doc)
@@ -182,6 +194,30 @@ private def inventory : IO Unit := do
   rejects (validate {doc with pendingSections := ["a"]}) "pending sections"
   for ids in [[], ["a", "a"], ["a", "missing"]] do
     rejects (validate {doc with scopes := [("Invalid", ids)]}) "invalid section scope"
+  rejects (validate {doc with roots := ["Requirement"]}) "omit roots"
+  let specDoc := withRule doc rule
+  rejects (validate {specDoc with roots := []}) "declare roots"
+  rejects (validate (withRule doc {text := "UI prompt", exclude := some "Host UI", spec := ["Requirement"]})) "excluded rule"
+  rejects (validate (withRule doc {text := "UI prompt", exclude := some " "})) "excluded rule"
+  rejects (validate {doc with sections := [("a", .rules [("ui", {text := "UI prompt", exclude := some "Host UI"})])]})
+    "section level"
+  let mixed := {specDoc with sections := [("a", .rules [("rule", rule), ("ui", {text := "UI prompt", exclude := some "Host UI"})]),
+                                          ("b", .classified "info" "Background")]}
+  rejects (validate {mixed with operations := [("ui-op", {text := "Prompt", requirements := ["ui"]})]}) "excluded requirement"
+  let mixedRes ← result mixed
+  expect (mixedRes.score.excluded == 1 && mixedRes.score.spec == (1, 1) && mixedRes.score.status == "Formalized")
+    "rule-level exclude stays out of denominator"
+  expect ((detail "x" mixed.source.url mixed mixedRes symbols ∅).contains "Excluded requirements 1" &&
+    (detail "x" mixed.source.url mixed mixedRes symbols ∅).contains "| Excluded | Host UI |") "excluded report row"
+  rejects (decodePeers (.scalar .null) ["JsonPointer"]) "expected a list"
+  let badPeerJson := r#"[{"id":"bad","name":"Bad","url":"https://example.org/","license":"MIT","pin":"flake.lock","suites":["Unknown"]}]"#
+  rejects ((Ordered.parse badPeerJson).bind (decodePeers · ["JsonPointer"])) "suite grants"
+  let div : Divergence := ⟨"nlohmann-json", "a", "root_thm", "Peer quirk"⟩
+  rejects (validate {specDoc with divergences := [div]}) "not used by any declared comparison"
+  let withDiv := {specDoc with comparisons := [("JsonPointer", "Keys")], divergences := [div]}
+  IO.ofExcept (validate withDiv)
+  rejects (validate {withDiv with divergences := [{div with peer := "missing"}]}) "unknown reviewed peer"
+  rejects (validate {withDiv with divergences := [{div with clause := "b"}]}) "must contain rules"
 
 private def evidence : IO Unit := do
   let doc ← fixture
@@ -190,12 +226,33 @@ private def evidence : IO Unit := do
   let test := fun d => measure "x" d symbols hits
   rejects (test (withRule doc {rule with spec := ["Missing"]})) "Missing"
   rejects (test (withRule doc {rule with spec := ["decide"]})) "Spec evidence"
+  rejects (test {spec with roots := []}) "declare roots"
+  rejects (test {spec with roots := ["Foreign"]}) "outside declared modules"
+  rejects (test {spec with roots := ["Requirement", "Island"]}) "unused protocol root"
+  rejects (test {spec with roots := ["FlagOnly"]}) "boolean-flag predicate"
+  rejects (test (withRule doc {rule with spec := ["Requirement", "FlagOnly"]})) "boolean-flag predicate"
+  rejects (test (withRule doc {rule with spec := ["Requirement", "Island"]})) "disconnected from declared protocol roots"
+  rejects (test (withRule doc {rule with spec := ["Requirement", "island_thm"]})) "does not reference any declaration connected"
+  expect ((← result (withRule doc {rule with spec := ["Helper"]})).score.spec == (1, 1)) "connected via specDefs"
+  let depDoc := {doc with modules := ["Other"], roots := ["Foreign"],
+                          sections := [("a", .rules [("r", {text := "Base", spec := ["Foreign"]})])]}
+  let consumer := {spec with uses := ["dep"], sections := [("a", .rules [("rule", {rule with spec := ["Requirement", "Foreign"]})])]}
+  expect ((← IO.ofExcept (measure "x" consumer symbols hits [("dep", depDoc)])).score.spec == (1, 1)) "inherited uses roots"
+  let divOk := {spec with comparisons := [("JsonPointer", "Keys")],
+                          divergences := [⟨"nlohmann-json", "a", "root_thm", "Peer quirk"⟩]}
+  let divRes ← result divOk
+  expect ((detail "x" divOk.source.url divOk divRes symbols hits).contains "Peer divergence · `nlohmann-json`")
+    "render peer divergence"
+  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "island_thm", "Disconnected"⟩]})
+    "divergence theorem"
+  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "correct", "Impl theorem"⟩]})
+    "divergence theorem"
   let badProof := {proof with evidence := .proved "decide" "Requirement" "decide"}
   rejects (test {spec with operations := [("decide", badProof)]}) "theorem"
   let other := withRule doc rule (.rules [("other", {text := "Unrelated condition"})])
   rejects (test {other with operations := [("decide", {proof with requirements := ["other"]})]}) "not linked"
   for name in ["decide", "Requirement"] do
-    let decl : Symbol := ⟨"Impl/Test.lean", 3, true, [name]⟩
+    let decl : Symbol := {file := "Impl/Test.lean", line := 3, «theorem» := true, typeRefs := [name]}
     rejects (measure "x" proved (symbols.insert "correct" decl) hits) "both"
   let candidate := {doc with operations := [("decide", {proof with evidence := .candidate "decide"})]}
   expect ((← result candidate).score.impl == (0, 1)) "candidate not credited"
@@ -213,6 +270,10 @@ private def evidence : IO Unit := do
   let zero := (← result full (hits.insert "JsonPointer.nested" ⟨0, false, true⟩)).score
   expect (zero.status == "Formalized" && zero.interop == (0, 1) && zero.byPeer.total == 0) "zero hits"
   expect ((← result full).score.status == "Interop Tested") "all comparisons"
+  let modelOnly := withRule compared {rule with pbt := ["JsonPointer.nested"]}
+  let modelScore := (← result modelOnly).score
+  expect (modelScore.status == "Formalized" && modelScore.interop == (0, 1) && modelScore.byPeer == ⟨0, 1, 0⟩)
+    "model-only observations earn no Interop credit"
   let awaiting := withRule compared tested (.classified "pending" "Needs review")
   let pending ← result {awaiting with scopes := [("All", ["a", "b"])]}
   expect (pending.score.status == "In Progress" && metrics pending.score == ["?", "?", "?"] &&
@@ -242,44 +303,57 @@ private def evidence : IO Unit := do
 #eval evidence
 
 private def observations : IO Unit := do
-  let peer : Peer := ⟨none, some "reference", [("ok", 2)]⟩
+  let peer : Peer := ⟨[], none, some "reference", [("ok", 2)]⟩
   let run : Run := ⟨"test", "v24", 1, [peer]⟩
-  rejects (hitsByTest [run]) "sample count"
+  rejects (hitsByTest approvedPeers [run]) "sample count"
   let valid := {run with samples := 2}
-  rejects (hitsByTest [valid, valid]) "duplicate"
+  rejects (hitsByTest approvedPeers [valid, valid]) "duplicate"
   for model in [none, some " "] do
-    rejects (hitsByTest [{valid with peers := [{peer with model}]}]) "implementation"
+    rejects (hitsByTest approvedPeers [{valid with peers := [{peer with model}]}]) "implementation"
+  rejects (hitsByTest approvedPeers [{valid with suite := "JsonPointer", peers := [{peer with peers := ["nlohmann-json"]}]}])
+    "model-only"
+  rejects (hitsByTest approvedPeers [{valid with suite := "JsonPointer", peers := [{peer with model := none, implementation := some "lib"}]}])
+    "list reviewed peer IDs"
+  rejects (hitsByTest approvedPeers [{valid with suite := "JsonPointer", peers := [⟨["unreviewed"], some "lib", none, [("ok", 1)]⟩]}])
+    "unreviewed peer"
+  rejects (hitsByTest approvedPeers [{valid with suite := "Other", peers := [⟨["nlohmann-json"], some "lib", none, [("ok", 1)]⟩]}])
+    "not approved for suite"
+  rejects (hitsByTest approvedPeers [valid] true) "unused peer grant"
   let decode := fun raw => (Ordered.parse raw).bind Run.decode
   rejects (decode r#"{"suite":"test","node":"v24","samples":2,"peers":[{"fixture":"case","hits":{"x":1}}]}"#)
     "fixture"
   for count in ["true", "1.0", "-1"] do
     rejects (decode (r#"{"suite":"test","node":"v24","samples":2,"peers":[{"model":"example","hits":{"x":"# ++
       count ++ "}}]}")) ""
-  let repeatedPeer := {peer with model := none, implementation := some "library"}
-  rejects (hitsByTest [{valid with peers := [peer, repeatedPeer]}]) "duplicate observation"
-  let peers : List Peer := [⟨some "library", none, [("root", 2)]⟩, ⟨none, some "decoder", [("nested", 1)]⟩,
-    ⟨some "library", some "decoder", [("slash", 2)]⟩]
+  let repeatedPeer := {peer with peers := ["nlohmann-json"], model := none, implementation := some "library"}
+  rejects (hitsByTest approvedPeers [{valid with suite := "JsonPointer", peers := [peer, repeatedPeer]}]) "duplicate observation"
+  let peers : List Peer := [⟨["nlohmann-json"], some "library", none, [("root", 2)]⟩, ⟨[], none, some "decoder", [("nested", 1)]⟩,
+    ⟨["nlohmann-json"], some "library", some "decoder", [("slash", 2)]⟩]
   let runs := [{valid with suite := "JsonPointer", peers}]
-  let observed ← IO.ofExcept (hitsByTest runs)
+  let observed ← IO.ofExcept (hitsByTest approvedPeers runs true)
   let rows := observed.keys.map fun key =>
     ((key.dropPrefix "JsonPointer.").copy, {text := "Single", pbt := [key] : Rule})
   let doc ← fixture
   let d := {doc with comparisons := [("JsonPointer", "Example")]}
   let d := withRule d {text := "Multiple", pbt := ["JsonPointer.root", "JsonPointer.nested"]} (.rules rows)
   let r ← result d observed
-  expect (r.score.interop == (4, 4) && r.score.byPeer == ⟨1, 1, 2⟩) "peer partition"
+  expect (r.score.interop == (3, 4) && r.score.byPeer == ⟨1, 1, 2⟩) "peer partition excludes model-only from Interop"
   let report := detail "x" d.source.url d r symbols observed
   let table := comparisons "" runs
   for key in observed.keys do
     expect (report.contains s!"comparisons.md#obs-{key}" && table.contains s!"id=\"obs-{key}\"") "observation link"
-  expect (table.contains "Independent model · decoder" && table.contains "Implementation · library") "peer names"
+  expect (table.contains "Independent model · decoder" &&
+    table.contains "Implementation (`nlohmann-json`) · library") "peer names"
 
 private def dashboard : IO Unit := do
   let groups := [("std", ["a", "b", "c", "d"]), ("whatwg", ["b", "e"])]
   let titles := [("a", "A & <B>"), ("b", "B"), ("c", "C")]
-  let a : Result := ⟨⟨"In Progress", 0, 0, (1,4), (0,0), (0,4), {}⟩, []⟩
-  let b : Result := ⟨⟨"Formalized", 0, 0, (1,1), (0,1), (0,1), {}⟩, []⟩
-  let c : Result := ⟨⟨"Not Started", 1, 0, (0,0), (0,0), (0,0), {}⟩, []⟩
+  let a : Result := ⟨⟨"In Progress", 0, 0, 0, (1,4), (0,0), (0,4), {}⟩, []⟩
+  let b : Result := ⟨⟨"Formalized", 0, 0, 0, (1,1), (0,1), (0,1), {}⟩, []⟩
+  let c : Result := ⟨⟨"Not Started", 1, 0, 0, (0,0), (0,0), (0,0), {}⟩, []⟩
+  let legacyJson := r#"{"status":"Formalized","pending":0,"partial":0,"spec":[1,1],"impl":[0,1],"interop":[0,1],"byPeer":{"implementation":0,"model":0,"combined":0}}"#
+  let legacyScore : Score ← IO.ofExcept (Json.parse legacyJson >>= fromJson?)
+  expect (legacyScore == b.score) "backward-compatible Score decoding without excluded field"
   let results := [("a", a), ("b", b), ("c", c)]
   for ja in [false, true] do
     let md := overview titles groups results ja

@@ -81,10 +81,10 @@ def overview (titles : Rows String) (groups : Groups) (results : Results) (ja : 
     lines := lines.push (row ([s!"[{title}](docs/progress/targets.md#{group})"] ++ counts ++ [toString keys.length]))
   lines := lines ++ #["", "</details>", "",
     lang ("Spec counts fully modeled requirements, Impl counts operations with conformance proofs, " ++
-      "and Interop counts requirements compared with existing implementations or independent models in differential property tests. " ++
-      "Each denominator comes from the document’s inventory.")
-      ("Spec は形式化した要件、Impl は証明付きの操作、Interop は既存実装や独立モデルと差分 PBT で比較した要件の割合です。" ++
-       "分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。"), "",
+      "and Interop counts requirements compared with reviewed external implementations in differential property tests " ++
+      "(independent models alone earn no Interop credit). Each denominator comes from the document’s inventory.")
+      ("Spec は形式化した要件、Impl は証明付きの操作、Interop は審査済みの外部実装と差分 PBT で比較した要件の割合です" ++
+       "（独立モデルのみの照合は Interop に加算しません）。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。"), "",
     lang ("[Counting rules](policy/coverage.md) · [Comparison results and published cases](docs/progress/comparisons.md)" ++
       " · [All targets](docs/progress/targets.md)")
       "[集計方法](policy/coverage.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md) · [全対象](docs/progress/targets.md)"]
@@ -130,6 +130,8 @@ private def sectionLink (url id : String) : String :=
   s!"[{cell name}]({url}#{quoteAnchor id})"
 
 private def ruleRow (link id : String) (r : Rule) (symbols : Symbols) (hits : Hits) : String := Id.run do
+  if let some reason := r.exclude then
+    return row [link, s!"<a id=\"req-{id}\"></a>`{id}`", cell r.text, "Excluded", cell reason, "—"]
   let tests := r.pbt.map fun t =>
     let n := (hits[t]?.map (·.count)).getD 0
     s!"[`{t}` · {n}](comparisons.md#obs-{t})"
@@ -157,7 +159,7 @@ def detail (key url : String) (doc : Document) (result : Result) (symbols : Symb
   let mut lines := #[notice, "# " ++ doc.name, "",
     s!"[{doc.edition}]({url}) · {pin}[Inventory](../../standards/inventory/{key}.json) · [Counting rules](../../policy/coverage.md)", "",
     "| Stage | Spec | Impl | Interop |", "| --- | ---: | ---: | ---: |", row (s.status :: metrics s), "",
-    s!"Sections {doc.sectionIds.length} · Partial requirements {s.partial} · Sections awaiting classification {s.pending}", ""]
+    s!"Sections {doc.sectionIds.length} · Excluded requirements {s.excluded} · Partial requirements {s.partial} · Sections awaiting classification {s.pending}", ""]
   if !result.scopes.isEmpty then
     lines := lines ++ #["## Scopes", "", "Section totals are part of this document. They add no extra milestones.", "",
       "| Scope | Sections | Stage | Spec | Impl | Interop | Implementation only / model only / both |",
@@ -173,6 +175,8 @@ def detail (key url : String) (doc : Document) (result : Result) (symbols : Symb
   if let some anchor := doc.rights.notice then
     usage := usage ++ s!" [Third-party notice](../../THIRD_PARTY_NOTICES.md#{anchor})"
   lines := lines ++ #[usage, ""]
+  if !doc.roots.isEmpty then
+    lines := lines ++ #["Protocol roots · " ++ ", ".intercalate (doc.roots.map (symbol symbols)) ++ ".", ""]
   if !doc.uses.isEmpty then
     lines := lines ++ #["Uses " ++ ", ".intercalate (doc.uses.map fun name => s!"[{name}]({name}.md)") ++ ".", ""]
   for (name, ref) in doc.sourceRefs do
@@ -182,14 +186,19 @@ def detail (key url : String) (doc : Document) (result : Result) (symbols : Symb
     lines := lines ++ #[s!"[Source excerpt](../../{path}) checked against {link id}.", ""]
   if !doc.comparisons.isEmpty then
     lines := lines ++ #["## [External comparisons](comparisons.md)", ""]
-    if s.interop.1 > 0 then
+    if s.byPeer.total > 0 then
       let c := s.byPeer
-      lines := lines ++ #[s!"Requirements credited to Interop · {c.implementation} with implementations only" ++
-        s!" · {c.model} with independent models only · {c.combined} using both. " ++
+      lines := lines ++ #[s!"Requirements credited to Interop · {c.implementation} with external implementations only" ++
+        s!" · {c.combined} using both external implementations and models" ++
+        s!" ({c.model} with independent models only, uncredited). " ++
         "Follow each hit count for its comparison source.", ""]
     for (suite, scope) in doc.comparisons do
       lines := lines.push s!"- [{suite}](../../Interop/{suite}/check.sh) — {scope}"
     lines := lines.push ""
+    if !doc.divergences.isEmpty then
+      for d in doc.divergences do
+        lines := lines.push s!"- Peer divergence · `{d.peer}` on {link d.clause} — {symbol symbols d.proof} · {cell d.note}"
+      lines := lines.push ""
   lines := lines ++ #["## Requirements", "", "| § | ID | Requirement | Spec | Lean evidence and remaining work | PBT hits |",
     "| --- | --- | --- | --- | --- | --- |"]
   let mut other := #[]
@@ -215,7 +224,9 @@ def comparisons (suites : String) (runs : List Run) : String := Id.run do
   for run in runs do
     lines := lines ++ #[s!"### [{run.suite}](../../Interop/{run.suite}/)", "", s!"Node {run.node} · {run.samples} samples", ""]
     for peer in run.peers do
-      if let some name := peer.implementation then lines := lines.push s!"- Implementation · {cell name}"
+      if let some name := peer.implementation then
+        let tags := if peer.peers.isEmpty then "" else " (`" ++ "`, `".intercalate peer.peers ++ "`)"
+        lines := lines.push s!"- Implementation{tags} · {cell name}"
       if let some name := peer.model then lines := lines.push s!"- Independent model · {cell name}"
       lines := lines ++ #["", "| Observation | Hits |", "| --- | ---: |"]
       for (name, n) in peer.hits do

@@ -9,6 +9,9 @@
   "modules": [
     "FullDate"
   ],
+  "roots": [
+    "FullDate.Represents"
+  ],
   "uses": [
     "rfc5234"
   ],

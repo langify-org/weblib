@@ -5,8 +5,16 @@ Weblib is a Lean 4 library of formal specifications, proofs, reference implement
 ## Canonical documents
 
 - Contribution tracks & Definitions of Done: [`CONTRIBUTING.md`](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md))
-- Normative policies: [Index](policy/README.md) · [Trust & layers](policy/trust.md) · [Lean 4 style](policy/lean-style.md) · [Scope](policy/scope.md) · [Coverage](policy/coverage.md) · [Interop](policy/interop.md)
+- Normative policies: [Index](policy/README.md) · [Trust & layers](policy/trust.md) · [Lean 4 style](policy/lean-style.md) · [Scope](policy/scope.md) · [Coverage](policy/coverage.md) · [Interop](policy/interop.md) · [Lean pins](policy/lean.json) · [Interop peers](policy/peers.json)
 - Guides & living records: [Docs map](docs/README.md) · [Design principles](docs/principles.md) · [Reuse review](docs/records/reuse.md) · [Upstream candidates](docs/records/upstream.md)
+
+## Core value & anti-Goodhart rules
+
+1. **Specifications over proof counts.** Weblib's primary value is faithful, composable formalization of standards prose in `Spec/`—not the count of mechanically proved `*_iff` lemmas. `Impl/` and conformance proofs exist to bridge `Spec/` to differential testing against real external peers.
+2. **Anchor every `Spec` rule to protocol carriers.** Every inventory with `Spec` evidence declares `roots` (core protocol types or entry judgments). Cited `Spec` definitions must connect to `roots` (or `uses` roots) in the non-theorem definition graph, and unanchored boolean-flag predicates (`(a b : Bool) → Prop`) are rejected. Classify host UI, operational or administrative prose with rule-level `exclude` and a clear reason instead of inventing disconnected flag formulas.
+3. **Preserve standard-permitted discretion in `Spec`.** Where a clause leaves recipient recovery, ordering or extensions open, keep `Spec` permissive for every conforming implementation and fix a concrete profile only in `Impl/`.
+4. **Only reviewed external peers earn `Interop` credit.** Only third-party implementations registered in [`policy/peers.json`](policy/peers.json) count toward `Interop` ratios or the `Interop Tested` stage; in-repository `model` scripts earn zero `Interop` credit. Never hard-code generator templates into comparison scripts or count literal fixture checks as generated PBT hits.
+5. **Treat peer mismatches as high-value findings.** When an external peer disagrees, never weaken `Spec` or narrow the generator to hide the input. Compare the source clause, `Spec` and peer behavior: if the peer deviates from the standard, record a `divergences` entry backed by an audited `Spec` theorem and document it in `Interop/README(.ja).md`; if the clause is genuinely ambiguous, surface the options for human review.
 
 ## Repository map
 
@@ -50,10 +58,11 @@ nix flake check -L --no-update-lock-file             # Sandboxed checks on Linux
 - **Track new paths for Nix.** Run `git add -N <new-files>` (or stage them) before `nix develop` or `nix flake check`; untracked files are invisible to Nix flakes.
 - **README markers.** Keep hand-written edits in `README.md` and `README.ja.md` strictly outside `<!-- progress:start -->` and `<!-- progress:end -->`. Resolve conflicts in generated files by re-running `progress write`.
 - **Atomic Lake pins.** Update [`lakefile.toml`](lakefile.toml), [`lake-manifest.json`](lake-manifest.json) and [`policy/lean.json`](policy/lean.json) together; `WeblibAudit.lean` rejects both ungranted imports and unused grants.
-- **Visibility vs. evidence.** `WeblibAudit.lean` audits `private` declarations for axioms but omits `private` names from `WEBLIB_EVIDENCE`; every declaration cited in `standards/inventory/<id>.json` must be public.
+- **Visibility vs. evidence.** `WeblibAudit.lean` audits `private` declarations for axioms but omits `private` names from `WEBLIB_EVIDENCE`; every declaration cited in `standards/inventory/<id>.json` (`roots`, `spec`, `function`, `contract`, `proof`, `candidate`, `divergences`) must be public.
+- **Peer registry.** Update [`policy/peers.json`](policy/peers.json) and `Interop/<Subject>/peer.nix` together when adding an external `implementation` peer; `lake exe progress check` rejects both unreviewed peer IDs and unused suite grants.
 - **Shared rules.** Use `dependents` above, inspect imports and test a distinguishing input through each affected public API and edition.
 - **Mandatory bilingual docs.** Every hand-written Markdown doc (except `AGENTS.md`, `THIRD_PARTY_NOTICES.md`, `docs/progress/*.md` and `.github/*`) must update `*.md` and `*.ja.md` together.
 
 ## Pull request readiness
 
-Use the [PR template](.github/pull_request_template.md). Identify the edition, clauses and denominator changes. Record reuse, dependency and rights decisions. Separate proofs from observations, name the peers and report any skips. AI disclosure is encouraged. The contributor remains responsible for source fidelity, rights and theorem assumptions.
+Use the [PR template](.github/pull_request_template.md). Identify the edition, clauses, protocol `roots`, rule-level `exclude` choices and denominator changes. Record reuse, dependency, [`policy/peers.json`](policy/peers.json) and rights decisions. Separate proofs from external peer observations, record any peer `divergences` with `Spec` witness theorems and report skips. AI disclosure is encouraged. The contributor remains responsible for source fidelity, rights and theorem assumptions.

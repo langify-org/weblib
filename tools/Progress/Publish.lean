@@ -32,16 +32,16 @@ def updateReadme (path body content : String) : Check String := do
 abbrev Files := Rows String
 
 def build (dir : FilePath) : IO Files := do
-  let (catalog, docs) ← load
+  let (catalog, docs, peers) ← load
   let symbols ← readSymbols (dir / "lean.json")
   let suites ← IO.ofExcept <| suiteReport (← IO.FS.readFile (dir / "suites.md")) (← suiteNames).length
   let observations ← IO.FS.readFile (dir / "observations.jsonl")
   let runs ← IO.ofExcept <| observations.lines.toList.mapM fun line => (Ordered.parse line.copy).bind Run.decode
-  let hits ← IO.ofExcept (hitsByTest runs)
+  let hits ← IO.ofExcept (hitsByTest peers runs true)
   let mut results := []
   let mut files := []
   for (key, doc) in docs do
-    let result ← IO.ofExcept (measure key doc symbols hits)
+    let result ← IO.ofExcept (measure key doc symbols hits docs)
     let some target := catalog.targets.lookup key | throw <| IO.userError s!"missing target {key}"
     results := (key, result) :: results
     files := (s!"{reportDir}/{key}.md", detail key target.url doc result symbols hits) :: files

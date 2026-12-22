@@ -21,6 +21,7 @@ if (process.env.WEBLIB_POINTER_PEER) assert.deepEqual(actual, read(process.env.W
 if (process.env.WEBLIB_OBSERVATIONS) {
   const version = execFileSync(process.env.WEBLIB_POINTER_PEER, ["--version"], { encoding: "utf8" }).trim();
   observations("JsonPointer", pointers, {
+    peers: ["nlohmann-json"],
     implementation: "nlohmann/json " + version, model: "JavaScript key decoder",
     predicates: {
       root: s => s === "",

@@ -8,7 +8,7 @@ IETF や W3C の文書区分にならい、Weblib はドキュメントを次の
 
 | 層 | 配置場所 | 役割 |
 | --- | --- | --- |
-| **規範（Normative Policies）** | `policy/` | 必須規則（`MUST` / `MUST NOT`）、原則（`SHOULD`）、許容事項（`MAY`）、および [`lean.json`](lean.json) による審査済み依存ピン |
+| **規範（Normative Policies）** | `policy/` | 必須規則（`MUST` / `MUST NOT`）、原則（`SHOULD`）、許容事項（`MAY`）、および [`lean.json`](lean.json)・[`peers.json`](peers.json) による審査済み依存・比較相手の台帳 |
 | **解説（Informative Guides）** | [`docs/`](../docs/README.ja.md)（`records/` と `progress/` を除く）、[`Interop/README.ja.md`](../Interop/README.ja.md)、[`examples/README.ja.md`](../examples/README.ja.md) | 設計の背景、条文移植のチュートリアル、規格別の解説、実行レシピ |
 | **運用台帳・機械可読データ（Living Records & Data）** | [`docs/records/`](../docs/records/reuse.ja.md)、`standards/`、`docs/progress/` | 再利用・上流還元の調査記録、対象カタログとインベントリ JSON、自動生成される進捗レポート |
 
@@ -24,6 +24,7 @@ IETF や W3C の文書区分にならい、Weblib はドキュメントを次の
 | [インベントリとカバレッジ集計規約](coverage.ja.md) | 節の分類、分母の保護、`Spec` / `Impl` / `Interop` の証拠要件、原典ハッシュ固定とレポート生成 |
 | [外部照合・差分 PBT 規約](interop.ja.md) | `Interop/<Subject>/check.sh` の実行規約と `peer.nix` の依存関係、終了コード、シード固定と反例縮小、比較元の区分（`implementation` と `model`）、比較境界の記録 |
 | [審査済み Lake パッケージ（`lean.json`）](lean.json) | 外部 Lean リポジトリ、40 桁コミット、展開後ソースハッシュ、層別の直接 import 許可リスト |
+| [審査済み外部比較相手（`peers.json`）](peers.json) | 外部照合で `Interop` 計上を認める第三者実装、Nix 固定ファイル、スイート別の利用許可リスト |
 
 ## 正本言語と日英バイリンガル維持ルール
 
@@ -38,7 +39,7 @@ CI は構造・ハッシュ・Lean カーネル水準の不変条件を機械的
 | --- | --- | --- |
 | **レイヤー境界と公理** | [`WeblibAudit.lean`](../tools/WeblibAudit.lean) が `.olean` の解決先、層別の直接 import、未使用の import 許可、`sorry` 不使用、推移的な使用公理（`propext`・`Classical.choice`・`Quot.sound` のみ）を検査。[`flake.nix`](../flake.nix) が `Impl`・`examples`・`Interop` を除いた環境で `Spec` を単独ビルド | 定義が不当に弱められたり循環していないか。状態・並行性・時刻・通信路・暗号処理に関する仮定や脅威モデルが明示されているか |
 | **外部 Lean 依存** | [`tools/Policy.lean`](../tools/Policy.lean) がオフラインで [`lakefile.toml`](../lakefile.toml)・[`lake-manifest.json`](../lake-manifest.json)・[`lean.json`](lean.json) を照合。Nix がコミット付きの固定出力名と SHA-256 でソースを展開 | 保守状況、ライセンス互換性、ビルド負荷、import 範囲の最小性、前提条件の一致、撤退方針の妥当性 |
-| **原典の版とインベントリ** | [`lake exe progress`](../tools/Progress/) が原典の SHA-256 と見出し構造、抜粋ブロック、`THIRD_PARTY_NOTICES.md` の見出しリンク、公開 Lean 宣言の存在、定理の `typeRefs`（`function` と `contract` の出現）、レポートの再生成一致を検査 | 大文字キーワードのない地の文を含む全要件が漏れなく分離されているか。比率を良く見せるための要件削除や統合が行われていないか |
-| **差分 PBT と外部照合** | [`WeblibTest.lean`](../tools/WeblibTest.lean) と `lake exe progress check` が固定シード（`20261221`）で全スイートを実行し、スキップや不一致を拒否。観測ヒット数の上限と `implementation` / `model` の区分を検証 | 比較相手が真に独立しているか、観測条件が当該条文の振る舞いを捉えているか、除外範囲や既知の制限の扱いが原典に照らして妥当か |
+| **原典の版とインベントリ** | [`lake exe progress`](../tools/Progress/) が原典の SHA-256 と見出し構造、抜粋ブロック、`THIRD_PARTY_NOTICES.md` の見出しリンク、公開 Lean 宣言の存在、`roots` への定義グラフ連結性、孤立した `Bool` フラグ述語の拒否、定理の `typeRefs`（`function` と `contract` の出現）、レポートの再生成一致を検査 | `roots` が余計なフラグを含まない純粋なプロトコル型・契約であるか、要件単位の `exclude` にプロトコル意味論が紛れていないか、地の文を含む全規範要件が漏れなく分離されているか |
+| **差分 PBT と外部照合** | [`WeblibTest.lean`](../tools/WeblibTest.lean) と `lake exe progress check` が固定シード（`20261221`）で全スイートを実行し、スキップや不一致を拒否。[`peers.json`](peers.json) の許可と未使用許可を検証し、審査済み外部実装のみを `Interop` に計上し、`divergences` の証拠定理を検査 | `peers.json` の比較相手が真に独立・成熟しているか、生成器が固定テンプレートの馴れ合いなく境界を探索しているか、`divergences` の裁定が原典条文に照らして妥当か |
 | **権利と出典表示** | `lake exe progress lint` が全インベントリの `rights.terms`・`rights.use` と権利表示アンカーを検査。Lake が `LICENSE` と `THIRD_PARTY_NOTICES.md` を同梱対象に設定 | 版ごとの発行元条件（IETF TLP のコード部品と本文の違いなど）、抜粋やテストデータ転載の許諾範囲、必要な著作権表示の文言 |
 | **文書と翻訳** | CI が相対 Markdown リンク切れ、自動生成レポートの最新性、必須 `.ja.md` ペアの存在を検査 | 日英双方の記述の明瞭さ・正確さ、および docstring・解説ガイド・規範ルール間の一貫性 |

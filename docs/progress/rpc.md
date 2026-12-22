@@ -5,17 +5,19 @@
 
 | Stage | Spec | Impl | Interop |
 | --- | ---: | ---: | ---: |
-| In Progress | 18/25 (72.0%) | 9/10 (90.0%) | 9/24 (37.5%) |
+| In Progress | 18/25 (72.0%) | 9/10 (90.0%) | 0/24 (0.0%) |
 
-Sections 11 · Partial requirements 5 · Sections awaiting classification 0
+Sections 11 · Excluded requirements 0 · Partial requirements 5 · Sections awaiting classification 0
 
 Source terms · JSON-RPC Working Group permission statement. Modeled protocol behavior and errors. [Third-party notice](../../THIRD_PARTY_NOTICES.md#json-rpc)
+
+Protocol roots · [`JsonRpc.Compliant`](../../Spec/JsonRpc/Server/Defs.lean#L34).
 
 Uses [rfc8259](rfc8259.md).
 
 ## [External comparisons](comparisons.md)
 
-Requirements credited to Interop · 0 with implementations only · 9 with independent models only · 0 using both. Follow each hit count for its comparison source.
+Requirements credited to Interop · 0 with external implementations only · 0 using both external implementations and models (9 with independent models only, uncredited). Follow each hit count for its comparison source.
 
 - [JsonRpc](../../Interop/JsonRpc/check.sh) — Sequential store against an independent JS model. Fixed wire boundaries do not count as generated batches.
 - [Greeting](../../Interop/Greeting/check.sh) — Fixed success, invalid-parameter and notification cases.

@@ -7,9 +7,11 @@
 | --- | ---: | ---: | ---: |
 | In Progress | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
 
-Sections 14 · Partial requirements 0 · Sections awaiting classification 0
+Sections 14 · Excluded requirements 0 · Partial requirements 0 · Sections awaiting classification 0
 
 Source terms · IETF Trust Legal Provisions. Modeled the draft’s prefix and suffix with JSON Pointer rules.
+
+Protocol roots · [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14).
 
 Uses [rfc6901](rfc6901.md), [rfc8259](rfc8259.md).
 

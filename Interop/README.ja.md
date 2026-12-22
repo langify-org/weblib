@@ -123,7 +123,7 @@ lake test -- JsonSchema
 
 ## 照合を増やす
 
-終了コード規約（`0`・`77`・その他の非ゼロ）、`WEBLIB_SEED` によるシード固定、最小反例の縮小、`observations` での比較元区分（`implementation` と `model`）については[外部照合・差分 PBT 規約](../policy/interop.ja.md)に従ってください。
+終了コード規約（`0`・`77`・その他の非ゼロ）、`WEBLIB_SEED` によるシード固定、最小反例の縮小、[`policy/peers.json`](../policy/peers.json) への比較相手登録、`observations` での比較元区分（`implementation` と `Interop` 非計上の `model`）については[外部照合・差分 PBT 規約](../policy/interop.ja.md)に従ってください。
 
 `check.sh` の隣に [Greeting の例](Greeting/peer.nix)と同様に `peer.nix` を追加します。実行系を `packages` に、必要な固定データを `env` に指定します。Abnf・Uri・Sse は [abnf 2.5.1 の固定版](peers/abnf-2.5.1.nix)を共有し、それぞれが Python を指定しています。
 
