@@ -6,6 +6,76 @@
 
 Weblib is a Lean 4 library of definitions and theorems for Web standards. Our long-term goal is to formalize every standard that makes the Web work.
 
+## Motivation
+
+Suppose you've proved in Lean that a booking system never accepts a date in the past. How did you get the date in that proof from the bytes your client sent?
+
+Say you decode the request body as [UTF-8 (RFC 3629)](Spec/Utf8.lean) and read a date in [RFC 3339’s `full-date` format](docs/standards/date.md). The string `2025-02-29` has the right shape, but there was no such day. Extending the guarantee back to the wire takes specifications and proofs for decoding and calendar validation too.
+
+Very little of that work depends on what your application does. Mathematicians can prove a theorem without first defining the natural numbers. We'd like to verify a Web application without first formalizing the same RFCs all over again.
+
+## How far does Weblib aim to go?
+
+When a browser loads `<img src="../logo.svg">`, which URL does it request, and when can it reuse a cached response? A proof would have to combine rules from HTML, URL, Fetch and HTTP caching. We want to make it possible to answer questions like this across standards in Lean.
+
+Work is underway on [UTF-8 (RFC 3629)](Spec/Utf8.lean), [relative URI resolution (RFC 3986)](Spec/Uri.lean) and the [JSON grammar (RFC 8259)](docs/json/README.md). The table lists selected [long-term targets](docs/progress/targets.md) by standards body or project.
+
+| Organization or project | Selected specifications |
+| --- | --- |
+| IETF · Internet Standards | [IPv6 RFC 8200](https://www.rfc-editor.org/rfc/rfc8200.html) · [TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) · [DNS RFC 1034](https://www.rfc-editor.org/rfc/rfc1034.html) / [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035.html) |
+| IETF · HTTP | [HTTP Semantics RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) · [Caching RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) · [HTTP/1.1 RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html) · [HTTP/2 RFC 9113](https://www.rfc-editor.org/rfc/rfc9113.html) |
+| IETF · QUIC | [QUIC RFC 9000](https://www.rfc-editor.org/rfc/rfc9000.html) · [HTTP/3 RFC 9114](https://www.rfc-editor.org/rfc/rfc9114.html) |
+| WHATWG | [URL](https://url.spec.whatwg.org/) · [Fetch](https://fetch.spec.whatwg.org/) · [HTML](https://html.spec.whatwg.org/multipage/) · [DOM](https://dom.spec.whatwg.org/) |
+| W3C | [CSS Syntax Level 3](https://www.w3.org/TR/css-syntax-3/) · [CSS Cascade Level 4](https://www.w3.org/TR/css-cascade-4/) · [WebAssembly Core 2](https://www.w3.org/TR/wasm-core-2/) |
+| Ecma International · TC39 | [ECMAScript 2025 (ECMA-262)](https://tc39.es/ecma262/2025/) · [Intl (ECMA-402)](https://tc39.es/ecma402/2025/) |
+| Unicode Consortium | [Unicode 17.0](https://www.unicode.org/versions/Unicode17.0.0/) |
+| OpenAPI Initiative | [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) |
+| GraphQL Specification Project | [GraphQL September 2025](https://spec.graphql.org/September2025/) |
+
+See [Milestones](#milestones) for the status of each standard and the scope of existing proofs.
+
+## Example · Combining JSON-RPC 2.0 and JSON Schema
+
+The [greeting server](examples/README.md) illustrates how to use two standards in one application. [JSON-RPC 2.0](https://www.jsonrpc.org/specification) specifies the structure of calls and replies. The application uses [JSON Schema 2020-12](docs/jsonschema/README.md) to constrain the arguments.
+
+The `greet` method takes an object with exactly one field, `name`, whose value is a nonempty string.
+
+```lean
+def greet (v : input.Valid) : String := "Hello, " ++ (name v).val
+```
+
+When `input.check` succeeds, it returns a value paired with a proof that the value satisfies the schema. That pair has type `input.Valid`. [Greeting.hasName](examples/Greeting.lean) proves that every such value contains a `name` string of length at least one. There's no missing-key case to handle in `greet`.
+
+This theorem starts with a validated value. A separate theorem about the [JSON-RPC reference server](docs/jsonrpc/implementation.md) shows that its replies are allowed by the protocol. That theorem still relies on `Lean.Json.parse` to interpret the incoming text.
+
+## How do we know we formalized the right thing?
+
+Lean can check a proof that an implementation satisfies a formal specification. Whether that specification captures the prose of an RFC still takes human judgment.
+
+For selected operations we prove that a reference implementation satisfies the formal specification, then compare its behavior with other implementations on the same inputs. For example, which key does `/~01` refer to under JSON Pointer (RFC 6901)?
+
+```mermaid
+flowchart TD
+    RFC["RFC 6901 §4"] -->|Formalize| Spec["Decoding rules in Lean"]
+    RFC -->|Independent reading| JS["JS decoder"]
+    RFC -->|Independent reading| CPP["nlohmann/json"]
+    Spec -->|Prove agreement for every string| Parser["Weblib parser"]
+    Parser -.-> Test["Differential property tests<br/>Generated inputs only"]
+    JS -.-> Test
+    CPP -.-> Test
+    Test -->|Mismatch| Review["Check the counterexample<br/>against the RFC"]
+```
+
+1. **Read the standard.** [RFC 6901 §4](https://www.rfc-editor.org/rfc/rfc6901.html#section-4) says to replace `~1` with `/` before replacing `~0` with `~`. The key is `~1`. Reversing the order gives `/`, a different key.
+2. **Prove agreement with the definition.** For every Lean `String`, Weblib proves that the [parser derived from the grammar](Spec/JsonPointer/Derived.lean) and the [direct token decoder](Spec/JsonPointer/Token.lean) return the same keys or both reject the input.
+3. **Compare implementations.** Our [differential property tests](Interop/README.md) feed generated strings to Weblib, an [independent JavaScript decoder](Interop/JsonPointer/keys.mjs) and [nlohmann/json in C++](Interop/JsonPointer/keys.cpp). We compare acceptance, rejection and decoded keys. Whether the path exists in a document falls outside this test.
+
+All three implementations could share a misreading. A disagreement fails the test. We can then take the counterexample back to the text and ask whether the formalization is wrong, an implementation has a bug, or the standard allows both outcomes.
+
+The [comparison report](docs/progress/comparisons.md) separates generated inputs from published test suites and lists unsupported cases. The [JSON Pointer report](docs/progress/rfc6901.md) links individual requirements to definitions, proofs and test observations.
+
+[Reproduce the comparisons](Interop/README.md) · [Dependency and axiom audits](policy/README.md)
+
 <!-- progress:start -->
 ## Milestones
 
@@ -71,7 +141,16 @@ Spec counts fully modeled requirements, Impl counts operations with conformance 
 
 ## Design
 
-Weblib gives shared concepts a common definition so that proofs carry across standards. JSON Schema and JSON-RPC, for example, both rely on the JSON grammar. The [JSON theory](Spec/JsonText/Uniqueness.lean) proves that a text determines at most one syntax tree. Both standards reuse that result.
+URIs and UUIDs have different syntaxes, but both can be written in [ABNF (RFC 5234)](docs/standards/abnf.md). For grammars whose rule references can be fully expanded, Weblib proves once that the checker accepts exactly the strings described by the grammar.
+
+```mermaid
+flowchart TD
+    Check["ABNF checker correctness<br/>Abnf.check_iff"]
+    Check --> URI["URI · RFC 3986<br/>Uri.isUri_iff"]
+    Check --> UUID["UUID · RFC 4122<br/>Uuid.isUuid_iff"]
+```
+
+The proofs for [URI syntax](Spec/Uri/Grammar.lean) and [UUID spelling](Spec/Uuid.lean) each apply the same theorem, [`Abnf.check_iff`](Spec/Abnf/Decision.lean), to their respective grammars.
 
 [Design principles](docs/principles.md) · [Dependencies between standards](docs/standards/README.md)
 
@@ -79,16 +158,16 @@ Weblib gives shared concepts a common definition so that proofs carry across sta
 
 | Standard | Scope in Lean |
 | --- | --- |
-| [JSON · RFC 8259](docs/json/README.md) | Text grammar, trees and value interpretation |
-| [JSON Schema · 2020-12](docs/jsonschema/README.md) | Document evaluation and value validation |
-| [JSON-RPC 2.0](docs/jsonrpc/README.md) | Permitted replies to calls, notifications and batches |
-| [JSON Pointer · RFC 6901](docs/standards/addresses.md) | Decoding keys and selecting values |
-| [Relative JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | Level count and suffix syntax |
+| [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Strict rulelists, derivations and typed parsers for finitely expandable rules |
+| [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
 | [URI · RFC 3986](docs/standards/addresses.md) | URI and reference syntax, relative resolution |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |
-| [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
-| [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Strict rulelists, derivations and typed parsers for finitely expandable rules |
+| [JSON · RFC 8259](docs/json/README.md) | Text grammar, trees and value interpretation |
+| [JSON Pointer · RFC 6901](docs/standards/addresses.md) | Decoding keys and selecting values |
+| [Relative JSON Pointer · draft -01](Spec/JsonPointer/Relative.lean) | Level count and suffix syntax |
+| [JSON Schema · 2020-12](docs/jsonschema/README.md) | Document evaluation and value validation |
+| [JSON-RPC 2.0](docs/jsonrpc/README.md) | Permitted replies to calls, notifications and batches |
 
 ## Use Weblib in Lean
 
@@ -103,11 +182,19 @@ rev = "2d6223ec7c2b074bba227d643db3ff4f4e435371"
 
 Use `import Weblib` for all specifications and theorems, or import an individual subject.
 
-```lean
-import JsonText
+Run the JSON Pointer example, then combine two theorems to prove how decoding relates to encoding.
 
-#check JsonText.Text.unique
+```lean
+import JsonPointer.Derived
+
+#eval JsonPointer.Derived.parse "/~01"  -- some ["~1"]
+
+example (s : String) (keys : List String) :
+    JsonPointer.Derived.parse s = some keys ↔ JsonPointer.encode keys = s := by
+  rw [JsonPointer.Derived.agree, JsonPointer.decode_iff]
 ```
+
+For any string `s` and list of keys `keys`, the parser returns `keys` if and only if encoding them produces exactly `s`.
 
 ## Documentation
 
