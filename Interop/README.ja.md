@@ -19,6 +19,7 @@ nix run .#coverage > coverage.md
 | [JsonSchema](JsonSchema/suite.mjs) | 同じ公式事例を文書評価と CLI に渡す。形式ごとの検査は別に集計する | Node.js の正規表現、[固定したテスト集](JsonSchema/upstream.json) |
 | [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
 | [Uri](Uri/compare.mjs) | 構文、成分の境界、解決、比較、利用側の判断 | [uriparser 1.0.3](https://uriparser.github.io/)、Python abnf 2.5.1、Python 標準ライブラリ |
+| [Http](Http/compare.mjs) | フィールド文法、リストとメディアタイプの読み、回復と処理方針 | Python abnf 2.5.1、Node HTTP、Headers、MIMEType と独立した JavaScript モデル |
 | [Sse](Sse/compare.mjs) | 送信用の文法、復号、チャンクごとの通知と確定した ID、最終状態 | [eventsource-parser 4.1.3](https://www.npmjs.com/package/eventsource-parser/v/4.1.3), Node.js, Python abnf 2.5.1 |
 
 ## 差分 PBT の対象と再現方法
@@ -28,6 +29,7 @@ nix run .#coverage > coverage.md
 - [Abnf](Abnf/Generate.lean) は 640 件の規則列を改行補正せずに Lean の両版へ渡します。[Python 側](Abnf/peer.py)は RFC 5234 の構文を `rfc5234.Rule`、改訂版を `ABNFGrammarRule` で判定します。`%i` と `%s` は改訂版だけが受理します。受理した閉じた文法では、両版で共通の Python の処理系を使って語の合否を調べます。prose-val、再帰、不正な規則、`=` 前後のコメントは構文だけを比較します。コメントの一部を Python 側が拡張定義と誤認するためです。
 - [JsonPointer](JsonPointer/Generate.lean) は 128 個の文字列を生成します。復号したキー列、ルートを表す空の列、構文エラーを区別します。Nix では [nlohmann/json](JsonPointer/keys.cpp) にも同じ入力を渡します。文書内に参照先が存在するかは調べません。
 - [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
+- [Http](Http/Generate.lean) は入れ子のコメント、任意のオクテット、引用された区切り文字、順序の変更、セクションの区別、サイズ上限を含む 1,024 件を生成します。[Python](Http/grammar.py) は abnf 同梱の RFC 9110 文法を使います。[JavaScript](Http/model.mjs) は独立にオクテットを走査し、与えられた方針で解釈します。
 - [Sse](Sse/Generate.lean) は 1,024 件のバイト列と分割位置を生成します。[Python](Sse/wire.py) で厳密な UTF-8 と送信側の文法を照合します。Node.js の `TextDecoder` と `MIMEType`、eventsource-parser のコールバックで、BOM、改行、チャンクごとの通知順と確定した ID を調べます。`retry` はコールバックの数値と元の十進表記から得た `BigInt` を照合します。オリジンと実行時の閉鎖状態は入力として与え、ブラウザは使いません。
 - [Uri](Uri/Generate.lean) は 1,440 件を生成します。[uriparser](Uri/peer.cpp) で成分の境界、解決、ポート表記を保つ正規化を照合します。[Python](Uri/peer.py) では abnf の文法と標準の符号変換・アドレス・URL 処理を使います。台帳・既定値・別名の根拠・メディア型・アクセス制約は独立したモデルで比較します。IDNA は国際化ラベル 1 種を使い、DNS 問い合わせや通信は行いません。
 
@@ -39,6 +41,7 @@ nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
 nix develop -c env WEBLIB_SEED=42 lake test -- Uri
 nix develop -c env WEBLIB_SEED=42 lake test -- Sse
+nix develop -c env WEBLIB_SEED=42 lake test -- Http
 ```
 
 ### ABNF の比較相手との相違
@@ -48,6 +51,12 @@ nix develop -c env WEBLIB_SEED=42 lake test -- Sse
 ### URI の比較範囲
 
 基底 `x:/a` に対する `/.//g` では、uriparser は authority がなく `//` で始まるパスを文字列に戻すために `/.` を補います。[照合コード](Uri/peer.py)はその表記を確認してから成分を比較します。C 側では `x:a/../b` のパスの先頭の `/` が消え、基底 `x` に対する `X:g` では大小文字を区別します。この 2 種類の処理は [Python モデル](../docs/progress/comparisons.md#obs-Uri.rootless)で比較します。
+
+### HTTP フィールド
+
+Node HTTP で名前と値の文字集合を検査し、前後の SP と HTAB はアダプターで検査します。Fetch Headers は有効なフィールドのカンマ SP 結合と Set-Cookie の個別の値を観測します。単一値の重複、ほかの区切り方、空要素の上限、転送の例外、サイズ超過時の方針は独立モデルで照合します。登録表、安全な文脈、内容符号化の状態、MIME のパート間の改行は入力です。通信や内容形式の推測は行いません。
+
+`a/b;x=1;X=2` を Node 24.22.3 の `new MIMEType(s).params` に渡すと、`x=1` だけが残ります。[RFC 9110 §5.6.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-5.6.6) の構文は両方の出現を許し、値の意味は定義に委ねます。構文が正しい入力で、各名前の最初の値とメディアタイプの本体を Node と比較します。[独立モデル](Http/model.mjs)は全ての出現を照合し、[回帰例](../examples/Http.lean)でも両方を保持します。HTTP の構文判定には Node の寛容な MIME パーサーを使いません。
 
 ### SSE の比較範囲
 
@@ -79,7 +88,7 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
-- `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf・Uri・Sse をスキップ
+- `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf・Uri・Http・Sse をスキップ
 - `WEBLIB_SSE_PEER` — `dist/index.js` を含む eventsource-parser 4.1.3 の展開先。未指定なら Sse をスキップ
 - `WEBLIB_URI_PEER` — [flake.nix](../flake.nix) と同様に uriparser 1.0.3 と nlohmann/json でビルドした [C++ 比較用プログラム](Uri/peer.cpp)のパス。未指定なら Uri をスキップ
 - `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ

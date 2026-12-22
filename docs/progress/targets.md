@@ -129,7 +129,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [RFC 9052 · CBOR Object Signing and Encryption (COSE): Structures and Process](https://www.rfc-editor.org/rfc/rfc9052.html) | Not Started |
 | [RFC 9082 · Registration Data Access Protocol (RDAP) Query Format](https://www.rfc-editor.org/rfc/rfc9082.html) | Not Started |
 | [RFC 9083 · JSON Responses for the Registration Data Access Protocol (RDAP)](https://www.rfc-editor.org/rfc/rfc9083.html) | Not Started |
-| [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | Not Started |
+| [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | [In Progress](rfc9110.md) |
 | [RFC 9111 · HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html) | Not Started |
 | [RFC 9112 · HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112.html) | Not Started |
 | [RFC 9224 · Finding the Authoritative Registration Data Access Protocol (RDAP) Service](https://www.rfc-editor.org/rfc/rfc9224.html) | Not Started |
@@ -157,7 +157,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [RFC 8441 · Bootstrapping WebSockets with HTTP/2](https://www.rfc-editor.org/rfc/rfc8441.html) | Not Started |
 | [RFC 8470 · Using Early Data in HTTP](https://www.rfc-editor.org/rfc/rfc8470.html) | Not Started |
 | [RFC 8586 · Loop Detection in Content Delivery Networks (CDNs)](https://www.rfc-editor.org/rfc/rfc8586.html) | Not Started |
-| [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | Not Started |
+| [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | [In Progress](rfc9110.md) |
 | [RFC 9111 · HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html) | Not Started |
 | [RFC 9112 · HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112.html) | Not Started |
 | [RFC 9113 · HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html) | Not Started |
@@ -413,7 +413,7 @@ The [catalog](../../standards/catalog.json) records indexes retrieved on 2026-12
 | [RFC 7519 · JSON Web Token (JWT)](https://www.rfc-editor.org/rfc/rfc7519.html) | Not Started |
 | [RFC 8725 · JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725.html) | Not Started |
 | [RFC 9068 · JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens](https://www.rfc-editor.org/rfc/rfc9068.html) | Not Started |
-| [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | Not Started |
+| [RFC 9110 · HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) | [In Progress](rfc9110.md) |
 | [RFC 7616 · HTTP Digest Access Authentication](https://www.rfc-editor.org/rfc/rfc7616.html) | Not Started |
 | [RFC 7617 · The 'Basic' HTTP Authentication Scheme](https://www.rfc-editor.org/rfc/rfc7617.html) | Not Started |
 | [RFC 6265 · HTTP State Management Mechanism](https://www.rfc-editor.org/rfc/rfc6265.html) | Not Started |

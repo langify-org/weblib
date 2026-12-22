@@ -10,6 +10,7 @@
 | [U4](#u4) | [`Form.mem_readings`](../../Spec/Abnf/Source/Search.lean) | CSLib | Deferred |
 | [U5](#u5) | [`Uri.mapM_iff`](../../Impl/UriLean/Normalization.lean) | Lean Init | Prototype |
 | [U6](#u6) | [`Sse.drive_pipe` and `Sse.drive_iff`](../../Impl/SseLean/Run.lean) | CSLib | Prototype |
+| [U7](#u7) | [`Http.mapM_iff`](../../Impl/HttpLean/Recovery.lean) | Lean Init | Deferred |
 
 On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only the allowed axioms. Source searches covered [Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src), [Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) and related PR titles. Check for equivalent results again before proposing. No external submissions have been made.
 
@@ -46,3 +47,7 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 ## Updating this list
 
 Keep each candidate ID stable. Add local consumers, the generalized statement, an upstream search summary and the next decision. Track a submission with a URL, then record the outcome and any version adopted here. For a deferral, state the trigger to reopen it. Existing upstream equivalents belong in the [reuse review](reuse.md).
+
+## U7
+
+[Field recovery](../../Impl/HttpLean/Recovery.lean) lifts a relation on one octet to a pointwise list relation. For a partial function `f` into `Option`, `xs.mapM f = some ys` iff corresponding elements satisfy its graph relation, including equal lengths. Lean 4.37.1 provides `List.mapM_cons` for the induction step. An isolated proof and example used `Init` alone with `propext` and `Quot.sound`. Revisit when another subject needs a pointwise relation with the same shape. Check whether an existing general list relation and the traversal lemmas suffice before proposing anything upstream.

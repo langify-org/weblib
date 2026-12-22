@@ -9,6 +9,7 @@ Only a successful run with all suites available is published. A mismatch fails t
 | --- | --- | --- |
 | ABNF (Python abnf) | 640 matched | generated · seed 20261221 |
 | Greeting (Node.js) | 1 batch | 1 success, 2 invalid params, 1 silent notification |
+| HTTP fields (abnf, Node HTTP, Headers and MIMEType) | 1024 matched | generated · seed 20261221 |
 | JSON Pointer keys (JS + C++) | 128 matched | generated · seed 20261221 |
 | JSON-RPC batches | 48 matched | generated · seed 20261221 |
 | Schema · document | 1392 / 1392 (100.0%) | 0 unsupported |
@@ -25,7 +26,7 @@ Only a successful run with all suites available is published. A mismatch fails t
 | SSE (eventsource-parser, TextDecoder, Python abnf) | 1024 matched | generated · seed 20261221 |
 | URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 8 passed, 0 skipped, 0 failed
+Interop suites: 9 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -67,6 +68,150 @@ Node v24.22.3 · 640 samples
 | --- | ---: |
 | <a id="obs-Abnf.prose"></a>`Abnf.prose` | 55 |
 | <a id="obs-Abnf.foldedDefinition"></a>`Abnf.foldedDefinition` | 20 |
+
+### [Http](../../Interop/Http/)
+
+Node v24.22.3 · 1024 samples
+
+- Implementation · Python abnf 2.5.1 (RFC 9110 grammar)
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.field"></a>`Http.field` | 614 |
+| <a id="obs-Http.badField"></a>`Http.badField` | 410 |
+| <a id="obs-Http.ows"></a>`Http.ows` | 144 |
+| <a id="obs-Http.rws"></a>`Http.rws` | 508 |
+| <a id="obs-Http.bws"></a>`Http.bws` | 508 |
+| <a id="obs-Http.badSpace"></a>`Http.badSpace` | 372 |
+| <a id="obs-Http.quote"></a>`Http.quote` | 501 |
+| <a id="obs-Http.badQuote"></a>`Http.badQuote` | 523 |
+| <a id="obs-Http.nested"></a>`Http.nested` | 529 |
+| <a id="obs-Http.badComment"></a>`Http.badComment` | 354 |
+| <a id="obs-Http.params"></a>`Http.params` | 695 |
+| <a id="obs-Http.badEquals"></a>`Http.badEquals` | 117 |
+| <a id="obs-Http.emptySlot"></a>`Http.emptySlot` | 126 |
+| <a id="obs-Http.media"></a>`Http.media` | 606 |
+| <a id="obs-Http.badMedia"></a>`Http.badMedia` | 418 |
+
+- Implementation · Python abnf 2.5.1 and Node HTTP validateHeaderName
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.token"></a>`Http.token` | 515 |
+| <a id="obs-Http.badToken"></a>`Http.badToken` | 509 |
+| <a id="obs-Http.emptyName"></a>`Http.emptyName` | 159 |
+
+- Implementation · Node HTTP validateHeaderValue
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.obs"></a>`Http.obs` | 250 |
+| <a id="obs-Http.control"></a>`Http.control` | 113 |
+
+- Implementation · Node Fetch Headers
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.single"></a>`Http.single` | 399 |
+| <a id="obs-Http.join"></a>`Http.join` | 136 |
+| <a id="obs-Http.multipleMembers"></a>`Http.multipleMembers` | 38 |
+| <a id="obs-Http.mixed"></a>`Http.mixed` | 195 |
+| <a id="obs-Http.cookies"></a>`Http.cookies` | 59 |
+
+- Implementation · Node MIMEType (essence and first values of valid media types)
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.essence"></a>`Http.essence` | 344 |
+| <a id="obs-Http.unquoted"></a>`Http.unquoted` | 302 |
+| <a id="obs-Http.quoted"></a>`Http.quoted` | 210 |
+
+- Independent model · Independent JavaScript recognizers, ordered groups, field policies and media interpretation
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Http.distinct"></a>`Http.distinct` | 521 |
+| <a id="obs-Http.versions"></a>`Http.versions` | 785 |
+| <a id="obs-Http.absent"></a>`Http.absent` | 239 |
+| <a id="obs-Http.extension"></a>`Http.extension` | 429 |
+| <a id="obs-Http.ignored"></a>`Http.ignored` | 396 |
+| <a id="obs-Http.core"></a>`Http.core` | 266 |
+| <a id="obs-Http.missingCore"></a>`Http.missingCore` | 758 |
+| <a id="obs-Http.forward"></a>`Http.forward` | 101 |
+| <a id="obs-Http.nominated"></a>`Http.nominated` | 404 |
+| <a id="obs-Http.blocked"></a>`Http.blocked` | 186 |
+| <a id="obs-Http.transformed"></a>`Http.transformed` | 94 |
+| <a id="obs-Http.dropped"></a>`Http.dropped` | 150 |
+| <a id="obs-Http.unknownHeader"></a>`Http.unknownHeader` | 738 |
+| <a id="obs-Http.unknownTrailer"></a>`Http.unknownTrailer` | 732 |
+| <a id="obs-Http.reordered"></a>`Http.reordered` | 203 |
+| <a id="obs-Http.reversed"></a>`Http.reversed` | 49 |
+| <a id="obs-Http.priority"></a>`Http.priority` | 241 |
+| <a id="obs-Http.first"></a>`Http.first` | 414 |
+| <a id="obs-Http.partial"></a>`Http.partial` | 259 |
+| <a id="obs-Http.complete"></a>`Http.complete` | 258 |
+| <a id="obs-Http.separate"></a>`Http.separate` | 56 |
+| <a id="obs-Http.invalidJoin"></a>`Http.invalidJoin` | 37 |
+| <a id="obs-Http.separator"></a>`Http.separator` | 34 |
+| <a id="obs-Http.duplicate"></a>`Http.duplicate` | 188 |
+| <a id="obs-Http.across"></a>`Http.across` | 89 |
+| <a id="obs-Http.producer"></a>`Http.producer` | 184 |
+| <a id="obs-Http.overflow"></a>`Http.overflow` | 426 |
+| <a id="obs-Http.fits"></a>`Http.fits` | 23 |
+| <a id="obs-Http.silent"></a>`Http.silent` | 141 |
+| <a id="obs-Http.wrongStatus"></a>`Http.wrongStatus` | 124 |
+| <a id="obs-Http.discard"></a>`Http.discard` | 16 |
+| <a id="obs-Http.truncate"></a>`Http.truncate` | 8 |
+| <a id="obs-Http.unsafe"></a>`Http.unsafe` | 110 |
+| <a id="obs-Http.trim"></a>`Http.trim` | 156 |
+| <a id="obs-Http.ascii"></a>`Http.ascii` | 364 |
+| <a id="obs-Http.opaque"></a>`Http.opaque` | 250 |
+| <a id="obs-Http.replace"></a>`Http.replace` | 60 |
+| <a id="obs-Http.reject"></a>`Http.reject` | 53 |
+| <a id="obs-Http.keepCtl"></a>`Http.keepCtl` | 49 |
+| <a id="obs-Http.rejectCtl"></a>`Http.rejectCtl` | 49 |
+| <a id="obs-Http.min"></a>`Http.min` | 63 |
+| <a id="obs-Http.zero"></a>`Http.zero` | 21 |
+| <a id="obs-Http.max"></a>`Http.max` | 11 |
+| <a id="obs-Http.list"></a>`Http.list` | 333 |
+| <a id="obs-Http.comma"></a>`Http.comma` | 135 |
+| <a id="obs-Http.tolerated"></a>`Http.tolerated` | 95 |
+| <a id="obs-Http.exhausted"></a>`Http.exhausted` | 14 |
+| <a id="obs-Http.noBws"></a>`Http.noBws` | 508 |
+| <a id="obs-Http.overwrite"></a>`Http.overwrite` | 113 |
+| <a id="obs-Http.readable"></a>`Http.readable` | 59 |
+| <a id="obs-Http.longSpace"></a>`Http.longSpace` | 393 |
+| <a id="obs-Http.escaped"></a>`Http.escaped` | 61 |
+| <a id="obs-Http.unnecessary"></a>`Http.unnecessary` | 164 |
+| <a id="obs-Http.commentEscape"></a>`Http.commentEscape` | 77 |
+| <a id="obs-Http.denied"></a>`Http.denied` | 359 |
+| <a id="obs-Http.permitted"></a>`Http.permitted` | 311 |
+| <a id="obs-Http.duplicateParams"></a>`Http.duplicateParams` | 44 |
+| <a id="obs-Http.sameParameter"></a>`Http.sameParameter` | 8 |
+| <a id="obs-Http.equivalent"></a>`Http.equivalent` | 116 |
+| <a id="obs-Http.different"></a>`Http.different` | 390 |
+| <a id="obs-Http.charset"></a>`Http.charset` | 578 |
+| <a id="obs-Http.case"></a>`Http.case` | 10 |
+| <a id="obs-Http.charsetKnown"></a>`Http.charsetKnown` | 59 |
+| <a id="obs-Http.charsetUnknown"></a>`Http.charsetUnknown` | 31 |
+| <a id="obs-Http.fieldUnknown"></a>`Http.fieldUnknown` | 198 |
+| <a id="obs-Http.mediaUnknown"></a>`Http.mediaUnknown` | 84 |
+| <a id="obs-Http.registered"></a>`Http.registered` | 271 |
+| <a id="obs-Http.unregistered"></a>`Http.unregistered` | 335 |
+| <a id="obs-Http.inspectionFailed"></a>`Http.inspectionFailed` | 173 |
+| <a id="obs-Http.noBoundary"></a>`Http.noBoundary` | 65 |
+| <a id="obs-Http.multipart"></a>`Http.multipart` | 4 |
+| <a id="obs-Http.bareBreak"></a>`Http.bareBreak` | 10 |
+| <a id="obs-Http.enclosed"></a>`Http.enclosed` | 228 |
+| <a id="obs-Http.selected"></a>`Http.selected` | 255 |
+| <a id="obs-Http.coded"></a>`Http.coded` | 541 |
+| <a id="obs-Http.omit"></a>`Http.omit` | 395 |
+| <a id="obs-Http.declared"></a>`Http.declared` | 36 |
+| <a id="obs-Http.missing"></a>`Http.missing` | 898 |
+| <a id="obs-Http.examine"></a>`Http.examine` | 444 |
+| <a id="obs-Http.fallback"></a>`Http.fallback` | 454 |
+| <a id="obs-Http.repeatedType"></a>`Http.repeatedType` | 62 |
+| <a id="obs-Http.invalidType"></a>`Http.invalidType` | 28 |
 
 ### [JsonPointer](../../Interop/JsonPointer/)
 
