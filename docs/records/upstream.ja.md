@@ -10,6 +10,7 @@
 | [U4](#u4) | [`Form.mem_readings`](../../Spec/Abnf/Source/Search.lean) | CSLib | 保留（Deferred） |
 | [U5](#u5) | [`Uri.mapM_iff`](../../Impl/UriLean/Normalization.lean) | Lean Init | 試証済み（Prototype） |
 | [U6](#u6) | [`Sse.drive_pipe` と `Sse.drive_iff`](../../Impl/SseLean/Run.lean) | CSLib | 試証済み（Prototype） |
+| [U7](#u7) | [`Stops.unique`](../../Spec/Http/Span.lean) | Lean Init | 試証済み（Prototype） |
 
 2026-12-21 に U1・U2 を Lean 4.37.1 で個別に試証し、使用公理はすべて許可範囲内でした。[Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src)・[Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) のソースと関連 PR の表題を調査しています。提案前に同等の成果が追加されていないか再確認します。外部への投稿はまだ行っていません。
 
@@ -42,6 +43,10 @@
 ## U6
 
 - [SSE のストリーミング受信処理](../../Impl/SseLean.lean)では、バイト復号器・行スキャナ・イベント処理器を合成しています。`drive_pipe` は融合実行と段階実行で再開可能な内部状態と全出力列の順序が一致することを示し、`drive_iff` は 1 ステップの同値を[関係的な実行列](../../Spec/Sse/Run.lean)へ持ち上げます。Lean 4.37.1 の `Init` のみで証明と例を確認し、[CSLib のトランスデューサ](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean)（状態遷移と出力を分離して扱う `mtr` と `evalFrom`）および Mathlib を調査しました。次に別のストリーミングパーサーで合成が必要になった際、これらと関連付けて汎用補題を提案します。
+
+## U7
+
+- [パラメータの配置](../../Spec/Http/Layout.lean)と [MIME の継続行](../../Spec/Http/PartHeaders.lean)で使う。`x ++ y = u ++ v` で `x` と `u` の全要素が `p` を満たし、`y` と `v` は空か先頭が `p` を満たさなければ `x = u ∧ y = v`。[Init の補題](https://github.com/leanprover/lean4/blob/v4.37.1/src/Init/Data/List/TakeDrop.lean)で最大接頭辞を復元できる。[Mathlib](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/List/TakeDrop.lean) は `span` と `takeWhile`・`dropWhile` の組の一致を扱う。Batteries と未完了の提案の題名も確認した。Lean 4.37.1 の `Init` だけで証明と `[1,1,2]` の例を検証した。HTTP 以外の利用例が得られたら、一意性と分解のどちらを提案するか検討する。
 
 ## 記録の更新手順
 

@@ -84,7 +84,7 @@ flowchart TD
 <!-- progress:start -->
 ## マイルストーン
 
-**全 300 文書のうち 13 文書に棚卸し記録あり** · 現時点で 431 要件 · 134 操作
+**全 300 文書のうち 14 文書に棚卸し記録あり** · 現時点で 531 要件 · 211 操作
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.ja.compact.svg">
@@ -102,6 +102,9 @@ Spec カバレッジ上位 12 文書を表示しています。
 | [ABNF string literals · RFC 7405](docs/progress/rfc7405.md) | 3/3 (100.0%) | 1/1 (100.0%) | 3/3 (100.0%) |
 | [HTML](docs/progress/whatwg-html.md) · 未分類 1,238 節 | ? | ? | ? |
 | ↳ [SSE · HTML §§9.2.5–9.2.6](docs/progress/whatwg-html.md#scopes) | 25/25 (100.0%) | 16/16 (100.0%) | 25/25 (100.0%) |
+| [HTTP Semantics · RFC 9110](docs/progress/rfc9110.md) · 未分類 285 節 | ? | ? | ? |
+| ↳ [Fields · §5](docs/progress/rfc9110.md#scopes) | 68/68 (100.0%) | 47/47 (100.0%) | 27/68 (39.7%) |
+| ↳ [Content-Type · §8.3](docs/progress/rfc9110.md#scopes) | 31/32 (96.9%) | 31/32 (96.9%) | 16/32 (50.0%) |
 | [JSON · RFC 8259](docs/progress/rfc8259.md) | 16/19 (84.2%) | 2/3 (66.7%) | 0/18 (0.0%) |
 | [JSON Pointer · RFC 6901](docs/progress/rfc6901.md) | 9/12 (75.0%) | 5/7 (71.4%) | 3/12 (25.0%) |
 | [JSON Schema Core](docs/progress/core.md) | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
@@ -124,8 +127,8 @@ Spec カバレッジ上位 12 文書を表示しています。
 
 | 規格群 | 未着手 | 着手 | 形式化済み | 相互運用テスト済み | 計 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 1 | 2 | 126 |
-| [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 120 | 3 | 1 | 2 | 126 |
+| [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 33 | 1 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
 | [IETF · CBOR](docs/progress/targets.md#cbor) | 12 | 0 | 0 | 0 | 12 |
@@ -142,7 +145,7 @@ Spec カバレッジ上位 12 文書を表示しています。
 | [JSON Schema 2020-12](docs/progress/targets.md#schema) | 0 | 2 | 0 | 0 | 2 |
 | [JSON-RPC 2.0](docs/progress/targets.md#rpc) | 0 | 1 | 0 | 0 | 1 |
 | [OpenAPI & GraphQL](docs/progress/targets.md#apis) | 2 | 0 | 0 | 0 | 2 |
-| [Authentication, authorization & sessions](docs/progress/targets.md#identity) | 34 | 0 | 0 | 0 | 34 |
+| [Authentication, authorization & sessions](docs/progress/targets.md#identity) | 33 | 1 | 0 | 0 | 34 |
 
 </details>
 
@@ -173,6 +176,7 @@ flowchart TD
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
 | [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
 | [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と参照の構文、解決、正規化、比較 |
+| [HTTP · RFC 9110 §§5, 8.3](docs/standards/http.ja.md) | フィールドの順序と結合、メディアタイプの同値性、Content-Type の解釈 |
 | [SSE · HTML §§9.2.5–9.2.6](docs/standards/sse.ja.md) | バイト列の分割受信、イベントの解釈、分割方法によらないことの証明 |
 | [日付 · RFC 3339 §§5.6–5.7](docs/standards/date.ja.md) | 年月日の書式と暦の条件 |
 | [UUID · RFC 4122](Spec/Uuid.lean) | ハイフンで区切った十六進表記 |

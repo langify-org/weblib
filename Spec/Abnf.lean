@@ -51,6 +51,35 @@ theorem after_one {lo count : Nat} {hi : Option Nat}
   rw [Nat.pred_eq_sub_one]
   omega
 
+/-- Lift a reading to a whole ABNF repetition. Unlike a loop that has
+to make progress, an ABNF derivation may include empty occurrences. -/
+inductive Repeats (reads : List β → α → Prop) : List β → List α → Prop where
+  | nil : Repeats reads [] []
+  | cons : reads x a → Repeats reads y as → Repeats reads (x ++ y) (a :: as)
+
+theorem Repeats.append (l : Repeats p s xs) (r : Repeats p t ys) :
+    Repeats p (s ++ t) (xs ++ ys) := by
+  induction l with
+  | nil => exact r
+  | cons a _ ih => simpa using cons a ih
+
+/-- An element spelling and a semantic validity predicate suffice to
+characterize the complete input without requiring unique decoding. -/
+theorem Repeats.spells (spell : α → List β) (valid : α → Prop) :
+    Repeats (fun x a => valid a ∧ x = spell a) s xs ↔
+      (∀ a ∈ xs, valid a) ∧ s = xs.flatMap spell := by
+  constructor
+  · intro h
+    induction h with
+    | nil => simp
+    | cons ha _ ih => exact ⟨List.forall_mem_cons.mpr ⟨ha.1, ih.1⟩, by simp [ha.2, ih.2]⟩
+  · rintro ⟨ok, rfl⟩
+    induction xs with
+    | nil => exact .nil
+    | cons a as ih =>
+      obtain ⟨h, hs⟩ := List.forall_mem_cons.mp ok
+      exact .cons ⟨h, rfl⟩ (ih hs)
+
 namespace Derives
 
 theorem ref_iff (found : g.lookup name = some e) :
@@ -100,29 +129,87 @@ theorem range_iff :
   · rintro ⟨_, rfl, p, q⟩
     exact .range p q
 
+/-- Pull a concatenation back to the caller's alphabet. The terminal
+encoding need not be injective. -/
+theorem seq_map_iff (code : β → Nat) {xs : List β} :
+    Derives g (.seq a b) (xs.map code) ↔
+      ∃ u v, Derives g a (u.map code) ∧ Derives g b (v.map code) ∧ u ++ v = xs := by
+  rw [Derives.seq_iff]
+  constructor
+  · rintro ⟨_, _, p, q, eq⟩
+    obtain ⟨u, v, rfl, rfl, rfl⟩ := List.append_eq_map_iff.mp eq
+    exact ⟨u, v, p, q, rfl⟩
+  · rintro ⟨u, v, p, q, rfl⟩
+    exact ⟨_, _, p, q, List.map_append.symm⟩
+
+/-- Pull an entire repetition back to the caller's alphabet with all
+occurrence boundaries intact, including empty occurrences. -/
+theorem rep_map_iff (code : β → Nat) {xs : List β} : Derives g (.rep lo hi e) (xs.map code) ↔
+    ∃ parts : List (List β), lo ≤ parts.length ∧ (∀ n, hi = some n → parts.length ≤ n) ∧
+      (∀ x ∈ parts, Derives g e (x.map code)) ∧ xs = parts.flatten := by
+  rw [rep_iff]
+  constructor
+  · rintro ⟨words, lo, hi, each, eq⟩
+    have lift : ∃ parts : List (List β), parts.map (List.map code) = words ∧
+        xs = parts.flatten := by
+      clear lo hi each
+      induction words generalizing xs with
+      | nil => exact ⟨[], rfl, by simpa using eq.symm⟩
+      | cons w ws ih =>
+        obtain ⟨u, v, rfl, rfl, rest⟩ := List.append_eq_map_iff.mp (List.flatten_cons.symm.trans eq)
+        obtain ⟨us, heq, rfl⟩ := ih rest.symm
+        exact ⟨u :: us, by simp [heq], rfl⟩
+    obtain ⟨parts, rfl, rfl⟩ := lift
+    exact ⟨parts, by simpa using lo, by simpa using hi,
+      fun x hx => each _ (List.mem_map_of_mem hx), rfl⟩
+  · rintro ⟨parts, lo, hi, each, rfl⟩
+    refine ⟨parts.map (List.map code), by simpa, by simpa, ?_, List.map_flatten.symm⟩
+    rintro _ hw
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hw
+    exact each x hx
+
+/-- Lift an element interpretation through *bounded* ABNF repetition.
+Even for a nullable element, the bounds count occurrences. -/
+theorem repeats_iff (code : β → Nat) {p : List β → α → Prop} {s : List β}
+    (one : ∀ w, Derives g e (w.map code) ↔ ∃ a, p w a) :
+    Derives g (.rep lo hi e) (s.map code) ↔ ∃ xs, lo ≤ xs.length ∧
+      (∀ n, hi = some n → xs.length ≤ n) ∧ Repeats p s xs := by
+  rw [rep_map_iff]
+  constructor
+  · rintro ⟨parts, lower, upper, each, rfl⟩
+    suffices ∃ xs, xs.length = parts.length ∧ Repeats p parts.flatten xs by
+      obtain ⟨xs, len, ok⟩ := this
+      exact ⟨xs, len.symm ▸ lower, by rw [len]; exact upper, ok⟩
+    clear lower upper
+    induction parts with
+    | nil => exact ⟨[], rfl, .nil⟩
+    | cons x xs ih =>
+      obtain ⟨h, hs⟩ := List.forall_mem_cons.mp each
+      obtain ⟨a, ha⟩ := (one _).mp h
+      obtain ⟨as, len, has⟩ := ih hs
+      exact ⟨a :: as, by simp [len], .cons ha has⟩
+  · rintro ⟨xs, lower, upper, h⟩
+    suffices ∃ parts : List (List β), parts.length = xs.length ∧
+        (∀ x ∈ parts, Derives g e (x.map code)) ∧ s = parts.flatten by
+      obtain ⟨parts, len, ok, eq⟩ := this
+      exact ⟨parts, by rwa [len], by rwa [len], ok, eq⟩
+    clear lower upper
+    induction h with
+    | nil => exact ⟨[], by simp⟩
+    | cons ha _ ih =>
+      obtain ⟨parts, len, ok, rfl⟩ := ih
+      exact ⟨_ :: parts, by simp [len], List.forall_mem_cons.mpr ⟨(one _).mpr ⟨_, ha⟩, ok⟩, rfl⟩
+
 /-- A characterization of a single word lifts to arbitrary repetition,
 even when occurrences have different lengths or allow the empty word. -/
 theorem star_map_iff (code : β → Nat) (spell : α → List β)
     (unit : ∀ w, Derives g e (w.map code) ↔ ∃ x, spell x = w) :
     Derives g (.rep 0 none e) (xs.map code) ↔ ∃ vs : List α, vs.flatMap spell = xs := by
-  rw [rep_iff]
-  constructor
-  · rintro ⟨parts, lo, hi, each, eq⟩
-    clear lo hi
-    induction parts generalizing xs with
-    | nil => exact ⟨[], by simpa using eq.symm⟩
-    | cons w ws ih =>
-      rw [List.flatten_cons] at eq
-      obtain ⟨u, v, rfl, rfl, eqTail⟩ := List.append_eq_map_iff.mp eq
-      obtain ⟨x, rfl⟩ := (unit u).mp (each _ List.mem_cons_self)
-      obtain ⟨vs, rfl⟩ := ih (fun y h => each y (List.mem_cons_of_mem _ h)) eqTail.symm
-      exact ⟨x :: vs, by simp⟩
-  · rintro ⟨vs, rfl⟩
-    refine ⟨vs.map (fun x => (spell x).map code), Nat.zero_le _, by simp, ?_, ?_⟩
-    · rintro w hw
-      obtain ⟨x, _, rfl⟩ := List.mem_map.mp hw
-      exact (unit _).mpr ⟨x, rfl⟩
-    · simp [List.flatMap_def, Function.comp_def]
+  have reads (w) : Derives g e (List.map code w) ↔ ∃ x, True ∧ w = spell x := by
+    simp [unit, eq_comm (a := w)]
+  rw [repeats_iff code reads]
+  simp only [Repeats.spells]
+  simp [eq_comm (a := xs)]
 
 theorem star_range_iff :
     Derives g (.rep 0 none (.range lo hi)) xs ↔ ∀ n ∈ xs, lo ≤ n ∧ n ≤ hi := by

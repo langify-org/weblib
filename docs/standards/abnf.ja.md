@@ -98,6 +98,12 @@ example (w v) (h : index.parse w = some v) : index.render v = w :=
 
 開始規則から到達する参照が有限に展開できる場合に使う。`codec?` の `none` は規則の欠落や再帰で型を組み立てられなかったことを表す。構築後の `parse` の `none` はその入力の拒否を表す。反復の長さに固定上限はない。曖昧な文法では候補数が急増しうる。外部入力に対する時間・メモリ上限は証明に含まない。
 
+### 文字とオクテットを区別して反復を読む
+
+[`Derives.seq_map_iff` と `Derives.rep_map_iff`](../../Spec/Abnf.lean) は終端番号への符号化を引数に取り、元の入力を保ったまま各出現に分解する。各出現の読み方が決まれば、`Derives.repeats_iff` が上下限と結果の列を結ぶ。読み方は関係でよく、複数の意味や空語を許せる。`Repeats.spells` を使えば、有効な要素の表記の連結として特徴付けられる。
+
+[空語の例](../../examples/Abnf.lean)では、下限が正でも空語だけを繰り返せる。[UTF-8](../../Spec/Utf8.lean) では元のバイト列、[JSON Pointer](../../Spec/JsonPointer/Grammar.lean) では文字列に同じ定理を使う。[HTTP のリスト文法](../../Spec/Http/ListGrammar.lean)では、送信者の空要素禁止や受信側の要素数検査がさらに必要になる。
+
 ## 3　すべての入力を判定したいとき
 
 参照先を有限回で展開できる文法なら、例を一つずつ証明する手間も減らせる。[RFC 3986 §3.2.3](https://www.rfc-editor.org/rfc/rfc3986.html#section-3.2.3) を例に取る。

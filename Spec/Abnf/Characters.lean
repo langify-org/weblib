@@ -11,15 +11,8 @@ namespace Matches
 
 theorem seq_iff :
     Matches g (.seq a b) xs ↔
-      ∃ u v, Matches g a u ∧ Matches g b v ∧ u ++ v = xs := by
-  unfold Matches
-  rw [Derives.seq_iff]
-  constructor
-  · rintro ⟨_, _, p, q, eq⟩
-    obtain ⟨u, v, rfl, rfl, rfl⟩ := List.append_eq_map_iff.mp eq
-    exact ⟨u, v, p, q, rfl⟩
-  · rintro ⟨u, v, p, q, rfl⟩
-    exact ⟨_, _, p, q, List.map_append.symm⟩
+      ∃ u v, Matches g a u ∧ Matches g b v ∧ u ++ v = xs :=
+  Derives.seq_map_iff Char.toNat
 
 theorem range_iff :
     Matches g (.range lo hi) xs ↔ ∃ c, xs = [c] ∧ lo ≤ c.toNat ∧ c.toNat ≤ hi := by
