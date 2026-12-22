@@ -8,6 +8,7 @@ Weblib では、規格の中で独立に使える概念を切り出し、複数�
 
 | 問い | 使える定義と定理 | どこから先が別の仕事か |
 | --- | --- | --- |
+| どの規則を読み取れるか | [`Source.read_iff`](../../Spec/Abnf/Source.lean) は指定した版の構文に対する全解釈を列挙する。[`compile_iff`](../../Impl/AbnfLean.lean) は初期環境と基本規則を使った解決も扱う | 原典の抜粋範囲、字下げと改行の補正、外部から与える規則を確認する |
 | 何が一つの語か | [`Abnf.Derives`](../../Spec/Abnf.lean) は有限導出。[`derives_iff`](../../Spec/Abnf/Witness.lean) は、有限導出と探索を結ぶ。展開可能なら [`check_iff`](../../Spec/Abnf/Decision.lean) で判定し、[`codec`](../../Spec/Abnf/Codec.lean) で型付きの構文も得られる | 原文と展開された規則の照合。指定した深さでの失敗から不適合は言えない |
 | バイト列が何を表すか | [`Wire.valid`](../../Spec/JsonText/Wire.lean) と [`validate_iff`](../../Spec/Utf8.lean) が JSON、RFC 3629 の文法、Lean の判定を結ぶ。[`Text`](../../Spec/JsonText/Grammar.lean) は重複や単独サロゲートを残して木を定める | 既存の JSON 文法と RFC 8259 の ABNF を機械的に突き合わせる証明 |
 | ポインターの指す値は一意か | [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean)、[`Selects.unique` と `selects_append_iff`](../../Spec/JsonPointer.lean)。連結は選択の合成。[`static_pointer`](../../Spec/JsonSchema/Document/References.lean) は URI フラグメントの静的解決と直接の索引検索の一致 | 索引全体と木の走査が一致する定理はまだない |

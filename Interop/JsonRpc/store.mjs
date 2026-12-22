@@ -61,13 +61,16 @@ else {
   }
   const errorCode = code => ({ replies }) => replies.some(reply => reply.error?.code === code);
   observations("JsonRpc", batches, {
-    notification: ({ batch }) => batch.some(r => r?.method && !("id" in r)),
-    silent: ({ replies }) => replies.length === 0,
-    nullId: ({ replies }) => replies.some(r => r.id === null && "result" in r),
-    success: ({ replies }) => replies.some(r => r.id !== null && "result" in r),
-    mixed: ({ replies }) => replies.some(r => r.error) && replies.some(r => "result" in r),
-    invalid: errorCode(-32600),
-    method: errorCode(-32601),
-    params: errorCode(-32602),
-  }, "JS sequential store");
+    model: "JavaScript sequential store",
+    predicates: {
+      notification: ({ batch }) => batch.some(r => r?.method && !("id" in r)),
+      silent: ({ replies }) => replies.length === 0,
+      nullId: ({ replies }) => replies.some(r => r.id === null && "result" in r),
+      success: ({ replies }) => replies.some(r => r.id !== null && "result" in r),
+      mixed: ({ replies }) => replies.some(r => r.error) && replies.some(r => "result" in r),
+      invalid: errorCode(-32600),
+      method: errorCode(-32601),
+      params: errorCode(-32602),
+    },
+  });
 }

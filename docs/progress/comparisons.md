@@ -31,58 +31,70 @@ Counts overlap. Zero means the generator did not reach this condition for the re
 
 ### [Abnf](../../Interop/Abnf/)
 
-Python abnf 2.5.1 · Node v24.22.3 · 640 samples
+Node v24.22.3 · 640 samples
+
+- Implementation · Python abnf 2.5.1 · RFC 5234 rulelist and updated parser
 
 | Observation | Hits |
 | --- | ---: |
-| `Abnf.names` | 48 |
-| `Abnf.invalidName` | 11 |
-| `Abnf.badEnding` | 7 |
-| `Abnf.invalidLiteral` | 3 |
-| `Abnf.foldedDefinition` | 20 |
-| `Abnf.binary` | 20 |
-| `Abnf.decimal` | 25 |
-| `Abnf.hex` | 21 |
-| `Abnf.rejected` | 64 |
-| `Abnf.folded` | 18 |
-| `Abnf.prose` | 55 |
-| `Abnf.default` | 26 |
-| `Abnf.sensitive` | 56 |
-| `Abnf.insensitive` | 43 |
-| `Abnf.extension` | 48 |
-| `Abnf.series` | 66 |
-| `Abnf.range` | 70 |
-| `Abnf.bounded` | 45 |
-| `Abnf.exact` | 64 |
-| `Abnf.option` | 64 |
-| `Abnf.group` | 64 |
-| `Abnf.precedence` | 42 |
-| `Abnf.core` | 61 |
+| <a id="obs-Abnf.names"></a>`Abnf.names` | 48 |
+| <a id="obs-Abnf.invalidName"></a>`Abnf.invalidName` | 11 |
+| <a id="obs-Abnf.badEnding"></a>`Abnf.badEnding` | 7 |
+| <a id="obs-Abnf.invalidLiteral"></a>`Abnf.invalidLiteral` | 3 |
+| <a id="obs-Abnf.binary"></a>`Abnf.binary` | 20 |
+| <a id="obs-Abnf.decimal"></a>`Abnf.decimal` | 25 |
+| <a id="obs-Abnf.hex"></a>`Abnf.hex` | 21 |
+| <a id="obs-Abnf.rejected"></a>`Abnf.rejected` | 64 |
+| <a id="obs-Abnf.folded"></a>`Abnf.folded` | 18 |
+| <a id="obs-Abnf.default"></a>`Abnf.default` | 26 |
+| <a id="obs-Abnf.sensitive"></a>`Abnf.sensitive` | 56 |
+| <a id="obs-Abnf.insensitive"></a>`Abnf.insensitive` | 43 |
+| <a id="obs-Abnf.extension"></a>`Abnf.extension` | 48 |
+| <a id="obs-Abnf.series"></a>`Abnf.series` | 66 |
+| <a id="obs-Abnf.range"></a>`Abnf.range` | 70 |
+| <a id="obs-Abnf.bounded"></a>`Abnf.bounded` | 45 |
+| <a id="obs-Abnf.exact"></a>`Abnf.exact` | 64 |
+| <a id="obs-Abnf.option"></a>`Abnf.option` | 64 |
+| <a id="obs-Abnf.group"></a>`Abnf.group` | 64 |
+| <a id="obs-Abnf.precedence"></a>`Abnf.precedence` | 42 |
+| <a id="obs-Abnf.core"></a>`Abnf.core` | 61 |
+
+- Implementation · Python abnf 2.5.1 · shared prose syntax via ABNFGrammarRule
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Abnf.prose"></a>`Abnf.prose` | 55 |
+| <a id="obs-Abnf.foldedDefinition"></a>`Abnf.foldedDefinition` | 20 |
 
 ### [JsonPointer](../../Interop/JsonPointer/)
 
-JS decoder + nlohmann/json 3.12.0 · Node v24.22.3 · 128 samples
+Node v24.22.3 · 128 samples
+
+- Implementation · nlohmann/json 3.12.0
+- Independent model · JavaScript key decoder
 
 | Observation | Hits |
 | --- | ---: |
-| `JsonPointer.root` | 14 |
-| `JsonPointer.nested` | 33 |
-| `JsonPointer.rejected` | 63 |
-| `JsonPointer.tilde` | 22 |
-| `JsonPointer.slash` | 21 |
-| `JsonPointer.unicode` | 36 |
+| <a id="obs-JsonPointer.root"></a>`JsonPointer.root` | 14 |
+| <a id="obs-JsonPointer.nested"></a>`JsonPointer.nested` | 33 |
+| <a id="obs-JsonPointer.rejected"></a>`JsonPointer.rejected` | 63 |
+| <a id="obs-JsonPointer.tilde"></a>`JsonPointer.tilde` | 22 |
+| <a id="obs-JsonPointer.slash"></a>`JsonPointer.slash` | 21 |
+| <a id="obs-JsonPointer.unicode"></a>`JsonPointer.unicode` | 36 |
 
 ### [JsonRpc](../../Interop/JsonRpc/)
 
-JS sequential store · Node v24.22.3 · 48 samples
+Node v24.22.3 · 48 samples
+
+- Independent model · JavaScript sequential store
 
 | Observation | Hits |
 | --- | ---: |
-| `JsonRpc.notification` | 41 |
-| `JsonRpc.silent` | 0 |
-| `JsonRpc.nullId` | 11 |
-| `JsonRpc.success` | 42 |
-| `JsonRpc.mixed` | 43 |
-| `JsonRpc.invalid` | 39 |
-| `JsonRpc.method` | 37 |
-| `JsonRpc.params` | 36 |
+| <a id="obs-JsonRpc.notification"></a>`JsonRpc.notification` | 41 |
+| <a id="obs-JsonRpc.silent"></a>`JsonRpc.silent` | 0 |
+| <a id="obs-JsonRpc.nullId"></a>`JsonRpc.nullId` | 11 |
+| <a id="obs-JsonRpc.success"></a>`JsonRpc.success` | 42 |
+| <a id="obs-JsonRpc.mixed"></a>`JsonRpc.mixed` | 43 |
+| <a id="obs-JsonRpc.invalid"></a>`JsonRpc.invalid` | 39 |
+| <a id="obs-JsonRpc.method"></a>`JsonRpc.method` | 37 |
+| <a id="obs-JsonRpc.params"></a>`JsonRpc.params` | 36 |

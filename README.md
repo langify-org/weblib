@@ -4,7 +4,7 @@
 
 **A Mathlib for the Web.** *From bytes to browsers.*
 
-Weblib is a Lean 4 library of definitions and theorems for Web standards. Our long-term goal is to formalize every standard that makes the Web work.
+Weblib is a Lean 4 library of definitions and theorems for Web standards. Our long-term goal is to formalize every standard that makes the Web work, so developers can reuse those proofs when verifying their applications.
 
 ## Motivation
 
@@ -18,6 +18,8 @@ Very little of that work depends on what your application does. Mathematicians c
 
 When a browser loads `<img src="../logo.svg">`, which URL does it request, and when can it reuse a cached response? A proof would have to combine rules from HTML, URL, Fetch and HTTP caching. We want to make it possible to answer questions like this across standards in Lean.
 
+Our [authentication, authorization and session targets](docs/progress/targets.md#identity) follow the same idea. A booking site decides who can cancel a reservation. Other sites can reuse the rule for checking whether an ID Token lists their client ID among its intended audiences (`aud`).
+
 Work is underway on [UTF-8 (RFC 3629)](Spec/Utf8.lean), [relative URI resolution (RFC 3986)](Spec/Uri.lean) and the [JSON grammar (RFC 8259)](docs/json/README.md). The table lists selected [long-term targets](docs/progress/targets.md) by standards body or project.
 
 | Organization or project | Selected specifications |
@@ -25,14 +27,17 @@ Work is underway on [UTF-8 (RFC 3629)](Spec/Utf8.lean), [relative URI resolution
 | IETF · Internet Standards | [IPv6 RFC 8200](https://www.rfc-editor.org/rfc/rfc8200.html) · [TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) · [DNS RFC 1034](https://www.rfc-editor.org/rfc/rfc1034.html) / [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035.html) |
 | IETF · HTTP | [HTTP Semantics RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) · [Caching RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) · [HTTP/1.1 RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html) · [HTTP/2 RFC 9113](https://www.rfc-editor.org/rfc/rfc9113.html) |
 | IETF · QUIC | [QUIC RFC 9000](https://www.rfc-editor.org/rfc/rfc9000.html) · [HTTP/3 RFC 9114](https://www.rfc-editor.org/rfc/rfc9114.html) |
+| IETF · OAuth and JOSE | [OAuth 2.0 RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html) · [OAuth security RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · [JWT RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html) |
+| OpenID Foundation | [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) · [FAPI 2.0 Security Profile](https://openid.net/specs/fapi-security-profile-2_0-final.html) |
+| FIDO Alliance | [CTAP 2.2](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html) |
 | WHATWG | [URL](https://url.spec.whatwg.org/) · [Fetch](https://fetch.spec.whatwg.org/) · [HTML](https://html.spec.whatwg.org/multipage/) · [DOM](https://dom.spec.whatwg.org/) |
-| W3C | [CSS Syntax Level 3](https://www.w3.org/TR/css-syntax-3/) · [CSS Cascade Level 4](https://www.w3.org/TR/css-cascade-4/) · [WebAssembly Core 2](https://www.w3.org/TR/wasm-core-2/) |
+| W3C | [WebAuthn Level 3](https://www.w3.org/TR/2026/REC-webauthn-3-20260825/) · [CSS Syntax Level 3](https://www.w3.org/TR/css-syntax-3/) · [CSS Cascade Level 4](https://www.w3.org/TR/css-cascade-4/) · [WebAssembly Core 2](https://www.w3.org/TR/wasm-core-2/) |
 | Ecma International · TC39 | [ECMAScript 2025 (ECMA-262)](https://tc39.es/ecma262/2025/) · [Intl (ECMA-402)](https://tc39.es/ecma402/2025/) |
 | Unicode Consortium | [Unicode 17.0](https://www.unicode.org/versions/Unicode17.0.0/) |
 | OpenAPI Initiative | [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) |
 | GraphQL Specification Project | [GraphQL September 2025](https://spec.graphql.org/September2025/) |
 
-See [Milestones](#milestones) for the status of each standard and the scope of existing proofs.
+See [how we select targets](standards/scope.md) and [which parts are already formalized](#milestones).
 
 ## Example · Combining JSON-RPC 2.0 and JSON Schema
 
@@ -72,14 +77,14 @@ flowchart TD
 
 All three implementations could share a misreading. A disagreement fails the test. We can then take the counterexample back to the text and ask whether the formalization is wrong, an implementation has a bug, or the standard allows both outcomes.
 
-The [comparison report](docs/progress/comparisons.md) separates generated inputs from published test suites and lists unsupported cases. The [JSON Pointer report](docs/progress/rfc6901.md) links individual requirements to definitions, proofs and test observations.
+The [comparison report](docs/progress/comparisons.md) separates generated inputs from published cases and lists unsupported cases. Follow a hit count in the [JSON Pointer requirements](docs/progress/rfc6901.md#requirements) to see whether the comparison used an existing implementation, an independent model or both.
 
 [Reproduce the comparisons](Interop/README.md) · [Dependency and axiom audits](policy/README.md)
 
 <!-- progress:start -->
 ## Milestones
 
-**12 of 269 documents inventoried** · 406 requirements · 98 operations
+**12 of 300 documents inventoried** · 406 requirements · 98 operations
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
@@ -107,7 +112,7 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 </details>
 
 <details>
-<summary>All 18 collections by stage</summary>
+<summary>All 19 collections by stage</summary>
 
 Each document has one current stage and may belong to several collections.
 
@@ -131,10 +136,11 @@ Each document has one current stage and may belong to several collections.
 | [JSON Schema 2020-12](docs/progress/targets.md#schema) | 0 | 2 | 0 | 0 | 2 |
 | [JSON-RPC 2.0](docs/progress/targets.md#rpc) | 0 | 1 | 0 | 0 | 1 |
 | [OpenAPI & GraphQL](docs/progress/targets.md#apis) | 2 | 0 | 0 | 0 | 2 |
+| [Authentication, authorization & sessions](docs/progress/targets.md#identity) | 34 | 0 | 0 | 0 | 34 |
 
 </details>
 
-Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements exercised by differential property tests. Each denominator comes from the document’s inventory.
+Spec counts fully modeled requirements, Impl counts operations with conformance proofs, and Interop counts requirements compared with existing implementations or independent models in differential property tests. Each denominator comes from the document’s inventory.
 
 [Counting rules](standards/README.md) · [Comparison results and published cases](docs/progress/comparisons.md) · [All targets](docs/progress/targets.md)
 <!-- progress:end -->

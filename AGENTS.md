@@ -2,9 +2,16 @@
 
 Start with [Contributing](CONTRIBUTING.md), [coverage rules](standards/README.md) and the relevant [report](docs/progress/targets.md). Japanese versions of the [contribution guide](CONTRIBUTING.ja.md) and [coverage rules](standards/README.ja.md) are available.
 
+## Changes to the target list
+
+- Follow the [selection policy](standards/scope.md) ([日本語](standards/scope.ja.md)). Explain the reusable rule, source edition and change in **distinct** document count. Check existing IDs before adding sources.
+- Put additional sources in `standards/selected.json` and curated memberships in `standards/collections.json`. Refer to indexed documents by ID. Only run `refresh` for a deliberate index update. Follow the [regeneration steps](standards/README.md#refresh-milestones) even for a target-only change.
+- A listed target can remain unstarted. Do not create placeholder inventories, claims or tests to signal adoption.
+
 ## Reuse and review
 
 - Before implementing, read the [dependency, upstream and trust policy](policy/README.md) ([日本語](policy/README.ja.md)). Check the [reuse review](policy/reuse.md), Weblib, the bundled libraries and relevant Lean projects. Compare hypotheses and at least one input that distinguishes the representations. Reuse matching results or explain the gap.
+- When a shared rule changes, run `python3 tools/progress dependents <id>` to find inventory consumers. Check public imports and a distinguishing case through each affected API. Review changes to the meaning of a requirement even if its ID or count is unchanged.
 - Spec may import reviewed external modules. Keep it independent of Impl, examples and Interop. For a package change update the Lake configuration, lock and [reviews](policy/lean.json) together. Check all transitive changes and run `python3 tools/policy/check.py` before building. Keep package choices and new imports narrow.
 - Record source terms and use in each inventory's `rights` field. Check the edition before copying grammar, examples or fixtures. Preserve required notices in source and [third-party notices](THIRD_PARTY_NOTICES.md). Only Weblib's original work carries the [project license](LICENSE).
 - After proving a reusable result, check upstream sources and open proposals. Record viable [upstream candidates](policy/upstream.md) with consumers and next steps. Get explicit authorization before submitting externally.
@@ -16,6 +23,7 @@ Start with [Contributing](CONTRIBUTING.md), [coverage rules](standards/README.md
 2. Inventory the entire document before publishing a fraction. Preserve untouched sections and open requirements. Mark unclassified sections pending. Never infer completion from an import, a successful build or the number of passing examples.
 3. Add implementation-independent definitions and theorems to `Spec`. Keep public imports compatible. Use `Impl` for a reference implementation and prove its conformance. Cite the contract and function in the theorem type. Record unproved work as a candidate. Do not introduce `sorry`, new axioms or unverified assumptions disguised as tests.
 4. Add external comparisons under `Interop/<subject>/check.sh`. Document peers, versions, observation boundaries, seed and replay. Keep published examples separate from generated inputs. A mismatch must fail with a reproducible counterexample. Explain any excluded behavior.
+   Group observations by the source of each expected result. Name existing implementations and independent models separately. Exercise edition-specific differences and document known peer limitations with a reproducer and the source clause.
 5. Update the document inventory with the exact scope, Lean names, operations and observed conditions. Check the source and the theorem statement separately. Mention changes to denominators and remaining gaps in the handoff.
 
 ## Parallel changes

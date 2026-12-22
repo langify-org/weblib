@@ -4,7 +4,7 @@
 
 **Web 標準のための Mathlib**　*バイトからブラウザまで。*
 
-Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです。長期的には、Web を支えるすべての標準仕様を形式化することを目指しています。
+Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです。長期的には、Web を支えるすべての標準仕様を形式化し、その証明をアプリケーションの検証で再利用できるようにすることを目指しています。
 
 ## 動機
 
@@ -18,6 +18,8 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 
 たとえば、ブラウザが `<img src="../logo.svg">` を読み込むとき、どの URL にリクエストを送り、どんな条件ならキャッシュを使えるでしょうか。これを証明するには、HTML、URL、Fetch、HTTP キャッシュの規則を組み合わせる必要があります。こうした規格をまたぐ問いに Lean で答えられるようにするのが目標です。
 
+[認証・認可とセッション管理](docs/progress/targets.md#identity)も対象です。誰が予約を取り消せるかは予約サイトが決めます。ID トークンの宛先（`aud`）に自分のクライアント ID が含まれるかを確認する規則は、ほかのサイトでも使えます。
+
 現在は [UTF-8（RFC 3629）](Spec/Utf8.lean)、[URI の相対参照解決（RFC 3986）](Spec/Uri.lean)、[JSON の文法（RFC 8259）](docs/json/README.ja.md) などの形式化を進めています。以下は[長期的な対象一覧](docs/progress/targets.md)から、今後取り組みたい規格を策定団体・プロジェクト別に抜粋したものです。
 
 | 団体・プロジェクト | 対象規格と原典 |
@@ -25,14 +27,17 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 | IETF · Internet Standards | [IPv6 RFC 8200](https://www.rfc-editor.org/rfc/rfc8200.html) · [TCP RFC 9293](https://www.rfc-editor.org/rfc/rfc9293.html) · [DNS RFC 1034](https://www.rfc-editor.org/rfc/rfc1034.html) / [RFC 1035](https://www.rfc-editor.org/rfc/rfc1035.html) |
 | IETF · HTTP | [HTTP Semantics RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) · [Caching RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) · [HTTP/1.1 RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html) · [HTTP/2 RFC 9113](https://www.rfc-editor.org/rfc/rfc9113.html) |
 | IETF · QUIC | [QUIC RFC 9000](https://www.rfc-editor.org/rfc/rfc9000.html) · [HTTP/3 RFC 9114](https://www.rfc-editor.org/rfc/rfc9114.html) |
+| IETF · OAuth / JOSE | [OAuth 2.0 RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · [PKCE RFC 7636](https://www.rfc-editor.org/rfc/rfc7636.html) · [OAuth セキュリティ指針 RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · [JWT RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html) |
+| OpenID Foundation | [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) · [FAPI 2.0 Security Profile](https://openid.net/specs/fapi-security-profile-2_0-final.html) |
+| FIDO Alliance | [CTAP 2.2](https://fidoalliance.org/specs/fido-v2.2-ps-20250714/fido-client-to-authenticator-protocol-v2.2-ps-20250714.html) |
 | WHATWG | [URL](https://url.spec.whatwg.org/) · [Fetch](https://fetch.spec.whatwg.org/) · [HTML](https://html.spec.whatwg.org/multipage/) · [DOM](https://dom.spec.whatwg.org/) |
-| W3C | [CSS Syntax Level 3](https://www.w3.org/TR/css-syntax-3/) · [CSS Cascade Level 4](https://www.w3.org/TR/css-cascade-4/) · [WebAssembly Core 2](https://www.w3.org/TR/wasm-core-2/) |
+| W3C | [WebAuthn Level 3](https://www.w3.org/TR/2026/REC-webauthn-3-20260825/) · [CSS Syntax Level 3](https://www.w3.org/TR/css-syntax-3/) · [CSS Cascade Level 4](https://www.w3.org/TR/css-cascade-4/) · [WebAssembly Core 2](https://www.w3.org/TR/wasm-core-2/) |
 | Ecma International · TC39 | [ECMAScript 2025 (ECMA-262)](https://tc39.es/ecma262/2025/) · [Intl (ECMA-402)](https://tc39.es/ecma402/2025/) |
 | Unicode Consortium | [Unicode 17.0](https://www.unicode.org/versions/Unicode17.0.0/) |
 | OpenAPI Initiative | [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) |
 | GraphQL Specification Project | [GraphQL September 2025](https://spec.graphql.org/September2025/) |
 
-規格ごとの着手状況と証明済みの範囲は[マイルストーン](#マイルストーン)で確認できます。
+[対象を選ぶ基準](standards/scope.ja.md)と、規格ごとの[着手状況・証明済みの範囲](#マイルストーン)を公開しています。
 
 ## 使用例　JSON-RPC 2.0 と JSON Schema を組み合わせる
 
@@ -72,14 +77,14 @@ flowchart TD
 
 結果が一致しても、すべての実装が同じ箇所を読み違えた可能性は残ります。不一致があればテストは失敗します。反例を原典と照らし合わせて、形式化に誤りがあるのか、実装にバグがあるのか、規格が両方の振る舞いを許しているのかを調べます。
 
-[比較結果](docs/progress/comparisons.md)では、生成した入力と公開テスト集の結果を分け、未対応のケースも示しています。対象とする要件や証明の範囲は[JSON Pointer の要件一覧](docs/progress/rfc6901.md)で確認できます。
+[比較結果](docs/progress/comparisons.md)では、生成した入力と公開テスト集の結果を分け、未対応のケースも示しています。[要件ごとの観測件数](docs/progress/rfc6901.md#requirements)から、その条件を既存実装、独立モデル、または両方のどれと比較したかをたどれます。
 
 [比較の再現手順](Interop/README.ja.md) · [依存ライブラリと公理の監査](policy/README.ja.md)
 
 <!-- progress:start -->
 ## マイルストーン
 
-**全 269 文書のうち 12 文書を棚卸し済み** · 406 要件 · 98 操作
+**全 300 文書のうち 12 文書を棚卸し済み** · 406 要件 · 98 操作
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.ja.compact.svg">
@@ -107,7 +112,7 @@ flowchart TD
 </details>
 
 <details>
-<summary>全 18 規格群の進捗</summary>
+<summary>全 19 規格群の進捗</summary>
 
 文書ごとに現在の段階を一つ数えます。同じ文書が複数の規格群に入ることがあります。
 
@@ -131,10 +136,11 @@ flowchart TD
 | [JSON Schema 2020-12](docs/progress/targets.md#schema) | 0 | 2 | 0 | 0 | 2 |
 | [JSON-RPC 2.0](docs/progress/targets.md#rpc) | 0 | 1 | 0 | 0 | 1 |
 | [OpenAPI & GraphQL](docs/progress/targets.md#apis) | 2 | 0 | 0 | 0 | 2 |
+| [Authentication, authorization & sessions](docs/progress/targets.md#identity) | 34 | 0 | 0 | 0 | 34 |
 
 </details>
 
-Spec は形式化した要件、Impl は証明付きの操作、Interop は差分 PBT で比較した要件の割合です。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。
+Spec は形式化した要件、Impl は証明付きの操作、Interop は既存実装や独立モデルと差分 PBT で比較した要件の割合です。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。
 
 [集計方法](standards/README.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md) · [全対象](docs/progress/targets.md)
 <!-- progress:end -->

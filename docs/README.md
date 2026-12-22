@@ -2,12 +2,13 @@
 
 [Weblib](../README.md) · [日本語](README.ja.md) · [Design principles](principles.md) · [Contributing](../CONTRIBUTING.md)
 
-[Milestone targets](progress/targets.md) · [How to read coverage](../standards/README.md) · [External comparisons](progress/comparisons.md)
+[Selection policy](../standards/scope.md) · [Milestone targets](progress/targets.md) · [How to read coverage](../standards/README.md) · [External comparisons](progress/comparisons.md)
 
 [Dependencies and trust](../policy/README.md) · [Reuse review](../policy/reuse.md) · [Upstream candidates](../policy/upstream.md)
 
 ## Guides by standard
 
+- [ABNF](standards/abnf.md) — Reading rulelists, deriving words and building typed parsers
 - [JSON](json/README.md) — Grammar, syntax trees and interpretation
 - [JSON Schema](jsonschema/README.md) — Constraints on values, [document evaluation](jsonschema/document.md) and [string formats](standards/formats.md)
 - [JSON-RPC](jsonrpc/README.md) — Requests, responses, notifications, batches and [method contracts](jsonrpc/design.md)
@@ -36,6 +37,7 @@ import JsonRpc
 | `Uri` | [Reference resolution](standards/addresses.md) | [`Resolves`](../Spec/Uri.lean) | [`resolve_iff`](../Spec/Uri.lean) |
 | `Utf8` | [Byte sequences](standards/addresses.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID syntax](standards/formats.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
+| `Abnf.Source` | [Source syntax](standards/abnf.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |
 | `Abnf.Codec` | [Grammar and parsing](standards/abnf.md) | [`Abnf.Derives`](../Spec/Abnf.lean) | [`Codec.parse_iff`](../Spec/Abnf/Codec/Basic.lean) |
 
 ## Examples
@@ -47,6 +49,7 @@ import JsonRpc
 
 | Guide | import | Implementation theorem |
 | --- | --- | --- |
+| [ABNF compilation](standards/abnf.md) | `AbnfLean` | [`compile_iff`](../Impl/AbnfLean.lean) |
 | [JSON parser](json/implementation.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
 | [JSON Schema validator](jsonschema/implementation.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
 | [Sequential JSON-RPC server](jsonrpc/implementation.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |

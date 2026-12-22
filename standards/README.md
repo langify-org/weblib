@@ -1,6 +1,6 @@
 # Measuring standards coverage
 
-[Milestones](../README.md#milestones) · [日本語](README.ja.md) · [Targets](../docs/progress/targets.md) · [Comparisons](../docs/progress/comparisons.md)
+[Milestones](../README.md#milestones) · [日本語](README.ja.md) · [Selection policy](scope.md) · [Targets](../docs/progress/targets.md) · [Comparisons](../docs/progress/comparisons.md)
 
 Weblib tracks a document at a specific edition. A percentage describes the **reviewed inventory of rules** for that document. It measures neither lines of prose nor the likelihood that an implementation is correct. Review the inventory alongside the source. A missing rule, a misleading translation or a weak contract can pass the mechanical checks.
 
@@ -15,6 +15,8 @@ For [JSON Pointer](../docs/progress/rfc6901.md), the generated tests compare dec
 | Spec | Requirements with audited Spec declarations and no outstanding gap | All requirements, including partial and uncovered ones |
 | Impl | Operations with a function, a specification and an audited conformance theorem | All identified implementation tasks, including open ones |
 | Interop | Requirements whose listed observations all occurred in a successful differential property test | Requirements with observable behavior, including ones without a test |
+
+Each document report partitions credited Interop requirements by comparison source. An **implementation** is an existing library or runtime. An **independent model** is a separate interpretation written for comparison, such as the [sequential store](../Interop/JsonRpc/store.mjs). A requirement using **both** counts once, even when different conditions use different sources. Follow a hit count to see the peer for that condition.
 
 One requirement has one vote within its inventory. One operation may cover several requirements and vice versa. Reused operations count in each relevant document. Do not add groups together. The inventories use different granularities and are not a score for the entire Web.
 
@@ -57,6 +59,7 @@ Each section contains named requirement objects, or exactly one of `info` (expla
 
 - `text` alone is uncovered. `spec` lists fully qualified declarations from Spec, including a definition. Add `gap` describing missing work to mark partial evidence. A definition can specify a relation directly. Prove claimed consequences separately.
 - `pbt` names observed conditions as `Suite.condition`. The default is comparable and untested. Use `internal` with a reason only for a requirement without an external observation. Inputs can overlap conditions. The [observation helper](../Interop/observations.mjs) records hit counts after comparisons succeed. Use a fresh run and keep the default seed stable. See [Interop](../Interop/README.md) for replay, peer versions and counterexamples.
+- Group predicates by source in `observations(suite, inputs, ...groups)`. Each group supplies `predicates` and a name for `implementation`, `model` or both. Credit the peer that supplies the expected result for that condition. An adapter language alone says nothing about the source. See [JSON Pointer](../Interop/JsonPointer/keys.mjs).
 - Each operation has `text` and a nonempty `requirements` list. A `candidate` identifies unproved code and gets no credit. Credit requires `function`, `contract` and `proof` together. The theorem type must mention both the function and the Spec contract. Include that contract in the Spec evidence for a listed requirement. Functions can be from Impl, executable definitions in Spec, or the three Lean UTF-8 primitives explicitly recognized by the checker. Check hypotheses and the precise direction of the theorem. For example, a left inverse alone does not establish both directions of a codec.
 - Artifacts are indexed by [Lean’s audit](../tools/WeblibAudit.lean). It checks all project declarations in the audited modules for disallowed axiom dependencies. A recorded name, its source location and a type reference cannot establish that the reviewer selected the right theorem.
 
@@ -66,6 +69,7 @@ Run from the repository root. Use Linux with Nix for the pinned comparisons. The
 
 ```sh
 python3 tools/progress lint
+python3 tools/progress dependents rfc5234
 python3 tools/progress find JsonPointer.Derived.parse
 python3 tools/progress find rfc6901/unescape
 python3 tools/progress find JsonRpc.silent
@@ -81,9 +85,20 @@ nix flake check -L
 
 ## Refresh milestones
 
-Run `python3 tools/progress refresh` only to propose a new [catalog](catalog.json). Review additions, removals, the selection rules and hashes before adoption. Keep active inventories reachable through the explicit selections if they leave an index. Refreshing the catalog does not update any adopted edition.
+Use the [selection policy](scope.md) to decide what to track. There are two ways to change the list.
+
+### Curate a collection
+
+1. Check the document ID and source URL in the [catalog](catalog.json) and [additional selections](selected.json). For a new document, add its title and a unique HTTPS URL to `selected.json` under a stable ID. Use `rfc` and the number for an RFC.
+2. List the IDs in [collections.json](collections.json) in reading order. The same ID may appear once in each of several collections. For a new collection, add its heading to [`GROUPS`](../tools/progress/inventory.py). Index memberships come from the catalog.
+3. Run `python3 tools/progress lint` and [regenerate the reports](#check-and-update). Check the change in unique documents separately from changes in group sizes. An inventory can follow when work on that document begins.
+
+For example, the [authentication collection](../docs/progress/targets.md#identity) reuses RFC 9110 from the catalog and adds RFC 9700 from the explicit selections. The latter is a Best Current Practice (BCP), outside the Standards Track filter. Thematic collections can include BCPs, informational documents and specifications from other publishers without changing that filter.
+
+### Update the indexes
+
+Run `python3 tools/progress refresh` only to propose a new [catalog](catalog.json). Review additions, removals, selection rules and hashes. If a selection enters the catalog, remove its entry from `selected.json` and retain its ID in the collection. If a document still needed by a collection or inventory leaves the catalog, move it to the explicit selections and ensure it has a curated membership. A refresh does not update the edition pinned by an inventory.
 
 - [RFC Index](https://www.rfc-editor.org/rfc-index.xml) — omit entries with `obsoleted-by`. The STD group uses current Internet Standard status and counts RFCs. WG groups use `wg_acronym` and current Internet, Draft or Proposed Standard status. JSON and JSONbis are separate groups.
 - [WHATWG](https://spec.whatwg.org/) — one document per published entry.
 - [CSS Snapshot 2024 §2.1](https://www.w3.org/TR/css-2024/#css-official) and [Unicode 17 §G](https://www.unicode.org/versions/Unicode17.0.0/#UAX_Changes) — the official CSS definition list and the version’s Unicode Standard Annexes.
-- [Selected targets](selected.json) — named editions and additional goals. These lists make no claim to cover every publication by those organizations.

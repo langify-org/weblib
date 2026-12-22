@@ -2,12 +2,13 @@
 
 [Weblib](../README.ja.md) · [English](README.md) · [設計方針](principles.ja.md) · [開発に参加する](../CONTRIBUTING.ja.md)
 
-[マイルストーンの対象](progress/targets.md) · [カバレッジの読み方](../standards/README.ja.md) · [比較結果](progress/comparisons.md)
+[規格の選定基準](../standards/scope.ja.md) · [マイルストーンの対象](progress/targets.md) · [カバレッジの読み方](../standards/README.ja.md) · [比較結果](progress/comparisons.md)
 
 [依存・還元・信頼性の方針](../policy/README.ja.md) · [再利用の棚卸し](../policy/reuse.ja.md) · [還元候補](../policy/upstream.md)
 
 ## 規格別ガイド
 
+- [ABNF](standards/abnf.ja.md) — 規則列の読み取り、語の導出、型付きパーサー
 - [JSON](json/README.ja.md) — テキストの文法、構文木、値への変換
 - [JSON Schema](jsonschema/README.ja.md) — 値の制約、[参照を含む文書の評価](jsonschema/document.ja.md)、[文字列の形式](standards/formats.ja.md)
 - [JSON-RPC](jsonrpc/README.ja.md) — 要求と応答、通知、バッチ、[メソッドの契約](jsonrpc/design.ja.md)
@@ -36,6 +37,7 @@ import JsonRpc
 | `Uri` | [参照解決](standards/addresses.ja.md) | [`Resolves`](../Spec/Uri.lean) | [`resolve_iff`](../Spec/Uri.lean) |
 | `Utf8` | [バイト列](standards/addresses.ja.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID の表記](standards/formats.ja.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
+| `Abnf.Source` | [原文の読み取り](standards/abnf.ja.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |
 | `Abnf.Codec` | [文法と構文解析](standards/abnf.ja.md) | [`Abnf.Derives`](../Spec/Abnf.lean) | [`Codec.parse_iff`](../Spec/Abnf/Codec/Basic.lean) |
 
 ## 利用例
@@ -47,6 +49,7 @@ import JsonRpc
 
 | 解説 | import | 実装についての証明 |
 | --- | --- | --- |
+| [ABNF 規則の合成](standards/abnf.ja.md) | `AbnfLean` | [`compile_iff`](../Impl/AbnfLean.lean) |
 | [JSON のパーサー](json/implementation.ja.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
 | [JSON Schema の判定器](jsonschema/implementation.ja.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
 | [JSON-RPC の逐次サーバー](jsonrpc/implementation.ja.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |

@@ -4,6 +4,14 @@ import Abnf.Decision
 
 open Abnf
 
+-- Test each strict edition before any excerpt indentation or newline repair.
+#guard [Source.Edition.rfc5234, .rfc7405].all fun edition =>
+  !(Source.read edition "x = <a date>\r\n").isEmpty &&
+  !(Source.read edition "x = \"A\"\r\n").isEmpty &&
+  (Source.read edition "x = \"A\"\n").isEmpty &&
+  ["%i", "%s"].all fun tag =>
+    (Source.read edition s!"x = {tag}\"A\"\r\n").isEmpty == (edition == .rfc5234)
+
 -- Cross-check the hand-written core table and selected expansions.
 /- Copyright (C) The IETF Trust 2008. This version of this ABNF grammar is part of RFC
 5234; see the RFC itself for full legal notices. -/
