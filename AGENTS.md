@@ -1,35 +1,53 @@
-# Working on Weblib
+# AGENTS.md — Agent Guide for Weblib
 
-Start with [Contributing](CONTRIBUTING.md), [normative policies](policy/README.md), [coverage rules](policy/coverage.md) and the relevant [report](docs/progress/targets.md). Japanese versions of the [contribution guide](CONTRIBUTING.ja.md) and [coverage rules](policy/coverage.ja.md) are available.
+Weblib is a Lean 4 library of formal specifications, proofs, reference implementations and differential tests for Web standards. Treat [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`policy/README.md`](policy/README.md) as the single source of truth; do not invent local exceptions to normative policies.
 
-## Changes to the target list
+## Canonical documents
 
-- Follow the [selection policy](policy/scope.md) ([日本語](policy/scope.ja.md)). Explain the reusable rule, source edition and change in **distinct** document count. Check existing IDs before adding sources.
-- Put additional sources in `standards/selected.json` and curated memberships in `standards/collections.json`. Refer to indexed documents by ID. Only run `refresh` for a deliberate index update. Follow the [regeneration steps](policy/coverage.md#refresh-milestones) even for a target-only change.
-- A listed target can remain unstarted. Do not create placeholder inventories, claims or tests to signal adoption.
+- Contribution tracks & Definitions of Done: [`CONTRIBUTING.md`](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md))
+- Normative policies: [Index](policy/README.md) · [Trust & layers](policy/trust.md) · [Lean 4 style](policy/lean-style.md) · [Scope](policy/scope.md) · [Coverage](policy/coverage.md) · [Interop](policy/interop.md)
+- Guides & living records: [Docs map](docs/README.md) · [Design principles](docs/principles.md) · [Reuse review](docs/records/reuse.md) · [Upstream candidates](docs/records/upstream.md)
 
-## Reuse and review
+## Repository map
 
-- Before implementing, read the [dependency, upstream and trust policy](policy/trust.md) ([日本語](policy/trust.ja.md)) and [Lean 4 coding conventions](policy/lean-style.md) ([日本語](policy/lean-style.ja.md)). Check the [reuse review](docs/records/reuse.md), Weblib, the bundled libraries and relevant Lean projects. Compare hypotheses and at least one input that distinguishes the representations. Reuse matching results or explain the gap.
-- When a shared rule changes, run `python3 tools/progress dependents <id>` to find inventory consumers. Check public imports and a distinguishing case through each affected API. Review changes to the meaning of a requirement even if its ID or count is unchanged.
-- Track reused inventories in `uses`. For a normative dependency without an inventory, pin the target and cited headings in `sourceRefs`. Record exact source fixtures under `excerpts` where supported. Review source terms, exercise both sides of each boundary and run `python3 tools/progress verify`. References and fixed examples earn no coverage by themselves.
-- Spec may import reviewed external modules. Keep it independent of Impl, examples and Interop. For a package change update the Lake configuration, lock and [reviews](policy/lean.json) together. Check all transitive changes and run `python3 tools/policy/check.py` before building. Keep package choices and new imports narrow.
-- Record source terms and use in each inventory's `rights` field. Check the edition before copying grammar, examples or fixtures. Preserve required notices in source and [third-party notices](THIRD_PARTY_NOTICES.md). Only Weblib's original work carries the [project license](LICENSE).
-- After proving a reusable result, check upstream sources and open proposals. Record viable [upstream candidates](docs/records/upstream.md) with consumers and next steps. Get explicit authorization before submitting externally.
-- Use the [PR prompts](.github/pull_request_template.md) for handoff. Include relevant reuse decisions, changes to trust assumptions, verification results and remaining gaps.
+- `Spec/` & [`Weblib.lean`](Weblib.lean) — Implementation-independent specifications and theorems (`Weblib.lean` imports `Spec` only).
+- `Impl/` — Reference implementations and conformance proofs (register new libraries in [`lakefile.toml`](lakefile.toml) and [`tools/AuditAll.lean`](tools/AuditAll.lean)).
+- `Interop/` — Differential PBT and external test suites (`Interop/<Subject>/check.sh`; see [`Interop/README.md`](Interop/README.md)).
+- `examples/` — Public API and boundary examples checked by `lake test -- proofs` (`examples/Mathlib/` is isolated).
+- `standards/` — Machine-readable target catalogs (`catalog.json`, `selected.json`, `collections.json`) and per-edition inventories (`standards/inventory/<id>.json`).
+- `docs/progress/` & `<!-- progress:start -->`…`<!-- progress:end -->` in `README(.ja).md` — **Auto-generated** by `python3 tools/progress write`; never hand-edit.
+- `tools/` — Axiom/import auditor ([`WeblibAudit.lean`](tools/WeblibAudit.lean)), dependency verifier (`tools/policy/`), and coverage/report CLI (`tools/progress/`).
 
-## One assignment
+## Non-negotiable invariants
 
-1. Pick one edition and a set of sections or stable requirement IDs. Check the pinned original and the outstanding work in `standards/inventory/<id>.json`. Search for reusable results with `python3 tools/progress find <id>` or a fully qualified declaration name.
-2. Account for every heading of the pinned edition. Preserve untouched sections and open requirements. Use `pendingSections` for unclassified headings. For partial work, publish fractions only for named `scopes` whose sections are classified. Keep whole-document fractions unknown while any headings are pending. Never infer completion from an import, a successful build or the number of passing examples.
-3. Add implementation-independent definitions and theorems to `Spec`. Keep public imports compatible. Use `Impl` for a reference implementation and prove its conformance. Cite the contract and function in the theorem type. Record unproved work as a candidate. Do not introduce `sorry`, new axioms or unverified assumptions disguised as tests.
-4. Add external comparisons under `Interop/<subject>/check.sh`. Document peers, versions, observation boundaries, seed and replay. Keep published examples separate from generated inputs. A mismatch must fail with a reproducible counterexample. Explain any excluded behavior.
-   Group observations by the source of each expected result. Name existing implementations and independent models separately. Exercise edition-specific differences and document known peer limitations with a reproducer and the source clause.
-5. Update the document inventory with the exact scope, Lean names, operations and observed conditions. Check the source and the theorem statement separately. Mention changes to denominators and remaining gaps in the handoff.
+1. **Zero `sorry` or extra axioms.** Only `propext`, `Classical.choice` and `Quot.sound` are permitted transitively. Never disguise unproved assumptions as tests.
+2. **Layer isolation.** `Spec` must build and pass `lake test -- spec` with `Impl`, `examples` and `Interop` removed. `Impl` must never import `Interop` or `examples`.
+3. **Denominator integrity.** Account for every heading of the pinned edition. Never create placeholder inventories/stubs for `Not Started` targets, and never delete or merge uncovered obligations to inflate coverage ratios.
+4. **Source rights.** `Apache-2.0` applies only to original work. Verify publisher terms before copying grammars, excerpts or fixtures, and update `rights` and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+5. **No unauthorized external posts.** Obtain explicit human permission before opening issues, PRs or comments on upstream or third-party repositories.
 
-## Parallel changes
+## Verification commands
 
-- Give each worker an independent worktree. Assign disjoint files or sections. Agree on shared definitions before duplicating them. Keep unrelated files and other workers’ changes intact.
-- Keep ordinary clause work out of the global catalog. Refresh it only for an explicit change to targets. Reconcile inventory conflicts by stable ID, retaining each obligation once.
-- Each worker can run `python3 tools/progress lint` and the relevant Lean and Interop checks. The integrating worker regenerates both READMEs and `docs/progress/` once from the combined tree. Resolve generated conflicts by regeneration. Keep hand-written README text outside the markers.
-- For a standalone change, do the integration steps yourself. Run `nix develop -c python3 tools/progress write`, then `nix flake check -L`. New paths must be visible to the Git flake. Run `python3 tools/progress verify` for source changes. Report failures, skips and the exact scope of any checks not run.
+```sh
+lake test -- spec                                  # Audit Spec/ and Weblib.lean imports & axioms
+lake test -- proofs                                # Audit Spec/ + Impl/ + Greeting and check examples/
+python3 tools/policy/check.py                      # Verify lakefile.toml, lake-manifest.json & policy/lean.json
+python3 tools/progress lint                        # Validate inventory schemas, outlines & notice anchors
+python3 tools/progress dependents rfc5234          # Replace rfc5234 with the changed document ID
+python3 tools/progress verify                      # Verify pinned source SHA-256 hashes, headings & excerpts online
+nix develop -c python3 tools/progress write        # Run proofs + interop and regenerate READMEs & docs/progress/
+nix flake check -L --no-update-lock-file           # Sandboxed checks on Linux. Online verification is separate.
+```
+
+## Practical gotchas
+
+- **Track new paths for Nix.** Run `git add -N <new-files>` (or stage them) before `nix develop` or `nix flake check`; untracked files are invisible to Nix flakes.
+- **README markers.** Keep hand-written edits in `README.md` and `README.ja.md` strictly outside `<!-- progress:start -->` and `<!-- progress:end -->`. Resolve conflicts in generated files by re-running `progress write`.
+- **Atomic Lake pins.** Update [`lakefile.toml`](lakefile.toml), [`lake-manifest.json`](lake-manifest.json) and [`policy/lean.json`](policy/lean.json) together; `WeblibAudit.lean` rejects both ungranted imports and unused grants.
+- **Visibility vs. evidence.** `WeblibAudit.lean` audits `private` declarations for axioms but omits `private` names from `WEBLIB_EVIDENCE`; every declaration cited in `standards/inventory/<id>.json` must be public.
+- **Shared rules.** Use `dependents` above, inspect imports and test a distinguishing input through each affected public API and edition.
+- **Mandatory bilingual docs.** Every hand-written Markdown doc (except `AGENTS.md`, `THIRD_PARTY_NOTICES.md`, `docs/progress/*.md` and `.github/*`) must update `*.md` and `*.ja.md` together.
+
+## Pull request readiness
+
+Use the [PR template](.github/pull_request_template.md). Identify the edition, clauses and denominator changes. Record reuse, dependency and rights decisions. Separate proofs from observations, name the peers and report any skips. AI disclosure is encouraged. The contributor remains responsible for source fidelity, rights and theorem assumptions.
