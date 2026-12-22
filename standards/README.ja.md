@@ -1,6 +1,6 @@
 # 規格のカバレッジを測る
 
-[マイルストーン](../README.ja.md#マイルストーン) · [English](README.md) · [対象一覧](../docs/progress/targets.md) · [外部照合の結果](../docs/progress/comparisons.md)
+[マイルストーン](../README.ja.md#マイルストーン) · [English](README.md) · [選定基準](scope.ja.md) · [対象一覧](../docs/progress/targets.md) · [外部照合の結果](../docs/progress/comparisons.md)
 
 Weblib は版を特定した文書ごとに進捗を測ります。割合の基準は、**原典を読んで棚卸しした要件と操作**です。文章の行数や実装の正しさの確率を表すものではありません。要件の抜け、誤訳、弱すぎる契約は機械検査を通ることがあるため、原典と一覧を突き合わせてレビューします。
 
@@ -15,6 +15,8 @@ README の上段は Internet Standards と WHATWG のうち、**着手**以降�
 | Spec | 監査した Spec の定義が対応し、未対応部分が残っていない要件 | 部分対応・未対応を含む全要件 |
 | Impl | 関数、形式仕様、適合性の証明が揃った操作 | これから実装するものを含む全対象操作 |
 | Interop | 指定した全条件が差分 PBT で実際に出現し、照合に成功した要件 | 比較テストがまだないものも含め、外部から観測できる要件 |
+
+各文書のレポートでは Interop に数えた要件を、**既存実装のみ**、**独立モデルのみ**、**両方**に分けます。既存実装はライブラリや実行環境、独立モデルは[逐次ストア](../Interop/JsonRpc/store.mjs)など照合用に別途書いた解釈です。条件ごとに比較相手が異なる場合も、両方を使った要件は 1 件です。観測件数のリンクから条件ごとの比較相手を確認できます。
 
 1文書内では各要件を1件として扱います。操作と要件は多対多で、共有する操作は該当する各文書で数えます。規格群は重複し、要件の粒度も文書によって異なるため、全体の制覇率として単純に足しません。
 
@@ -57,6 +59,7 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 
 - `text` だけなら未対応です。`spec` に定義を含む Spec の完全修飾宣言名を列挙します。部分対応なら `gap` に未対応の範囲を書きます。関係を定義した上で、そこから従うと主張する性質を証明します。
 - `pbt` に `スイート名.条件名` を列挙します。既定では比較対象かつ未検証です。外部から観測できない要件だけ `internal` に理由を書きます。[記録用関数](../Interop/observations.mjs)は比較が成功した後に条件ごとの該当件数を記録します。一つの入力が複数の条件に該当することもあります。再現手順、比較相手、反例の扱いは [Interop](../Interop/README.ja.md) を参照してください。
+- `observations(suite, inputs, ...groups)` には比較相手ごとに `predicates` と `implementation`、`model` の一方または両方の名前を渡します。比較処理の記述言語だけでは判別できないので、各条件の期待値を何から得たかを記録します。[JSON Pointer の例](../Interop/JsonPointer/keys.mjs)も参照してください。
 - 各操作に `text` と1件以上の `requirements` を書きます。証明待ちのコードは `candidate` とし、分子には数えません。`function` と `contract` が `proof` の定理の型に両方現れることを確認します。対象要件の少なくとも一つで、同じ契約を Spec の根拠に登録します。Impl の関数、Spec 内の実行可能な定義、検査器で明示した Lean 標準の UTF-8 関数3個が対象です。仮定や証明の向きも確認します。片方向の逆関数の証明だけでは双方向の往復性は示せません。
 - [Lean の監査](../tools/WeblibAudit.lean)で宣言名と位置を取り出し、許可外の公理への依存を検査します。選んだ定理が要件を十分に満たすかは原典を読んで判断します。
 
@@ -66,6 +69,7 @@ python3 tools/progress scaffold 'HTTP Semantics' 'RFC 9110' \
 
 ```sh
 python3 tools/progress lint
+python3 tools/progress dependents rfc5234
 python3 tools/progress find JsonPointer.Derived.parse
 python3 tools/progress find rfc6901/unescape
 python3 tools/progress find JsonRpc.silent
@@ -81,9 +85,20 @@ nix flake check -L
 
 ## マイルストーンの更新
 
-対象の改訂時だけ `python3 tools/progress refresh` で[一覧](catalog.json)を再取得します。追加・削除・選定条件・ハッシュを確認します。一覧から外れた採用済みの文書は個別の対象に移します。対象一覧の更新だけでは採用版は変わりません。
+[選定基準](scope.ja.md)に沿って対象を決めます。対象一覧を変更する方法は二つあります。
+
+### 規格群を手で選ぶ
+
+1. [自動収集した一覧](catalog.json)と[個別に選んだ一覧](selected.json)で文書 ID と原典の URL を調べます。新しい文書には安定した ID を付け、表題と重複のない HTTPS の URL を `selected.json` に登録します。RFC の ID は `rfc` に番号を続けます。
+2. [collections.json](collections.json) に表示順に ID を並べます。同じ ID を複数の規格群で 1 回ずつ使えます。規格群を新設するときは [`GROUPS`](../tools/progress/inventory.py) にも見出しを追加します。自動収集の規格群はカタログ側で決まります。
+3. `python3 tools/progress lint` を実行して[レポートを再生成](#検査と更新)します。重複を除いた文書数の変化と、各規格群の件数の変化を別々に確認します。棚卸しは各文書の作業を始めるときに行えます。
+
+たとえば[認証・認可の規格群](../docs/progress/targets.md#identity)では、自動収集済みの RFC 9110 を再利用し、RFC 9700 を個別に選んでいます。後者は Best Current Practice（BCP）で、Standards Track の絞り込みから外れます。分野別に選ぶときは、この条件を変えずに BCP、Informational、ほかの団体の仕様も含められます。
+
+### 自動収集の一覧を更新する
+
+自動収集の見直しを提案するときだけ、`python3 tools/progress refresh` で[カタログ](catalog.json)を再取得します。追加・削除・選定条件・ハッシュを確認します。個別に選んだ文書が自動収集の対象に入ったら、`selected.json` からその項目を外し、規格群の ID は維持します。規格群や棚卸しで使う文書が自動収集から外れたら、個別の対象に移して手動の規格群に含めます。カタログを更新しても棚卸しで固定した版は変わりません。
 
 - [RFC Index](https://www.rfc-editor.org/rfc-index.xml)　`obsoleted-by` がある文書を除外します。STD は現在 Internet Standard の RFC を文書単位で数えます。WG 別は `wg_acronym` ごとに Internet・Draft・Proposed Standard を集めます。JSON と JSONbis は別の WG です。
 - [WHATWG](https://spec.whatwg.org/)　公式一覧の各文書を数えます。
 - [CSS Snapshot 2024 §2.1](https://www.w3.org/TR/css-2024/#css-official) と [Unicode 17 §G](https://www.unicode.org/versions/Unicode17.0.0/#UAX_Changes)　CSS の公式定義リストと当該版の Unicode Standard Annexes を採用します。
-- [個別の対象](selected.json)　採用する版や追加目標を明示します。各団体の刊行物すべてを含むわけではありません。

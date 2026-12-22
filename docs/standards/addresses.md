@@ -66,6 +66,8 @@ The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates.
 
 [Percent decoding](../../Spec/Uri/Percent.lean) runs once. `%252F` becomes `%2F`. The spelling `%FF` is a valid percent escape but its single octet is invalid UTF-8. It yields no [schema address](../../Spec/JsonSchema/Document/Address.lean). This does not establish that the instance is invalid.
 
+[`Identifies.layout_iff`](../../Spec/JsonSchema/Document/Address.lean) describes the address using the grammar alone for component boundaries. Resolving `/.//new-host` against `x:/a` gives an authority-free path `//new-host`. Rendering it as `x://new-host` would introduce an authority, so `resolveAddress` returns `none`. For a fragment-only reference with an absolute base and valid fragment syntax, [`resolveAddress_pointer_iff`](../../Spec/JsonSchema/Document/References.lean) gives both directions. The address contains the encoded path exactly when `JsonPointer.decodeFragment` returns that path. This covers spellings such as `#/a%7E1b` as well as generated fragments.
+
 [`fragment_roundtrip`](../../Spec/JsonPointer/Fragment.lean) recovers any path from its generated fragment. [`static_pointer`](../../Spec/JsonSchema/Document/References.lean) then shows that static resolution of that fragment agrees with direct lookup. Empty keys, `/`, `~`, `%` and non-ASCII characters require no extra assumptions.
 
 ```lean
@@ -98,6 +100,8 @@ lake env lean examples/JsonSchema/References.lean
 ## Working with a URI
 
 Import `UriLean` and open `Uri`. For example, `parse "x://h:?"` keeps the colon in the authority and returns `some ""` for the query. Applying `parseAuthority` to `"h:"` gives a present empty port. RFC 3986 permits ports of any digit length.
+
+[`port_iff`](../../Spec/Uri/Authority.lean) separates the empty case from a [nonempty ASCII decimal](../../Spec/Abnf/Decimal.lean). `build` preserves spelling. Under a scheme profile, `normalize` may drop `:` or `:00080` if 80 is the default. [A valid `:65536`](../../examples/Uri.lean) cannot pass `Contact` under any TCP policy.
 
 | Operation | Guarantee |
 | --- | --- |

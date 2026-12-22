@@ -17,6 +17,8 @@ In a separate checkout we used the [example review](README.md), imported `Batter
 | Family | Reuse and scope |
 | --- | --- |
 | [Abnf](../Spec/Abnf.lean) | Use the bridge for language operations. Distinguish derivations with recursion and ambiguous choice from the [Codec](../Spec/Abnf/Codec/Basic.lean) contract for returning a value |
+| [Abnf.Source](../Spec/Abnf/Source.lean) | The strict reader and `abnf%` share a grammar. Only excerpts get margin and newline repair. See [why search retains all alternatives](../docs/standards/reuse.md) |
+| [Abnf.Decimal](../Spec/Abnf/Decimal.lean) | `String.toNat?` in Lean 4.37.1 accepts `1_000`. Use `parse_iff` for nonempty ASCII digits, `star_iff` for `*DIGIT`. [JSON numbers](../Spec/JsonText/Number.lean) reuse the positional value after checking their own grammar |
 | [FullDate](../Spec/FullDate.lean) | Use ABNF for field widths and `Std.Time.PlainDate` for the calendar. February 30 has a grammatical spelling |
 | [Uuid](../Spec/Uuid.lean) | Use `Abnf.check_iff` for spelling. Generation and version semantics remain separate |
 | [Utf8](../Spec/Utf8.lean) | Reuse the proof relating `ByteArray.validateUTF8` to the grammar. The string decoding lemma is an upstream candidate |

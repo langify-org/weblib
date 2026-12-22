@@ -59,8 +59,8 @@
       "host-choice": {"text": "Resolve IPv4 versus registered-name ambiguity and apply host-specific encoding rules.", "spec": ["Uri.Classifies", "Uri.RegisteredText", "Uri.ForDns", "Uri.DnsName", "Uri.literal_disjoint"], "pbt": ["Uri.ipv4", "Uri.name", "Uri.idna", "Uri.future", "Uri.nonUtf8"]}
     },
     "section-3.2.3": {
-      "port": {"text": "Port syntax permits an empty sequence of digits.", "spec": ["Uri.grammar", "Uri.Authority.Fields"], "pbt": ["Uri.emptyPort"]},
-      "port-default": {"text": "Elide empty and default port components when producing URIs.", "spec": ["Uri.PortKey", "Uri.Elide", "Uri.AuthorityKey"], "pbt": ["Uri.elided", "Uri.emptyPort"]}
+      "port": {"text": "Port syntax permits an empty sequence of digits.", "spec": ["Uri.grammar", "Uri.Authority.Fields", "Uri.port_iff", "Abnf.Decimal.Represents", "Abnf.Decimal.star_iff", "Abnf.Decimal.parse_iff"], "pbt": ["Uri.emptyPort"]},
+      "port-default": {"text": "Omit empty ports and the supplied scheme’s default port during profile normalization.", "spec": ["Uri.PortKey", "Uri.Elide", "Uri.AuthorityKey"], "pbt": ["Uri.elided", "Uri.emptyElided"]}
     },
     "section-3.3": {
       "path": {"text": "Select path forms by authority, scheme and initial segment.", "spec": ["Uri.grammar", "Uri.Path.segments", "Uri.Hierarchy", "Uri.Layout", "Uri.Partition"], "pbt": ["Uri.merge", "Uri.rootless", "Uri.guarded"]}
@@ -155,7 +155,7 @@
     "section-7": {"info": "General reliability and trust cautions."},
     "section-7.1": {"info": "General reliability and trust cautions."},
     "section-7.2": {
-      "malicious": {"text": "Restrict dangerous ports and reject invalid component data before use.", "spec": ["Uri.TcpPolicy", "Uri.UsesPort", "Uri.Contact", "Uri.Transport", "Uri.Transport.encoded"], "pbt": ["Uri.restricted", "Uri.transport"]}
+      "malicious": {"text": "Restrict dangerous ports and reject invalid component data before use.", "spec": ["Uri.TcpPolicy", "Uri.UsesPort", "Uri.Contact", "Uri.Contact.port_bound", "Uri.Transport", "Uri.Transport.encoded"], "pbt": ["Uri.restricted", "Uri.transport"]}
     },
     "section-7.3": {
       "backend": {"text": "Guard against unintended interpretation of decoded bytes by a back end.", "spec": ["Uri.AcceptsData", "Uri.Checked", "Uri.Checked.safe", "Uri.Backend.fields"], "pbt": ["Uri.once", "Uri.backend", "Uri.nul"]}

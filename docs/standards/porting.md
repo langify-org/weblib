@@ -31,6 +31,8 @@ example : ¬ArrayIndex "01" := by
 
 Save the example as `PointerExample.lean` and run `lake lean PointerExample.lean`. To transcribe your own rule, follow the [ABNF tutorial](abnf.md).
 
+For a claim about the source text, choose an edition and pass the original line endings to `Abnf.Source.read`. The `abnf%` notation adjusts indentation and line endings. It can elaborate an excerpt missing its final CRLF. See [examples contrasting the two editions](../../examples/Abnf.lean).
+
 ## 2. From syntax to selection
 
 The first proof only needs a string. Use [`Step`](../../Spec/JsonPointer.lean) to state a separate result about traversal.

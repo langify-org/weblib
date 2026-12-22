@@ -8,7 +8,7 @@
   "outline": "6b0741595678eebe5f3dbef58623277e3ffef2b5c9ed5ec4b9f3815fe16ca5f1",
   "modules": ["Abnf", "AbnfLean"],
   "uses": [],
-  "comparisons": {"Abnf": "Python abnf 2.5.1 compares strict rulelist syntax, then membership for generated closed grammars. Prose and recursion are syntax-only probes."},
+  "comparisons": {"Abnf": "Python abnf 2.5.1 checks the original syntax gate, then word membership for generated closed grammars. Unprefixed prose uses the shared parser. See the peer limitation in Interop/README.md."},
   "sections": {
     "section-1": {"info": "Purpose and introductions to the following clauses."},
     "section-2": {"info": "Purpose and introductions to the following clauses."},
@@ -58,7 +58,7 @@
       "precedence": {"text": "Precedence and grouping of operators.", "spec": ["Abnf.Source.repetition", "Abnf.Source.concatenation", "Abnf.Source.alternation", "Abnf.Source.chain", "Abnf.Source.chain_cons"], "pbt": ["Abnf.precedence", "Abnf.group"]}
     },
     "section-4": {
-      "notation": {"text": "Self-grammar including prose values, whitespace and numeric forms.", "spec": ["Abnf.Source.Reads", "Abnf.Source.Form.Generates", "Abnf.Source.rulelist", "Abnf.Source.proseVal", "Abnf.Source.numVal", "Abnf.Source.bounds", "Abnf.Source.numbers_iff", "Abnf.Source.Compiles"], "pbt": ["Abnf.prose", "Abnf.rejected", "Abnf.foldedDefinition"]}
+      "notation": {"text": "Self-grammar including prose values, whitespace and numeric forms.", "spec": ["Abnf.Source.Reads", "Abnf.Source.Form.Generates", "Abnf.Source.rulelist", "Abnf.Source.proseVal", "Abnf.Source.numVal", "Abnf.Source.bounds", "Abnf.Source.numbers_iff", "Abnf.Source.Compiles"], "pbt": ["Abnf.prose", "Abnf.rejected", "Abnf.foldedDefinition", "Abnf.sensitive", "Abnf.insensitive"]}
     },
     "section-5": {"info": "No additional protocol rules. References and credits."},
     "section-6": {"info": "No additional protocol rules. References and credits."},

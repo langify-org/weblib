@@ -27,13 +27,13 @@ theorem permits_iff : permits a purpose ↔ Permits a purpose := by
 def tcpPort (p : TcpPolicy) (scheme : String) (port : Option String) : Option Nat :=
   match port with
   | none | some "" => p.defaultPort scheme
-  | some s => s.toNat?
+  | some s => Abnf.Decimal.parse s
 
 theorem tcpPort_iff : tcpPort p scheme port = some n ↔ UsesPort p scheme port n := by
   cases port with
   | none => simp [tcpPort, UsesPort]
   | some s =>
-    by_cases h : s = "" <;> simp [tcpPort, UsesPort,h]
+    by_cases h : s = "" <;> simp [tcpPort, UsesPort, h, Abnf.Decimal.parse_iff]
 
 def contact (p : TcpPolicy) (scheme : String) (a : Authority) : Bool :=
   let ips := p.lookup a.host

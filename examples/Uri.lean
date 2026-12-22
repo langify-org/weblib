@@ -13,6 +13,19 @@ example : Syntax "x:#" ∧ ¬Absolute "x:#" := by
 
 example : Absolute "x://a:65536/" := isAbsolute_iff.mp (by decide +kernel)
 
+-- The same authority cannot pass the TCP check under any policy.
+example (p : TcpPolicy) : ¬ Contact p "x" (Authority.split "a:65536") := by
+  intro h
+  have bound := h.port_bound (s := "65536") (n := 65536)
+    (by decide +kernel) (Abnf.Decimal.parse_iff.mp (by decide +kernel))
+  exact (by decide : ¬ (65536 ≤ 65535)) bound
+
+-- Reject separators even when a host language allows them in a numeral.
+#guard !isReference "x://a:1_000/"
+#guard Abnf.Decimal.parse "1_000" == none
+#guard Abnf.Decimal.parse "00080" == some 80
+#guard Abnf.Decimal.parse "" == none
+
 -- A kernel-checked derivation all the way through strict resolution.
 example : Resolves "x:/b/a" "../g" { scheme := some "x", path := "/g" } :=
   resolve_iff.mp (by decide +kernel)

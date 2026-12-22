@@ -1,6 +1,7 @@
 ## Change and scope
 
 <!-- Describe the behavior or clause, its edition and any change to coverage denominators. -->
+<!-- For target changes, explain the shared rule, source edition, selection rationale, new or removed IDs and reused memberships. See standards/scope.md. -->
 
 ## Reuse and trust
 
@@ -14,3 +15,4 @@
 ## Verification
 
 <!-- Give commands and results. Separate proved statements and assumptions from observed cases. Include skips, unsupported behavior and remaining gaps. -->
+<!-- Which consumers did you check? Which observations came from existing implementations or independent models? Include version differences and a reproducer for known disagreements. -->

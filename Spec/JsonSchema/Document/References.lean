@@ -103,13 +103,26 @@ theorem Identifies.pointer (abs : Uri.Absolute base) (p : JsonPointer.Fragment p
   refine ⟨_, Uri.Resolves.fragment abs p.1, abs, ?_, p.2⟩
   exact Uri.Components.ext rfl rfl rfl rfl (Uri.no_fragment abs.no_hash)
 
+/-- A pointer address from a fragment-only reference agrees with decoding
+the original payload, even for noncanonical percent escapes. -/
+theorem resolveAddress_pointer_iff (abs : Uri.Absolute base) (frag : Uri.Fragment payload) :
+    resolveAddress base ("#" ++ payload) = some (base, JsonPointer.encode path) ↔
+      JsonPointer.decodeFragment payload = some path := by
+  rw [resolveAddress_iff, JsonPointer.decodeFragment_iff]
+  constructor
+  · rintro ⟨t, resolved, _, _, decoded⟩
+    have eq := resolved.unique (Uri.Resolves.fragment abs frag)
+    subst t
+    exact ⟨frag, decoded⟩
+  · exact Identifies.pointer abs
+
 /-- For every path and absolute base, a generated fragment and a direct
 index lookup agree, including on missing entries, for any dynamic scope. -/
 theorem static_pointer (abs : Uri.Absolute base) (path : List String) :
     target resolveAddress index scope base ("#" ++ JsonPointer.fragment path) false =
       index.lookup (base, JsonPointer.encode path) := by
   have p := JsonPointer.decodeFragment_iff.mp (JsonPointer.fragment_roundtrip path)
-  rw [static_target, resolveAddress_iff.mpr (Identifies.pointer abs p)]
+  rw [static_target, (resolveAddress_pointer_iff abs p.1).mpr (JsonPointer.fragment_roundtrip path)]
   rfl
 
 theorem outermost (uriOk : resolve base ref = some (uri, name))

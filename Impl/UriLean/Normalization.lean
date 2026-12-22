@@ -12,11 +12,11 @@ theorem mapM_iff {f : α → Option β} {R : α → β → Prop}
 def portKey (p : Option Profile) (port : Option String) : Option String :=
   match p, port with
   | some rule, some s =>
-    if s.isEmpty || (s.toNat?.isSome && s.toNat? == rule.defaultPort) then none else port
+    if s.isEmpty || ((Abnf.Decimal.parse s).isSome && Abnf.Decimal.parse s == rule.defaultPort) then none else port
   | _, _ => port
 
 theorem portKey_iff : portKey p x = y ↔ PortKey p x y := by
-  cases p <;> cases x <;> cases y <;> simp [portKey, PortKey, Elide]
+  cases p <;> cases x <;> cases y <;> simp [portKey, PortKey, Elide, ← Abnf.Decimal.parse_iff]
   all_goals grind [Option.isSome_iff_exists]
 
 def authorityKey (p : Option Profile) (s : String) : Option String := do

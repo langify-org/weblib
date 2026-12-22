@@ -1,9 +1,17 @@
 import Uri.Layout
+import Abnf.Decimal
 
 /-! RFC 3986 §3.2. Port text is unbounded and may be present but empty.
 An IP literal includes brackets, even when there is no port. -/
 namespace Uri
 open Abnf
+
+/-- The grammar permits an empty port. Any other spelling gives a
+decimal value independently of the transport's port range. -/
+theorem port_iff : Part "port" s ↔ s = "" ∨ ∃ n, Decimal.Represents s n := by
+  unfold Part Spells Matches
+  rw [Derives.ref_iff (e := .rep 0 none (.ref "digit")) (by rfl)]
+  exact Decimal.star_iff (by rfl)
 
 structure Authority where
   user : Option String

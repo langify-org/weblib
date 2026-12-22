@@ -60,7 +60,7 @@
       "resource": {"text": "Distinguish root, embedded resources and subschemas.", "spec": ["JsonSchema.Draft202012.Site", "JsonSchema.Draft202012.discover", "JsonSchema.Draft202012.enter"]}
     },
     "section-5": {
-      "fragment": {"text": "Resolve JSON Pointer and plain-name fragments.", "spec": ["JsonSchema.Draft202012.Identifies", "JsonSchema.Draft202012.resolveAddress", "JsonSchema.Draft202012.Identifies.pointer", "JsonSchema.Draft202012.static_pointer"], "gap": "No correspondence of every index entry to direct tree traversal."}
+      "fragment": {"text": "Resolve JSON Pointer and plain-name fragments.", "spec": ["JsonSchema.Draft202012.Identifies", "JsonSchema.Draft202012.resolveAddress", "JsonSchema.Draft202012.Identifies.layout_iff", "JsonSchema.Draft202012.Identifies.pointer", "JsonSchema.Draft202012.resolveAddress_pointer_iff", "JsonSchema.Draft202012.static_pointer"], "gap": "No correspondence of every index entry to direct tree traversal."}
     },
     "section-6": {"info": "Overview, terminology or introduction to the clauses below."},
     "section-6.1": {

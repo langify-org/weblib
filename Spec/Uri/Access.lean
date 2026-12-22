@@ -40,12 +40,22 @@ structure TcpPolicy where
 
 def UsesPort (p : TcpPolicy) (scheme : String) (port : Option String) (n : Nat) : Prop :=
   ((port = none ∨ port = some "") ∧ p.defaultPort scheme = some n) ∨
-  ∃ s, port = some s ∧ s ≠ "" ∧ s.toNat? = some n
+  ∃ s, port = some s ∧ s ≠ "" ∧ Abnf.Decimal.Represents s n
 
 def Contact (p : TcpPolicy) (scheme : String) (a : Authority) : Prop :=
   (∃ n, UsesPort p scheme.toLower a.port n ∧ n ≤ 65535 ∧
     (n < 1024 → p.compatible scheme.toLower n)) ∧
   p.lookup a.host ≠ [] ∧ ∀ ip ∈ p.lookup a.host, p.allowed ip
+
+/-- Every explicit decimal port that passes the TCP policy fits in 16
+bits, independently of scheme defaults and the resolver's answers. -/
+theorem Contact.port_bound (h : Contact p scheme a) (port : a.port = some s)
+    (parsed : Abnf.Decimal.Represents s n) : n ≤ 65535 := by
+  have nonempty : s ≠ "" := by intro eq; exact parsed.1 (by rw [eq]; rfl)
+  obtain ⟨⟨m, uses, bound, _⟩, _⟩ := h
+  rw [port] at uses
+  simp [UsesPort, nonempty, ← Abnf.Decimal.parse_iff, Abnf.Decimal.parse_iff.mpr parsed] at uses
+  exact uses.symm ▸ bound
 
 theorem Contact.numeric (eq : p.lookup a.host = p.lookup b.host) (ports : a.port = b.port) :
     Contact p scheme a ↔ Contact p scheme b := by simp only [Contact,eq,ports]
