@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability / セキュリティ脆弱性の非公開報告
+    url: https://github.com/langify-org/weblib/security/advisories/new
+    about: Report undisclosed security flaws in tooling, executables, or security-critical specifications privately / 未公開の脆弱性やセキュリティ仕様上の重大な欠陥はこちらへ非公開で報告してください
+  - name: Questions & Design Discussions / 質問・設計相談 (Discussions)
+    url: https://github.com/langify-org/weblib/discussions
+    about: Ask questions about using Weblib or discuss specification modeling approaches / Weblib の使い方や条文モデル化の相談はこちら

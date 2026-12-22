@@ -213,8 +213,8 @@ For any string `s` and list of keys `keys`, the parser returns `keys` if and onl
 
 - [Module and theorem index](docs/README.md)
 - [Using JSON Schema with JSON-RPC](examples/README.md)
-- [Contributing a specification](CONTRIBUTING.md)
-- [Normative policies, dependencies and trust](policy/README.md)
+- [Contributing a specification](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Normative policies, dependencies and trust](policy/README.md) · [Security policy](SECURITY.md)
 
 ## License
 

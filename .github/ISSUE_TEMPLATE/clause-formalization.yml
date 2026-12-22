@@ -1,0 +1,36 @@
+name: Clause Formalization or Proof / 条文の形式化・適合性証明
+description: Track formalizing clauses in Spec, proving an Impl operation, or adding differential PBT / 条文の Spec 形式化・Impl 適合性証明・差分 PBT 追加の作業トラッキング
+title: "[Formalize] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Consult [`CONTRIBUTING.md`](https://github.com/langify-org/weblib/blob/main/CONTRIBUTING.md) ([日本語](https://github.com/langify-org/weblib/blob/main/CONTRIBUTING.ja.md)) and [`policy/lean-style.md`](https://github.com/langify-org/weblib/blob/main/policy/lean-style.md) ([日本語](https://github.com/langify-org/weblib/blob/main/policy/lean-style.ja.md)). You may write in **English or Japanese**.
+
+  - type: input
+    id: target
+    attributes:
+      label: Target document ID & sections / 対象文書 ID と対象の節・要件 ID
+      placeholder: "rfc3339 — §§5.6–5.7 (time-offset, full-time)"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: layers
+    attributes:
+      label: Planned layers / 作業予定のレイヤー
+      options:
+        - label: "Spec — Formal definitions and theorems (`Spec/`)"
+        - label: "Inventory — Document outline classification or evidence update (`standards/inventory/`)"
+        - label: "Impl — Reference implementation and conformance proof (`Impl/`)"
+        - label: "Interop — Differential property-based testing or published suite (`Interop/`)"
+        - label: "Docs — Guides or examples (`docs/`, `examples/`)"
+
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed representation, reuse & boundary cases / 型表現・再利用方針・境界ケース
+      description: Note existing Weblib/Std definitions to reuse, non-lossy type choices, and two edge cases to test / 再利用する既存の定義、情報を潰さない型選択、確認する境界ケースを記載してください
+    validations:
+      required: true
