@@ -18,6 +18,7 @@
 | --- | --- |
 | [Abnf](../Spec/Abnf.lean) | 言語演算には上記の接続例を使う。再帰的な参照や曖昧な選択を含む導出関係と、値を返す [Codec](../Spec/Abnf/Codec/Basic.lean) の契約を区別する |
 | [Abnf.Source](../Spec/Abnf/Source.lean) | 厳密な規則列と `abnf%` が同じ読み取り処理を共有する。字下げと改行を補正するのは抜粋だけ。解析途中の選択肢を保持する理由は[型の選択](../docs/standards/reuse.ja.md)を参照 |
+| [Abnf.Decimal](../Spec/Abnf/Decimal.lean) | Lean 4.37.1 の `String.toNat?` は `1_000` を許す。1 桁以上の ASCII 数字列には `parse_iff`、`*DIGIT` には `star_iff` を使う。[JSON の数値](../Spec/JsonText/Number.lean)は独自の構文を確認した後の桁の計算を共有する |
 | [FullDate](../Spec/FullDate.lean) | ABNF で桁数を、`Std.Time.PlainDate` で暦を扱う。2 月 30 日にも綴りはある |
 | [Uuid](../Spec/Uuid.lean) | 表記の判定には既存の `Abnf.check_iff` を使う。UUID の生成や版の意味は含めない |
 | [Utf8](../Spec/Utf8.lean) | `ByteArray.validateUTF8` と構文の一致を再利用する。文字列への復号の補題は還元候補 |

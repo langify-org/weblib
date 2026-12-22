@@ -22,8 +22,9 @@ Only a successful run with all suites available is published. A mismatch fails t
 | Schema · uri-reference | 25 matched | published format cases |
 | Schema · uuid | 23 matched | published format cases |
 | JSONTestSuite | 283 required cases matched | discretionary · 21 accepted, 14 rejected |
+| URI (uriparser, Python abnf, stdlib) | 1440 matched | generated · seed 20261221 |
 
-Interop suites: 6 passed, 0 skipped, 0 failed
+Interop suites: 7 passed, 0 skipped, 0 failed
 
 ## Generated inputs by observation
 
@@ -98,3 +99,148 @@ Node v24.22.3 · 48 samples
 | <a id="obs-JsonRpc.invalid"></a>`JsonRpc.invalid` | 39 |
 | <a id="obs-JsonRpc.method"></a>`JsonRpc.method` | 37 |
 | <a id="obs-JsonRpc.params"></a>`JsonRpc.params` | 36 |
+
+### [Uri](../../Interop/Uri/)
+
+Node v24.22.3 · 1440 samples
+
+- Implementation · Python abnf 2.5.1
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.uri"></a>`Uri.uri` | 55 |
+| <a id="obs-Uri.absolute"></a>`Uri.absolute` | 15 |
+| <a id="obs-Uri.relative"></a>`Uri.relative` | 173 |
+| <a id="obs-Uri.fragment"></a>`Uri.fragment` | 76 |
+| <a id="obs-Uri.invalidFragment"></a>`Uri.invalidFragment` | 58 |
+
+- Implementation · uriparser 1.0.3 and Python abnf 2.5.1
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.invalid"></a>`Uri.invalid` | 129 |
+| <a id="obs-Uri.authority"></a>`Uri.authority` | 25 |
+| <a id="obs-Uri.empty"></a>`Uri.empty` | 112 |
+| <a id="obs-Uri.query"></a>`Uri.query` | 173 |
+| <a id="obs-Uri.merge"></a>`Uri.merge` | 93 |
+| <a id="obs-Uri.dots"></a>`Uri.dots` | 90 |
+| <a id="obs-Uri.compatible"></a>`Uri.compatible` | 33 |
+
+- Implementation · uriparser 1.0.3
+- Independent model · Python component comparison and guarded serialization
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.roundtrip"></a>`Uri.roundtrip` | 228 |
+| <a id="obs-Uri.local"></a>`Uri.local` | 9 |
+| <a id="obs-Uri.guarded"></a>`Uri.guarded` | 12 |
+
+- Independent model · Python edge cases for §5.2.2 resolution
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.rootless"></a>`Uri.rootless` | 72 |
+| <a id="obs-Uri.schemeCase"></a>`Uri.schemeCase` | 47 |
+
+- Implementation · Python ipaddress, IDNA codec and platform numeric address parser
+- Independent model · Python host classification, name and address policy
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.ipv4"></a>`Uri.ipv4` | 14 |
+| <a id="obs-Uri.ipv6"></a>`Uri.ipv6` | 16 |
+| <a id="obs-Uri.name"></a>`Uri.name` | 83 |
+| <a id="obs-Uri.idna"></a>`Uri.idna` | 6 |
+| <a id="obs-Uri.rare"></a>`Uri.rare` | 35 |
+
+- Independent model · Python authority fields, unsupported host type and application policy
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.future"></a>`Uri.future` | 6 |
+| <a id="obs-Uri.user"></a>`Uri.user` | 96 |
+| <a id="obs-Uri.emptyPort"></a>`Uri.emptyPort` | 23 |
+| <a id="obs-Uri.redacted"></a>`Uri.redacted` | 14 |
+| <a id="obs-Uri.secret"></a>`Uri.secret` | 56 |
+| <a id="obs-Uri.restricted"></a>`Uri.restricted` | 18 |
+
+- Implementation · Python urllib.parse and character codecs
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.escapes"></a>`Uri.escapes` | 134 |
+| <a id="obs-Uri.reserved"></a>`Uri.reserved` | 9 |
+| <a id="obs-Uri.charset"></a>`Uri.charset` | 16 |
+| <a id="obs-Uri.nonUtf8"></a>`Uri.nonUtf8` | 16 |
+
+- Implementation · Python urllib.parse.unquote_to_bytes
+- Independent model · Python backend field boundaries and allowed bytes
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.once"></a>`Uri.once` | 11 |
+| <a id="obs-Uri.nul"></a>`Uri.nul` | 3 |
+| <a id="obs-Uri.backend"></a>`Uri.backend` | 43 |
+
+- Independent model · Python escape syntax, transport and scheme registry
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.malformed"></a>`Uri.malformed` | 15 |
+| <a id="obs-Uri.transport"></a>`Uri.transport` | 15 |
+| <a id="obs-Uri.known"></a>`Uri.known` | 32 |
+| <a id="obs-Uri.denied"></a>`Uri.denied` | 64 |
+
+- Implementation · Python urllib.parse
+- Independent model · Python base selection from the supplied context
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.embedded"></a>`Uri.embedded` | 17 |
+| <a id="obs-Uri.enclosing"></a>`Uri.enclosing` | 14 |
+| <a id="obs-Uri.redirected"></a>`Uri.redirected` | 26 |
+| <a id="obs-Uri.relativeBase"></a>`Uri.relativeBase` | 24 |
+
+- Independent model · Python fallback, persistence and media type policy
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.fallback"></a>`Uri.fallback` | 15 |
+| <a id="obs-Uri.durable"></a>`Uri.durable` | 11 |
+| <a id="obs-Uri.conflict"></a>`Uri.conflict` | 18 |
+
+- Implementation · Python abnf 2.5.1
+- Independent model · Python suffix completion and media type interpretation
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.suffix"></a>`Uri.suffix` | 11 |
+| <a id="obs-Uri.meaning"></a>`Uri.meaning` | 53 |
+
+- Implementation · uriparser 1.0.3
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.case"></a>`Uri.case` | 15 |
+| <a id="obs-Uri.percent"></a>`Uri.percent` | 13 |
+| <a id="obs-Uri.unreserved"></a>`Uri.unreserved` | 78 |
+| <a id="obs-Uri.normalizedDots"></a>`Uri.normalizedDots` | 13 |
+
+- Implementation · uriparser 1.0.3
+- Independent model · Python scheme profile, base contexts and alias evidence
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.elided"></a>`Uri.elided` | 36 |
+| <a id="obs-Uri.emptyElided"></a>`Uri.emptyElided` | 18 |
+| <a id="obs-Uri.differentBases"></a>`Uri.differentBases` | 19 |
+| <a id="obs-Uri.syntaxKey"></a>`Uri.syntaxKey` | 17 |
+| <a id="obs-Uri.schemeKey"></a>`Uri.schemeKey` | 22 |
+| <a id="obs-Uri.protocol"></a>`Uri.protocol` | 2 |
+| <a id="obs-Uri.retrieval"></a>`Uri.retrieval` | 13 |
+
+- Independent model · Python exact text and component equality
+
+| Observation | Hits |
+| --- | ---: |
+| <a id="obs-Uri.sameText"></a>`Uri.sameText` | 19 |

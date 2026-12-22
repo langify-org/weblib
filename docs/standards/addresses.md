@@ -58,13 +58,15 @@ The [generic grammar](../../Spec/Uri/Grammar.lean) has three related predicates.
 | `x://a:65536/` | yes | yes | yes |
 | `a b` | no | no | no |
 
-[`resolve_iff`](../../Spec/Uri.lean) characterizes resolution by the input grammars and five component equations in `Transform`. We choose strict resolution under §5.2.2. In particular, `http:g` specifies its own scheme even if the base uses `http`. Given a base query `?q`, an empty reference inherits it while `?` replaces it with an empty query.
+[`resolve_iff`](../../Spec/Uri/Resolution.lean) characterizes resolution by the input grammars and five component equations in `Transform`. We choose strict resolution under §5.2.2. In particular, `http:g` specifies its own scheme even if the base uses `http`. Given a base query `?q`, an empty reference inherits it while `?` replaces it with an empty query.
 
 [Decomposition](../../Spec/Uri/Components.lean) and [path processing](../../Spec/Uri/Path.lean) both use the escaped spelling. The first segment of `a%2Fb/../g` is the whole string `a%2Fb`. Even `%2e%2e` and `..` are distinct at this stage. `Path.normal` and `Path.idempotent` prove that no dot segments survive removal and that repeating it has no effect.
 
 ## Fragments and index entries
 
 [Percent decoding](../../Spec/Uri/Percent.lean) runs once. `%252F` becomes `%2F`. The spelling `%FF` is a valid percent escape but its single octet is invalid UTF-8. It yields no [schema address](../../Spec/JsonSchema/Document/Address.lean). This does not establish that the instance is invalid.
+
+[`Identifies.layout_iff`](../../Spec/JsonSchema/Document/Address.lean) describes the address using the grammar alone for component boundaries. Resolving `/.//new-host` against `x:/a` gives an authority-free path `//new-host`. Rendering it as `x://new-host` would introduce an authority, so `resolveAddress` returns `none`. For a fragment-only reference with an absolute base and valid fragment syntax, [`resolveAddress_pointer_iff`](../../Spec/JsonSchema/Document/References.lean) gives both directions. The address contains the encoded path exactly when `JsonPointer.decodeFragment` returns that path. This covers spellings such as `#/a%7E1b` as well as generated fragments.
 
 [`fragment_roundtrip`](../../Spec/JsonPointer/Fragment.lean) recovers any path from its generated fragment. [`static_pointer`](../../Spec/JsonSchema/Document/References.lean) then shows that static resolution of that fragment agrees with direct lookup. Empty keys, `/`, `~`, `%` and non-ASCII characters require no extra assumptions.
 
@@ -93,7 +95,22 @@ lake env lean examples/JsonSchema/References.lean
 
 - The [42 cases in RFC 3986 §5.4](../../examples/Uri.lean) check resolution results with `#guard`.
 - The [published JSON Schema cases](../../Interop/JsonSchema/suite.mjs) exercise syntax for 47 URIs, 25 URI references and 34 JSON Pointers. Run these separately with `nix run .#jsonschema`.
+- [Generated URI cases](../../Interop/Uri/Generate.lean) exercise the operations below. Run `nix develop -c lake test -- Uri`. See [peers and limits](../../Interop/README.md).
 
-The theorem `render_split` recovers the original string from its components. Showing that an ABNF derivation yields the same five components remains open.
+## Working with a URI
+
+Import `UriLean` and open `Uri`. For example, `parse "x://h:?"` keeps the colon in the authority and returns `some ""` for the query. Applying `parseAuthority` to `"h:"` gives a present empty port. RFC 3986 permits ports of any digit length.
+
+[`port_iff`](../../Spec/Uri/Authority.lean) separates the empty case from a [nonempty ASCII decimal](../../Spec/Abnf/Decimal.lean). `build` preserves spelling. Under a scheme profile, `normalize` may drop `:` or `:00080` if 80 is the default. [A valid `:65536`](../../examples/Uri.lean) cannot pass `Contact` under any TCP policy.
+
+| Operation | Guarantee |
+| --- | --- |
+| [`parse`, `build`](../../Impl/UriLean/Parse.lean) | [`split_iff`](../../Spec/Uri/Partition.lean) identifies the unique layout derived from ABNF. Both successful operations round-trip. Construction rejects ambiguous layouts. |
+| [`establish`](../../Impl/UriLean/Base.lean) | Check the embedded base, enclosing base, last retrieval and fallback in order. A relative base needs an outer context. The result is absolute and fragment-free. |
+| [`resolve`](../../Spec/Uri/Resolution.lean), [`resolveCompat`](../../Impl/UriLean/Base.lean) | Strict or case-insensitive repeated-scheme handling. A resolved path can start with `//` without an authority. Pass components to `build` to check lossless serialization. |
+| [`normalize`](../../Impl/UriLean/Normalization.lean) | `generic` folds scheme and host case, canonicalizes escapes and removes dot segments. `%2F` stays escaped. A scheme profile may omit default ports, choose a default host and rewrite paths. |
+| [`compareRefs`, `retrieval`](../../Impl/UriLean/Comparison.lean) | Resolve each side against its own base. Exclude the fragment for retrieval. Protocol aliases require both access evidence and scheme authorization. A mismatch leaves resource identity open. A same-document action has no retrieval target. |
+
+[Name handling](../../Spec/Uri/Names.lean) takes registration, IDNA mapping and media-type interpretation as inputs. An unknown literal format produces `unsupported`. [Application policies](../../Spec/Uri/Access.lean) separate display, publication, TCP filtering and backend decoding. Give them the actual numeric addresses, protocol delimiters, binary-data rules and storage restrictions. A display contains host and port only. The proofs cover those decisions for the supplied parameters. They do not establish the correctness of a registry, resolver, IDNA implementation or backend. No network operations are performed.
 
 The default schema index uses string equality for resources. It does not cover all [RFC 3986 §6](https://www.rfc-editor.org/rfc/rfc3986.html#section-6) comparison strategies, scheme-specific rules, DNS, retrieval or IRIs. The index declines a rendering that would change the components. For example `x:/a` with `/.//new-host` would turn the path `//new-host` into an authority on reparsing.

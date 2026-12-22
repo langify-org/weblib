@@ -89,25 +89,25 @@
   },
   "rfc3986": {
     "byPeer": {
-      "combined": 0,
-      "implementation": 0,
-      "model": 0
+      "combined": 31,
+      "implementation": 14,
+      "model": 8
     },
     "impl": [
-      10,
-      14
+      34,
+      34
     ],
     "interop": [
-      0,
+      53,
       53
     ],
-    "partial": 4,
+    "partial": 0,
     "pending": 0,
     "spec": [
-      22,
+      53,
       53
     ],
-    "status": "In Progress"
+    "status": "Interop Tested"
   },
   "rfc4122": {
     "byPeer": {

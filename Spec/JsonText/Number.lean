@@ -1,4 +1,5 @@
 import Init.Data.Rat
+import Abnf.Decimal
 
 namespace JsonText
 
@@ -54,7 +55,7 @@ theorem exactValue_iff (q : Rat) :
 
 /-- Positional value of ASCII decimal digits. Syntax is checked separately. -/
 def decimal (digits : List Char) : Nat :=
-  digits.foldl (fun n c => 10 * n + (c.toNat - '0'.toNat)) 0
+  Abnf.Decimal.value digits
 
 private def digits (cs : List Char) : Option (List Char × List Char) :=
   let ds := cs.takeWhile Char.isDigit
@@ -150,10 +151,10 @@ private theorem numerals (n : Nat) :
     ∃ ds, decimal ds = n ∧ ds ≠ [] ∧ ∀ c ∈ ds, c.isDigit := by
   obtain ⟨c, ok, val⟩ := digit n
   by_cases h : n < 10
-  · exact ⟨[c], by simpa [decimal] using val.trans (Nat.mod_eq_of_lt h), by simp, by simp [ok]⟩
+  · exact ⟨[c], by simpa [decimal, Abnf.Decimal.value] using val.trans (Nat.mod_eq_of_lt h), by simp, by simp [ok]⟩
   obtain ⟨ds, num, _, allDigits⟩ := numerals (n / 10)
   refine ⟨ds ++ [c], ?_, by simp, by simp only [List.mem_append, List.mem_singleton]; grind⟩
-  unfold decimal at *
+  unfold decimal Abnf.Decimal.value at *
   simp only [List.foldl_append, List.foldl_cons, List.foldl_nil, num, val]
   omega
 termination_by n

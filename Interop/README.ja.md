@@ -18,6 +18,7 @@ nix run .#coverage > coverage.md
 | [JsonRpc](JsonRpc/store.mjs) | [逐次実行の例](../examples/JsonRpc/Store.lean)と状態遷移モデル。通知による更新も観測する | Node.js |
 | [JsonSchema](JsonSchema/suite.mjs) | 同じ公式事例を文書評価と CLI に渡す。形式ごとの検査は別に集計する | Node.js の正規表現、[固定したテスト集](JsonSchema/upstream.json) |
 | [JsonText](JsonText/Suite.lean) | バイト列の受理・拒否。期待値の指定がない事例は集計を分ける | [JSONTestSuite](https://github.com/nst/JSONTestSuite) |
+| [Uri](Uri/compare.mjs) | 構文、成分の境界、解決、比較、利用側の判断 | [uriparser 1.0.3](https://uriparser.github.io/)、Python abnf 2.5.1、Python 標準ライブラリ |
 
 ## 差分 PBT の対象と再現方法
 
@@ -26,6 +27,8 @@ nix run .#coverage > coverage.md
 - [Abnf](Abnf/Generate.lean) は 640 件の規則列を改行補正せずに Lean の両版へ渡します。[Python 側](Abnf/peer.py)は RFC 5234 の構文を `rfc5234.Rule`、改訂版を `ABNFGrammarRule` で判定します。`%i` と `%s` は改訂版だけが受理します。受理した閉じた文法では、両版で共通の Python の処理系を使って語の合否を調べます。prose-val、再帰、不正な規則、`=` 前後のコメントは構文だけを比較します。コメントの一部を Python 側が拡張定義と誤認するためです。
 - [JsonPointer](JsonPointer/Generate.lean) は 128 個の文字列を生成します。復号したキー列、ルートを表す空の列、構文エラーを区別します。Nix では [nlohmann/json](JsonPointer/keys.cpp) にも同じ入力を渡します。文書内に参照先が存在するかは調べません。
 - [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
+- [Uri](Uri/Generate.lean) は 1,440 件を生成します。[uriparser](Uri/peer.cpp) で成分の境界、解決、ポート表記を保つ正規化を照合します。[Python](Uri/peer.py) では abnf の文法と標準の符号変換・アドレス・URL 処理を使います。台帳・既定値・別名の根拠・メディア型・アクセス制約は独立したモデルで比較します。IDNA は国際化ラベル 1 種を使い、DNS 問い合わせや通信は行いません。
+  - C 側は authority がなく `//` から始まるパスを文字列にするとき `/.` を残します。その表記を検査し、文字列化前の成分を照合します。`x:a/../b` のパスが `/b` になる場合と、基底が `x` で `X:g` のスキームを同一とみなす互換処理は Python モデルで比較します。C 側では前者は先頭のスラッシュが消え、後者は大文字小文字を区別します。
 
 各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
 
@@ -33,11 +36,16 @@ nix run .#coverage > coverage.md
 nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
 nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
+nix develop -c env WEBLIB_SEED=42 lake test -- Uri
 ```
 
 ### ABNF の比較相手との相違
 
 `x = <a date>` に CRLF を続けると、Python abnf 2.5.1 の `rfc5234.Rule` は規則列を拒否します。[RFC 5234 §4](https://www.rfc-editor.org/rfc/rfc5234.html#section-4) が認める `prose-val` が `element` の選択肢から抜けています。そこで接頭辞を含まない prose-val の例は両版とも `ABNFGrammarRule` の共通規則と比較し、[固定例](../examples/Abnf.lean)でも Lean の両版を検査します。Python 側の二つの入口は同じライブラリに属します。
+
+### URI の比較範囲
+
+基底 `x:/a` に対する `/.//g` では、uriparser は `//` で始まるパスを文字列に戻すために `/.` を補う。[照合コード](Uri/peer.py)はその表記を確認してから解決後の成分を比較する。`y:a/../g` のような先頭に `/` のないパスの簡約や、スキームが大小文字だけ異なる参照は Python のモデルで確認する。[観測条件の一覧](../docs/progress/comparisons.md#obs-Uri.rootless)で比較元をたどれる。
 
 ## 公開テスト集で数えているもの
 
@@ -63,7 +71,8 @@ lake test -- Greeting
 WEBLIB_SEED=42 lake test -- JsonPointer
 ```
 
-- `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf をスキップ
+- `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf と Uri をスキップ
+- `WEBLIB_URI_PEER` — [flake.nix](../flake.nix) と同様に uriparser 1.0.3 と nlohmann/json でビルドした [C++ 比較用プログラム](Uri/peer.cpp)のパス。未指定なら Uri をスキップ
 - `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ
 - `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
 - `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較

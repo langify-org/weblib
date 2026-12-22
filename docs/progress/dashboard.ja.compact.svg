@@ -58,63 +58,64 @@ text { font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; fill:#
 <rect class="track" x="323" y="214" width="54.0000" height="4" rx="2"/>
 <rect class="interop" x="323" y="214" width="54.0000" height="4" rx="2"/>
 <text x="350" y="207" class="number" text-anchor="middle">100.0%</text>
-<text x="14" y="253" class="" text-anchor="start">JSON</text>
+<text x="14" y="253" class="" text-anchor="start">URI</text>
 <rect class="track" x="179" y="257" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="257" width="45.4737" height="4" rx="2"/>
-<text x="206" y="250" class="number" text-anchor="middle">84.2%</text>
+<rect class="spec" x="179" y="257" width="54.0000" height="4" rx="2"/>
+<text x="206" y="250" class="number" text-anchor="middle">100.0%</text>
 <rect class="track" x="251" y="257" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="257" width="36.0000" height="4" rx="2"/>
-<text x="278" y="250" class="number" text-anchor="middle">66.7%</text>
+<rect class="impl" x="251" y="257" width="54.0000" height="4" rx="2"/>
+<text x="278" y="250" class="number" text-anchor="middle">100.0%</text>
 <rect class="track" x="323" y="257" width="54.0000" height="4" rx="2"/>
-<text x="350" y="250" class="number muted" text-anchor="middle">0%</text>
+<rect class="interop" x="323" y="257" width="54.0000" height="4" rx="2"/>
+<text x="350" y="250" class="number" text-anchor="middle">100.0%</text>
 <rect class="band" x="1" y="271" width="398" height="43"/>
-<text x="14" y="296" class="" text-anchor="start">JSON Pointer</text>
+<text x="14" y="296" class="" text-anchor="start">JSON</text>
 <rect class="track" x="179" y="300" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="300" width="40.5000" height="4" rx="2"/>
-<text x="206" y="293" class="number" text-anchor="middle">75.0%</text>
+<rect class="spec" x="179" y="300" width="45.4737" height="4" rx="2"/>
+<text x="206" y="293" class="number" text-anchor="middle">84.2%</text>
 <rect class="track" x="251" y="300" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="300" width="38.5714" height="4" rx="2"/>
-<text x="278" y="293" class="number" text-anchor="middle">71.4%</text>
+<rect class="impl" x="251" y="300" width="36.0000" height="4" rx="2"/>
+<text x="278" y="293" class="number" text-anchor="middle">66.7%</text>
 <rect class="track" x="323" y="300" width="54.0000" height="4" rx="2"/>
-<rect class="interop" x="323" y="300" width="13.5000" height="4" rx="2"/>
-<text x="350" y="293" class="number" text-anchor="middle">25.0%</text>
-<text x="14" y="339" class="" text-anchor="start">JSON-RPC</text>
+<text x="350" y="293" class="number muted" text-anchor="middle">0%</text>
+<text x="14" y="339" class="" text-anchor="start">JSON Pointer</text>
 <rect class="track" x="179" y="343" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="343" width="38.8800" height="4" rx="2"/>
-<text x="206" y="336" class="number" text-anchor="middle">72.0%</text>
+<rect class="spec" x="179" y="343" width="40.5000" height="4" rx="2"/>
+<text x="206" y="336" class="number" text-anchor="middle">75.0%</text>
 <rect class="track" x="251" y="343" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="343" width="48.6000" height="4" rx="2"/>
-<text x="278" y="336" class="number" text-anchor="middle">90.0%</text>
+<rect class="impl" x="251" y="343" width="38.5714" height="4" rx="2"/>
+<text x="278" y="336" class="number" text-anchor="middle">71.4%</text>
 <rect class="track" x="323" y="343" width="54.0000" height="4" rx="2"/>
-<rect class="interop" x="323" y="343" width="20.2500" height="4" rx="2"/>
-<text x="350" y="336" class="number" text-anchor="middle">37.5%</text>
+<rect class="interop" x="323" y="343" width="13.5000" height="4" rx="2"/>
+<text x="350" y="336" class="number" text-anchor="middle">25.0%</text>
 <rect class="band" x="1" y="357" width="398" height="43"/>
-<text x="14" y="382" class="" text-anchor="start">Schema Validation</text>
+<text x="14" y="382" class="" text-anchor="start">JSON-RPC</text>
 <rect class="track" x="179" y="386" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="386" width="27.6136" height="4" rx="2"/>
-<text x="206" y="379" class="number" text-anchor="middle">51.1%</text>
+<rect class="spec" x="179" y="386" width="38.8800" height="4" rx="2"/>
+<text x="206" y="379" class="number" text-anchor="middle">72.0%</text>
 <rect class="track" x="251" y="386" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="386" width="18.0000" height="4" rx="2"/>
-<text x="278" y="379" class="number" text-anchor="middle">33.3%</text>
+<rect class="impl" x="251" y="386" width="48.6000" height="4" rx="2"/>
+<text x="278" y="379" class="number" text-anchor="middle">90.0%</text>
 <rect class="track" x="323" y="386" width="54.0000" height="4" rx="2"/>
-<text x="350" y="379" class="number muted" text-anchor="middle">0%</text>
-<text x="14" y="425" class="" text-anchor="start">Schema Core</text>
+<rect class="interop" x="323" y="386" width="20.2500" height="4" rx="2"/>
+<text x="350" y="379" class="number" text-anchor="middle">37.5%</text>
+<text x="14" y="425" class="" text-anchor="start">Schema Validation</text>
 <rect class="track" x="179" y="429" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="429" width="23.4962" height="4" rx="2"/>
-<text x="206" y="422" class="number" text-anchor="middle">43.5%</text>
+<rect class="spec" x="179" y="429" width="27.6136" height="4" rx="2"/>
+<text x="206" y="422" class="number" text-anchor="middle">51.1%</text>
 <rect class="track" x="251" y="429" width="54.0000" height="4" rx="2"/>
 <rect class="impl" x="251" y="429" width="18.0000" height="4" rx="2"/>
 <text x="278" y="422" class="number" text-anchor="middle">33.3%</text>
 <rect class="track" x="323" y="429" width="54.0000" height="4" rx="2"/>
 <text x="350" y="422" class="number muted" text-anchor="middle">0%</text>
 <rect class="band" x="1" y="443" width="398" height="43"/>
-<text x="14" y="468" class="" text-anchor="start">URI</text>
+<text x="14" y="468" class="" text-anchor="start">Schema Core</text>
 <rect class="track" x="179" y="472" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="472" width="22.4151" height="4" rx="2"/>
-<text x="206" y="465" class="number" text-anchor="middle">41.5%</text>
+<rect class="spec" x="179" y="472" width="23.4962" height="4" rx="2"/>
+<text x="206" y="465" class="number" text-anchor="middle">43.5%</text>
 <rect class="track" x="251" y="472" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="472" width="38.5714" height="4" rx="2"/>
-<text x="278" y="465" class="number" text-anchor="middle">71.4%</text>
+<rect class="impl" x="251" y="472" width="18.0000" height="4" rx="2"/>
+<text x="278" y="465" class="number" text-anchor="middle">33.3%</text>
 <rect class="track" x="323" y="472" width="54.0000" height="4" rx="2"/>
 <text x="350" y="465" class="number muted" text-anchor="middle">0%</text>
 <text x="14" y="511" class="" text-anchor="start">UTF-8</text>

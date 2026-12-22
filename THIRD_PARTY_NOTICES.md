@@ -95,7 +95,11 @@ IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
 
 ## External test data
 
-The [ABNF comparison](Interop/Abnf/) runs the unmodified
+The [URI adapter](Interop/Uri/peer.cpp) links against [uriparser 1.0.3](https://github.com/uriparser/uriparser/blob/uriparser-1.0.3/COPYING.BSD-3-Clause)
+(BSD-3-Clause, 2007 Weijia Song and Sebastian Pipping) and uses [nlohmann/json](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT)
+(MIT, Niels Lohmann). Both are test-only dependencies supplied by Nix.
+
+The [ABNF](Interop/Abnf/) and [URI](Interop/Uri/) comparisons run the unmodified
 [abnf 2.5.1](https://pypi.org/project/abnf/2.5.1/) wheel using its Python backend.
 Copyright 2020 Charles Yeomans. The wheel contains its MIT license in
 `abnf-2.5.1.dist-info/licenses/LICENSE.txt`. It is a test dependency only.

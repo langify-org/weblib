@@ -20,7 +20,7 @@ When a browser loads `<img src="../logo.svg">`, which URL does it request, and w
 
 Our [authentication, authorization and session targets](docs/progress/targets.md#identity) follow the same idea. A booking site decides who can cancel a reservation. Other sites can reuse the rule for checking whether an ID Token lists their client ID among its intended audiences (`aud`).
 
-Work is underway on [UTF-8 (RFC 3629)](Spec/Utf8.lean), [relative URI resolution (RFC 3986)](Spec/Uri.lean) and the [JSON grammar (RFC 8259)](docs/json/README.md). The table lists selected [long-term targets](docs/progress/targets.md) by standards body or project.
+You can already use [ABNF grammars](docs/standards/abnf.md), [URI reference resolution](docs/standards/addresses.md), [UTF-8 validation](Spec/Utf8.lean) and the [JSON grammar](docs/json/README.md) in Lean. The table lists selected [long-term targets](docs/progress/targets.md) by standards body or project.
 
 | Organization or project | Selected specifications |
 | --- | --- |
@@ -84,7 +84,7 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 <!-- progress:start -->
 ## Milestones
 
-**12 of 300 documents inventoried** · 406 requirements · 98 operations
+**12 of 300 documents inventoried** · 406 requirements · 118 operations
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.compact.svg">
@@ -105,7 +105,7 @@ The [comparison report](docs/progress/comparisons.md) separates generated inputs
 | [JSON-RPC](docs/progress/rpc.md) | 18/25 (72.0%) | 9/10 (90.0%) | 9/24 (37.5%) |
 | [Relative JSON Pointer](docs/progress/relative.md) | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
 | [Timestamps · FullDate · RFC 3339](docs/progress/rfc3339.md) | 3/15 (20.0%) | 2/6 (33.3%) | 0/15 (0.0%) |
-| [URI · RFC 3986](docs/progress/rfc3986.md) | 22/53 (41.5%) | 10/14 (71.4%) | 0/53 (0.0%) |
+| [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 53/53 (100.0%) |
 | [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
 | [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
 
@@ -118,7 +118,7 @@ Each document has one current stage and may belong to several collections.
 
 | Collection | Not started | In progress | Formalized | Interop tested | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 3 | 0 | 2 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 0 | 3 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -166,7 +166,7 @@ The proofs for [URI syntax](Spec/Uri/Grammar.lean) and [UUID spelling](Spec/Uuid
 | --- | --- |
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.md) | Strict rulelists, derivations and typed parsers for finitely expandable rules |
 | [UTF-8 · RFC 3629](docs/standards/addresses.md) | Byte grammar and string encoding |
-| [URI · RFC 3986](docs/standards/addresses.md) | URI and reference syntax, relative resolution |
+| [URI · RFC 3986](docs/standards/addresses.md) | URI syntax, resolution, normalization and comparison |
 | [Dates · RFC 3339 §§5.6–5.7](docs/standards/date.md) | Calendar dates and their spelling |
 | [UUID · RFC 4122](Spec/Uuid.lean) | Hyphenated hexadecimal spelling |
 | [JSON · RFC 8259](docs/json/README.md) | Text grammar, trees and value interpretation |

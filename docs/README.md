@@ -9,6 +9,7 @@
 ## Guides by standard
 
 - [ABNF](standards/abnf.md) — Reading rulelists, deriving words and building typed parsers
+- [URI](standards/addresses.md) — Reference resolution, comparison and application policies
 - [JSON](json/README.md) — Grammar, syntax trees and interpretation
 - [JSON Schema](jsonschema/README.md) — Constraints on values, [document evaluation](jsonschema/document.md) and [string formats](standards/formats.md)
 - [JSON-RPC](jsonrpc/README.md) — Requests, responses, notifications, batches and [method contracts](jsonrpc/design.md)
@@ -34,7 +35,8 @@ import JsonRpc
 | `JsonRpc` | [Requests and replies](jsonrpc/README.md) | [`Protocol.Exchange`](../Spec/JsonRpc/Server/Defs.lean) | [`Compliant.silent`](../Spec/JsonRpc/Server/Laws.lean) |
 | `JsonPointer` | [Selection](standards/porting.md) | [`Selects`](../Spec/JsonPointer.lean) | [`Selects.unique`](../Spec/JsonPointer.lean) |
 | `JsonPointer.Relative` | [Relative pointers](standards/formats.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
-| `Uri` | [Reference resolution](standards/addresses.md) | [`Resolves`](../Spec/Uri.lean) | [`resolve_iff`](../Spec/Uri.lean) |
+| `Uri` | [Reference resolution](standards/addresses.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
+| `UriLean` | [Scheme profiles](standards/addresses.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
 | `Utf8` | [Byte sequences](standards/addresses.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID syntax](standards/formats.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Source` | [Source syntax](standards/abnf.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |

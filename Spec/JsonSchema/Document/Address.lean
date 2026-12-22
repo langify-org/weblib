@@ -49,4 +49,22 @@ theorem resolveAddress_iff : resolveAddress base ref = some addr ↔ Identifies 
 theorem Identifies.unique (a : Identifies base ref u) (b : Identifies base ref v) : u = v :=
   Option.some.inj ((resolveAddress_iff.mpr a).symm.trans (resolveAddress_iff.mpr b))
 
+/-- Resource addressing through grammatical partitions alone. The resource
+must still admit exactly the resolved components after dropping the fragment. -/
+theorem Identifies.layout_iff {addr : Address} :
+    Identifies base ref addr ↔
+      ∃ b r t, Uri.Partition base b ∧ b.scheme.isSome ∧ b.fragment = none ∧
+        Uri.Partition ref r ∧ Uri.Transform b r t ∧ t.scheme.isSome ∧
+        Uri.Partition addr.1 t.withoutFragment ∧
+        ∃ bs, Uri.Percent.Decodes (t.fragment.getD "").toList bs ∧ addr.2.toUTF8 = bs.toByteArray := by
+  constructor
+  · rintro ⟨t, resolved, abs, split, decoded⟩
+    obtain ⟨b, r, hb, hs, hf, hr, ht⟩ := Uri.resolves_layout_iff.mp resolved
+    have p : Uri.Partition addr.1 t.withoutFragment :=
+      (Uri.split_iff abs.syntax.reference).mp split
+    exact ⟨b, r, t, hb, hs, hf, hr, ht, (p.absolute_iff.mp abs).1, p, decoded⟩
+  · rintro ⟨b, r, t, hb, hs, hf, hr, ht, scheme, p, decoded⟩
+    exact ⟨t, Uri.resolves_layout_iff.mpr ⟨b, r, hb, hs, hf, hr, ht⟩,
+      p.absolute_iff.mpr ⟨scheme, rfl⟩, p.split_eq, decoded⟩
+
 end JsonSchema.Draft202012

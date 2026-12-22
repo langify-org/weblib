@@ -20,7 +20,7 @@ Weblib は Web 標準の定義と定理を集めた Lean 4 ライブラリです
 
 [認証・認可とセッション管理](docs/progress/targets.md#identity)も対象です。誰が予約を取り消せるかは予約サイトが決めます。ID トークンの宛先（`aud`）に自分のクライアント ID が含まれるかを確認する規則は、ほかのサイトでも使えます。
 
-現在は [UTF-8（RFC 3629）](Spec/Utf8.lean)、[URI の相対参照解決（RFC 3986）](Spec/Uri.lean)、[JSON の文法（RFC 8259）](docs/json/README.ja.md) などの形式化を進めています。以下は[長期的な対象一覧](docs/progress/targets.md)から、今後取り組みたい規格を策定団体・プロジェクト別に抜粋したものです。
+現在、Lean で [ABNF による文法記述](docs/standards/abnf.ja.md)、[URI の参照解決](docs/standards/addresses.ja.md)、[UTF-8 の検証](Spec/Utf8.lean)、[JSON の文法](docs/json/README.ja.md)などが使えます。以下は[長期的な対象一覧](docs/progress/targets.md)から、規格を策定団体・プロジェクト別に抜粋したものです。
 
 | 団体・プロジェクト | 対象規格と原典 |
 | --- | --- |
@@ -84,7 +84,7 @@ flowchart TD
 <!-- progress:start -->
 ## マイルストーン
 
-**全 300 文書のうち 12 文書を棚卸し済み** · 406 要件 · 98 操作
+**全 300 文書のうち 12 文書を棚卸し済み** · 406 要件 · 118 操作
 
 <picture>
   <source media="(max-width: 540px)" srcset="docs/progress/dashboard.ja.compact.svg">
@@ -105,7 +105,7 @@ flowchart TD
 | [JSON-RPC](docs/progress/rpc.md) | 18/25 (72.0%) | 9/10 (90.0%) | 9/24 (37.5%) |
 | [Relative JSON Pointer](docs/progress/relative.md) | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
 | [Timestamps · FullDate · RFC 3339](docs/progress/rfc3339.md) | 3/15 (20.0%) | 2/6 (33.3%) | 0/15 (0.0%) |
-| [URI · RFC 3986](docs/progress/rfc3986.md) | 22/53 (41.5%) | 10/14 (71.4%) | 0/53 (0.0%) |
+| [URI · RFC 3986](docs/progress/rfc3986.md) | 53/53 (100.0%) | 34/34 (100.0%) | 53/53 (100.0%) |
 | [UTF-8 · RFC 3629](docs/progress/rfc3629.md) | 4/10 (40.0%) | 3/5 (60.0%) | 0/10 (0.0%) |
 | [UUID · RFC 4122](docs/progress/rfc4122.md) | 1/21 (4.8%) | 1/7 (14.3%) | 0/21 (0.0%) |
 
@@ -118,7 +118,7 @@ flowchart TD
 
 | 規格群 | 未着手 | 着手 | 形式化済み | 相互運用テスト済み | 計 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 3 | 0 | 2 | 126 |
+| [IETF · Internet Standards (STD)](docs/progress/targets.md#std) | 121 | 2 | 0 | 3 | 126 |
 | [IETF · HTTP · httpbis](docs/progress/targets.md#httpbis) | 34 | 0 | 0 | 0 | 34 |
 | [IETF · HTTP APIs · httpapi](docs/progress/targets.md#httpapi) | 5 | 0 | 0 | 0 | 5 |
 | [IETF · QUIC](docs/progress/targets.md#quic) | 11 | 0 | 0 | 0 | 11 |
@@ -166,7 +166,7 @@ flowchart TD
 | --- | --- |
 | [ABNF · RFC 5234 / 7405](docs/standards/abnf.ja.md) | 厳密な構文と導出、有限展開できる文法の型付きパーサー |
 | [UTF-8 · RFC 3629](docs/standards/addresses.ja.md) | バイト列の文法と文字列の符号化 |
-| [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と URI 参照の構文、相対参照の解決 |
+| [URI · RFC 3986](docs/standards/addresses.ja.md) | URI と参照の構文、解決、正規化、比較 |
 | [日付 · RFC 3339 §§5.6–5.7](docs/standards/date.ja.md) | 年月日の書式と暦の条件 |
 | [UUID · RFC 4122](Spec/Uuid.lean) | ハイフンで区切った十六進表記 |
 | [JSON · RFC 8259](docs/json/README.ja.md) | テキストの文法、構文木、値の解釈 |
