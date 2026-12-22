@@ -15,36 +15,36 @@ Choose the track matching your change. Every track has a concise Definition of D
 1. Check the [selection policy](policy/scope.md) and [current targets](docs/progress/targets.md). If the needed edition is missing, open a proposal or PR with an HTTPS link to the source, a concrete question the specification answers across applications, a pair of cases a proof must distinguish, and any prerequisite specifications.
 2. Follow the [milestone update procedure](policy/coverage.md#refresh-milestones). Put new standalone sources in [`standards/selected.json`](standards/selected.json) and thematic memberships in [`standards/collections.json`](standards/collections.json); run `refresh` only for a deliberate catalog update.
 
-**DoD:** Distinct new document IDs are distinguished from existing IDs reused in another collection; no placeholder inventories, stub Lean files or dummy tests are added; `python3 tools/progress lint` passes and generated reports are updated.
+**DoD:** Distinct new document IDs are distinguished from existing IDs reused in another collection; no placeholder inventories, stub Lean files or dummy tests are added; `lake exe progress lint` passes and generated reports are updated.
 
 ### Formalizing a clause
 
-1. Locate the pinned edition in the [target list](docs/progress/targets.md) and read the original text. Search for [existing definitions](docs/standards/README.md) (`python3 tools/progress find <id>`), consult the [citation survey](docs/standards/references.md) and check the [reuse review](docs/records/reuse.md).
+1. Locate the pinned edition in the [target list](docs/progress/targets.md) and read the original text. Search for [existing definitions](docs/standards/README.md) (`lake exe progress find <id>`), consult the [citation survey](docs/standards/references.md) and check the [reuse review](docs/records/reuse.md).
 2. Follow the [porting guide](docs/standards/porting.md), [type selection guide](docs/standards/reuse.md) and [Lean 4 style policy](policy/lean-style.md) to pick representations that do not collapse distinctions made by the source clause. For ABNF rules, [derive types and parsers from the grammar](docs/standards/abnf.md).
 3. Register new `Spec/<Subject>.lean` libraries in [`lakefile.toml`](lakefile.toml) (`srcDir = "Spec"`) and [`Weblib.lean`](Weblib.lean), with a module header citing the pinned edition and sections.
-4. When modifying a shared specification, run `python3 tools/progress dependents <id>` to inspect direct and indirect consumers across `uses` and `sourceRefs`, check Lean imports, and retain a distinguishing case in `examples/` (exercising both editions when two editions differ).
+4. When modifying a shared specification, run `lake exe progress dependents <id>` to inspect direct and indirect consumers across `uses` and `sourceRefs`, check Lean imports, and retain a distinguishing case in `examples/` (exercising both editions when two editions differ).
 5. Record coverage in `standards/inventory/<id>.json` under the [coverage rules](policy/coverage.md), preserving untouched sections, open obligations and `rights` metadata. Record reusable general lemmas in [`docs/records/upstream.md`](docs/records/upstream.md) (`upstream.ja.md`).
 
-**DoD:** `lake test -- spec` passes with zero `sorry` and only approved axioms; public declarations cited by inventories are non-`private`; denominators are intact (any split or excluded rule is explained in the PR); `python3 tools/progress lint` (and `verify` when pins or excerpts change) passes.
+**DoD:** `lake test -- spec` passes with zero `sorry` and only approved axioms; public declarations cited by inventories are non-`private`; denominators are intact (any split or excluded rule is explained in the PR); `lake exe progress lint` (and `verify` when pins or excerpts change) passes.
 
 ### Reference implementations and differential PBT
 
 1. Place optional reference code under `Impl/<Subject>Lean.lean`, register it in [`lakefile.toml`](lakefile.toml) (`srcDir = "Impl"`) and import it in [`tools/AuditAll.lean`](tools/AuditAll.lean). Prove conformance in a theorem whose type mentions both the `function` and the `Spec` `contract`. Leave unproved functions marked as `candidate` in the inventory.
-2. Add external comparisons under `Interop/<Subject>/check.sh` following the [external comparison policy](policy/interop.md) and [execution guide](Interop/README.md). Keep generated differential inputs separate from fixed corpora and `examples/`, honor `WEBLIB_SEED`, fail with shrunk counterexamples on mismatch, and group `observations` by `implementation` vs. `model`.
+2. Add `check.sh` and `peer.nix` to `Interop/<Subject>/` following the [external comparison policy](policy/interop.md) and [execution guide](Interop/README.md). Keep generated differential inputs separate from fixed corpora and `examples/`, honor `WEBLIB_SEED`, fail with shrunk counterexamples on mismatch, and group `observations` by `implementation` vs. `model`.
 
-**DoD:** `lake test -- proofs`, the relevant `lake test -- <Subject>` suite, `nix develop -c python3 tools/progress write` and `nix flake check` all pass with `0 skipped, 0 failed`.
+**DoD:** `lake test -- proofs`, the relevant `lake test -- <Subject>` suite, `nix develop .#interop -c lake exe progress write` and `nix flake check` all pass with `0 skipped, 0 failed`.
 
 ### Documentation, translations and tooling
 
 1. Place normative rules in [`policy/`](policy/README.md), explanatory guides in [`docs/`](docs/README.md), and point-in-time reuse or upstream notes in [`docs/records/`](docs/records/reuse.md).
-2. Accompany changes to `tools/policy/` or `tools/progress/` with unit tests (`python3 -m unittest discover -s tools/<dir>`).
+2. Update the corresponding [Lean tests](tools/Tests/) when changing dependency, documentation or progress checks. For example, run `lake lean tools/Tests/Progress.lean` for progress checks.
 
 **DoD:** All relative links and heading anchors resolve, unit tests pass, and both English (`*.md`) and Japanese (`*.ja.md`) files are updated together.
 
 ## Generated files and merge conflicts
 
-- **Never hand-edit generated outputs.** [`docs/progress/`](docs/progress/) and the block between `<!-- progress:start -->` and `<!-- progress:end -->` in [`README.md`](README.md) and [`README.ja.md`](README.ja.md) are generated deterministically by `nix develop -c python3 tools/progress write`. Keep hand-written README edits outside those markers.
-- **Resolving merge conflicts.** If two branches conflict in `docs/progress/*` or inside the README progress markers, merge the source and inventory changes first, then regenerate once with `nix develop -c python3 tools/progress write`. When reconciling concurrent edits to `standards/inventory/<id>.json`, merge by stable requirement ID so every obligation is retained once.
+- **Never hand-edit generated outputs.** [`docs/progress/`](docs/progress/) and the block between `<!-- progress:start -->` and `<!-- progress:end -->` in [`README.md`](README.md) and [`README.ja.md`](README.ja.md) are generated deterministically by `nix develop .#interop -c lake exe progress write`. Keep hand-written README edits outside those markers.
+- **Resolving merge conflicts.** If two branches conflict in `docs/progress/*` or inside the README progress markers, merge the source and inventory changes first, then regenerate once with `nix develop .#interop -c lake exe progress write`. When reconciling concurrent edits to `standards/inventory/<id>.json`, merge by stable requirement ID so every obligation is retained once.
 - **Git visibility for Nix.** Nix flakes read only Git-tracked paths. Stage newly created files (`git add` or `git add -N <path>`) before running `nix develop` or `nix flake check`.
 
 ## Language and bilingual (`.ja.md`) policy
@@ -92,12 +92,15 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 | --- | --- |
 | Check specifications and theorems | `lake test -- spec` |
 | Also check implementations and examples except the optional Mathlib bridge | `lake test -- proofs` |
-| Check package sources, pins and reviews with Python 3.11+ | `python3 tools/policy/check.py` |
-| Check Markdown relative links, anchors and `.ja.md` pairs | `python3 tools/docs/check.py` |
-| Lint local inventory structure and notice anchors | `python3 tools/progress lint` |
+| Check package sources, pins and reviews with Lean | `lake exe policy` |
+| Check Markdown relative links, anchors and `.ja.md` pairs | `lake exe docs` |
+| Lint local inventory structure and notice anchors | `lake exe progress lint` |
+| Enter the development shell with Lean, curl and XMLStarlet | `nix develop` |
 | Enter a shell for specifications alone | `nix develop .#spec` |
+| Run all external comparisons | `nix develop .#interop -c lake test -- interop` |
+| Run one suite, for example URI | `nix develop .#uri -c lake test -- Uri` |
 | Save a table of external comparisons | `nix run .#coverage > coverage.md` |
-| Regenerate README milestone blocks and `docs/progress/` | `nix develop -c python3 tools/progress write` |
+| Regenerate README milestone blocks and `docs/progress/` | `nix develop .#interop -c lake exe progress write` |
 | Run everything from an isolated specification build to interop | `nix flake check` |
 
 <details>

@@ -1,4 +1,4 @@
-/-! The only interop convention is a check.sh per subject. Each comparison
+/-! Discover each subject by check.sh. Nix can supply its runner via WEBLIB_PEERS. Each comparison
 owns its dependencies, observation, and report. -/
 open System
 
@@ -6,6 +6,10 @@ private def run (cmd : String) (args : Array String) : IO UInt32 := do
   (← IO.Process.spawn {cmd, args}).wait
 
 private def proofs (spec : Bool) : IO Unit := do
+  -- Lake does not infer an executable root as an import of a standalone file.
+  unless spec do
+    unless (← run "lake" #["build", "+Greeting"]) == 0 do
+      throw (IO.userError "failed to build the Greeting audit input")
   let audit := if spec then "tools/Audit.lean" else "tools/AuditAll.lean"
   unless (← run "lake" #["lean", audit]) == 0 do throw (IO.userError "audit failed")
   if spec then return
@@ -19,6 +23,7 @@ def main (args : List String) : IO UInt32 := do
     proofs (args == ["spec"])
     if !args.isEmpty then return 0
   let entries ← (FilePath.mk "Interop").readDir
+  let peers ← IO.getEnv "WEBLIB_PEERS"
   let mut rows := #[]
   let mut passed := 0
   let mut failed := 0
@@ -28,7 +33,9 @@ def main (args : List String) : IO UInt32 := do
     unless args.isEmpty || args == ["interop"] || args == [entry.fileName] do continue
     unless ← script.pathExists do continue
     IO.eprintln s!"\n{entry.path}"
-    let result ← IO.Process.output {cmd := "bash", args := #["-euo", "pipefail", script.toString]}
+    let result ← match peers with
+      | some dir => IO.Process.output {cmd := (FilePath.mk dir / entry.fileName).toString, args := #[script.toString]}
+      | none => IO.Process.output {cmd := "bash", args := #["-euo", "pipefail", script.toString]}
     IO.eprint result.stderr
     let start := rows.size
     for line in result.stdout.splitOn "\n" do

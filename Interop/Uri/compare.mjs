@@ -4,14 +4,49 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const input = readFileSync(0, "utf8");
-const lines = text => text.trimEnd().split("\n").map(line => JSON.parse(line));
+const lines = text => text.trim() ? text.trimEnd().split("\n").map(line => JSON.parse(line)) : [];
 const options = { input, encoding: "utf8", timeout: 60000, maxBuffer: 16 << 20 };
 const actual = lines(execFileSync(".lake/build/bin/uriSuite", [], options));
-const peer = lines(execFileSync("python3", ["Interop/Uri/peer.py"], {
-  ...options, env: { ...process.env, PYTHONPATH: process.env.WEBLIB_ABNF_PEER, ABNF_NO_RUST: "1" },
-}));
 const rows = lines(input);
-assert.equal(rows.length, peer.length);
+const wire = cases => cases.map(row => JSON.stringify(row)).join("\n");
+
+// Request only the components used by each operation. Relative comparisons
+// resolve against two different directories before applying the profile.
+function queries([op, x, y]) {
+  switch (op) {
+    case "ref": return [["ref", x, y]];
+    case "norm":
+    case "profile": return [["norm", x]];
+    case "compare": return /^[a-z][a-z0-9+.\-]*:/i.test(x)
+      ? [["norm", x], ["norm", y]]
+      : [["ref", x, "x://base/a/p"], ["ref", y, "x://base/b/p"]];
+    default: return [];
+  }
+}
+
+const requests = rows.map(queries);
+const batch = requests.flat();
+const parts = batch.length ? lines(execFileSync(process.env.WEBLIB_URI_PEER, [], {
+  ...options, input: wire(batch),
+})) : [];
+assert.equal(parts.length, batch.length, "uriparser response count");
+
+// Normalization is a direct C++ comparison. Pass component tuples to the
+// Python models that consume them, keeping each tuple with its original case.
+let offset = 0;
+const inputs = rows.map((row, i) => {
+  const start = offset;
+  offset += requests[i].length;
+  return [row, parts.slice(start, offset)];
+});
+const modeled = inputs.filter(([[op]]) => op !== "norm");
+const answers = modeled.length ? lines(execFileSync("python3", ["Interop/Uri/peer.py"], {
+  ...options, input: wire(modeled),
+  env: { ...process.env, PYTHONPATH: process.env.WEBLIB_ABNF_PEER, ABNF_NO_RUST: "1" },
+})) : [];
+assert.equal(answers.length, modeled.length, "Python response count");
+let index = 0;
+const peer = inputs.map(([[op], values]) => op === "norm" ? values[0] : answers[index++]);
 assert.equal(rows.length, actual.length);
 rows.forEach((row, i) => assert.deepEqual(actual[i], peer[i], JSON.stringify(row)));
 const cases = rows.map(([op, s, ...args], i) => ({op, s, args, out: actual[i]}));

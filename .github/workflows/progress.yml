@@ -11,14 +11,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check reviewed Lake sources and direct and transitive pins
-        run: python3 tools/policy/check.py
-      - name: Check Markdown relative links, anchors and mandatory .ja.md pairs
-        run: |
-          python3 -m unittest discover -s tools/docs
-          python3 tools/docs/check.py
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-      - name: Build, audit proofs, run comparisons and check progress
+      - name: Check reviewed sources before Lake loads the workspace
+        run: nix develop --no-update-lock-file -c bash tools/run-lean.sh tools/Policy.lean
+      - name: Build, audit proofs, run comparisons and check documentation and progress
         run: nix flake check -L --no-update-lock-file
       - name: Compare coverage with the base revision
         env:
@@ -28,6 +24,7 @@ jobs:
           if git show "$BASE:docs/progress/summary.json" > "$RUNNER_TEMP/before.json" 2>/dev/null; then
             args+=(--before "$RUNNER_TEMP/before.json")
           fi
-          python3 tools/progress summary "${args[@]}" >> "$GITHUB_STEP_SUMMARY"
+          nix develop --no-update-lock-file -c bash -eu -c \
+            'lake exe progress summary "$@" >> "$GITHUB_STEP_SUMMARY"' bash "${args[@]}"
       - name: Verify document hashes and section references against the pinned editions
-        run: python3 tools/progress verify
+        run: nix develop --no-update-lock-file -c lake exe progress verify

@@ -8,6 +8,8 @@ These comparisons run Weblib executables against other implementations, models a
 nix run .#coverage > coverage.md
 ```
 
+The default `nix develop` shell adds no comparison runtimes. Use `nix develop .#interop -c lake test -- interop` for all suites or `nix develop .#uri -c lake test -- Uri` for one. Shell names are lowercase directory names. For full runs, [Nix](default.nix) sets `WEBLIB_PEERS` to a directory of runners. Each runner supplies its own `PATH` and fixtures to `check.sh`.
+
 The [coverage rules](../policy/coverage.md) also count which conditions the generated inputs reached. The report below lists results by comparison and counts passed, skipped and failed suites. Build logs and a breakdown of unsupported features go to stderr.
 
 | Name | What is observed | External dependencies |
@@ -31,17 +33,17 @@ The [coverage rules](../policy/coverage.md) also count which conditions the gene
 - [JsonRpc](JsonRpc/Generate.lean) generates 48 batches of 1–24 elements each. Later `get` replies expose state changes. The model expects the sequential server’s reply order. The [protocol](../Spec/JsonRpc/Batch/Defs.lean) allows permutations.
 - [Http](Http/Generate.lean) generates 1,024 cases, including nested comments, arbitrary octets, quoted delimiters, order changes, separate sections and resource limits. [Python](Http/grammar.py) uses the RFC 9110 grammar distributed with abnf. [JavaScript](Http/model.mjs) separately scans octets and interprets the input with the supplied policies.
 - [Sse](Sse/Generate.lean) generates 1,024 byte streams and chunk boundaries. [Python](Sse/wire.py) checks strict UTF-8 and the producer grammar. Node’s `TextDecoder` and `MIMEType` check decoding and MIME essence. Compare eventsource-parser callbacks and committed IDs after each chunk, including splits inside BOM and CRLF. Check the numeric retry callback and recover the exact decimal value with `BigInt`. The model takes the origin and closed flag as inputs. It runs without a browser.
-- [Uri](Uri/Generate.lean) generates 1,440 cases. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
+- [Uri](Uri/Generate.lean) generates 1,440 cases. [Node.js](Uri/compare.mjs) launches the C++ and Python peers separately and compares normalization directly with C++. Models that consume components receive them alongside the original input. [uriparser](Uri/peer.cpp) provides component ranges, resolution and normalization with original port spelling. [Python](Uri/peer.py) checks the grammar with abnf and uses standard codecs, address utilities and URL operations. The profile model covers the supplied registry, defaults, alias evidence, media and access rules. The IDNA fixture has one internationalized label. No live DNS or network requests.
 
 Each suite starts at seed `20261221` by default. For a mismatch that reproduces in isolation, the runner removes characters or requests while the failure persists. Replay the reported seed on the same commit.
 
 ```sh
-nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
-nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
-nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
-nix develop -c env WEBLIB_SEED=42 lake test -- Uri
-nix develop -c env WEBLIB_SEED=42 lake test -- Sse
-nix develop -c env WEBLIB_SEED=42 lake test -- Http
+nix develop .#abnf -c env WEBLIB_SEED=42 lake test -- Abnf
+nix develop .#jsonpointer -c env WEBLIB_SEED=42 lake test -- JsonPointer
+nix develop .#jsonrpc -c env WEBLIB_SEED=42 lake test -- JsonRpc
+nix develop .#uri -c env WEBLIB_SEED=42 lake test -- Uri
+nix develop .#sse -c env WEBLIB_SEED=42 lake test -- Sse
+nix develop .#http -c env WEBLIB_SEED=42 lake test -- Http
 ```
 
 ### A difference in the ABNF peer
@@ -60,7 +62,7 @@ For `a/b;x=1;X=2`, Node 24.22.3 `new MIMEType(s).params` retains only `x=1`. [RF
 
 ### SSE comparison boundaries
 
-`python3 tools/progress verify` checks the [grammar fixture](Sse/stream.abnf) against the HTML snapshot. The [runner](Sse/SseSuite.lean) restores CRLF and compiles it under both ABNF editions. It requires a single matching grammar and compares its acceptance with `validWire` on every generated input. This cross-check shares Weblib’s ABNF machinery. The independent producer check uses [Python](Sse/wire.py).
+`lake exe progress verify` checks the [grammar fixture](Sse/stream.abnf) against the HTML snapshot. The [runner](Sse/SseSuite.lean) restores CRLF and compiles it under both ABNF editions. It requires a single matching grammar and compares its acceptance with `validWire` on every generated input. This cross-check shares Weblib’s ABNF machinery. The independent producer check uses [Python](Sse/wire.py).
 
 The [JavaScript model](Sse/compare.mjs) supplies the final URL’s origin and the closed state. It pairs each numeric retry callback with an exact `BigInt` parsed from the line. The callback alone cannot distinguish `9007199254740993` from its rounded value. [Fixed regression cases](../examples/Sse.lean) run with the Lean examples and earn no generated hits.
 
@@ -80,7 +82,7 @@ The [format comparison](JsonSchema/Formats.lean) uses `false` for rejection and 
 
 ## Run without Nix
 
-Use Lean 4.37.1, Bash, Node.js 24, Python 3, GNU tar and gzip. Pass a name from the first table to select one suite.
+Use Lean 4.37.1 and Bash. All suites except JsonText use Node.js 24. Abnf, Uri and Sse also use Python 3. JsonSchema uses GNU tar and gzip. Pass a name from the first table to select one suite.
 
 ```sh
 lake test -- interop > coverage.md
@@ -90,7 +92,7 @@ WEBLIB_SEED=42 lake test -- JsonPointer
 
 - `WEBLIB_ABNF_PEER` — Path to the abnf 2.5.1 wheel for Python 3. Abnf, Uri, Http and Sse skip when unset
 - `WEBLIB_SSE_PEER` — Path to the unpacked eventsource-parser 4.1.3 package containing `dist/index.js`. Sse skips when unset
-- `WEBLIB_URI_PEER` — Path to the [C++ adapter](Uri/peer.cpp) built with uriparser 1.0.3 and nlohmann/json as in [flake.nix](../flake.nix). Uri skips when unset
+- `WEBLIB_URI_PEER` — Path to the [C++ adapter](Uri/peer.cpp) built with uriparser 1.0.3 and nlohmann/json as in [Uri/peer.nix](Uri/peer.nix). Uri skips when unset
 - `WEBLIB_JSON_SUITE` — JSONTestSuite’s `test_parsing` directory. JsonText skips when unset
 - `WEBLIB_SCHEMA_SUITE` — Pinned archive. If unset, the runner downloads it with curl on first use and checks the hash
 - `WEBLIB_POINTER_PEER` — Path to the C++ peer executable. When unset only the JavaScript comparison runs
@@ -131,5 +133,7 @@ The [comparison program](JsonSchema/Document.lean) uses a depth bound of 128 and
 ## Adding a comparison
 
 Follow the [external comparison policy](../policy/interop.md) for exit codes (`0`, `77`, non-zero), deterministic `WEBLIB_SEED` handling, counterexample shrinking and `observations` peer attribution (`implementation` vs. `model`).
+
+Add a `peer.nix` next to `check.sh`, as in the [Greeting example](Greeting/peer.nix). List runtimes in `packages` and any pinned fixture paths in `env`. Abnf, Uri and Sse share the [abnf 2.5.1 pin](peers/abnf-2.5.1.nix) and each declares Python.
 
 The [runner](../tools/WeblibTest.lean) discovers `<subject>/check.sh` directly under this directory and runs it with Bash from the repository root. The [smallest example](Greeting/check.sh) builds its executable and calls a comparison in two lines. Optionally print rows of the form `| comparison | result | scope |` to stdout on success.

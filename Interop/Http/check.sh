@@ -1,5 +1,5 @@
 if [[ -z ${WEBLIB_ABNF_PEER:-} ]]; then
-  echo "Use nix develop for the pinned abnf wheel." >&2
+  echo "Use nix develop .#http for the pinned abnf wheel." >&2
   exit 77
 fi
 test -f "$WEBLIB_ABNF_PEER"

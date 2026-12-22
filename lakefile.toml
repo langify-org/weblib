@@ -161,3 +161,25 @@ srcDir = "tools"
 [[lean_lib]]
 name = "WeblibInterop"
 srcDir = "Interop"
+
+[[lean_exe]]
+name = "policy"
+root = "Policy"
+srcDir = "tools"
+moreLinkArgs = ["-lLake"]
+
+[[lean_exe]]
+name = "docs"
+root = "Docs"
+srcDir = "tools"
+
+[[lean_lib]]
+name = "WeblibTools"
+srcDir = "tools"
+roots = []
+globs = ["Policy", "Docs", "Markup", "Progress.+"]
+
+[[lean_exe]]
+name = "progress"
+root = "ProgressMain"
+srcDir = "tools"

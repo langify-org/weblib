@@ -12,7 +12,7 @@ Weblib aims for a coherent, reusable theorem library across dozens of Web standa
 | **Reference implementations (`Impl/`)** | `Impl/<Subject>Lean.lean` (root entry module) and optional `Impl/<Subject>Lean/*.lean` submodules; shared implementation utilities use a dedicated library (such as `Impl/JsonData/`) | Add a `[[lean_lib]]` with `name = "<Subject>Lean"` and `srcDir = "Impl"` in [`lakefile.toml`](../lakefile.toml), and `import <Subject>Lean` in [`tools/AuditAll.lean`](../tools/AuditAll.lean) |
 | **Umbrella theory entry (`Weblib.lean`)** | [`Weblib.lean`](../Weblib.lean) at repository root (`roots = []`, `globs = ["Weblib"]`) | Imports `Spec` theories only—MUST NOT import `Impl`, `examples` or `Interop`, and MUST NOT claim `Weblib.*` submodules so downstream consumers can use `Weblib.*` in their own projects |
 | **Examples (`examples/`)** | `examples/<Subject>.lean` or `examples/<Subject>/*.lean` | Checked automatically by `lake test -- proofs` (except `examples/Mathlib/`, which is isolated so default consumers need only Lean); CLI binaries add `[[lean_exe]]` in `lakefile.toml` |
-| **External comparisons (`Interop/`)** | `Interop/<Subject>/check.sh` plus suite modules and generators | Discovered automatically by [`tools/WeblibTest.lean`](../tools/WeblibTest.lean); Lean test drivers register `[[lean_exe]]` in `lakefile.toml` |
+| **External comparisons (`Interop/`)** | `check.sh`, `peer.nix`, suite modules and generators under `Interop/<Subject>/` | Discovered automatically by [`tools/WeblibTest.lean`](../tools/WeblibTest.lean); Lean test drivers register `[[lean_exe]]` in `lakefile.toml` |
 
 A subject MAY start with `Spec` alone. Import each new implementation entry point in [`tools/AuditAll.lean`](../tools/AuditAll.lean). Each layer’s audit entry point MUST reach all its modules, including files containing only imports. A missing module fails `lake test -- proofs` and prevents evidence generation.
 
@@ -80,11 +80,11 @@ end PointerExample
 
 ## Public API stability and `private` declarations
 
-- **Compatibility across consumers.** Keep public declaration names, argument orders and top-level imports stable whenever possible. Before changing an existing `Spec` signature or semantics, run `python3 tools/progress dependents <id>`, inspect downstream imports across `Spec/`, `Impl/`, `examples/` and `Interop/`, and add or retain a distinguishing regression example in `examples/`.
+- **Compatibility across consumers.** Keep public declaration names, argument orders and top-level imports stable whenever possible. Before changing an existing `Spec` signature or semantics, run `lake exe progress dependents <id>`, inspect downstream imports across `Spec/`, `Impl/`, `examples/` and `Interop/`, and add or retain a distinguishing regression example in `examples/`.
 - **Breaking changes.** Flag intentional breaks in the PR, explain the reason and show a before-and-after migration example. Update callers, documentation and inventory references together.
 - **Visibility and evidence indexing (`private`).**
   - [`tools/WeblibAudit.lean`](../tools/WeblibAudit.lean) audits **every** reachable and module-local declaration—including `private` helpers—for disallowed transitive axioms.
-  - However, `WeblibAudit.lean` **excludes `private` declarations (`!isPrivateName decl`) when writing the `WEBLIB_EVIDENCE` symbol index** consumed by `tools/progress`.
+  - However, `WeblibAudit.lean` **excludes `private` declarations (`!isPrivateName decl`) when writing the `WEBLIB_EVIDENCE` symbol index** consumed by `lake exe progress`.
   - Therefore, every declaration referenced in `standards/inventory/<id>.json` (`spec`, `function`, `contract`, `proof` or `candidate`) MUST be public, whereas internal proof steps, induction helpers and auxiliary definitions not intended for downstream consumers SHOULD be marked `private`.
 
 ## Compiler warnings and built-in linters

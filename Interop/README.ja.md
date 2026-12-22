@@ -8,6 +8,8 @@
 nix run .#coverage > coverage.md
 ```
 
+通常の `nix develop` は比較用ランタイムを追加しません。全スイートは `nix develop .#interop -c lake test -- interop`、個別のスイートは `nix develop .#uri -c lake test -- Uri` のように実行します。シェル名はディレクトリ名を小文字にしたものです。全件実行では [Nix](default.nix) が `WEBLIB_PEERS` にランナーのディレクトリを設定し、各 `check.sh` に専用の `PATH` と比較データを渡します。
+
 `coverage.md` に比較ごとの結果と実行・未実行・失敗の集計が入ります。[カバレッジ集計規約](../policy/coverage.ja.md)では、生成入力が満たした条件も別途数えます。ビルドログと未対応の内訳は標準エラーに出ます。
 
 | 名前 | 比較するもの | 外部の依存先 |
@@ -31,17 +33,17 @@ nix run .#coverage > coverage.md
 - [JsonRpc](JsonRpc/Generate.lean) は 1〜24 要素のバッチを 48 個生成します。状態の変化は後続の `get` の応答で観測します。入力順の応答を期待するのは、この逐次サーバーの選択です。[規格](../Spec/JsonRpc/Batch/Defs.lean)は順序の変更を許しています。
 - [Http](Http/Generate.lean) は入れ子のコメント、任意のオクテット、引用された区切り文字、順序の変更、セクションの区別、サイズ上限を含む 1,024 件を生成します。[Python](Http/grammar.py) は abnf 同梱の RFC 9110 文法を使います。[JavaScript](Http/model.mjs) は独立にオクテットを走査し、与えられた方針で解釈します。
 - [Sse](Sse/Generate.lean) は 1,024 件のバイト列と分割位置を生成します。[Python](Sse/wire.py) で厳密な UTF-8 と送信側の文法を照合します。Node.js の `TextDecoder` と `MIMEType`、eventsource-parser のコールバックで、BOM、改行、チャンクごとの通知順と確定した ID を調べます。`retry` はコールバックの数値と元の十進表記から得た `BigInt` を照合します。オリジンと実行時の閉鎖状態は入力として与え、ブラウザは使いません。
-- [Uri](Uri/Generate.lean) は 1,440 件を生成します。[uriparser](Uri/peer.cpp) で成分の境界、解決、ポート表記を保つ正規化を照合します。[Python](Uri/peer.py) では abnf の文法と標準の符号変換・アドレス・URL 処理を使います。台帳・既定値・別名の根拠・メディア型・アクセス制約は独立したモデルで比較します。IDNA は国際化ラベル 1 種を使い、DNS 問い合わせや通信は行いません。
+- [Uri](Uri/Generate.lean) は 1,440 件を生成します。[Node.js](Uri/compare.mjs) が C++ と Python をそれぞれ起動し、正規化は C++ と直接比較します。成分を使うモデルには対象の入力と一緒にその成分を渡します。[uriparser](Uri/peer.cpp) で成分の境界、解決、ポート表記を保つ正規化を照合します。[Python](Uri/peer.py) では abnf の文法と標準の符号変換・アドレス・URL 処理を使います。台帳・既定値・別名の根拠・メディア型・アクセス制約は独立したモデルで比較します。IDNA は国際化ラベル 1 種を使い、DNS 問い合わせや通信は行いません。
 
 各対象の既定シードは `20261221` です。不一致を単独で再現できるときは、文字や要求を削っても差が残る入力を表示します。同じコミットで表示されたシードを指定してください。
 
 ```sh
-nix develop -c env WEBLIB_SEED=42 lake test -- Abnf
-nix develop -c env WEBLIB_SEED=42 lake test -- JsonPointer
-nix develop -c env WEBLIB_SEED=42 lake test -- JsonRpc
-nix develop -c env WEBLIB_SEED=42 lake test -- Uri
-nix develop -c env WEBLIB_SEED=42 lake test -- Sse
-nix develop -c env WEBLIB_SEED=42 lake test -- Http
+nix develop .#abnf -c env WEBLIB_SEED=42 lake test -- Abnf
+nix develop .#jsonpointer -c env WEBLIB_SEED=42 lake test -- JsonPointer
+nix develop .#jsonrpc -c env WEBLIB_SEED=42 lake test -- JsonRpc
+nix develop .#uri -c env WEBLIB_SEED=42 lake test -- Uri
+nix develop .#sse -c env WEBLIB_SEED=42 lake test -- Sse
+nix develop .#http -c env WEBLIB_SEED=42 lake test -- Http
 ```
 
 ### ABNF の比較相手との相違
@@ -60,7 +62,7 @@ Node HTTP で名前と値の文字集合を検査し、前後の SP と HTAB は
 
 ### SSE の比較範囲
 
-`python3 tools/progress verify` は[原文の文法](Sse/stream.abnf)と HTML の固定版を照合します。[検査コード](Sse/SseSuite.lean)は改行を CRLF に戻し、ABNF の両版で同一の文法が一つだけ得られることを確認し、すべての生成入力で `validWire` と受理判定を比べます。ここでは Weblib の ABNF 処理を共有します。独立した送信側の検査には [Python](Sse/wire.py) を使います。
+`lake exe progress verify` は[原文の文法](Sse/stream.abnf)と HTML の固定版を照合します。[検査コード](Sse/SseSuite.lean)は改行を CRLF に戻し、ABNF の両版で同一の文法が一つだけ得られることを確認し、すべての生成入力で `validWire` と受理判定を比べます。ここでは Weblib の ABNF 処理を共有します。独立した送信側の検査には [Python](Sse/wire.py) を使います。
 
 [JavaScript モデル](Sse/compare.mjs)は最終 URL のオリジンと実行時の閉鎖状態を与え、`retry` のコールバック値を行から `BigInt` で求めた正確な値と対応付けます。コールバックの数値だけでは `9007199254740993` と丸めた値を区別できません。[固定の回帰テスト](../examples/Sse.lean)は Lean の例として実行し、生成件数には加えません。
 
@@ -80,7 +82,7 @@ Node HTTP で名前と値の文字集合を検査し、前後の SP と HTAB は
 
 ## Nix を使わずに実行する
 
-Lean 4.37.1、Bash、Node.js 24、Python 3、GNU tar、gzip を使います。表の名前を指定すると一つの対象だけを実行できます。
+共通の依存は Lean 4.37.1 と Bash です。JsonText 以外は Node.js 24、Abnf・Uri・Sse は Python 3、JsonSchema は GNU tar と gzip も使います。表の名前を指定すると一つの対象だけを実行できます。
 
 ```sh
 lake test -- interop > coverage.md
@@ -90,7 +92,7 @@ WEBLIB_SEED=42 lake test -- JsonPointer
 
 - `WEBLIB_ABNF_PEER` — Python 3 用の abnf 2.5.1 wheel のパス。未指定なら Abnf・Uri・Http・Sse をスキップ
 - `WEBLIB_SSE_PEER` — `dist/index.js` を含む eventsource-parser 4.1.3 の展開先。未指定なら Sse をスキップ
-- `WEBLIB_URI_PEER` — [flake.nix](../flake.nix) と同様に uriparser 1.0.3 と nlohmann/json でビルドした [C++ 比較用プログラム](Uri/peer.cpp)のパス。未指定なら Uri をスキップ
+- `WEBLIB_URI_PEER` — [Uri/peer.nix](Uri/peer.nix) と同様に uriparser 1.0.3 と nlohmann/json でビルドした [C++ 比較用プログラム](Uri/peer.cpp)のパス。未指定なら Uri をスキップ
 - `WEBLIB_JSON_SUITE` — JSONTestSuite の `test_parsing` ディレクトリ。未指定なら JsonText をスキップ
 - `WEBLIB_SCHEMA_SUITE` — 固定版のアーカイブ。未指定なら初回に curl で取得してハッシュを確認
 - `WEBLIB_POINTER_PEER` — C++ で書いた比較用実行ファイルのパス。未指定なら JavaScript だけで比較
@@ -131,5 +133,7 @@ lake test -- JsonSchema
 ## 照合を増やす
 
 終了コード規約（`0`・`77`・その他の非ゼロ）、`WEBLIB_SEED` によるシード固定、最小反例の縮小、`observations` での比較元区分（`implementation` と `model`）については[外部照合・差分 PBT 規約](../policy/interop.ja.md)に従ってください。
+
+`check.sh` の隣に [Greeting の例](Greeting/peer.nix)と同様に `peer.nix` を追加します。実行系を `packages` に、必要な固定データを `env` に指定します。Abnf・Uri・Sse は [abnf 2.5.1 の固定版](peers/abnf-2.5.1.nix)を共有し、それぞれが Python を指定しています。
 
 [ランナー](../tools/WeblibTest.lean)は直下の `<対象>/check.sh` を探し、リポジトリのルートから Bash で実行します。[最小の例](Greeting/check.sh)は実行ファイルをビルドして比較を呼ぶ 2 行のスクリプトです。成功時に限り、標準出力へ `| 対象 | 結果 | 範囲 |` の形で行を出力できます。

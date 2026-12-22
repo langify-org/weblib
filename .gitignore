@@ -1,5 +1,3 @@
 .lake/
-/tools/progress/__pycache__/
-/tools/policy/__pycache__/
 __pycache__/
 *.py[cod]

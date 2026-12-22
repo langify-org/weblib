@@ -22,7 +22,7 @@ Maintainers acknowledge reports privately, assess the impact and coordinate fixe
 
 | Category | Examples | Where to report |
 | --- | --- | --- |
-| **1. Audit, CI, build and tooling bypasses** | Bypassing [`tools/WeblibAudit.lean`](tools/WeblibAudit.lean) import/axiom checks or [`tools/policy/check.py`](tools/policy/check.py) dependency pin verification; command injection, path traversal or hash-check bypass in `tools/`, `Interop/` or GitHub Actions workflows | **Private Vulnerability Reporting** |
+| **1. Audit, CI, build and tooling bypasses** | Bypassing [`tools/WeblibAudit.lean`](tools/WeblibAudit.lean) import/axiom checks or [`tools/Policy.lean`](tools/Policy.lean) dependency pin verification; command injection, path traversal or hash-check bypass in `tools/`, `Interop/` or GitHub Actions workflows | **Private Vulnerability Reporting** |
 | **2. Security-critical specification or theorem flaws** | A `Spec/` definition or conformance theorem (e.g., in URI authority/scheme handling, UTF-8 decoding or JSON Schema validation) that silently weakens a security requirement, omits a necessary threat/state hypothesis, or accepts inputs the standard requires rejecting for security reasons | **Private Vulnerability Reporting** when downstream consumers could be misled into an exploitable guarantee; public Issue if clearly non-exploitable |
 | **3. Reference executable (`Impl/` / `examples/`) vulnerabilities** | Logic errors violating a claimed conformance theorem, unsafe resource handling or denial-of-service defects in shipped executables (`store`, `validate`, `greet`) beyond their documented non-goals | **Private Vulnerability Reporting** |
 
