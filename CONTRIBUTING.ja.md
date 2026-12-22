@@ -34,10 +34,10 @@
 
 **完了定義（DoD）:** `lake test -- proofs`、該当する `lake test -- <Subject>`、`nix develop .#interop -c lake exe progress write`、および `nix flake check` がすべて `0 skipped, 0 failed` で通ること。
 
-### ドキュメント・翻訳・ツール改善
+### ドキュメント・翻訳とメタ層（TCB）の変更
 
-1. 規範ルールは [`policy/`](policy/README.ja.md)、解説やチュートリアルは [`docs/`](docs/README.ja.md)、再利用・還元の調査記録は [`docs/records/`](docs/records/reuse.ja.md) に配置します。
-2. `tools/` の依存・文書・進捗検査を変更したら、対応する [Lean テスト](tools/Tests/)を更新します。例えば `lake lean tools/Tests/Progress.lean` で進捗検査のテストを実行できます。
+1. 解説やチュートリアルは [`docs/`](docs/README.ja.md)、再利用・還元の調査記録は [`docs/records/`](docs/records/reuse.ja.md) に配置します。
+2. **メタ層（規範・監査基盤 TCB）の変更は規格作業と分離する。** 規範文書（`policy/*.md`、`*.ja.md`）、検査ロジック（`tools/AuditAll.lean` への `Impl` 登録を除く `tools/`）、サンドボックス・共通ハーネス（`flake.nix`、`Interop/default.nix`、`Interop/observations.mjs`、`Interop/WeblibInterop.lean`）、`AGENTS.md`、`.github/` は Weblib の監査 TCB です（[通常作業と監査基盤の 2 層分離](policy/README.ja.md#通常作業と監査基盤tcbの-2-層分離)を参照）。規格の PR を通すために TCB を書き換えてはならず、ルールやツールの変更は単独のメタ PR として提案し、対応する [Lean テスト](tools/Tests/)（`lake lean tools/Tests/Progress.lean` など）を更新してください。
 
 **完了定義（DoD）:** すべての相対リンクと見出しアンカーが解決できること、単体テストが通ること、英語版（`*.md`）と日本語版（`*.ja.md`）が対で同期されていること。
 

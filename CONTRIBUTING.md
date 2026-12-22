@@ -34,10 +34,10 @@ Choose the track matching your change. Every track has a concise Definition of D
 
 **DoD:** `lake test -- proofs`, the relevant `lake test -- <Subject>` suite, `nix develop .#interop -c lake exe progress write` and `nix flake check` all pass with `0 skipped, 0 failed`.
 
-### Documentation, translations and tooling
+### Documentation, translations and meta / TCB changes
 
-1. Place normative rules in [`policy/`](policy/README.md), explanatory guides in [`docs/`](docs/README.md), and point-in-time reuse or upstream notes in [`docs/records/`](docs/records/reuse.md).
-2. Update the corresponding [Lean tests](tools/Tests/) when changing dependency, documentation or progress checks. For example, run `lake lean tools/Tests/Progress.lean` for progress checks.
+1. Place explanatory guides in [`docs/`](docs/README.md) and point-in-time reuse or upstream notes in [`docs/records/`](docs/records/reuse.md).
+2. **Separate meta / TCB PRs from standards work.** Normative rules (`policy/*.md`), verifier logic (`tools/`, except registering an `Impl` import in `tools/AuditAll.lean`), sandbox harnesses (`flake.nix`, `Interop/default.nix`, `Interop/observations.mjs`, `Interop/WeblibInterop.lean`), `AGENTS.md` and `.github/` form Weblib's audit TCB (see [two-plane separation](policy/README.md#two-planes-ordinary-standards-work-vs-audit-tcb)). Never alter TCB files to green-light a specification PR; propose rule or tooling changes in standalone PRs with corresponding [Lean tests](tools/Tests/) (for example `lake lean tools/Tests/Progress.lean`).
 
 **DoD:** All relative links and heading anchors resolve, unit tests pass, and both English (`*.md`) and Japanese (`*.ja.md`) files are updated together.
 

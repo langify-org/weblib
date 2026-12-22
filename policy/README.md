@@ -26,6 +26,15 @@ When an informative guide or comment appears to conflict with a document in `pol
 | [Reviewed Lake packages (`lean.json`)](lean.json) | Machine-checked allowlist of external Lean repositories, full commit hashes, unpacked source hashes and layer-specific direct imports |
 | [Reviewed Interop peers (`peers.json`)](peers.json) | Machine-checked allowlist of external comparison implementations, Nix pin files and per-suite attribution grants |
 
+## Two planes: ordinary standards work vs. audit TCB
+
+To avoid infinite meta-rule regress, Weblib divides repository changes into two planes:
+
+| Plane | Repository paths | Change rule |
+| --- | --- | --- |
+| **Ordinary standards work** | `Spec/`, `Weblib.lean`, `Impl/`, `Interop/<Subject>/`, `examples/`, `standards/`, `docs/`, [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), [`lakefile.toml`](../lakefile.toml), [`tools/AuditAll.lean`](../tools/AuditAll.lean) (target imports) and reviewed registry entries in [`lean.json`](lean.json) / [`peers.json`](peers.json) | Governed mechanically by the verifiers below and reviewed via the condensed semantic focal points (`roots`, `exclude`, `peers.json` / `divergences`, rights) |
+| **Governance & audit TCB (meta-layer)** | `policy/*.md` (`*.ja.md`), `tools/` (verifier logic), [`flake.nix`](../flake.nix), `flake.lock`, [`Interop/default.nix`](../Interop/default.nix), [`Interop/observations.mjs`](../Interop/observations.mjs), [`Interop/WeblibInterop.lean`](../Interop/WeblibInterop.lean), [`AGENTS.md`](../AGENTS.md), `CONTRIBUTING(.ja).md`, `GOVERNANCE(.ja).md`, `SECURITY(.ja).md`, `CODE_OF_CONDUCT(.ja).md` and `.github/` | **Immutable during standards tasks**—never edit the referee to make a clause PR pass. Propose TCB changes only in standalone meta PRs explained directly in plain prose |
+
 ## Canonical language and bilingual maintenance
 
 1. **Canonical specification language.** Lean identifiers, module names, inventory keys and the normative meaning of project policies are anchored in English.

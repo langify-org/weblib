@@ -16,23 +16,33 @@ Weblib is a Lean 4 library of formal specifications, proofs, reference implement
 4. **Only reviewed external peers earn `Interop` credit.** Only third-party implementations registered in [`policy/peers.json`](policy/peers.json) count toward `Interop` ratios or the `Interop Tested` stage; in-repository `model` scripts earn zero `Interop` credit. Never hard-code generator templates into comparison scripts or count literal fixture checks as generated PBT hits.
 5. **Treat peer mismatches as high-value findings.** When an external peer disagrees, never weaken `Spec` or narrow the generator to hide the input. Compare the source clause, `Spec` and peer behavior: if the peer deviates from the standard, record a `divergences` entry backed by an audited `Spec` theorem and document it in `Interop/README(.ja).md`; if the clause is genuinely ambiguous, surface the options for human review.
 
-## Repository map
+## Repository map: standards work vs. audit TCB
+
+Weblib separates **ordinary standards work** from its **governance and audit TCB (meta-layer)** so agents never weaken the referee to pass a check:
+
+### Ordinary standards plane (clause, implementation & suite PRs)
 
 - `Spec/` & [`Weblib.lean`](Weblib.lean) — Implementation-independent specifications and theorems (`Weblib.lean` imports `Spec` only).
 - `Impl/` — Reference implementations and conformance proofs (register new libraries in [`lakefile.toml`](lakefile.toml) and [`tools/AuditAll.lean`](tools/AuditAll.lean)).
-- `Interop/` — Differential PBT and external test suites (`Interop/<Subject>/check.sh` and `peer.nix`; see [`Interop/README.md`](Interop/README.md)).
+- `Interop/<Subject>/` — Per-subject differential PBT and external test suites (`check.sh` and `peer.nix`; see [`Interop/README.md`](Interop/README.md)).
 - `examples/` — Public API and boundary examples checked by `lake test -- proofs` (`examples/Mathlib/` is isolated).
-- `standards/` — Machine-readable target catalogs (`catalog.json`, `selected.json`, `collections.json`) and per-edition inventories (`standards/inventory/<id>.json`).
+- `standards/` & `docs/` — Target catalogs, per-edition inventories (`standards/inventory/<id>.json`), guides and reuse/upstream records.
+- [`policy/lean.json`](policy/lean.json), [`policy/peers.json`](policy/peers.json) & [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) — Reviewed external dependency/peer registries and legal notices updated when a standards PR adds a peer or package.
 - `docs/progress/` & `<!-- progress:start -->`…`<!-- progress:end -->` in `README(.ja).md` — **Auto-generated** by `lake exe progress write`; never hand-edit.
-- `tools/` — Axiom/import auditor ([`WeblibAudit.lean`](tools/WeblibAudit.lean)), Lean tools for dependencies (`Policy.lean`), Markdown (`Docs.lean`) and coverage (`Progress/`), with tests in `tools/Tests/`.
+
+### Governance & audit TCB (meta-layer — dedicated PRs only)
+
+- `policy/*.md` (`*.ja.md`), `AGENTS.md`, `CONTRIBUTING(.ja).md`, `GOVERNANCE(.ja).md`, `SECURITY(.ja).md`, `CODE_OF_CONDUCT(.ja).md` & `.github/` — Normative rules, contributor governance, CI workflows and PR templates.
+- `tools/` (except registering an `Impl` import in `tools/AuditAll.lean`), `flake.nix`, `flake.lock`, `Interop/default.nix`, `Interop/observations.mjs` & `Interop/WeblibInterop.lean` — Axiom/import auditor ([`WeblibAudit.lean`](tools/WeblibAudit.lean)), policy/docs/coverage verifiers and sandbox harnesses.
 
 ## Non-negotiable invariants
 
 1. **Zero `sorry` or extra axioms.** Only `propext`, `Classical.choice` and `Quot.sound` are permitted transitively. Never disguise unproved assumptions as tests.
-2. **Layer isolation.** `Spec` must build and pass `lake test -- spec` with `Impl`, `examples` and `Interop` removed. `Impl` must never import `Interop` or `examples`.
-3. **Denominator integrity.** Account for every heading of the pinned edition. Never create placeholder inventories/stubs for `Not Started` targets, and never delete or merge uncovered obligations to inflate coverage ratios.
-4. **Source rights.** `Apache-2.0` applies only to original work. Verify publisher terms before copying grammars, excerpts or fixtures, and update `rights` and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-5. **No unauthorized external posts.** Obtain explicit human permission before opening issues, PRs or comments on upstream or third-party repositories.
+2. **TCB immutability during standards tasks.** Never modify the governance & audit TCB (`policy/*.md`, `tools/`, `flake.nix`, `Interop/default.nix`, `Interop/observations.mjs`, `AGENTS.md`, `.github/`) to make a standards task pass. Propose rule or verifier changes only in standalone meta PRs with explicit human direction.
+3. **Layer isolation.** `Spec` must build and pass `lake test -- spec` with `Impl`, `examples` and `Interop` removed. `Impl` must never import `Interop` or `examples`.
+4. **Denominator integrity.** Account for every heading of the pinned edition. Never create placeholder inventories/stubs for `Not Started` targets, and never delete or merge uncovered obligations to inflate coverage ratios.
+5. **Source rights.** `Apache-2.0` applies only to original work. Verify publisher terms before copying grammars, excerpts or fixtures, and update `rights` and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+6. **No unauthorized external posts.** Obtain explicit human permission before opening issues, PRs or comments on upstream or third-party repositories.
 
 ## Verification commands
 
@@ -65,4 +75,4 @@ nix flake check -L --no-update-lock-file             # Sandboxed checks on Linux
 
 ## Pull request readiness
 
-Use the [PR template](.github/pull_request_template.md). Omit routine proof counts and command-output logs that CI already checks; focus on the condensed human-review surfaces: (1) protocol `roots`, preserved discretion and theorem hypotheses, (2) rule-level `exclude` choices and denominator changes, (3) reviewed peers ([`policy/peers.json`](policy/peers.json)), peer `divergences` rulings with `Spec` witness theorems and reasons for any uncredited `model`-only checks, and (4) third-party rights and [`policy/lean.json`](policy/lean.json) pins. AI disclosure is encouraged. The contributor remains responsible for source fidelity, rights and theorem assumptions.
+Use the [PR template](.github/pull_request_template.md). Keep PR descriptions concise—omit routine proof counts and command logs that CI already checks. For ordinary standards PRs, highlight only applicable review points (`roots` & preserved discretion, `exclude` & denominators, `peers.json` & `divergences`, rights & `lean.json`); for standalone meta / TCB PRs, explain the rule or audit change directly in plain prose. The contributor remains responsible for source fidelity, rights and theorem assumptions.

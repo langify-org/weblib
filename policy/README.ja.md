@@ -26,6 +26,15 @@ IETF や W3C の文書区分にならい、Weblib はドキュメントを次の
 | [審査済み Lake パッケージ（`lean.json`）](lean.json) | 外部 Lean リポジトリ、40 桁コミット、展開後ソースハッシュ、層別の直接 import 許可リスト |
 | [審査済み外部比較相手（`peers.json`）](peers.json) | 外部照合で `Interop` 計上を認める第三者実装、Nix 固定ファイル、スイート別の利用許可リスト |
 
+## 通常作業と監査基盤（TCB）の 2 層分離
+
+「ルールを守るためのメタ・ルール」が無限に増えるのを防ぐため、Weblib はリポジトリの変更を次の 2 層に切り分けています。
+
+| 区分 | 対象パス | 変更の扱い |
+| --- | --- | --- |
+| **通常作業（Standards Plane）** | `Spec/`、`Weblib.lean`、`Impl/`、`Interop/<Subject>/`、`examples/`、`standards/`、`docs/`、[`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)、[`lakefile.toml`](../lakefile.toml)、[`tools/AuditAll.lean`](../tools/AuditAll.lean)（対象登録）、および [`lean.json`](lean.json)・[`peers.json`](peers.json) の審査台帳エントリ | 下記の検査ツールで機械的に拘束し、意味的・法的な急所（`roots`、`exclude`、`peers.json` / `divergences`、権利）を人間がレビューする |
+| **規範・監査基盤（Governance & Audit TCB / メタ層）** | `policy/*.md`（`*.ja.md`）、`tools/`（検査ロジック）、[`flake.nix`](../flake.nix)、`flake.lock`、[`Interop/default.nix`](../Interop/default.nix)、[`Interop/observations.mjs`](../Interop/observations.mjs)、[`Interop/WeblibInterop.lean`](../Interop/WeblibInterop.lean)、[`AGENTS.md`](../AGENTS.md)、`CONTRIBUTING(.ja).md`、`GOVERNANCE(.ja).md`、`SECURITY(.ja).md`、`CODE_OF_CONDUCT(.ja).md`、`.github/` | **規格作業中は変更禁止**（検査を通すために審判を書き換えてはならない）。ルールや検査器自体の変更は単独のメタ PR に分離し、平易な文章で理由を説明して人間が直接判断する |
+
 ## 正本言語と日英バイリンガル維持ルール
 
 1. **正本言語。** Lean の識別子、モジュール名、インベントリのキー、および規範ポリシーの解釈上の正本は英語とします。

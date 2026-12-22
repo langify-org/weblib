@@ -21,6 +21,20 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           args=()
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            tcb=$(git diff --name-only "$BASE" -- \
+              'policy/*.md' 'tools/' ':(exclude)tools/AuditAll.lean' \
+              flake.nix flake.lock Interop/default.nix Interop/observations.mjs Interop/WeblibInterop.lean \
+              AGENTS.md CONTRIBUTING.md CONTRIBUTING.ja.md GOVERNANCE.md GOVERNANCE.ja.md \
+              SECURITY.md SECURITY.ja.md CODE_OF_CONDUCT.md CODE_OF_CONDUCT.ja.md '.github/' | tr '\n' ' ')
+            regs=$(git diff --name-only "$BASE" -- policy/lean.json policy/peers.json | tr '\n' ' ')
+            if [ -n "$tcb" ]; then
+              printf '> [!IMPORTANT]\n> **Governance / Audit TCB modified:** %s\n\n' "$tcb" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if [ -n "$regs" ]; then
+              printf '> [!NOTE]\n> **Reviewed registries modified:** %s\n\n' "$regs" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
           if git show "$BASE:docs/progress/summary.json" > "$RUNNER_TEMP/before.json" 2>/dev/null; then
             args+=(--before "$RUNNER_TEMP/before.json")
           fi
