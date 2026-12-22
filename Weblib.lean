@@ -1,6 +1,7 @@
 import Abnf
 import Abnf.Source
 import FullDate
+import Http
 import Uuid
 import JsonPointer.Relative
 import JsonPointer

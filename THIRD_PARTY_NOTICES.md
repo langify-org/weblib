@@ -72,6 +72,24 @@ permitted pursuant to, and subject to the license terms contained in, the Simpli
 BSD License set forth in Section 4.c of the IETF Trust’s Legal Provisions Relating to
 IETF Documents (http://trustee.ietf.org/license-info).
 
+## RFC 9110
+
+[HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) · [HTTP grammar](Spec/Http/Grammar.lean) · [IETF Trust Legal Provisions 5.0](https://trustee.ietf.org/documents/trust-legal-provisions/tlp-5/) · [Code Components](https://trustee.ietf.org/documents/trust-legal-provisions/code-components-list-3/) · [FAQ on rights relating to code](https://trustee.ietf.org/about/faq/)
+
+The grammar adapts the ABNF Code Components of IETF RFC 9110 §§5 and
+8.3, factoring alphabets and sequencing. It includes the §6.d notice
+under §4.e. No RFC prose or third-party implementation is incorporated
+in the HTTP model. The references to related specifications identify
+rules implemented independently in Lean.
+
+Copyright (c) 2022 IETF Trust and the persons identified as authors of the code.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+is permitted pursuant to, and subject to the license terms contained in, the
+Revised BSD License set forth in Section 4.c of the IETF Trust’s Legal Provisions
+Relating to IETF Documents (https://trustee.ietf.org/license-info).
+
 ## JSON-RPC
 
 [JSON-RPC 2.0](https://www.jsonrpc.org/specification) supplies the protocol rules modeled

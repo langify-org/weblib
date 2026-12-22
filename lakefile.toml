@@ -28,6 +28,10 @@ name = "Uri"
 srcDir = "Spec"
 
 [[lean_lib]]
+name = "Http"
+srcDir = "Spec"
+
+[[lean_lib]]
 name = "Sse"
 srcDir = "Spec"
 
@@ -63,6 +67,10 @@ srcDir = "Impl"
 
 [[lean_lib]]
 name = "UriLean"
+srcDir = "Impl"
+
+[[lean_lib]]
+name = "HttpLean"
 srcDir = "Impl"
 
 [[lean_lib]]
