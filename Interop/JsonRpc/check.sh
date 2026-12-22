@@ -1,3 +1,3 @@
 lake build store WeblibInterop
 node Interop/JsonRpc/store.mjs boundaries
-lake env lean --run Interop/JsonRpc/Generate.lean
+lake env bash tools/run-lean.sh Interop/JsonRpc/Generate.lean

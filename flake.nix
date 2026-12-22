@@ -117,8 +117,8 @@
             touch "$out"
           '';
           checks.references = pkgs.runCommand "weblib-references" { nativeBuildInputs = [ lean ]; } ''
-            cd ${source [ ./docs/standards/references.json ./tools/roots.json ./tools/References.lean ]}
-            lean --run tools/References.lean check
+            cd ${source [ ./docs/standards/references.json ./tools/roots.json ./tools/References.lean ./tools/run-lean.sh ]}
+            bash tools/run-lean.sh tools/References.lean check
             touch "$out"
           '';
           checks.interop = self.packages.${system}.default;
@@ -144,7 +144,7 @@
             pkgs.runCommand "weblib-policy" { nativeBuildInputs = [ lean pkgs.python3 ]; } ''
               export HOME=$TMPDIR
               cd ${source [
-                ./tools/policy ./tools/WeblibAudit.lean ./policy/lean.json ./lakefile.toml ./lake-manifest.json
+                ./tools/policy ./tools/run-lean.sh ./tools/WeblibAudit.lean ./policy/lean.json ./lakefile.toml ./lake-manifest.json
                 (pkgs.lib.fileset.maybeMissing ./lakefile.lean)
               ]}
               python3 tools/policy/check.py
@@ -171,7 +171,7 @@
           packages.default = pkgs.stdenv.mkDerivation (fixtures // {
             name = "weblib-examples";
             outputs = [ "out" "evidence" ];
-            src = source (spec ++ [ ./Impl ./examples ./Interop ./tools/AuditAll.lean ]);
+            src = source (spec ++ [ ./Impl ./examples ./Interop ./tools/AuditAll.lean ./tools/run-lean.sh ]);
             nativeBuildInputs = tools;
             buildPhase = ''
               export HOME=$TMPDIR

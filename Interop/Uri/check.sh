@@ -3,4 +3,4 @@ if [[ -z ${WEBLIB_ABNF_PEER:-} || -z ${WEBLIB_URI_PEER:-} ]]; then
   exit 77
 fi
 lake build uriSuite WeblibInterop
-lake env lean --run Interop/Uri/Generate.lean
+lake env bash tools/run-lean.sh Interop/Uri/Generate.lean

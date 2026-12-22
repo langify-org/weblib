@@ -111,6 +111,26 @@ class DependencyPolicy(unittest.TestCase):
         self.check()
 
 
+class LeanScriptPolicy(unittest.TestCase):
+    def test_standalone_warnings_are_fatal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "Probe.lean"
+            for declaration, diagnostic in [
+                ("def value : Nat := 1", None),
+                ("def value (unused : Nat) := 1", "linter.unusedVariables"),
+                ("public def value := 1", "linter.redundantVisibility"),
+            ]:
+                with self.subTest(declaration=declaration):
+                    script.write_text(declaration + "\ndef main : IO Unit := pure ()\n")
+                    result = subprocess.run(["bash", ROOT / "tools/run-lean.sh", script],
+                                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    if diagnostic is None:
+                        self.assertEqual(result.returncode, 0, result.stdout)
+                    else:
+                        self.assertNotEqual(result.returncode, 0, result.stdout)
+                        self.assertIn(diagnostic, result.stdout)
+
+
 class LeanImportPolicy(unittest.TestCase):
     """Compile tiny modules in isolation. Never load these fixtures into Weblib."""
 

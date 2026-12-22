@@ -90,4 +90,5 @@ end PointerExample
 ## コンパイラ警告とビルトイン Linter
 
 - [`lakefile.toml`](../lakefile.toml) では `warningAsError = true` とともに Lean 標準の linter（`linter.unusedVariables`、`linter.unusedSimpArgs`、`linter.unnecessarySimpa`、`linter.redundantVisibility` および既定の非推奨・構文衛生チェック）を有効化しています。`Spec`・`Impl`・`examples`・`Interop`・`tools` のすべてのターゲットは警告ゼロでコンパイルを通過しなければなりません（MUST）。
+- 外部照合の入力生成器と引用関係の検査では、[共通スクリプト](../tools/run-lean.sh)から `lean --run` を呼びます。`lake env` だけでは Lake のコンパイラ設定が反映されないため、既定値と異なる設定をこのスクリプトにも指定します。
 - `linter.missingDocs` はパッケージ全体では強制せず段階的・選択的な適用（必要に応じてモジュール単位で `set_option linter.missingDocs true` を指定）としています。これにより、自明な橋渡し定理やコンストラクタに形式的な定型文を強制せず、モジュール先頭の `/-! ... -/` と主要な公開契約に原典引用付きの密度の高い docstring を集中させます。

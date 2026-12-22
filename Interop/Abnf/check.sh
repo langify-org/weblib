@@ -3,4 +3,4 @@ if [[ -z ${WEBLIB_ABNF_PEER:-} ]]; then
   exit 77
 fi
 lake build abnfSuite WeblibInterop
-lake env lean --run Interop/Abnf/Generate.lean
+lake env bash tools/run-lean.sh Interop/Abnf/Generate.lean
