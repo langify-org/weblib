@@ -13,6 +13,8 @@
     {
       "peer": "python-abnf",
       "section": "section-4",
+      "kind": "bug",
+      "input": "x = <a date>\\r\\n",
       "theorem": "Abnf.Source.reads_prose",
       "note": "Python abnf 2.5.1 rfc5234.Rule omits prose-val (<...>) from element; unprefixed prose-val inputs are compared through ABNFGrammarRule."
     }

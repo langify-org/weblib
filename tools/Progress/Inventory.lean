@@ -60,14 +60,17 @@ abbrev ReviewedPeers := Rows ReviewedPeer
 structure Divergence where
   peer : String
   clause : String
+  kind : String
+  input : String
   proof : String
   note : String
   deriving BEq, Inhabited
 
 def Divergence.decode (v : Ordered) : Check Divergence := do
-  v.schema ["peer", "section", "theorem", "note"] []
+  v.schema ["peer", "section", "kind", "input", "theorem", "note"] []
   return {
     peer := ← v.readAs "peer", clause := ← v.readAs "section"
+    kind := ← v.readAs "kind", input := ← v.readAs "input"
     proof := ← v.readAs "theorem", note := ← v.readAs "note"
   }
 
@@ -273,16 +276,20 @@ def Document.validate (doc : Document) (key : String) (docs targets suites : Lis
       if r.exclude.isNone then active := active.insert name
       validateRule ref r doc.comparisons
     check (rules.any (·.2.exclude.isNone)) s!"{key}#{id}: classify a wholly excluded section at the section level"
-  let mut seenDiv : Std.HashSet (String × String × String) := ∅
+  let mut seenDiv : Std.HashSet (String × String × String × String) := ∅
   for d in doc.divergences do
     let some rev := peers.lookup d.peer | throw s!"{key}: unknown reviewed peer {d.peer} in divergences"
     check (rev.suites.any fun s => (doc.comparisons.lookup s).isSome)
       s!"{key}: peer {d.peer} is not used by any declared comparison suite"
     check ((doc.sections.lookup d.clause).any (· matches .rules _))
       s!"{key}: divergence section {d.clause} must contain rules"
-    let triple := (d.peer, d.clause, d.proof)
-    check (label d.proof && label d.note && !seenDiv.contains triple) s!"{key}: invalid or duplicate divergence"
-    seenDiv := seenDiv.insert triple
+    check (["bug", "contract"].contains d.kind)
+      s!"{key}: divergence kind must be bug or contract, got {d.kind}"
+    check (label d.input && !d.input.any (fun (c : Char) => c.toNat < 32 || c.toNat == 127))
+      s!"{key}: divergence input must be a nonempty printable reproducer"
+    let entry := (d.peer, d.clause, d.proof, d.input)
+    check (label d.proof && label d.note && !seenDiv.contains entry) s!"{key}: invalid or duplicate divergence"
+    seenDiv := seenDiv.insert entry
   for (name, op) in doc.operations do
     check (identifier name && label op.text && names op.requirements && !op.requirements.isEmpty &&
       op.requirements.all seen.contains) s!"{key}/{name}: unknown requirement"

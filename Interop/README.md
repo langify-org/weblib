@@ -155,7 +155,7 @@ The [comparison program](JsonSchema/Document.lean) uses a depth bound of 128 and
 
 ## Adding a comparison
 
-Follow the [external comparison policy](../policy/interop.md) for exit codes (`0`, `77`, non-zero), deterministic `WEBLIB_SEED` handling, counterexample shrinking, [`policy/peers.json`](../policy/peers.json) registration and `observations` peer attribution (`implementation` vs. uncredited `model`).
+Follow the [external comparison policy](../policy/interop.md) for exit codes (`0`, `77`, non-zero), active peer API selection, unbiased domain generators, pure-agreement PBT, minimal 1-line divergence reproducers (`divergences`), deterministic `WEBLIB_SEED` handling, counterexample shrinking, [`policy/peers.json`](../policy/peers.json) registration and `observations` peer attribution (`implementation` vs. uncredited `model`).
 
 Add a `peer.nix` next to `check.sh`, as in the [Greeting example](Greeting/peer.nix). List runtimes in `packages` and any pinned fixture paths in `env`. Abnf, Http, Uri and Sse share the [abnf 2.5.1 pin](peers/abnf-2.5.1.nix) and each declares Python.
 
