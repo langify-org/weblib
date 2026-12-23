@@ -105,16 +105,22 @@ private def readScores (path : FilePath) : IO (Rows Score) := do
 def changes (current old : Rows Score) : String := Id.run do
   let mut lines := #["## Weblib coverage", "",
     "Indented scopes are included in their document. Pending sections keep fractions unknown.", "",
-    "| Document or scope | Stage | Pending sections | Spec | Impl | Interop | Implementation only / model only / both |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    "| Document or scope | Stage | Pending sections | Excluded | Spec | Impl | Interop | Implementation only / model only / both |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
   for key in ((current ++ old).map Prod.fst).eraseDups.mergeSort do
     let some now := current.lookup key
-      | lines := lines.push s!"| {key} | Removed | — | — | — | — | — |"
+      | lines := lines.push s!"| {key} | Removed | — | — | — | — | — | — |"
         continue
+    let prevRow := old.lookup key
+    let excluded := match prevRow with
+      | some prev =>
+        if prev.excluded == now.excluded then formatCount now.excluded
+        else s!"{formatCount prev.excluded} → {formatCount now.excluded}"
+      | none => formatCount now.excluded
     let values := metrics now
-    let previous := ((old.lookup key).map metrics).getD values
+    let previous := (prevRow.map metrics).getD values
     let delta := previous.zipWith (fun a b => if a == b then b else a ++ " → " ++ b) values
-    lines := lines.push (row ([key, now.status, formatCount now.pending] ++ delta ++ [peerCounts now]))
+    lines := lines.push (row ([key, now.status, formatCount now.pending, excluded] ++ delta ++ [peerCounts now]))
   return "\n".intercalate lines.toList
 
 def summary (before : Option FilePath) : IO Unit := do

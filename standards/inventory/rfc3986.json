@@ -13,12 +13,16 @@
     {
       "peer": "uriparser",
       "section": "section-5.2.2",
+      "kind": "bug",
+      "input": "x:a/../b (base x://a/b/c?q)",
       "theorem": "Uri.resolves_rootless_dot",
       "note": "uriparser 1.0.3 drops the leading slash when dot-segment removal cancels the initial segment of a rootless reference (x:a/../b)."
     },
     {
       "peer": "uriparser",
       "section": "section-5.2.2",
+      "kind": "bug",
+      "input": "X:g (base x://a/b/c?q)",
       "theorem": "Uri.compatible_scheme_case",
       "note": "uriparser 1.0.3 compares schemes case-sensitively during non-strict repeated-scheme resolution (X:g against base x://a/b/c?q)."
     }

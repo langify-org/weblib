@@ -5,6 +5,8 @@
 
 Only a successful run with all suites available is published. A mismatch fails the run. Published fixtures, unsupported cases and discretionary outcomes are separate from generated inputs.
 
+## Published and differential runs
+
 | Comparison | Result | Scope |
 | --- | --- | --- |
 | ABNF (Python abnf) | 640 matched | generated · seed 20261221 |
@@ -31,6 +33,9 @@ Interop suites: 9 passed, 0 skipped, 0 failed
 ## Generated inputs by observation
 
 Counts overlap. Zero means the generator did not reach this condition for the reported seed.
+
+<details>
+<summary>Per-observation hit counts by suite and peer</summary>
 
 ### [Abnf](../../Interop/Abnf/)
 
@@ -462,3 +467,5 @@ Node v24.22.3 · 1440 samples
 | Observation | Hits |
 | --- | ---: |
 | <a id="obs-Uri.sameText"></a>`Uri.sameText` | 19 |
+
+</details>

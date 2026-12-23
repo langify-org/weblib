@@ -27,132 +27,176 @@
     {
       "peer": "go-stdlib",
       "section": "section-5.6.4",
+      "kind": "contract",
+      "input": "a/b;x=\"\\a\"",
       "theorem": "Http.Witness.escaped_letter",
       "note": "Go 1.27.4 MIME parsing leaves a backslash before a letter. HTTP quoted-pair decoding removes it."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;;",
       "theorem": "Http.Witness.empty_slots",
       "note": "Go 1.27.4 MIME parsing rejects two consecutive semicolons. Both parameter slots may be empty."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x*=a",
       "theorem": "Http.Witness.starred_name",
       "note": "Go 1.27.4 MIME parsing drops a starred parameter with an ordinary value. The HTTP token includes the star."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x*=utf-8''a",
       "theorem": "Http.Witness.starred_encoding",
       "note": "Go 1.27.4 applies RFC 2231 decoding to a starred name. Generic HTTP parameter syntax alone does not request decoding."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x =y",
       "theorem": "Http.Witness.before_equals",
       "note": "Go 1.27.4 mime accepts whitespace between a parameter name and the equals sign."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x= y",
       "theorem": "Http.Witness.after_equals",
       "note": "Go 1.27.4 mime skips whitespace after the equals sign and accepts the value."
     },
     {
       "peer": "node-builtins",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x =y",
       "theorem": "Http.Witness.before_equals",
       "note": "Node 24.22.3 MIMEType accepts the type and drops the parameter whose name ends in a space."
     },
     {
       "peer": "node-builtins",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x= y",
       "theorem": "Http.Witness.after_equals",
       "note": "Node 24.22.3 MIMEType retains a leading space in the value. The HTTP grammar admits no whitespace around equals."
     },
     {
       "peer": "guava",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x =y",
       "theorem": "Http.Witness.before_equals",
       "note": "Guava 33.4.8-jre treats a spelling with SP before the equals sign as equal to the well-formed a/b;x=y."
     },
     {
       "peer": "guava",
       "section": "section-5.6.6",
+      "kind": "contract",
+      "input": "a/b;x= y",
       "theorem": "Http.Witness.after_equals",
       "note": "Guava 33.4.8-jre treats a spelling with SP after the equals sign as equal to the well-formed a/b;x=y."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.7",
+      "kind": "bug",
+      "input": "Tuesday, 01-Jan-69 00:00:00 GMT",
       "theorem": "Http.Witness.two_digit_year",
       "note": "Go 1.27.4 http.ParseTime uses a fixed century pivot. The witness gives a different reading under an explicit 2026 clock and upcoming-year profile."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.7",
+      "kind": "bug",
+      "input": "Sun Jan  1 00:00:00 2000",
       "theorem": "Http.Witness.wrong_weekday",
       "note": "Go 1.27.4 parses a Sunday label for Saturday 1 January 2000. The strict RFC 5322 weekday check fails."
     },
     {
       "peer": "go-stdlib",
       "section": "section-5.6.7",
+      "kind": "contract",
+      "input": "Sat, 31 Dec 2016 23:59:60 GMT",
       "theorem": "Http.Witness.leap_second",
       "note": "Go 1.27.4 rejects second 60 even on a UTC insertion. The witness supplies the positive adjustment as an explicit premise."
     },
     {
       "peer": "node-builtins",
       "section": "section-8.3",
+      "kind": "contract",
+      "input": "Content-Type: a/b\\r\\ncontent-type: a/c",
       "theorem": "Http.Witness.conflicting_types",
       "note": "Node 24.22.3 http exposes the first Content-Type in headers. Response.blob() uses the last type. Both are recovery choices on invalid repetitions."
     },
     {
       "peer": "node-builtins",
       "section": "section-8.3",
+      "kind": "contract",
+      "input": "Content-Type: a/b;x=\"\\r\\ncontent-type: \"",
       "theorem": "Http.Witness.spliced_type",
       "note": "Node 24.22.3 Response.blob() can form a media type from two individually malformed occurrences. The comma and space it inserted become the value of a quoted parameter. Weblib preserves the repetition."
     },
     {
       "peer": "node-builtins",
       "section": "section-8.3.1",
+      "kind": "contract",
+      "input": "a/b;x=1;X=2",
       "theorem": "Http.Witness.duplicate",
       "note": "Node 24.22.3 MIMEType exposes only the first of two differently cased names with conflicting values (WHATWG profile)."
     },
     {
       "peer": "node-builtins",
       "section": "section-8.3.1",
+      "kind": "contract",
+      "input": "a/b;x=1;x=1",
       "theorem": "Http.Witness.repeated_equal",
       "note": "Node 24.22.3 MIMEType also exposes only one occurrence for an equal pair."
     },
     {
       "peer": "go-stdlib",
       "section": "section-8.3.1",
+      "kind": "contract",
+      "input": "a/b;x=1;X=2",
       "theorem": "Http.Witness.duplicate",
       "note": "Go 1.27.4 mime.ParseMediaType rejects conflicting duplicates. HTTP grammar permits the syntax independently of registration validity."
     },
     {
       "peer": "go-stdlib",
       "section": "section-8.3.1",
+      "kind": "contract",
+      "input": "a/b;x=1;x=1",
       "theorem": "Http.Witness.repeated_equal",
       "note": "Go 1.27.4 mime.ParseMediaType collapses identical occurrences into one map entry."
     },
     {
       "peer": "python-stdlib",
       "section": "section-8.3.2",
+      "kind": "bug",
+      "input": "a/b;x=\"\\\\\";charset=z",
       "theorem": "Http.Witness.charset_after_backslash",
       "note": "CPython 3.14.10 legacy Message misses a following charset after a quoted literal backslash. EmailMessage retains it."
     },
     {
       "peer": "go-stdlib",
       "section": "section-8.3.3",
+      "kind": "contract",
+      "input": "--a\\n\\n\\n--a-- (boundary=a)",
       "theorem": "Http.Witness.lf_multipart",
       "note": "Go 1.27.4 mime/multipart recovers a part with LF alone. This is outside the CRLF envelope a sender must generate."
     },
     {
       "peer": "python-stdlib",
       "section": "section-8.3.3",
+      "kind": "contract",
+      "input": "--a\\n\\n\\n--a-- (boundary=a)",
       "theorem": "Http.Witness.lf_multipart",
       "note": "CPython 3.14.10 email also recovers a part with LF alone. The sender requirement does not prescribe handling of this error."
     }

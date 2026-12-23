@@ -210,12 +210,21 @@ private def inventory : IO Unit := do
   rejects (decodePeers (.scalar .null) ["JsonPointer"]) "expected a list"
   let badPeerJson := r#"[{"id":"bad","name":"Bad","url":"https://example.org/","license":"MIT","pin":"flake.lock","suites":["Unknown"]}]"#
   rejects ((Ordered.parse badPeerJson).bind (decodePeers · ["JsonPointer"])) "suite grants"
-  let div : Divergence := ⟨"nlohmann-json", "a", "root_thm", "Peer quirk"⟩
+  let div : Divergence := ⟨"nlohmann-json", "a", "bug", "/~0", "root_thm", "Peer quirk"⟩
+  let divJson := r#"{"peer":"nlohmann-json","section":"a","kind":"bug","input":"/~0","theorem":"root_thm","note":"Peer quirk"}"#
+  expect ((← IO.ofExcept ((Ordered.parse divJson).bind Divergence.decode)) == div) "decode divergence"
+  rejects ((Ordered.parse r#"{"peer":"nlohmann-json","section":"a","theorem":"root_thm","note":"Peer quirk"}"#).bind Divergence.decode) "kind"
   rejects (validate {specDoc with divergences := [div]}) "not used by any declared comparison"
   let withDiv := {specDoc with comparisons := [("JsonPointer", "Keys")], divergences := [div]}
   IO.ofExcept (validate withDiv)
+  IO.ofExcept (validate {withDiv with divergences := [{div with kind := "contract"}]})
+  IO.ofExcept (validate {withDiv with divergences := [div, {div with input := "/~1"}]})
+  rejects (validate {withDiv with divergences := [div, div]}) "duplicate divergence"
   rejects (validate {withDiv with divergences := [{div with peer := "missing"}]}) "unknown reviewed peer"
   rejects (validate {withDiv with divergences := [{div with clause := "b"}]}) "must contain rules"
+  rejects (validate {withDiv with divergences := [{div with kind := "other"}]}) "bug or contract"
+  for badInput in ["", "   ", "a\x00b", "a\nb"] do
+    rejects (validate {withDiv with divergences := [{div with input := badInput}]}) "divergence input"
 
 private def evidence : IO Unit := do
   let doc ← fixture
@@ -248,15 +257,24 @@ private def evidence : IO Unit := do
                                  operations := [("decode", ⟨"Decode", ["rule"], .proved "String.fromUTF8?" "Utf8.Valid" "Utf8.decode_iff"⟩)]}
   expect ((← IO.ofExcept (measure "x" utf8Consumer symbols hits [("rfc3629", utf8Doc)])).score.impl == (1, 1))
     "uses rfc3629 grants UTF-8 built-ins and Utf8 module"
+  expect (codeCell "x = <a date>\\r\\n" == "`x = <a date>\\r\\n`" &&
+    codeCell "a|b" == "`a\\|b`" &&
+    codeCell "a`b" == "``a`b``" &&
+    codeCell "`a`" == "`` `a` ``" &&
+    codeCell "a/b;x=\"\\\\\";charset=z" == "`a/b;x=\"\\\\\";charset=z`") "codeCell escaping"
   let divOk := {spec with comparisons := [("JsonPointer", "Keys")],
-                          divergences := [⟨"nlohmann-json", "a", "root_thm", "Strict case"⟩,
-                                          ⟨"nlohmann-json", "a", "alt_thm", "Compat case"⟩]}
+                          divergences := [⟨"nlohmann-json", "a", "bug", "x = <a date>\\r\\n", "root_thm", "Strict case"⟩,
+                                          ⟨"nlohmann-json", "a", "contract", "a|b `c`", "alt_thm", "Compat case"⟩]}
   let divRes ← result divOk
-  expect (((detail "x" divOk.source.url divOk divRes symbols hits).splitOn "Peer divergence · `nlohmann-json`").length == 3)
-    "render multiple peer divergences"
-  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "foreign_thm", "Out of scope"⟩]})
+  let divReport := detail "x" divOk.source.url divOk divRes symbols hits
+  expect (divReport.contains "### Peer divergences and contract boundaries" &&
+    divReport.contains "| Peer | § | Kind | Minimal input | Spec witness | Observed difference |" &&
+    divReport.contains "| `nlohmann-json` | [a](https://example.org/#a) | Peer bug | `x = <a date>\\r\\n` | [`root_thm`](../../Spec/Test.lean#L8) | Strict case |" &&
+    divReport.contains "| `nlohmann-json` | [a](https://example.org/#a) | Separate contract | `` a\\|b `c` `` | [`alt_thm`](../../Spec/Test.lean#L9) | Compat case |")
+    "render peer divergences table"
+  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "bug", "x", "foreign_thm", "Out of scope"⟩]})
     "outside declared modules and uses"
-  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "correct", "Impl theorem"⟩]})
+  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "bug", "x", "correct", "Impl theorem"⟩]})
     "must live in Spec"
   let badProof := {proof with evidence := .proved "decide" "Requirement" "decide"}
   rejects (test {spec with operations := [("decide", badProof)]}) "theorem"
@@ -353,11 +371,14 @@ private def observations : IO Unit := do
   let r ← result d observed
   expect (r.score.interop == (3, 4) && r.score.byPeer == ⟨1, 1, 2⟩) "peer partition excludes model-only from Interop"
   let report := detail "x" d.source.url d r symbols observed
-  let table := comparisons "" runs
+  let table := comparisons "| Comparison | Result | Scope |" runs
   for key in observed.keys do
     expect (report.contains s!"comparisons.md#obs-{key}" && table.contains s!"id=\"obs-{key}\"") "observation link"
-  expect (table.contains "Independent model · decoder" &&
-    table.contains "Implementation (`nlohmann-json`) · library") "peer names"
+  expect (table.contains "## Published and differential runs" &&
+    table.contains "<details>\n<summary>Per-observation hit counts by suite and peer</summary>\n\n" &&
+    table.contains "\n\n</details>" &&
+    table.contains "Independent model · decoder" &&
+    table.contains "Implementation (`nlohmann-json`) · library") "comparisons layout and peer names"
 
 private def dashboard : IO Unit := do
   let groups := [("std", ["a", "b", "c", "d"]), ("whatwg", ["b", "e"])]
@@ -394,8 +415,12 @@ private def dashboard : IO Unit := do
   expect (selected.length == limit && selected.head!.1 == "b" && (selected.lookup "c").isNone) "chart limit"
   let md := overview titles groups results false
   expect (md.contains s!"first {limit} documents" && md.contains "[C](docs/progress/c.md)") "complete README tables"
-  let delta := changes [("a", b.score)] [("a", a.score), ("gone", c.score)]
-  expect (delta.contains "1/4 (25.0%) → 1/1 (100.0%)" && delta.contains "gone | Removed") "CI summary changes"
+  let bExcl := {b.score with excluded := 1}
+  let delta := changes [("a", bExcl), ("fresh", b.score)] [("a", a.score), ("gone", c.score)]
+  expect (delta.contains "| Document or scope | Stage | Pending sections | Excluded | Spec | Impl | Interop |" &&
+    delta.contains "| 0 → 1 | 1/4 (25.0%) → 1/1 (100.0%)" &&
+    delta.contains "| fresh | Formalized | 0 | 0 |" &&
+    delta.contains "| gone | Removed | — | — | — | — | — | — |") "CI summary changes"
 
 private def publishing : IO Unit := do
   IO.FS.withTempDir fun root => do
