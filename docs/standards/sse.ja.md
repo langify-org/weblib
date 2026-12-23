@@ -5,7 +5,7 @@
 `Sse.start` に最終 URL のオリジンを渡します。バイト列が届くたびに `feed` を呼ぶと、次回に渡す状態と、今回発生した通知だけが順番に返ります。`retry` は待ち時間をミリ秒で更新し、`dispatch` はメッセージの配信を予約します。
 
 ```lean
-import SseLean
+import SseDecide
 
 open Sse
 
@@ -19,8 +19,8 @@ open Sse
 
 ## 同じバイト列を二つの観点で調べる
 
-- **送信側が [HTML §9.2.5](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream) を満たすか**　[`validWire`](../../Impl/SseLean/Grammar.lean) は、UTF-8 と Unicode スカラー値上の [ABNF 文法](../../Spec/Sse/Grammar.lean) を検査します。パラメーターを分離済みの MIME 型は `mediaType` で検査します。
-- **受信側が [§9.2.6](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation) に従うと何を受け取るか**　[`read`](../../Impl/SseLean.lean) は任意のバイト列を [Encoding Standard の UTF-8 復号手順](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder)で読み、先頭の BOM を一つだけ取り除き、完結した行を処理します。`data:\n\n` では空文字列を送り、データ行がない場合は何も送りません。
+- **送信側が [HTML §9.2.5](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream) を満たすか**　[`validWire`](../../Decide/SseDecide/Grammar.lean) は、UTF-8 と Unicode スカラー値上の [ABNF 文法](../../Spec/Sse/Grammar.lean) を検査します。パラメーターを分離済みの MIME 型は `mediaType` で検査します。
+- **受信側が [§9.2.6](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation) に従うと何を受け取るか**　[`read`](../../Decide/SseDecide.lean) は任意のバイト列を [Encoding Standard の UTF-8 復号手順](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder)で読み、先頭の BOM を一つだけ取り除き、完結した行を処理します。`data:\n\n` では空文字列を送り、データ行がない場合は何も送りません。
 
 正しい UTF-8 でもこの区別が効きます。`data:x\r\n` は文法上、CR と LF を別々に導出できるため受理されます。受信側は CRLF を一つの改行として扱うので、`x` を送るにはもう一つ LF が必要です。
 
@@ -30,6 +30,6 @@ open Sse
 
 ## 証明したこと
 
-[`Parser.feed_iff` と `read_iff`](../../Impl/SseLean.lean) が分割受信と一括受信の関数をそれぞれ [`Advances` と `Interprets`](../../Spec/Sse.lean) に結びます。`Parser.feed_chunks` は分割方法によらず再開時の状態と出力順が一致することを、`chunk_invariant` は `readChunks` が連結した入力への `read` と一致することを示します。BOM・文字・CRLF の途中での分割、空のチャンクや不正なバイトも含みます。
+[`Parser.feed_iff` と `read_iff`](../../Decide/SseDecide.lean) が分割受信と一括受信の関数をそれぞれ [`Advances` と `Interprets`](../../Spec/Sse.lean) に結びます。`Parser.feed_chunks` は分割方法によらず再開時の状態と出力順が一致することを、`chunk_invariant` は `readChunks` が連結した入力への `read` と一致することを示します。BOM・文字・CRLF の途中での分割、空のチャンクや不正なバイトも含みます。
 
-オリジンの指定とタスクの実行は呼び出し側が担当します。タスク実行時に接続が閉じているかを [`deliver`](../../Impl/SseLean/Events.lean) に渡します。通信、再接続、ブラウザの EventSource API は今回の 2 節の対象外です。[外部実装との比較](../../Interop/README.ja.md)で確認した項目も参照してください。
+オリジンの指定とタスクの実行は呼び出し側が担当します。タスク実行時に接続が閉じているかを [`deliver`](../../Decide/SseDecide/Events.lean) に渡します。通信、再接続、ブラウザの EventSource API は今回の 2 節の対象外です。[外部実装との比較](../../Interop/README.ja.md)で確認した項目も参照してください。

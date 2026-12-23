@@ -43,7 +43,7 @@ structure Review where
   license : String
   reason : String
   spec : List String
-  impl : List String
+  decide : List String
   deriving FromJson
 
 def ensure (ok : Bool) (message : String) : Except String Unit :=
@@ -134,7 +134,7 @@ def validate (config : Config) (manifest : Manifest) (reviews : List Review) : E
     if let some dep := direct[name]? then
       ensure (dep.git == lock.url && dep.rev == lock.rev && lock.inputRev == some lock.rev)
         s!"{name}: use explicit git and the reviewed full commit in lakefile.toml"
-    for imports in [r.spec, r.impl] do
+    for imports in [r.spec, r.decide] do
       ensure (imports.eraseDups == imports) s!"{name}: expected distinct imports"
       ensure (imports.isEmpty || direct.contains name) s!"{name}: declare a direct dependency before importing"
       for mod in imports do

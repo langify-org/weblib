@@ -63,7 +63,7 @@ example {parse} (p : JsonText.ExactParser parse) :
 An unresolved reference or an address collision does not establish that the instance is invalid. `checkText` can also return `none` when the depth bound is too small. Use `read` and `run` separately to inspect the cause. [`no_verdict`](../../examples/JsonSchema/References.lean) proves that in the example's local environment, the document corresponding to `{"$ref":"#"}` has no finite verdict on any instance.
 
 ```sh
-lake build JsonTextLean JsonSchemaLean
+lake build JsonTextDecide JsonSchemaDecide
 lake env lean examples/JsonSchema/References.lean
 ```
 

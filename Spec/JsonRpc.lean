@@ -8,5 +8,5 @@ import JsonRpc.Server.Extensions
 `JsonRpc.Protocol.Exchange` relates parsed input to allowed replies for a
 given method contract. `JsonRpc.Compliant` lifts it to a whole server.
 `JsonRpc.Compliant.silent` characterizes silence independently of scheduling.
-The optional sequential implementation is in `JsonRpcLean`.
+Codec decision procedures are in `JsonRpcDecide`; a sample sequential server is in `examples/JsonRpcServer`.
 -/

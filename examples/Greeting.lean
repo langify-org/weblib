@@ -1,5 +1,5 @@
-import JsonRpcLean
-import JsonSchemaLean
+import JsonRpcServer
+import JsonSchemaDecide
 
 /-! The JSON-RPC boundary supplies evidence. The greeting function accepts only
 an object containing exactly one field, a nonempty string named "name". -/

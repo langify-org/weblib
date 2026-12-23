@@ -45,45 +45,87 @@ def metrics (s : Score) : List String :=
 def peerCounts (s : Score) : String :=
   s!"{s.byPeer.implementation} / {s.byPeer.model} / {s.byPeer.combined}"
 
+def peerSummary (s : Score) (hasSuite : Bool) (ja : Bool) : String :=
+  if s.peers > 0 then
+    if ja then
+      let diffs :=
+        if s.bugs == 0 && s.contracts == 0 then "相違 0"
+        else
+          let b := if s.bugs > 0 then [s!"バグ {s.bugs}"] else []
+          let c := if s.contracts > 0 then [s!"契約差 {s.contracts}"] else []
+          " · ".intercalate (b ++ c)
+      s!"{s.peers} 実装 · {diffs}"
+    else
+      let pLabel := if s.peers == 1 then "1 peer" else s!"{s.peers} peers"
+      let diffs :=
+        if s.bugs == 0 && s.contracts == 0 then "0 divergences"
+        else
+          let b := if s.bugs == 0 then [] else [if s.bugs == 1 then "1 bug" else s!"{s.bugs} bugs"]
+          let c := if s.contracts == 0 then [] else [if s.contracts == 1 then "1 contract diff" else s!"{s.contracts} contract diffs"]
+          " · ".intercalate (b ++ c)
+      s!"{pLabel} · {diffs}"
+  else if s.byPeer.model > 0 then
+    if ja then "独立モデルのみ（Interop 0%）" else "Model only (0% Interop)"
+  else if hasSuite then
+    if ja then "公開テスト集" else "Published corpus"
+  else "—"
+
 def row (cells : List String) := "| " ++ " | ".intercalate cells ++ " |"
 
-def overview (titles : Rows String) (groups : Groups) (results : Results) (ja : Bool) : String := Id.run do
+def overview (titles : Rows String) (groups : Groups) (results : Results) (ja : Bool)
+    (docs : Documents := []) (activePeers := 0) : String := Id.run do
   let lang := fun (en jp : String) => if ja then jp else en
   let image := "docs/progress/dashboard" ++ lang "" ".ja"
   let count := titles.length
   let targets := (groups.flatMap Prod.snd).eraseDups.length
+  let modeled := (results.map (·.2.score.spec.1)).sum
   let rules := (results.map (·.2.score.spec.2)).sum
-  let operations := (results.map (·.2.score.impl.2)).sum
+  let tested := (results.map (·.2.score.interop.1)).sum
+  let observable := (results.map (·.2.score.interop.2)).sum
+  let totalBugs := (results.map (·.2.score.bugs)).sum
+  let totalContracts := (results.map (·.2.score.contracts)).sum
+  let peerTotal := if activePeers > 0 then activePeers else (results.map (·.2.score.peers)).foldl max 0
+  let peerPart := if peerTotal == 0 then ""
+    else lang
+      s!" · {peerTotal} reviewed peers · {totalBugs + totalContracts} theorem-backed divergences ({totalBugs} bugs · {totalContracts} contract boundaries)"
+      s!" · 審査済み外部実装 {peerTotal} 種 · 定理付き相違 {totalBugs + totalContracts} 件（バグ {totalBugs} · 別契約 {totalContracts}）"
   let totals := lang
-    s!"**{count} of {targets} documents have an inventory** · {rules} requirements · {operations} operations identified so far"
-    s!"**全 {targets} 文書のうち {count} 文書に棚卸し記録あり** · 現時点で {rules} 要件 · {operations} 操作"
-  let alt := lang "Documents started and coverage by document. Expand the tables below for values and links."
-    "規格群の着手数と文書別カバレッジ。数値とリンクは下の表にあります。"
-  let mut lines := #[lang "## Milestones" "## マイルストーン", "", totals, "",
+    s!"**{count} of {targets} documents have an inventory** · {modeled}/{rules} requirements formalized · {tested}/{observable} observable requirements peer-tested{peerPart}"
+    s!"**全 {targets} 文書のうち {count} 文書に棚卸し記録あり** · 特定済み {modeled}/{rules} 要件を形式化 · 観測可能 {tested}/{observable} 要件を外部実装と照合{peerPart}"
+  let alt := lang "Formalized and peer-tested coverage by standard. Full counts and report links are in the table below."
+    "特定済み要件のカバレッジと外部実装照合。全件の数値とリンクはすぐ下の表にあります。"
+  let mut lines := #[lang "## Coverage and milestones" "## カバレッジとマイルストーン", "", totals, "",
     "<picture>", s!"  <source media=\"(max-width: 540px)\" srcset=\"{image}.compact.svg\">",
     s!"  <img src=\"{image}.svg\" width=\"800\" alt=\"{alt}\">", "</picture>", ""]
-  if count > limit then
-    lines := lines ++ #[lang s!"Showing the first {limit} documents by Spec coverage."
-      s!"Spec カバレッジ上位 {limit} 文書を表示しています。", ""]
-  lines := lines ++ #["<details>", lang "<summary>Counts and reports by document</summary>"
-    "<summary>文書別の件数と詳細レポート</summary>", "",
-    lang "| Document | Spec | Impl | Interop |" "| 文書 | Spec | Impl | Interop |", "| --- | ---: | ---: | ---: |"]
+  let shown := (featured titles results).length
+  let totalRows := titles.length + (results.map fun (_, r) =>
+    if r.score.pending > 0 then r.scopes.length else 0).sum
+  if totalRows > shown then
+    lines := lines ++ #[lang s!"Chart shows the top {limit} standards and active scopes by Spec coverage."
+      s!"チャートは Spec カバレッジ上位 {limit} 件の規格・スコープを表示しています。", ""]
+  lines := lines ++ #[
+    lang "| Standard / Scope | Spec | Interop | Peers & divergences |"
+      "| 規格 / スコープ | Spec | Interop | 照合実装と検出されたズレ |",
+    "| --- | ---: | ---: | --- |"]
   for (k, name) in titles.mergeSort (·.2 ≤ ·.2) do
     let title := cell name ++ (if k.startsWith "rfc" then s!" · RFC {k.drop 3}" else "")
     let mut link := s!"[{title}](docs/progress/{k}.md)"
     let result := (results.lookup k).getD default
+    let hasSuite := (docs.lookup k).any (!·.comparisons.isEmpty)
     if result.score.pending > 0 then
       let n := formatCount result.score.pending
       link := link ++ lang s!" · Unclassified sections {n}" s!" · 未分類 {n} 節"
-    lines := lines.push (row (link :: metrics result.score))
+    lines := lines.push (row (link :: metrics result.score ++ [peerSummary result.score hasSuite ja]))
     for (scope, view) in result.scopes do
-      lines := lines.push (row (s!"↳ [{cell scope}](docs/progress/{k}.md#scopes)" :: metrics view))
+      lines := lines.push (row (s!"↳ [{cell scope}](docs/progress/{k}.md#scopes)" ::
+        metrics view ++ [peerSummary view false ja]))
   if results.any (!·.2.scopes.isEmpty) then
     lines := lines ++ #["", lang
-      "↳ shows a group of sections within a document. A ? marks a scope with unclassified sections."
-      "↳ は文書内の特定の節の集計です。未分類の節がある範囲の割合は ? で示します。"]
-  lines := lines ++ #["", "</details>", "", "<details>",
-    lang s!"<summary>All {groups.length} collections by stage</summary>" s!"<summary>全 {groups.length} 規格群の進捗</summary>", "",
+      "↳ shows a self-contained section scope within a larger standard. A ? marks a document or scope with unclassified sections."
+      "↳ は大きな規格内で分類が完了した節スコープの集計です。未分類の節が残る範囲の割合は ? で示します。"]
+  lines := lines ++ #["", "<details>",
+    lang s!"<summary>All {groups.length} target collections ({targets} documents)</summary>"
+      s!"<summary>全 {groups.length} 規格群の対象一覧（{targets} 文書）</summary>", "",
     lang "Each document has one current stage and may belong to several collections."
       "文書ごとに現在の段階を一つ数えます。同じ文書が複数の規格群に入ることがあります。", "",
     lang "| Collection | Not started | In progress | Formalized | Interop tested | Total |"
@@ -95,11 +137,11 @@ def overview (titles : Rows String) (groups : Groups) (results : Results) (ja : 
     let counts := stages.map fun stage => toString (keys.countP (fun k => status results k == stage))
     lines := lines.push (row ([s!"[{title}](docs/progress/targets.md#{group})"] ++ counts ++ [toString keys.length]))
   lines := lines ++ #["", "</details>", "",
-    lang ("Spec counts fully modeled requirements, Impl counts operations with conformance proofs, " ++
-      "and Interop counts requirements compared with reviewed external implementations in differential property tests " ++
-      "(independent models alone earn no Interop credit). Each denominator comes from the document’s inventory.")
-      ("Spec は形式化した要件、Impl は証明付きの操作、Interop は審査済みの外部実装と差分 PBT で比較した要件の割合です" ++
-       "（独立モデルのみの照合は Interop に加算しません）。分母は各文書の棚卸しに基づきます。部分対応は Spec の分子に含めません。"), "",
+    lang ("Spec counts fully modeled protocol requirements (partial coverage earns 0), and Interop counts observable requirements " ++
+      "verified via kernel-checked ↔ decision procedures against reviewed external implementations in differential property tests " ++
+      "(in-repository models earn 0% Interop; clauses with no external API surface legitimately leave Interop below 100%).")
+      ("Spec は形式化が完了したプロトコル要件（部分対応は 0 計上）、Interop は `↔` 同値が機械検査された決定手続きを通じて審査済み外部実装と差分 PBT で照合した要件の割合です" ++
+       "（独立モデルのみの照合は 0% 計上。外部 API の入出力に現れない条文がある規格では Interop が 100% 未満になるのが自然な姿です）。"), "",
     lang ("[Counting rules](policy/coverage.md) · [Comparison results and published cases](docs/progress/comparisons.md)" ++
       " · [All targets](docs/progress/targets.md)")
       "[集計方法](policy/coverage.ja.md) · [比較結果・公開テスト集](docs/progress/comparisons.md) · [全対象](docs/progress/targets.md)"]
@@ -108,7 +150,7 @@ def overview (titles : Rows String) (groups : Groups) (results : Results) (ja : 
 def targetList (catalog : Catalog) (results : Results) : String := Id.run do
   let mut lines := #["<!-- Generated by lake exe progress write. See policy/coverage.md to change targets. -->",
     "# Milestone targets", "",
-    "[Overview](../../README.md#milestones) · [Selection policy](../../policy/scope.md) · [Counting rules](../../policy/coverage.md)", "",
+    "[Overview](../../README.md#coverage-and-milestones) · [Selection policy](../../policy/scope.md) · [Counting rules](../../policy/coverage.md)", "",
     s!"**{catalog.targets.length} distinct documents** across {catalog.groups.length} collections. " ++
     "A document keeps the same stage wherever it appears. Listing a target gives no coverage credit.", "",
     s!"The [catalog](../../standards/catalog.json) records indexes retrieved on {catalog.retrieved}. " ++
@@ -158,30 +200,33 @@ private def ruleRow (link id : String) (r : Rule) (symbols : Symbols) (hits : Hi
   let gap := (r.gap.map fun reason => " · " ++ cell reason).getD ""
   return row [link, s!"<a id=\"req-{id}\"></a>`{id}`", cell r.text, state, evidence ++ gap, pbt]
 
-private def operationRow (op : Operation) (symbols : Symbols) : String :=
-  let refs := ", ".intercalate (op.requirements.map fun r => s!"[`{r}`](#req-{r})")
-  let cols := match op.evidence with
-    | .missing => ["—", "—", "—"]
-    | .candidate name => [symbol symbols name ++ " (uncredited)", "—", "—"]
-    | .proved fn contract proof => [fn, contract, proof].map (symbol symbols)
-  row (cell op.text :: refs :: cols)
+private def decisionRow (name : String) (d : Decision) (symbols : Symbols) : String :=
+  let domain := match symbols[d.iff]?.bind (·.iff) with
+    | some shape =>
+      if shape.premises.isEmpty then "Unconditional"
+      else ", ".intercalate (shape.premises.map codeCell)
+    | none => "—"
+  row ([s!"`{name}`"] ++ [d.fn, d.contract, d.iff].map (symbol symbols) ++ [domain])
 
 def detail (key url : String) (doc : Document) (result : Result) (symbols : Symbols) (hits : Hits) : String := Id.run do
   let src := doc.source.url
   let link := sectionLink (if key.startsWith "whatwg-" then src else url)
   let pin := if src != url then s!"[Pinned source]({src}) · " else ""
   let s := result.score
+  let hasSuite := !doc.comparisons.isEmpty
   let mut lines := #[notice, "# " ++ doc.name, "",
     s!"[{doc.edition}]({url}) · {pin}[Inventory](../../standards/inventory/{key}.json) · [Counting rules](../../policy/coverage.md)", "",
-    "| Stage | Spec | Impl | Interop |", "| --- | ---: | ---: | ---: |", row (s.status :: metrics s), "",
+    "| Stage | Spec | Interop | Peers & divergences |",
+    "| --- | ---: | ---: | --- |",
+    row (s.status :: metrics s ++ [peerSummary s hasSuite false]), "",
     s!"Sections {doc.sectionIds.length} · Excluded requirements {s.excluded} · Partial requirements {s.partial} · Sections awaiting classification {s.pending}", ""]
   if !result.scopes.isEmpty then
     lines := lines ++ #["## Scopes", "", "Section totals are part of this document. They add no extra milestones.", "",
-      "| Scope | Sections | Stage | Spec | Impl | Interop | Implementation only / model only / both |",
-      "| --- | --- | --- | ---: | ---: | ---: | ---: |"]
+      "| Scope | Sections | Stage | Spec | Interop | Peers & divergences | Implementation only / model only / both |",
+      "| --- | --- | --- | ---: | ---: | --- | ---: |"]
     for (name, view) in result.scopes do
       let refs := ", ".intercalate (((doc.scopes.lookup name).getD []).map link)
-      lines := lines.push (row ([cell name, refs, view.status] ++ metrics view ++ [peerCounts view]))
+      lines := lines.push (row ([cell name, refs, view.status] ++ metrics view ++ [peerSummary view false false, peerCounts view]))
     lines := lines.push ""
   if !doc.pendingSections.isEmpty then
     lines := lines ++ #[s!"The [inventory](../../standards/inventory/{key}.json) lists " ++
@@ -224,9 +269,12 @@ def detail (key url : String) (doc : Document) (result : Result) (symbols : Symb
     | .classified kind reason => other := other.push (row [link id, kind, cell reason])
     | .rules rules =>
       for (name, r) in rules do lines := lines.push (ruleRow (link id) name r symbols hits)
-  lines := lines ++ #["", "## Operations", "", "| Operation | Requirements | Implementation | Contract | Proof |",
-    "| --- | --- | --- | --- | --- |"]
-  for (_, op) in doc.operations do lines := lines.push (operationRow op symbols)
+  if !doc.decisions.isEmpty then
+    lines := lines ++ #["", "## Verified decision procedures", "",
+      "| Decision | Function | Spec contract | Equivalence theorem (↔) | Domain condition |",
+      "| --- | --- | --- | --- | --- |"]
+    for (name, dec) in doc.decisions do
+      lines := lines.push (decisionRow name dec symbols)
   if !other.isEmpty then
     lines := lines ++ #["", "## Other sections", "", "| § | Classification | Reason |", "| --- | --- | --- |"] ++ other
   return "\n".intercalate lines.toList ++ "\n"

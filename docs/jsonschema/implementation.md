@@ -4,7 +4,7 @@
 
 The `validate` command converts a JSON schema document into a Lean `Schema` and uses it to check several values.
 
-Run these commands from the repository root. To use the implementation directly in Lean, first run `lake build JsonSchemaLean`.
+Run these commands from the repository root. To use the implementation directly in Lean, first run `lake build JsonSchemaDecide`.
 
 ## Require a nonempty city name
 
@@ -56,14 +56,14 @@ The CLI also reports unknown keywords as `unsupported` to make its coverage expl
 
 ## Schema normalization
 
-- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../Impl/JsonSchemaLean/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
-- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../Impl/JsonSchemaLean/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
+- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) compares numbers by mathematical value, arrays in order, and objects independently of key order. The [adapter](../../Decide/JsonSchemaDecide/Value.lean) converts decimals to rational numbers. Both `1` and `1.0` are the same integer. `multipleOf` uses exact arithmetic. The theorem `equivalent_of_perm` covers permutations of objects with unique keys. Use unique keys when constructing `.obj` directly in Lean.
+- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) lets adjacent keywords interact. The [compiler](../../Decide/JsonSchemaDecide/Compile.lean) supplies `items` with the length of `prefixItems` and `additionalProperties` with the names from the local `properties`. Declarations in a different `allOf` branch stay separate.
 - Values in `properties` are subschemas. Values of `const` and `default` are data. The shared function [`position`](../../Spec/JsonSchema/Document/Syntax.lean) identifies where to recurse.
 
 ## Validation after normalization
 
 ```lean
-import JsonSchemaLean
+import JsonSchemaDecide
 open JsonSchema
 
 example : Conforms Schema.validate := Schema.validate_conforms
@@ -85,8 +85,8 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 | Values and equality | [`Value`](../../Spec/JsonSchema/Value.lean) and [`Equivalent`](../../Spec/JsonSchema/Equality.lean) |
 | Direct tests on values | [`Assertion.Holds`](../../Spec/JsonSchema/Assertion.lean) |
 | Composition and application to children | [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) |
-| Executable decision | [`Schema.validate`](../../Impl/JsonSchemaLean/Validate.lean) |
-| Agreement and evidence | [`validate_iff` and `check_iff`](../../Impl/JsonSchemaLean/Correctness.lean) |
+| Executable decision | [`Schema.validate`](../../Decide/JsonSchemaDecide/Validate.lean) |
+| Agreement and evidence | [`validate_iff` and `check_iff`](../../Decide/JsonSchemaDecide/Correctness.lean) |
 
 For every normalized schema `s` and value `v`, `s.validate v = true ↔ s.Satisfies v`. Leaf assertions are decidable predicates run with `decide`. Recursive applicators have separately written logical and executable definitions, with a proof of equivalence. For example, `oneOf` counts successful positions. A list of alternatives `[true, true]` therefore rejects every instance.
 
@@ -94,8 +94,8 @@ A successful `s.check v : Option s.Valid` returns the same value with evidence. 
 
 | Step | Function | Proof scope |
 | --- | --- | --- |
-| Read text and convert values | `Lean.Json.parse`, [`Value.ofJson`](../../Impl/JsonSchemaLean/Value.lean) | Agreement with the grammar and receiver policy remains open |
-| Normalize the document | [`Draft202012.compile`](../../Impl/JsonSchemaLean/Compile.lean) | Preservation of meaning as defined by [`Normalizes`](../../Spec/JsonSchema/Document.lean) remains open |
-| Check a value | `Schema.validate` | [`validate_iff`](../../Impl/JsonSchemaLean/Correctness.lean) proves equivalence with `Satisfies` |
+| Read text and convert values | `Lean.Json.parse`, [`Value.ofJson`](../../Decide/JsonSchemaDecide/Value.lean) | Agreement with the grammar and receiver policy remains open |
+| Normalize the document | [`Draft202012.compile`](../../Decide/JsonSchemaDecide/Compile.lean) | Preservation of meaning as defined by [`Normalizes`](../../Spec/JsonSchema/Document.lean) remains open |
+| Check a value | `Schema.validate` | [`validate_iff`](../../Decide/JsonSchemaDecide/Correctness.lean) proves equivalence with `Satisfies` |
 
 [Comparison with document evaluation](../../Interop/README.md)

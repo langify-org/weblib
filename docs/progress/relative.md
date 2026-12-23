@@ -3,9 +3,9 @@
 
 [draft-handrews-relative-json-pointer-01 · January 2018](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01) · [Pinned source](https://www.ietf.org/archive/id/draft-handrews-relative-json-pointer-01.txt) · [Inventory](../../standards/inventory/relative.json) · [Counting rules](../../policy/coverage.md)
 
-| Stage | Spec | Impl | Interop |
-| --- | ---: | ---: | ---: |
-| In Progress | 2/11 (18.2%) | 1/3 (33.3%) | 0/11 (0.0%) |
+| Stage | Spec | Interop | Peers & divergences |
+| --- | ---: | ---: | --- |
+| In Progress | 2/11 (18.2%) | 0/11 (0.0%) | Published corpus |
 
 Sections 14 · Excluded requirements 0 · Partial requirements 0 · Sections awaiting classification 0
 
@@ -33,13 +33,11 @@ Uses [rfc6901](rfc6901.md), [rfc8259](rfc8259.md).
 | [8](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-8) | <a id="req-context"></a>`context` | Use the correct syntax for the location and the application. | Uncovered | — | — |
 | [10](https://datatracker.ietf.org/doc/html/draft-handrews-relative-json-pointer-01#section-10) | <a id="req-boundary"></a>`boundary` | Prevent a pointer from escaping its original document in a composite. | Uncovered | — | — |
 
-## Operations
+## Verified decision procedures
 
-| Operation | Requirements | Implementation | Contract | Proof |
+| Decision | Function | Spec contract | Equivalence theorem (↔) | Domain condition |
 | --- | --- | --- | --- | --- |
-| Recognize relative pointer strings. | [`count`](#req-count), [`suffix`](#req-suffix) | [`JsonPointer.Relative.isPointer`](../../Spec/JsonPointer/Relative.lean#L17) | [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14) | [`JsonPointer.Relative.isPointer_iff`](../../Spec/JsonPointer/Relative.lean#L20) |
-| Evaluate relative to a document location. | [`up`](#req-up), [`follow`](#req-follow), [`key`](#req-key), [`errors`](#req-errors) | — | — | — |
-| Read a JSON string as a relative pointer. | [`string`](#req-string) | — | — | — |
+| `syntax` | [`JsonPointer.Relative.isPointer`](../../Spec/JsonPointer/Relative.lean#L17) | [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14) | [`JsonPointer.Relative.isPointer_iff`](../../Spec/JsonPointer/Relative.lean#L20) | Unconditional |
 
 ## Other sections
 

@@ -75,7 +75,7 @@
             default = pkgs.mkShell { packages = [ lean pkgs.curl pkgs.xmlstarlet ]; };
           };
 
-          # A clean checkout with no implementation, example or interop sources.
+          # A clean checkout with no decision-procedure, example or interop sources.
           checks.spec = pkgs.runCommand "weblib-spec" { nativeBuildInputs = [ lean ]; } ''
             export HOME=$TMPDIR
             cp -r ${source spec} work
@@ -128,7 +128,7 @@
             ./lean-toolchain ./lakefile.toml ./lake-manifest.json ./flake.lock ./policy/peers.json
             ./tools/Progress ./tools/ProgressMain.lean ./tools/Markup.lean ./tools/Tests/Progress.lean
             ./standards ./THIRD_PARTY_NOTICES.md ./docs/progress
-            ./Spec ./Impl ./Interop ./README.md ./README.ja.md
+            ./Spec ./Decide ./WeblibDecide.lean ./Interop ./README.md ./README.ja.md
           ]) [ pkgs.xmlstarlet ] ''
             lake lean tools/Tests/Progress.lean
             lake exe progress check --nix-evidence ${self.packages.${system}.default.evidence}
@@ -142,7 +142,7 @@
             default = pkgs.stdenv.mkDerivation (peers.environment // {
               name = "weblib-examples";
               outputs = [ "out" "evidence" ];
-              src = source (spec ++ [ ./Impl ./examples ./Interop ./tools/AuditAll.lean ./tools/run-lean.sh ]);
+              src = source (spec ++ [ ./Decide ./WeblibDecide.lean ./examples ./Interop ./tools/AuditAll.lean ./tools/run-lean.sh ]);
               nativeBuildInputs = [ lean ];
               buildPhase = ''
                 export HOME=$TMPDIR

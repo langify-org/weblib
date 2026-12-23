@@ -1,6 +1,6 @@
 import WeblibInterop
 
-/-! No Http or HttpLean imports. Construct inputs, including malformed
+/-! No Http or HttpDecide imports. Construct inputs, including malformed
 spellings, before starting any peer or the system under test. -/
 
 open Lean Interop

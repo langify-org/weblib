@@ -3,9 +3,9 @@
 
 [HTML Living Standard · 21 December 2026](https://html.spec.whatwg.org/multipage/) · [Pinned source](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/) · [Inventory](../../standards/inventory/whatwg-html.json) · [Counting rules](../../policy/coverage.md)
 
-| Stage | Spec | Impl | Interop |
-| --- | ---: | ---: | ---: |
-| In Progress | ? | ? | ? |
+| Stage | Spec | Interop | Peers & divergences |
+| --- | ---: | ---: | --- |
+| In Progress | ? | ? | 4 peers · 0 divergences |
 
 Sections 1240 · Excluded requirements 0 · Partial requirements 0 · Sections awaiting classification 1238
 
@@ -13,9 +13,9 @@ Sections 1240 · Excluded requirements 0 · Partial requirements 0 · Sections a
 
 Section totals are part of this document. They add no extra milestones.
 
-| Scope | Sections | Stage | Spec | Impl | Interop | Implementation only / model only / both |
-| --- | --- | --- | ---: | ---: | ---: | ---: |
-| SSE · HTML §§9.2.5–9.2.6 | [parsing-an-event-stream](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream), [event-stream-interpretation](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation) | Interop Tested | 25/25 (100.0%) | 16/16 (100.0%) | 25/25 (100.0%) | 18 / 0 / 7 |
+| Scope | Sections | Stage | Spec | Interop | Peers & divergences | Implementation only / model only / both |
+| --- | --- | --- | ---: | ---: | --- | ---: |
+| SSE · HTML §§9.2.5–9.2.6 | [parsing-an-event-stream](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream), [event-stream-interpretation](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation) | Interop Tested | 25/25 (100.0%) | 25/25 (100.0%) | 4 peers · 0 divergences | 18 / 0 / 7 |
 
 The [inventory](../../standards/inventory/whatwg-html.json) lists 1238 further headings as pending. Whole-document fractions remain unknown.
 
@@ -63,23 +63,23 @@ Requirements credited to Interop · 18 with external implementations only · 7 u
 | [event-stream-interpretation](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation) | <a id="req-reset"></a>`reset` | Clear data and type buffers after processing a blank line, including non-browser minimum behavior. | Covered | [`Sse.Buffers.reset`](../../Spec/Sse/Events.lean#L64), [`Sse.Applies.blank`](../../Spec/Sse/Events.lean#L82) | [`Sse.reset` · 67](comparisons.md#obs-Sse.reset), [`Sse.noData` · 43](comparisons.md#obs-Sse.noData) |
 | [event-stream-interpretation](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation) | <a id="req-queue"></a>`queue` | Queue tasks in order and dispatch only if not closed at execution time. | Covered | [`Sse.Interprets`](../../Spec/Sse.lean#L53), [`Sse.Signal`](../../Spec/Sse/Events.lean#L15), [`Sse.Delivery`](../../Spec/Sse/Events.lean#L90) | [`Sse.open` · 568](comparisons.md#obs-Sse.open), [`Sse.closed` · 294](comparisons.md#obs-Sse.closed), [`Sse.early` · 567](comparisons.md#obs-Sse.early) |
 
-## Operations
+## Verified decision procedures
 
-| Operation | Requirements | Implementation | Contract | Proof |
+| Decision | Function | Spec contract | Equivalence theorem (↔) | Domain condition |
 | --- | --- | --- | --- | --- |
-| Check a parsed MIME essence. | [`mime`](#req-mime) | [`Sse.mediaType`](../../Impl/SseLean/Grammar.lean#L6) | [`Sse.MediaType`](../../Spec/Sse/Grammar.lean#L9) | [`Sse.mediaType_iff`](../../Impl/SseLean/Grammar.lean#L8) |
-| Recognize the producer grammar on scalar values. | [`stream`](#req-stream), [`alphabet`](#req-alphabet), [`endings`](#req-endings) | [`Sse.isStream`](../../Impl/SseLean/Grammar.lean#L10) | [`Sse.Syntax`](../../Spec/Sse/Grammar.lean#L24) | [`Sse.isStream_iff`](../../Impl/SseLean/Grammar.lean#L13) |
-| Recognize a complete UTF-8 producer stream. | [`utf8`](#req-utf8), [`stream`](#req-stream) | [`Sse.validWire`](../../Impl/SseLean/Grammar.lean#L15) | [`Sse.Wire`](../../Spec/Sse/Grammar.lean#L27) | [`Sse.validWire_iff`](../../Impl/SseLean/Grammar.lean#L17) |
-| Advance the UTF-8 decoder. | [`decode`](#req-decode) | [`Sse.readByte`](../../Impl/SseLean/Decode.lean#L33) | [`Sse.ReadByte`](../../Spec/Sse/Decode.lean#L28) | [`Sse.readByte_iff`](../../Impl/SseLean/Decode.lean#L45) |
-| Decode with replacement and leading BOM handling. | [`decode`](#req-decode), [`bom`](#req-bom) | [`Sse.decode`](../../Impl/SseLean/Decode.lean#L68) | [`Sse.Decodes`](../../Spec/Sse/Decode.lean#L46) | [`Sse.decode_iff`](../../Impl/SseLean/Decode.lean#L72) |
-| Recognize line endings incrementally. | [`framing`](#req-framing) | [`Sse.scanLine`](../../Impl/SseLean/Lines.lean#L22) | [`Sse.LineStep`](../../Spec/Sse/Lines.lean#L14) | [`Sse.scanLine_iff`](../../Impl/SseLean/Lines.lean#L27) |
-| Classify and split one complete line. | [`colon`](#req-colon), [`bare`](#req-bare), [`comment`](#req-comment) | [`Sse.parseLine`](../../Impl/SseLean/Lines.lean#L59) | [`Sse.ReadsLine`](../../Spec/Sse/Lines.lean#L32) | [`Sse.parseLine_iff`](../../Impl/SseLean/Lines.lean#L88) |
-| Read a decimal delay without a fixed precision limit. | [`retry`](#req-retry) | [`Sse.milliseconds`](../../Impl/SseLean/Events.lean#L6) | [`Sse.Milliseconds`](../../Spec/Sse/Events.lean#L55) | [`Sse.milliseconds_iff`](../../Impl/SseLean/Events.lean#L9) |
-| Construct a message for nonempty data. | [`message`](#req-message) | [`Sse.message`](../../Impl/SseLean/Events.lean#L12) | [`Sse.Dispatch`](../../Spec/Sse/Events.lean#L58) | [`Sse.message_iff`](../../Impl/SseLean/Events.lean#L16) |
-| Update buffers and emit the appropriate effects. | [`names`](#req-names), [`data`](#req-data), [`event`](#req-event), [`id`](#req-id), [`retry`](#req-retry), [`blank`](#req-blank), [`empty`](#req-empty), [`reset`](#req-reset), [`commit`](#req-commit) | [`Sse.applyLine`](../../Impl/SseLean/Events.lean#L27) | [`Sse.Applies`](../../Spec/Sse/Events.lean#L69) | [`Sse.applyLine_iff`](../../Impl/SseLean/Events.lean#L67) |
-| Process one raw line. | [`blank`](#req-blank), [`comment`](#req-comment), [`names`](#req-names), [`bare`](#req-bare) | [`Sse.process`](../../Impl/SseLean/Events.lean#L86) | [`Sse.Process`](../../Spec/Sse/Events.lean#L86) | [`Sse.process_iff`](../../Impl/SseLean/Events.lean#L89) |
-| Consume a chunk without flushing the stream. | [`buffering`](#req-buffering), [`framing`](#req-framing) | [`Sse.Parser.feed`](../../Impl/SseLean.lean#L13) | [`Sse.Advances`](../../Spec/Sse.lean#L32) | [`Sse.Parser.feed_iff`](../../Impl/SseLean.lean#L27) |
-| Keep committed ID and retry settings at EOF. | [`eof`](#req-eof) | [`Sse.Parser.finish`](../../Impl/SseLean.lean#L51) | [`Sse.Ends`](../../Spec/Sse.lean#L44) | [`Sse.Parser.finish_iff`](../../Impl/SseLean.lean#L54) |
-| Interpret a byte stream, including incomplete input. | [`initialize`](#req-initialize), [`eof`](#req-eof), [`queue`](#req-queue) | [`Sse.read`](../../Impl/SseLean.lean#L58) | [`Sse.Interprets`](../../Spec/Sse.lean#L53) | [`Sse.read_iff`](../../Impl/SseLean.lean#L62) |
-| Interpret any partition of the stream. | [`buffering`](#req-buffering), [`queue`](#req-queue) | [`Sse.readChunks`](../../Impl/SseLean.lean#L97) | [`Sse.Interprets`](../../Spec/Sse.lean#L53) | [`Sse.readChunks_iff`](../../Impl/SseLean.lean#L105) |
-| Check readiness at task execution time. | [`queue`](#req-queue) | [`Sse.deliver`](../../Impl/SseLean/Events.lean#L92) | [`Sse.Delivery`](../../Spec/Sse/Events.lean#L90) | [`Sse.deliver_iff`](../../Impl/SseLean/Events.lean#L95) |
+| `mime` | [`Sse.mediaType`](../../Decide/SseDecide/Grammar.lean#L6) | [`Sse.MediaType`](../../Spec/Sse/Grammar.lean#L9) | [`Sse.mediaType_iff`](../../Decide/SseDecide/Grammar.lean#L8) | Unconditional |
+| `grammar` | [`Sse.isStream`](../../Decide/SseDecide/Grammar.lean#L10) | [`Sse.Syntax`](../../Spec/Sse/Grammar.lean#L24) | [`Sse.isStream_iff`](../../Decide/SseDecide/Grammar.lean#L13) | Unconditional |
+| `wire` | [`Sse.validWire`](../../Decide/SseDecide/Grammar.lean#L15) | [`Sse.Wire`](../../Spec/Sse/Grammar.lean#L27) | [`Sse.validWire_iff`](../../Decide/SseDecide/Grammar.lean#L17) | Unconditional |
+| `byte` | [`Sse.readByte`](../../Decide/SseDecide/Decode.lean#L33) | [`Sse.ReadByte`](../../Spec/Sse/Decode.lean#L28) | [`Sse.readByte_iff`](../../Decide/SseDecide/Decode.lean#L45) | Unconditional |
+| `decode` | [`Sse.decode`](../../Decide/SseDecide/Decode.lean#L68) | [`Sse.Decodes`](../../Spec/Sse/Decode.lean#L46) | [`Sse.decode_iff`](../../Decide/SseDecide/Decode.lean#L72) | Unconditional |
+| `lines` | [`Sse.scanLine`](../../Decide/SseDecide/Lines.lean#L22) | [`Sse.LineStep`](../../Spec/Sse/Lines.lean#L14) | [`Sse.scanLine_iff`](../../Decide/SseDecide/Lines.lean#L27) | Unconditional |
+| `line` | [`Sse.parseLine`](../../Decide/SseDecide/Lines.lean#L59) | [`Sse.ReadsLine`](../../Spec/Sse/Lines.lean#L32) | [`Sse.parseLine_iff`](../../Decide/SseDecide/Lines.lean#L88) | Unconditional |
+| `milliseconds` | [`Sse.milliseconds`](../../Decide/SseDecide/Events.lean#L6) | [`Sse.Milliseconds`](../../Spec/Sse/Events.lean#L55) | [`Sse.milliseconds_iff`](../../Decide/SseDecide/Events.lean#L9) | Unconditional |
+| `dispatch` | [`Sse.message`](../../Decide/SseDecide/Events.lean#L12) | [`Sse.Dispatch`](../../Spec/Sse/Events.lean#L58) | [`Sse.message_iff`](../../Decide/SseDecide/Events.lean#L16) | Unconditional |
+| `apply` | [`Sse.applyLine`](../../Decide/SseDecide/Events.lean#L27) | [`Sse.Applies`](../../Spec/Sse/Events.lean#L69) | [`Sse.applyLine_iff`](../../Decide/SseDecide/Events.lean#L67) | Unconditional |
+| `process` | [`Sse.process`](../../Decide/SseDecide/Events.lean#L86) | [`Sse.Process`](../../Spec/Sse/Events.lean#L86) | [`Sse.process_iff`](../../Decide/SseDecide/Events.lean#L89) | Unconditional |
+| `feed` | [`Sse.Parser.feed`](../../Decide/SseDecide.lean#L13) | [`Sse.Advances`](../../Spec/Sse.lean#L32) | [`Sse.Parser.feed_iff`](../../Decide/SseDecide.lean#L27) | Unconditional |
+| `finish` | [`Sse.Parser.finish`](../../Decide/SseDecide.lean#L51) | [`Sse.Ends`](../../Spec/Sse.lean#L44) | [`Sse.Parser.finish_iff`](../../Decide/SseDecide.lean#L54) | Unconditional |
+| `read` | [`Sse.read`](../../Decide/SseDecide.lean#L58) | [`Sse.Interprets`](../../Spec/Sse.lean#L53) | [`Sse.read_iff`](../../Decide/SseDecide.lean#L62) | Unconditional |
+| `chunks` | [`Sse.readChunks`](../../Decide/SseDecide.lean#L94) | [`Sse.Interprets`](../../Spec/Sse.lean#L53) | [`Sse.readChunks_iff`](../../Decide/SseDecide.lean#L102) | Unconditional |
+| `deliver` | [`Sse.deliver`](../../Decide/SseDecide/Events.lean#L92) | [`Sse.Delivery`](../../Spec/Sse/Events.lean#L90) | [`Sse.deliver_iff`](../../Decide/SseDecide/Events.lean#L95) | Unconditional |

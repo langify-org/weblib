@@ -2,9 +2,9 @@
 
 [Weblib](README.md) · [日本語](CONTRIBUTING.ja.md) · [Normative policies](policy/README.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Governance](GOVERNANCE.md) · [Security](SECURITY.md)
 
-A contribution can start with a single clause. Identify the pinned edition and section, then express its rule and consequences in `Spec`. Reference implementations (`Impl/`) and external comparisons (`Interop/`) are optional extensions.
+A contribution can start with a single clause. Identify the pinned edition and section, then express its rule and consequences in `Spec/`. Decision procedures (`Decide/`), sample applications (`examples/`) and external comparisons (`Interop/`) are optional extensions.
 
-Before writing code, review the [normative policy index](policy/README.md), [architecture and trust rules](policy/trust.md), [Lean 4 coding conventions](policy/lean-style.md) and [reuse review](docs/records/reuse.md).
+Before writing code, review the [normative policy index and epistemic rule categories](policy/README.md), [architecture, trust and residual audit holes](policy/trust.md), [Lean 4 coding conventions](policy/lean-style.md) and [reuse review](docs/records/reuse.md).
 
 ## Contribution tracks
 
@@ -27,17 +27,17 @@ Choose the track matching your change. Every track has a concise Definition of D
 
 **DoD:** `lake test -- spec` passes with zero `sorry` and only approved axioms; public declarations cited by inventories are non-`private`; denominators are intact (any split or excluded rule is explained in the PR); `lake exe progress lint` (and `verify` when pins or excerpts change) passes.
 
-### Reference implementations and differential PBT
+### Decision procedures (`Decide/`) and differential PBT (`Interop/`)
 
-1. Place optional reference code under `Impl/<Subject>Lean.lean`, register it in [`lakefile.toml`](lakefile.toml) (`srcDir = "Impl"`) and import it in [`tools/AuditAll.lean`](tools/AuditAll.lean). Prove conformance in a theorem whose type mentions both the `function` and the `Spec` `contract`. Leave unproved functions marked as `candidate` in the inventory.
-2. Add `check.sh` and `peer.nix` to `Interop/<Subject>/` and register third-party peers in [`policy/peers.json`](policy/peers.json) following the [external comparison policy](policy/interop.md) and [execution guide](Interop/README.md). Keep generated differential inputs separate from fixed corpora and `examples/`, honor `WEBLIB_SEED`, fail with shrunk counterexamples on mismatch, cite reviewed `peers` IDs on `implementation` observations (in-repository `model` scripts earn no `Interop` credit), and record any peer bug rulings in `divergences` with a `Spec` theorem witness.
+1. Place computable decision procedures under `Decide/<Subject>Decide.lean`, register the library in [`lakefile.toml`](lakefile.toml) (`srcDir = "Decide"`) and import it in [`WeblibDecide.lean`](WeblibDecide.lean). Register kernel-checked `↔` theorems (`{"function": ..., "spec": ..., "iff": ...}`) in `decisions` of `standards/inventory/<id>.json`; concrete sample applications that pick one permitted profile (such as `JsonRpcServer`) belong in `examples/`.
+2. Add `check.sh` and `peer.nix` to `Interop/<Subject>/` and register third-party peers in [`policy/peers.json`](policy/peers.json) following the [external comparison policy](policy/interop.md) and [execution guide](Interop/README.md). Keep generated differential inputs separate from fixed corpora and `examples/`, honor `WEBLIB_SEED`, fail with shrunk counterexamples on mismatch, cite reviewed `peers` IDs on `implementation` observations (in-repository `model` scripts earn `0%` `Interop` credit), and record peer bugs or separate-contract boundaries in `divergences` with minimal reproducer `input`s and `Spec` witness theorems.
 
-**DoD:** `lake test -- proofs`, the relevant `lake test -- <Subject>` suite, `nix develop .#interop -c lake exe progress write` and `nix flake check` all pass with `0 skipped, 0 failed`.
+**DoD:** `lake test -- proofs`, the relevant `lake test -- <Subject>` suite, `nix develop .#interop -c lake exe progress write` and `nix flake check` all pass with `0 skipped, 0 failed`, and the [five residual audit holes](policy/trust.md#residual-audit-holes-what-mechanical-checks-do-not-close) have been checked.
 
 ### Documentation, translations and meta / TCB changes
 
 1. Place explanatory guides in [`docs/`](docs/README.md) and point-in-time reuse or upstream notes in [`docs/records/`](docs/records/reuse.md).
-2. **Separate meta / TCB PRs from standards work.** Normative rules (`policy/*.md`), verifier logic (`tools/`, except registering an `Impl` import in `tools/AuditAll.lean`), sandbox harnesses (`flake.nix`, `Interop/default.nix`, `Interop/observations.mjs`, `Interop/WeblibInterop.lean`), `AGENTS.md` and `.github/` form Weblib's audit TCB (see [two-plane separation](policy/README.md#two-planes-ordinary-standards-work-vs-audit-tcb)). Never alter TCB files to green-light a specification PR; propose rule or tooling changes in standalone PRs with corresponding [Lean tests](tools/Tests/) (for example `lake lean tools/Tests/Progress.lean`).
+2. **Separate meta / TCB PRs from standards work.** Normative rules (`policy/*.md`), verifier logic (`tools/`, except registering a target import in `tools/AuditAll.lean`), sandbox harnesses (`flake.nix`, `Interop/default.nix`, `Interop/observations.mjs`, `Interop/WeblibInterop.lean`), `AGENTS.md` and `.github/` form Weblib's audit TCB (see [two-plane separation](policy/README.md#two-planes-ordinary-standards-work-vs-audit-tcb)). Never alter TCB files to green-light a specification PR; propose rule or tooling changes in standalone PRs with corresponding [Lean tests](tools/Tests/) (for example `lake lean tools/Tests/Progress.lean`).
 
 **DoD:** All relative links and heading anchors resolve, unit tests pass, and both English (`*.md`) and Japanese (`*.ja.md`) files are updated together.
 
@@ -57,7 +57,7 @@ Choose the track matching your change. Every track has a concise Definition of D
 
 Using AI coding, proof and translation tools is welcome, and noting significant AI assistance in the PR checklist is encouraged. However, **human contributors retain full responsibility** for every submitted change:
 
-1. **Source fidelity.** Personally read the pinned specification clauses and verify that every `Spec` definition, hypothesis and inventory entry captures the prose without dropping edge cases or weakening requirements.
+1. **Source fidelity and residual holes.** Personally read the pinned specification clauses and check the [five residual audit holes](policy/trust.md#residual-audit-holes-what-mechanical-checks-do-not-close)—verifying that `Spec` definitions, `Decide` bridges, adapter projections and inventory entries capture the prose without dropping edge cases or weakening requirements.
 2. **Rights and provenance.** Verify that no third-party specification prose, grammar or test corpus with incompatible terms was copied without review, attribution and updates to `rights` and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 3. **Review accountability.** Be prepared to explain your design choices, types and proof assumptions during code review, and never let automated agents post to external upstream repositories without explicit human authorization.
 
@@ -65,24 +65,24 @@ Using AI coding, proof and translation tools is welcome, and noting significant 
 
 1. **Read the source.** Check the edition, clause and strength of each requirement. For example, [JSON](docs/json/README.md) recommends unique names and receivers can differ in how they handle duplicates.
 2. **Read the theorem type.** Identify hypotheses and excluded inputs. Look for implementation-independent contracts such as [Ping](examples/JsonRpc/Ping.lean).
-3. **Trace the executable.** Locate the exact function from the theorem. Check surrounding conversions, external I/O, compilation and runtime behavior separately.
+3. **Trace the executable and adapter.** Locate the exact function from the `↔` theorem, and check JSON adapters, external I/O, compilation and runtime behavior separately.
 
 Inspect a definition, theorem type and axiom dependencies from the repository root:
 
 ```sh
-lake build JsonSchemaLean
+lake build JsonSchemaDecide
 lake env lean --stdin <<'LEAN'
-import JsonSchemaLean
-#print JsonSchema.Conforms
-#check JsonSchema.Schema.validate_conforms
-#print axioms JsonSchema.Schema.validate_conforms
+import JsonSchemaDecide
+#print JsonSchema.Schema.Satisfies
+#check JsonSchema.Schema.validate_iff
+#print axioms JsonSchema.Schema.validate_iff
 LEAN
 ```
 
 - `lake test -- spec` audits [`Weblib.lean`](Weblib.lean) and each `Spec` module. They may import `Spec`, bundled `Init`, `Std` and `Lean` modules, and external modules [reviewed for `spec`](policy/lean.json).
-- `lake test -- proofs` adds `Impl` and `Greeting` to the [audit](tools/AuditAll.lean), and checks all `examples/` except the optional Mathlib connection.
+- `lake test -- proofs` adds `Decide/`, [`WeblibDecide.lean`](WeblibDecide.lean) and audited sample targets (`JsonRpcServer`, `Greeting`) to the [audit](tools/AuditAll.lean), and checks all `examples/` except the optional Mathlib connection.
 
-Both commands [audit transitive axiom dependencies](tools/WeblibAudit.lean), allowing only `propext`, `Classical.choice` and `Quot.sound`. Lean's kernel checks proofs relative to definitions; reviewers judge how faithfully those definitions capture the source text.
+Both commands [audit transitive axiom dependencies](tools/WeblibAudit.lean), allowing only `propext`, `Classical.choice` and `Quot.sound`. Lean's kernel checks proofs and `↔` extension equality relative to definitions; reviewers judge how faithfully those definitions capture the source text.
 
 ## Check a local checkout
 
@@ -91,7 +91,7 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 | Goal | Command |
 | --- | --- |
 | Check specifications and theorems | `lake test -- spec` |
-| Also check implementations and examples except the optional Mathlib bridge | `lake test -- proofs` |
+| Also check decision procedures and examples except the optional Mathlib bridge | `lake test -- proofs` |
 | Check package sources, pins and reviews with Lean | `lake exe policy` |
 | Check Markdown relative links, anchors and `.ja.md` pairs | `lake exe docs` |
 | Lint local inventory structure and notice anchors | `lake exe progress lint` |
@@ -99,8 +99,7 @@ Run these commands at the repository root. The first two need only Lean 4.37.1. 
 | Enter a shell for specifications alone | `nix develop .#spec` |
 | Run all external comparisons | `nix develop .#interop -c lake test -- interop` |
 | Run one suite, for example URI | `nix develop .#uri -c lake test -- Uri` |
-| Save a table of external comparisons | `nix run .#coverage > coverage.md` |
-| Regenerate README milestone blocks and `docs/progress/` | `nix develop .#interop -c lake exe progress write` |
+| Regenerate README coverage blocks and `docs/progress/` | `nix develop .#interop -c lake exe progress write` |
 | Run everything from an isolated specification build to interop | `nix flake check` |
 
 <details>

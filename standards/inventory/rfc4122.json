@@ -2,7 +2,11 @@
   "name": "UUID",
   "edition": "RFC 4122 · July 2005",
   "url": "https://www.rfc-editor.org/rfc/rfc4122.html",
-  "rights": {"terms": "BCP 78 (RFC 3978)", "use": "Adapted the textual UUID layout in §3.", "notice": "rfc-4122"},
+  "rights": {
+    "terms": "BCP 78 (RFC 3978)",
+    "use": "Adapted the textual UUID layout in §3.",
+    "notice": "rfc-4122"
+  },
   "format": "numbered",
   "sha256": "ada7c1aa5613881160cf6c7f11d89e8c14fda88fd476907bfd8b00ee82f99c0d",
   "outline": "23d72c6d6982148447018677d204396be6865791f0e7bb9415b9dd12c9ef89d0",
@@ -16,82 +20,148 @@
     "JsonSchema": "Published UUID format assertions concern hexadecimal spelling only."
   },
   "sections": {
-    "section-1": {"info": "Context and overview of the following rules."},
-    "section-2": {"info": "Context and overview of the following rules."},
-    "section-3": {
-      "spelling": {"text": "Hyphenated groups of hexadecimal octets with case-insensitive input.", "spec": ["Uuid.grammar", "Uuid.Syntax"]},
-      "urn": {"text": "UUID namespace, URN spelling, lowercase output and lexical equivalence."},
-      "equality": {"text": "Compare field values and order UUIDs."}
+    "section-1": {
+      "info": "Context and overview of the following rules."
     },
-    "section-4": {"info": "Context and overview of the following rules."},
-    "section-4.1": {"info": "Context and overview of the following rules."},
+    "section-2": {
+      "info": "Context and overview of the following rules."
+    },
+    "section-3": {
+      "spelling": {
+        "text": "Hyphenated groups of hexadecimal octets with case-insensitive input.",
+        "spec": [
+          "Uuid.grammar",
+          "Uuid.Syntax"
+        ]
+      },
+      "urn": {
+        "text": "UUID namespace, URN spelling, lowercase output and lexical equivalence."
+      },
+      "equality": {
+        "text": "Compare field values and order UUIDs."
+      }
+    },
+    "section-4": {
+      "info": "Context and overview of the following rules."
+    },
+    "section-4.1": {
+      "info": "Context and overview of the following rules."
+    },
     "section-4.1.1": {
-      "variant": {"text": "Recognize the reserved and defined variant bit patterns."}
+      "variant": {
+        "text": "Recognize the reserved and defined variant bit patterns."
+      }
     },
     "section-4.1.2": {
-      "layout": {"text": "Field widths, network byte order and textual field order."}
+      "layout": {
+        "text": "Field widths, network byte order and textual field order."
+      }
     },
     "section-4.1.3": {
-      "version": {"text": "Identify the version bits and generation family."}
+      "version": {
+        "text": "Identify the version bits and generation family."
+      }
     },
     "section-4.1.4": {
-      "timestamp": {"text": "Assemble the timestamp from its three fields."}
+      "timestamp": {
+        "text": "Assemble the timestamp from its three fields."
+      }
     },
     "section-4.1.5": {
-      "sequence": {"text": "Clock sequence selection and change rules."},
-      "initial": {"text": "Initialize clock sequence independently of the node identifier."}
+      "sequence": {
+        "text": "Clock sequence selection and change rules."
+      },
+      "initial": {
+        "text": "Initialize clock sequence independently of the node identifier."
+      }
     },
     "section-4.1.6": {
-      "node": {"text": "Select a node identifier appropriate to the version."}
+      "node": {
+        "text": "Select a node identifier appropriate to the version."
+      }
     },
     "section-4.1.7": {
-      "nil": {"text": "Represent the nil value by all zero bits."}
+      "nil": {
+        "text": "Represent the nil value by all zero bits."
+      }
     },
-    "section-4.2": {"info": "Context and overview of the following rules."},
+    "section-4.2": {
+      "info": "Context and overview of the following rules."
+    },
     "section-4.2.1": {
-      "time-based": {"text": "Generate a time-based identifier with a coordinated timestamp and sequence."}
+      "time-based": {
+        "text": "Generate a time-based identifier with a coordinated timestamp and sequence."
+      }
     },
     "section-4.2.1.1": {
-      "read": {"text": "Read and recover persisted state."}
+      "read": {
+        "text": "Read and recover persisted state."
+      }
     },
     "section-4.2.1.2": {
-      "resolution": {"text": "Handle clock granularity during bursts."}
+      "resolution": {
+        "text": "Handle clock granularity during bursts."
+      }
     },
     "section-4.2.1.3": {
-      "write": {"text": "Persist state before reuse."}
+      "write": {
+        "text": "Persist state before reuse."
+      }
     },
     "section-4.2.1.4": {
-      "share": {"text": "Coordinate generation across processes."}
+      "share": {
+        "text": "Coordinate generation across processes."
+      }
     },
     "section-4.2.2": {
-      "fields": {"text": "Place the chosen timestamp, sequence and node in the specified fields."}
+      "fields": {
+        "text": "Place the chosen timestamp, sequence and node in the specified fields."
+      }
     },
     "section-4.3": {
-      "named": {"text": "Generate name-based UUIDs in a namespace."}
+      "named": {
+        "text": "Generate name-based UUIDs in a namespace."
+      }
     },
     "section-4.4": {
-      "random": {"text": "Set the variant and version fields of random UUIDs."}
+      "random": {
+        "text": "Set the variant and version fields of random UUIDs."
+      }
     },
     "section-4.5": {
-      "private": {"text": "Represent a node identity without a hardware address."}
+      "private": {
+        "text": "Represent a node identity without a hardware address."
+      }
     },
-    "section-5": {"info": "Community guidance, risk discussion, references and illustrative implementation or output."},
-    "section-6": {"info": "Community guidance, risk discussion, references and illustrative implementation or output."},
-    "section-7": {"info": "Community guidance, risk discussion, references and illustrative implementation or output."},
-    "section-8": {"info": "Community guidance, risk discussion, references and illustrative implementation or output."},
-    "appendix-A": {"info": "Community guidance, risk discussion, references and illustrative implementation or output."},
-    "appendix-B": {"info": "Community guidance, risk discussion, references and illustrative implementation or output."},
+    "section-5": {
+      "info": "Community guidance, risk discussion, references and illustrative implementation or output."
+    },
+    "section-6": {
+      "info": "Community guidance, risk discussion, references and illustrative implementation or output."
+    },
+    "section-7": {
+      "info": "Community guidance, risk discussion, references and illustrative implementation or output."
+    },
+    "section-8": {
+      "info": "Community guidance, risk discussion, references and illustrative implementation or output."
+    },
+    "appendix-A": {
+      "info": "Community guidance, risk discussion, references and illustrative implementation or output."
+    },
+    "appendix-B": {
+      "info": "Community guidance, risk discussion, references and illustrative implementation or output."
+    },
     "appendix-C": {
-      "namespaces": {"text": "Predefined namespace identifiers."}
+      "namespaces": {
+        "text": "Predefined namespace identifiers."
+      }
     }
   },
-  "operations": {
-    "check": {"text": "Decide hexadecimal text shape.", "requirements": ["spelling"], "function": "Uuid.isUuid", "contract": "Uuid.Syntax", "proof": "Uuid.isUuid_iff"},
-    "read": {"text": "Parse the UUID fields and namespace.", "requirements": ["layout", "variant", "version", "nil", "urn"]},
-    "print": {"text": "Render a canonical UUID.", "requirements": ["urn", "layout"]},
-    "compare": {"text": "Compare UUIDs.", "requirements": ["equality"]},
-    "v1": {"text": "Generate a time-based UUID.", "requirements": ["time-based", "fields", "sequence", "node", "timestamp"]},
-    "name": {"text": "Generate a name-based UUID.", "requirements": ["named", "namespaces"]},
-    "v4": {"text": "Generate a random UUID.", "requirements": ["random"]}
+  "decisions": {
+    "check": {
+      "function": "Uuid.isUuid",
+      "spec": "Uuid.Syntax",
+      "iff": "Uuid.isUuid_iff"
+    }
   }
 }

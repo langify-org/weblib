@@ -1,4 +1,4 @@
-import JsonTextLean
+import JsonTextDecide
 import Abnf.Witness
 
 /-! RFC 3629 §§3–4. A word at the edge of each forbidden interval.

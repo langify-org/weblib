@@ -55,4 +55,7 @@ def Interprets (origin : String) (bytes : ByteArray) (result : Trace) : Prop :=
   ∃ cursor lines, Runs LineStep {} text cursor lines ∧
   ∃ buffers, Runs (Process origin) {} lines buffers result.signals ∧ Ends buffers result.final
 
+def joinChunks (chunks : List ByteArray) : ByteArray :=
+  (chunks.flatMap (·.data.toList)).toByteArray
+
 end Sse

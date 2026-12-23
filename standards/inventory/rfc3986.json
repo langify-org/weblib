@@ -2,13 +2,26 @@
   "name": "URI",
   "edition": "RFC 3986 · January 2005",
   "url": "https://www.rfc-editor.org/rfc/rfc3986.html",
-  "rights": {"terms": "BCP 78 (RFC 3667)", "use": "Adapted Appendix A and the §5.4 resolution examples.", "notice": "rfc-3986"},
+  "rights": {
+    "terms": "BCP 78 (RFC 3667)",
+    "use": "Adapted Appendix A and the §5.4 resolution examples.",
+    "notice": "rfc-3986"
+  },
   "format": "numbered",
   "sha256": "28869fb6d1a48e86b4faaf03f9f1b1391ecd191cc619a51931a04cfaf328caac",
   "outline": "e6b7f0e559c7aec9e81fca4f8d6683e7fb5736648c10b769523bd18539956a25",
-  "modules": ["Uri", "UriLean"],
-  "uses": ["rfc5234", "rfc3629"],
-  "comparisons": {"JsonSchema": "Published uri and uri-reference syntax assertions. Resolution examples in examples/Uri.lean are separate.", "Uri": "uriparser 1.0.3, Python abnf 2.5.1 and Python codecs, address and URL tools. Independent Python fixtures for application choices and boundaries described in Interop/README.md."},
+  "modules": [
+    "Uri",
+    "UriDecide"
+  ],
+  "uses": [
+    "rfc5234",
+    "rfc3629"
+  ],
+  "comparisons": {
+    "JsonSchema": "Published uri and uri-reference syntax assertions. Resolution examples in examples/Uri.lean are separate.",
+    "Uri": "uriparser 1.0.3, Python abnf 2.5.1 and Python codecs, address and URL tools. Independent Python fixtures for application choices and boundaries described in Interop/README.md."
+  },
   "divergences": [
     {
       "peer": "uriparser",
@@ -28,211 +41,1035 @@
     }
   ],
   "sections": {
-    "section-1": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.1": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.1.1": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.1.2": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.1.3": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.2": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.2.1": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.2.2": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.2.3": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-1.3": {"info": "Introduction, terminology, design notes and conventions."},
-    "section-2": {"info": "Overview of character sets."},
+    "section-1": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.1": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.1.1": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.1.2": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.1.3": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.2": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.2.1": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.2.2": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.2.3": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-1.3": {
+      "info": "Introduction, terminology, design notes and conventions."
+    },
+    "section-2": {
+      "info": "Overview of character sets."
+    },
     "section-2.1": {
-      "percent": {"text": "A percent sign and two hex digits represent an octet.", "spec": ["Uri.grammar", "Uri.Percent.Decodes", "Uri.Percent.bytes_iff", "Uri.Percent.Units", "Uri.Percent.Units.decode"], "pbt": ["Uri.escapes", "Uri.malformed", "Uri.nonUtf8"]},
-      "upper": {"text": "Prefer uppercase hex digits for newly produced escapes.", "spec": ["Uri.Percent.UpperHex", "Uri.Percent.Data", "Uri.Percent.upper_hex"], "pbt": ["Uri.escapes", "Uri.percent"]}
+      "percent": {
+        "text": "A percent sign and two hex digits represent an octet.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Percent.Decodes",
+          "Uri.Percent.bytes_iff",
+          "Uri.Percent.Units",
+          "Uri.Percent.Units.decode"
+        ],
+        "pbt": [
+          "Uri.escapes",
+          "Uri.malformed",
+          "Uri.nonUtf8"
+        ]
+      },
+      "upper": {
+        "text": "Prefer uppercase hex digits for newly produced escapes.",
+        "spec": [
+          "Uri.Percent.UpperHex",
+          "Uri.Percent.Data",
+          "Uri.Percent.upper_hex"
+        ],
+        "pbt": [
+          "Uri.escapes",
+          "Uri.percent"
+        ]
+      }
     },
     "section-2.2": {
-      "reserved": {"text": "Generic and scheme-specific delimiter character sets.", "spec": ["Uri.grammar", "Uri.Part", "Uri.reserved", "Uri.reserved_iff"], "pbt": ["Uri.reserved"]},
-      "delimiters": {"text": "Escape reserved data that conflicts with a delimiter.", "spec": ["Uri.Percent.Encodes", "Uri.Percent.Data", "Uri.Percent.data_spelling"], "pbt": ["Uri.reserved", "Uri.transport"]}
+      "reserved": {
+        "text": "Generic and scheme-specific delimiter character sets.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Part",
+          "Uri.reserved",
+          "Uri.reserved_iff"
+        ],
+        "pbt": [
+          "Uri.reserved"
+        ]
+      },
+      "delimiters": {
+        "text": "Escape reserved data that conflicts with a delimiter.",
+        "spec": [
+          "Uri.Percent.Encodes",
+          "Uri.Percent.Data",
+          "Uri.Percent.data_spelling"
+        ],
+        "pbt": [
+          "Uri.reserved",
+          "Uri.transport"
+        ]
+      }
     },
     "section-2.3": {
-      "unreserved": {"text": "Unreserved character set.", "spec": ["Uri.grammar", "Uri.Percent.Unreserved", "Uri.Percent.unreserved_iff"], "pbt": ["Uri.unreserved"]},
-      "plain": {"text": "Avoid unnecessary escapes and recognize equivalent forms of unreserved characters.", "spec": ["Uri.Percent.Data", "Uri.Percent.Rewrites", "Uri.Percent.Rewrites.same_bytes"], "pbt": ["Uri.unreserved", "Uri.percent"]}
+      "unreserved": {
+        "text": "Unreserved character set.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Percent.Unreserved",
+          "Uri.Percent.unreserved_iff"
+        ],
+        "pbt": [
+          "Uri.unreserved"
+        ]
+      },
+      "plain": {
+        "text": "Avoid unnecessary escapes and recognize equivalent forms of unreserved characters.",
+        "spec": [
+          "Uri.Percent.Data",
+          "Uri.Percent.Rewrites",
+          "Uri.Percent.Rewrites.same_bytes"
+        ],
+        "pbt": [
+          "Uri.unreserved",
+          "Uri.percent"
+        ]
+      }
     },
     "section-2.4": {
-      "once": {"text": "Separate components before decoding and avoid repeated decoding.", "spec": ["Uri.split", "Uri.Percent.Decodes", "Uri.Percent.bytes_iff", "Uri.Backend.fields", "Uri.Checked", "Uri.AcceptsData", "Uri.Percent.Rewrites.same_bytes"], "pbt": ["Uri.once", "Uri.backend"]}
+      "once": {
+        "text": "Separate components before decoding and avoid repeated decoding.",
+        "spec": [
+          "Uri.split",
+          "Uri.Percent.Decodes",
+          "Uri.Percent.bytes_iff",
+          "Uri.Backend.fields",
+          "Uri.Checked",
+          "Uri.AcceptsData",
+          "Uri.Percent.Rewrites.same_bytes"
+        ],
+        "pbt": [
+          "Uri.once",
+          "Uri.backend"
+        ]
+      }
     },
     "section-2.5": {
-      "charset": {"text": "Transcode textual data to bytes and escape as required.", "spec": ["Uri.Percent.fragment", "Uri.Percent.roundtrip", "Uri.Percent.Decodes", "Uri.Percent.decode", "Uri.Percent.Transcodes", "Uri.Percent.Encodes"], "pbt": ["Uri.charset", "Uri.nonUtf8"]}
+      "charset": {
+        "text": "Transcode textual data to bytes and escape as required.",
+        "spec": [
+          "Uri.Percent.fragment",
+          "Uri.Percent.roundtrip",
+          "Uri.Percent.Decodes",
+          "Uri.Percent.decode",
+          "Uri.Percent.Transcodes",
+          "Uri.Percent.Encodes"
+        ],
+        "pbt": [
+          "Uri.charset",
+          "Uri.nonUtf8"
+        ]
+      }
     },
     "section-3": {
-      "syntax": {"text": "Generic URI syntax with scheme and optional query and fragment.", "spec": ["Uri.grammar", "Uri.Syntax", "Uri.Layout", "Uri.Layout.syntax_iff"], "pbt": ["Uri.uri", "Uri.invalid"]},
-      "components": {"text": "Split text into the five components and preserve absence versus empty values.", "spec": ["Uri.Components", "Uri.split", "Uri.render_split", "Uri.Partition", "Uri.Layout.reference_iff", "Uri.Layout.split_render", "Uri.split_iff", "Uri.Partition.unique"], "pbt": ["Uri.roundtrip", "Uri.empty", "Uri.authority"]}
+      "syntax": {
+        "text": "Generic URI syntax with scheme and optional query and fragment.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Syntax",
+          "Uri.Layout",
+          "Uri.Layout.syntax_iff"
+        ],
+        "pbt": [
+          "Uri.uri",
+          "Uri.invalid"
+        ]
+      },
+      "components": {
+        "text": "Split text into the five components and preserve absence versus empty values.",
+        "spec": [
+          "Uri.Components",
+          "Uri.split",
+          "Uri.render_split",
+          "Uri.Partition",
+          "Uri.Layout.reference_iff",
+          "Uri.Layout.split_render",
+          "Uri.split_iff",
+          "Uri.Partition.unique"
+        ],
+        "pbt": [
+          "Uri.roundtrip",
+          "Uri.empty",
+          "Uri.authority"
+        ]
+      }
     },
     "section-3.1": {
-      "scheme": {"text": "Scheme syntax.", "spec": ["Uri.grammar", "Uri.Part", "Uri.SchemeName"], "pbt": ["Uri.uri", "Uri.schemeCase"]},
-      "scheme-policy": {"text": "Scheme registration, case and scheme-specific restrictions.", "spec": ["Uri.Registry", "Uri.SchemeName", "Uri.Admitted", "Uri.Admitted.primary"], "pbt": ["Uri.known", "Uri.denied", "Uri.schemeCase"]}
+      "scheme": {
+        "text": "Scheme syntax.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Part",
+          "Uri.SchemeName"
+        ],
+        "pbt": [
+          "Uri.uri",
+          "Uri.schemeCase"
+        ]
+      },
+      "scheme-policy": {
+        "text": "Scheme registration, case and scheme-specific restrictions.",
+        "spec": [
+          "Uri.Registry",
+          "Uri.SchemeName",
+          "Uri.Admitted",
+          "Uri.Admitted.primary"
+        ],
+        "pbt": [
+          "Uri.known",
+          "Uri.denied",
+          "Uri.schemeCase"
+        ]
+      }
     },
     "section-3.2": {
-      "authority": {"text": "Authority syntax with optional user information and port.", "spec": ["Uri.grammar", "Uri.Authority.Fields", "Uri.Authority.Describes", "Uri.Authority.grammar_iff", "Uri.Authority.split_iff"], "pbt": ["Uri.authority", "Uri.user", "Uri.emptyPort"]}
+      "authority": {
+        "text": "Authority syntax with optional user information and port.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Authority.Fields",
+          "Uri.Authority.Describes",
+          "Uri.Authority.grammar_iff",
+          "Uri.Authority.split_iff"
+        ],
+        "pbt": [
+          "Uri.authority",
+          "Uri.user",
+          "Uri.emptyPort"
+        ]
+      }
     },
     "section-3.2.1": {
-      "user": {"text": "User information syntax.", "spec": ["Uri.grammar", "Uri.Authority.Fields", "Uri.Authority.Describes"], "pbt": ["Uri.user"]},
-      "password": {"text": "Avoid cleartext passwords and misleading rendering of authority components.", "spec": ["Uri.Shows", "Uri.Password", "Uri.Permits"], "pbt": ["Uri.redacted"]}
+      "user": {
+        "text": "User information syntax.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Authority.Fields",
+          "Uri.Authority.Describes"
+        ],
+        "pbt": [
+          "Uri.user"
+        ]
+      },
+      "password": {
+        "text": "Avoid cleartext passwords and misleading rendering of authority components.",
+        "spec": [
+          "Uri.Shows",
+          "Uri.Password",
+          "Uri.Permits"
+        ],
+        "pbt": [
+          "Uri.redacted"
+        ]
+      }
     },
     "section-3.2.2": {
-      "host": {"text": "IP literals, IPv4, IPv6, IPvFuture and registered-name syntax.", "spec": ["Uri.grammar", "Uri.Classifies", "Uri.Authority.host_iff", "Uri.Classifies.future"], "pbt": ["Uri.ipv4", "Uri.ipv6", "Uri.name", "Uri.future"]},
-      "host-choice": {"text": "Resolve IPv4 versus registered-name ambiguity and apply host-specific encoding rules.", "spec": ["Uri.Classifies", "Uri.RegisteredText", "Uri.ForDns", "Uri.DnsName", "Uri.literal_disjoint"], "pbt": ["Uri.ipv4", "Uri.name", "Uri.idna", "Uri.future", "Uri.nonUtf8"]}
+      "host": {
+        "text": "IP literals, IPv4, IPv6, IPvFuture and registered-name syntax.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Classifies",
+          "Uri.Authority.host_iff",
+          "Uri.Classifies.future"
+        ],
+        "pbt": [
+          "Uri.ipv4",
+          "Uri.ipv6",
+          "Uri.name",
+          "Uri.future"
+        ]
+      },
+      "host-choice": {
+        "text": "Resolve IPv4 versus registered-name ambiguity and apply host-specific encoding rules.",
+        "spec": [
+          "Uri.Classifies",
+          "Uri.RegisteredText",
+          "Uri.ForDns",
+          "Uri.DnsName",
+          "Uri.literal_disjoint"
+        ],
+        "pbt": [
+          "Uri.ipv4",
+          "Uri.name",
+          "Uri.idna",
+          "Uri.future",
+          "Uri.nonUtf8"
+        ]
+      }
     },
     "section-3.2.3": {
-      "port": {"text": "Port syntax permits an empty sequence of digits.", "spec": ["Uri.grammar", "Uri.Authority.Fields", "Uri.port_iff", "Abnf.Decimal.Represents", "Abnf.Decimal.star_iff", "Abnf.Decimal.parse_iff"], "pbt": ["Uri.emptyPort"]},
-      "port-default": {"text": "Omit empty ports and the supplied scheme’s default port during profile normalization.", "spec": ["Uri.PortKey", "Uri.Elide", "Uri.AuthorityKey"], "pbt": ["Uri.elided", "Uri.emptyElided"]}
+      "port": {
+        "text": "Port syntax permits an empty sequence of digits.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Authority.Fields",
+          "Uri.port_iff",
+          "Abnf.Decimal.Represents",
+          "Abnf.Decimal.star_iff",
+          "Abnf.Decimal.parse_iff"
+        ],
+        "pbt": [
+          "Uri.emptyPort"
+        ]
+      },
+      "port-default": {
+        "text": "Omit empty ports and the supplied scheme’s default port during profile normalization.",
+        "spec": [
+          "Uri.PortKey",
+          "Uri.Elide",
+          "Uri.AuthorityKey"
+        ],
+        "pbt": [
+          "Uri.elided",
+          "Uri.emptyElided"
+        ]
+      }
     },
     "section-3.3": {
-      "path": {"text": "Select path forms by authority, scheme and initial segment.", "spec": ["Uri.grammar", "Uri.Path.segments", "Uri.Hierarchy", "Uri.Layout", "Uri.Partition"], "pbt": ["Uri.merge", "Uri.rootless", "Uri.guarded"]}
+      "path": {
+        "text": "Select path forms by authority, scheme and initial segment.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Path.segments",
+          "Uri.Hierarchy",
+          "Uri.Layout",
+          "Uri.Partition"
+        ],
+        "pbt": [
+          "Uri.merge",
+          "Uri.rootless",
+          "Uri.guarded"
+        ]
+      }
     },
     "section-3.4": {
-      "query": {"text": "Query delimiters and allowed characters.", "spec": ["Uri.grammar", "Uri.Layout", "Uri.Optional", "Uri.Partition"], "pbt": ["Uri.query", "Uri.empty"]}
+      "query": {
+        "text": "Query delimiters and allowed characters.",
+        "spec": [
+          "Uri.grammar",
+          "Uri.Layout",
+          "Uri.Optional",
+          "Uri.Partition"
+        ],
+        "pbt": [
+          "Uri.query",
+          "Uri.empty"
+        ]
+      }
     },
     "section-3.5": {
-      "fragment": {"text": "Fragment syntax and separation.", "spec": ["Uri.Fragment", "Uri.split_fragment", "Uri.Layout", "Uri.Transport", "Uri.Transport.encoded"], "pbt": ["Uri.fragment", "Uri.invalidFragment", "Uri.transport"]},
-      "meaning": {"text": "Interpret a fragment according to the representation’s media type.", "spec": ["Uri.Interpret", "Uri.Meaning", "Uri.Meaning.unique"], "pbt": ["Uri.meaning", "Uri.conflict"]}
+      "fragment": {
+        "text": "Fragment syntax and separation.",
+        "spec": [
+          "Uri.Fragment",
+          "Uri.split_fragment",
+          "Uri.Layout",
+          "Uri.Transport",
+          "Uri.Transport.encoded"
+        ],
+        "pbt": [
+          "Uri.fragment",
+          "Uri.invalidFragment",
+          "Uri.transport"
+        ]
+      },
+      "meaning": {
+        "text": "Interpret a fragment according to the representation’s media type.",
+        "spec": [
+          "Uri.Interpret",
+          "Uri.Meaning",
+          "Uri.Meaning.unique"
+        ],
+        "pbt": [
+          "Uri.meaning",
+          "Uri.conflict"
+        ]
+      }
     },
-    "section-4": {"info": "Overview of the reference forms."},
+    "section-4": {
+      "info": "Overview of the reference forms."
+    },
     "section-4.1": {
-      "reference": {"text": "Accept either a URI or a relative reference.", "spec": ["Uri.Reference", "Uri.grammar", "Uri.Partition", "Uri.Layout.reference_iff"], "pbt": ["Uri.uri", "Uri.relative", "Uri.invalid"]}
+      "reference": {
+        "text": "Accept either a URI or a relative reference.",
+        "spec": [
+          "Uri.Reference",
+          "Uri.grammar",
+          "Uri.Partition",
+          "Uri.Layout.reference_iff"
+        ],
+        "pbt": [
+          "Uri.uri",
+          "Uri.relative",
+          "Uri.invalid"
+        ]
+      }
     },
     "section-4.2": {
-      "relative": {"text": "Relative references and colon restrictions in the first segment.", "spec": ["Uri.Reference", "Uri.grammar", "Uri.Hierarchy", "Uri.Layout.relative_iff"], "pbt": ["Uri.relative", "Uri.invalid"]}
+      "relative": {
+        "text": "Relative references and colon restrictions in the first segment.",
+        "spec": [
+          "Uri.Reference",
+          "Uri.grammar",
+          "Uri.Hierarchy",
+          "Uri.Layout.relative_iff"
+        ],
+        "pbt": [
+          "Uri.relative",
+          "Uri.invalid"
+        ]
+      }
     },
     "section-4.3": {
-      "absolute": {"text": "An absolute URI has a scheme and no fragment.", "spec": ["Uri.Absolute", "Uri.Absolute.no_hash", "Uri.Layout.absolute_layout", "Uri.Partition.absolute_iff"], "pbt": ["Uri.absolute"]}
+      "absolute": {
+        "text": "An absolute URI has a scheme and no fragment.",
+        "spec": [
+          "Uri.Absolute",
+          "Uri.Absolute.no_hash",
+          "Uri.Layout.absolute_layout",
+          "Uri.Partition.absolute_iff"
+        ],
+        "pbt": [
+          "Uri.absolute"
+        ]
+      }
     },
     "section-4.4": {
-      "same": {"text": "Recognize a same-document reference after resolution and comparison.", "spec": ["Uri.SameDocument", "Uri.SameDocument.fragment", "Uri.Retrieval", "Uri.Retrieval.local_only", "Uri.Retrieval.no_fragment"], "pbt": ["Uri.local", "Uri.retrieval"]}
+      "same": {
+        "text": "Recognize a same-document reference after resolution and comparison.",
+        "spec": [
+          "Uri.SameDocument",
+          "Uri.SameDocument.fragment",
+          "Uri.Retrieval",
+          "Uri.Retrieval.local_only",
+          "Uri.Retrieval.no_fragment"
+        ],
+        "pbt": [
+          "Uri.local",
+          "Uri.retrieval"
+        ]
+      }
     },
     "section-4.5": {
-      "suffix": {"text": "Treat suffix-only notation as context-dependent input.", "spec": ["Uri.Hint", "Uri.Completes"], "pbt": ["Uri.suffix", "Uri.durable"]}
+      "suffix": {
+        "text": "Treat suffix-only notation as context-dependent input.",
+        "spec": [
+          "Uri.Hint",
+          "Uri.Completes"
+        ],
+        "pbt": [
+          "Uri.suffix",
+          "Uri.durable"
+        ]
+      }
     },
     "section-5": {
-      "resolve": {"text": "Resolve a grammatical reference against an absolute base.", "spec": ["Uri.Resolves", "Uri.Resolves.unique", "Uri.resolves_layout_iff", "Uri.Resolves.fragment", "Uri.Partition", "Uri.split_iff"], "pbt": ["Uri.local", "Uri.merge", "Uri.dots", "Uri.rootless"]}
+      "resolve": {
+        "text": "Resolve a grammatical reference against an absolute base.",
+        "spec": [
+          "Uri.Resolves",
+          "Uri.Resolves.unique",
+          "Uri.resolves_layout_iff",
+          "Uri.Resolves.fragment",
+          "Uri.Partition",
+          "Uri.split_iff"
+        ],
+        "pbt": [
+          "Uri.local",
+          "Uri.merge",
+          "Uri.dots",
+          "Uri.rootless"
+        ]
+      }
     },
     "section-5.1": {
-      "base": {"text": "Select the base URI in order of precedence.", "spec": ["Uri.Context", "Uri.Establishes", "Uri.FirstBase", "Uri.Context.first_iff", "Uri.Basis"], "pbt": ["Uri.embedded", "Uri.enclosing", "Uri.redirected", "Uri.fallback"]}
+      "base": {
+        "text": "Select the base URI in order of precedence.",
+        "spec": [
+          "Uri.Context",
+          "Uri.Establishes",
+          "Uri.FirstBase",
+          "Uri.Context.first_iff",
+          "Uri.Basis"
+        ],
+        "pbt": [
+          "Uri.embedded",
+          "Uri.enclosing",
+          "Uri.redirected",
+          "Uri.fallback"
+        ]
+      }
     },
     "section-5.1.1": {
-      "base-1": {"text": "Embedded base URI.", "spec": ["Uri.FirstBase", "Uri.Context.first_iff", "Uri.Context.candidates"], "pbt": ["Uri.embedded"]}
+      "base-1": {
+        "text": "Embedded base URI.",
+        "spec": [
+          "Uri.FirstBase",
+          "Uri.Context.first_iff",
+          "Uri.Context.candidates"
+        ],
+        "pbt": [
+          "Uri.embedded"
+        ]
+      }
     },
     "section-5.1.2": {
-      "base-2": {"text": "Base of the enclosing entity.", "spec": ["Uri.FirstBase", "Uri.Context.first_iff", "Uri.Context.candidates"], "pbt": ["Uri.enclosing"]}
+      "base-2": {
+        "text": "Base of the enclosing entity.",
+        "spec": [
+          "Uri.FirstBase",
+          "Uri.Context.first_iff",
+          "Uri.Context.candidates"
+        ],
+        "pbt": [
+          "Uri.enclosing"
+        ]
+      }
     },
     "section-5.1.3": {
-      "base-3": {"text": "Retrieval URI after redirects.", "spec": ["Uri.FirstBase", "Uri.Context.first_iff", "Uri.Context.candidates"], "pbt": ["Uri.redirected"]}
+      "base-3": {
+        "text": "Retrieval URI after redirects.",
+        "spec": [
+          "Uri.FirstBase",
+          "Uri.Context.first_iff",
+          "Uri.Context.candidates"
+        ],
+        "pbt": [
+          "Uri.redirected"
+        ]
+      }
     },
     "section-5.1.4": {
-      "base-4": {"text": "Default base URI.", "spec": ["Uri.FirstBase", "Uri.Context.first_iff", "Uri.Context.candidates"], "pbt": ["Uri.fallback"]}
+      "base-4": {
+        "text": "Default base URI.",
+        "spec": [
+          "Uri.FirstBase",
+          "Uri.Context.first_iff",
+          "Uri.Context.candidates"
+        ],
+        "pbt": [
+          "Uri.fallback"
+        ]
+      }
     },
     "section-5.2": {
-      "strict": {"text": "Strict resolution on components.", "spec": ["Uri.Transform", "Uri.Transform.unique", "Uri.Resolves"], "pbt": ["Uri.compatible", "Uri.rootless", "Uri.guarded"]}
+      "strict": {
+        "text": "Strict resolution on components.",
+        "spec": [
+          "Uri.Transform",
+          "Uri.Transform.unique",
+          "Uri.Resolves"
+        ],
+        "pbt": [
+          "Uri.compatible",
+          "Uri.rootless",
+          "Uri.guarded"
+        ]
+      }
     },
     "section-5.2.1": {
-      "base-components": {"text": "Prepare an absolute base with no fragment.", "spec": ["Uri.Absolute", "Uri.Resolves", "Uri.Basis", "Uri.Basis.absolute", "Uri.Components.withoutFragment"], "pbt": ["Uri.relativeBase", "Uri.embedded"]}
+      "base-components": {
+        "text": "Prepare an absolute base with no fragment.",
+        "spec": [
+          "Uri.Absolute",
+          "Uri.Resolves",
+          "Uri.Basis",
+          "Uri.Basis.absolute",
+          "Uri.Components.withoutFragment"
+        ],
+        "pbt": [
+          "Uri.relativeBase",
+          "Uri.embedded"
+        ]
+      }
     },
     "section-5.2.2": {
-      "transform": {"text": "Component inheritance and replacement in strict mode.", "spec": ["Uri.Transform", "Uri.transform_iff", "Uri.Transform.normal"], "pbt": ["Uri.merge", "Uri.dots", "Uri.query"]},
-      "compat": {"text": "Optional handling of a repeated scheme by non-strict parsers.", "spec": ["Uri.Compatible"], "pbt": ["Uri.compatible", "Uri.schemeCase"]}
+      "transform": {
+        "text": "Component inheritance and replacement in strict mode.",
+        "spec": [
+          "Uri.Transform",
+          "Uri.transform_iff",
+          "Uri.Transform.normal"
+        ],
+        "pbt": [
+          "Uri.merge",
+          "Uri.dots",
+          "Uri.query"
+        ]
+      },
+      "compat": {
+        "text": "Optional handling of a repeated scheme by non-strict parsers.",
+        "spec": [
+          "Uri.Compatible"
+        ],
+        "pbt": [
+          "Uri.compatible",
+          "Uri.schemeCase"
+        ]
+      }
     },
     "section-5.2.3": {
-      "merge": {"text": "Merge a relative path with the directory of the base.", "spec": ["Uri.Path.merge", "Uri.Transform"], "pbt": ["Uri.merge"]}
+      "merge": {
+        "text": "Merge a relative path with the directory of the base.",
+        "spec": [
+          "Uri.Path.merge",
+          "Uri.Transform"
+        ],
+        "pbt": [
+          "Uri.merge"
+        ]
+      }
     },
     "section-5.2.4": {
-      "dots": {"text": "Remove complete dot segments while preserving other path data.", "spec": ["Uri.Path.removeDots", "Uri.Path.normal", "Uri.Path.idempotent"], "pbt": ["Uri.dots", "Uri.guarded", "Uri.rootless"]}
+      "dots": {
+        "text": "Remove complete dot segments while preserving other path data.",
+        "spec": [
+          "Uri.Path.removeDots",
+          "Uri.Path.normal",
+          "Uri.Path.idempotent"
+        ],
+        "pbt": [
+          "Uri.dots",
+          "Uri.guarded",
+          "Uri.rootless"
+        ]
+      }
     },
     "section-5.3": {
-      "render": {"text": "Recompose present components with their separators.", "spec": ["Uri.Components.render", "Uri.render_split", "Uri.split", "Uri.Partition", "Uri.Layout.split_render"], "pbt": ["Uri.roundtrip", "Uri.empty"]}
+      "render": {
+        "text": "Recompose present components with their separators.",
+        "spec": [
+          "Uri.Components.render",
+          "Uri.render_split",
+          "Uri.split",
+          "Uri.Partition",
+          "Uri.Layout.split_render"
+        ],
+        "pbt": [
+          "Uri.roundtrip",
+          "Uri.empty"
+        ]
+      }
     },
-    "section-5.4": {"info": "Resolution examples, including abnormal inputs."},
-    "section-5.4.1": {"info": "Resolution examples, including abnormal inputs."},
-    "section-5.4.2": {"info": "Resolution examples, including abnormal inputs."},
-    "section-6": {"info": "Overview of comparison strategies."},
+    "section-5.4": {
+      "info": "Resolution examples, including abnormal inputs."
+    },
+    "section-5.4.1": {
+      "info": "Resolution examples, including abnormal inputs."
+    },
+    "section-5.4.2": {
+      "info": "Resolution examples, including abnormal inputs."
+    },
+    "section-6": {
+      "info": "Overview of comparison strategies."
+    },
     "section-6.1": {
-      "equivalence": {"text": "Distinguish syntactic comparison from resource identity.", "spec": ["Uri.Purpose", "Uri.Method", "Uri.Compares", "Uri.ComparesRefs", "Uri.ComparisonKey", "Uri.Alias"], "pbt": ["Uri.differentBases", "Uri.syntaxKey", "Uri.schemeKey", "Uri.retrieval"]}
+      "equivalence": {
+        "text": "Distinguish syntactic comparison from resource identity.",
+        "spec": [
+          "Uri.Purpose",
+          "Uri.Method",
+          "Uri.Compares",
+          "Uri.ComparesRefs",
+          "Uri.ComparisonKey",
+          "Uri.Alias"
+        ],
+        "pbt": [
+          "Uri.differentBases",
+          "Uri.syntaxKey",
+          "Uri.schemeKey",
+          "Uri.retrieval"
+        ]
+      }
     },
-    "section-6.2": {"info": "Overview of comparison strategies."},
+    "section-6.2": {
+      "info": "Overview of comparison strategies."
+    },
     "section-6.2.1": {
-      "exact": {"text": "Compare character sequences in a common encoding.", "spec": ["Uri.SameText", "Uri.Compares"], "pbt": ["Uri.sameText", "Uri.differentBases"]}
+      "exact": {
+        "text": "Compare character sequences in a common encoding.",
+        "spec": [
+          "Uri.SameText",
+          "Uri.Compares"
+        ],
+        "pbt": [
+          "Uri.sameText",
+          "Uri.differentBases"
+        ]
+      }
     },
-    "section-6.2.2": {"info": "Overview of comparison strategies."},
+    "section-6.2.2": {
+      "info": "Overview of comparison strategies."
+    },
     "section-6.2.2.1": {
-      "case": {"text": "Normalize case for schemes, hosts and percent digits.", "spec": ["Uri.Percent.Rewrites", "Uri.NormalForm", "Uri.Normalizes"], "pbt": ["Uri.case", "Uri.percent", "Uri.syntaxKey"]}
+      "case": {
+        "text": "Normalize case for schemes, hosts and percent digits.",
+        "spec": [
+          "Uri.Percent.Rewrites",
+          "Uri.NormalForm",
+          "Uri.Normalizes"
+        ],
+        "pbt": [
+          "Uri.case",
+          "Uri.percent",
+          "Uri.syntaxKey"
+        ]
+      }
     },
     "section-6.2.2.2": {
-      "pct-normal": {"text": "Normalize escapes of unreserved characters.", "spec": ["Uri.Percent.Rewrites", "Uri.Percent.Rewrites.same_bytes", "Uri.NormalForm.fragment_bytes"], "pbt": ["Uri.unreserved", "Uri.percent"]}
+      "pct-normal": {
+        "text": "Normalize escapes of unreserved characters.",
+        "spec": [
+          "Uri.Percent.Rewrites",
+          "Uri.Percent.Rewrites.same_bytes",
+          "Uri.NormalForm.fragment_bytes"
+        ],
+        "pbt": [
+          "Uri.unreserved",
+          "Uri.percent"
+        ]
+      }
     },
     "section-6.2.2.3": {
-      "dot-normal": {"text": "Normalize dot segments in paths.", "spec": ["Uri.Path.Normal", "Uri.Path.idempotent", "Uri.NormalForm", "Uri.NormalForm.generic_path", "Uri.pathKey"], "pbt": ["Uri.normalizedDots"]}
+      "dot-normal": {
+        "text": "Normalize dot segments in paths.",
+        "spec": [
+          "Uri.Path.Normal",
+          "Uri.Path.idempotent",
+          "Uri.NormalForm",
+          "Uri.NormalForm.generic_path",
+          "Uri.pathKey"
+        ],
+        "pbt": [
+          "Uri.normalizedDots"
+        ]
+      }
     },
     "section-6.2.3": {
-      "scheme-normal": {"text": "Use scheme-specific equivalences including default ports.", "spec": ["Uri.Profile", "Uri.NormalForm", "Uri.Normalizes", "Uri.AuthorityKey", "Uri.NormalForm.presence"], "pbt": ["Uri.schemeKey", "Uri.elided", "Uri.retrieval"]}
+      "scheme-normal": {
+        "text": "Use scheme-specific equivalences including default ports.",
+        "spec": [
+          "Uri.Profile",
+          "Uri.NormalForm",
+          "Uri.Normalizes",
+          "Uri.AuthorityKey",
+          "Uri.NormalForm.presence"
+        ],
+        "pbt": [
+          "Uri.schemeKey",
+          "Uri.elided",
+          "Uri.retrieval"
+        ]
+      }
     },
     "section-6.2.4": {
-      "protocol-normal": {"text": "Use evidence from protocol interactions for comparison.", "spec": ["Uri.Evidence", "Uri.Alias", "Uri.Compares"], "pbt": ["Uri.protocol"]}
+      "protocol-normal": {
+        "text": "Use evidence from protocol interactions for comparison.",
+        "spec": [
+          "Uri.Evidence",
+          "Uri.Alias",
+          "Uri.Compares"
+        ],
+        "pbt": [
+          "Uri.protocol"
+        ]
+      }
     },
-    "section-7": {"info": "General reliability and trust cautions."},
-    "section-7.1": {"info": "General reliability and trust cautions."},
+    "section-7": {
+      "info": "General reliability and trust cautions."
+    },
+    "section-7.1": {
+      "info": "General reliability and trust cautions."
+    },
     "section-7.2": {
-      "malicious": {"text": "Restrict dangerous ports and reject invalid component data before use.", "spec": ["Uri.TcpPolicy", "Uri.UsesPort", "Uri.Contact", "Uri.Contact.port_bound", "Uri.Transport", "Uri.Transport.encoded"], "pbt": ["Uri.restricted", "Uri.transport"]}
+      "malicious": {
+        "text": "Restrict dangerous ports and reject invalid component data before use.",
+        "spec": [
+          "Uri.TcpPolicy",
+          "Uri.UsesPort",
+          "Uri.Contact",
+          "Uri.Contact.port_bound",
+          "Uri.Transport",
+          "Uri.Transport.encoded"
+        ],
+        "pbt": [
+          "Uri.restricted",
+          "Uri.transport"
+        ]
+      }
     },
     "section-7.3": {
-      "backend": {"text": "Guard against unintended interpretation of decoded bytes by a back end.", "spec": ["Uri.AcceptsData", "Uri.Checked", "Uri.Checked.safe", "Uri.Backend.fields"], "pbt": ["Uri.once", "Uri.backend", "Uri.nul"]}
+      "backend": {
+        "text": "Guard against unintended interpretation of decoded bytes by a back end.",
+        "spec": [
+          "Uri.AcceptsData",
+          "Uri.Checked",
+          "Uri.Checked.safe",
+          "Uri.Backend.fields"
+        ],
+        "pbt": [
+          "Uri.once",
+          "Uri.backend",
+          "Uri.nul"
+        ]
+      }
     },
     "section-7.4": {
-      "rare-ip": {"text": "Compare IP addresses in numeric form when filtering access.", "spec": ["Uri.Address", "Uri.Contact", "Uri.Contact.numeric"], "pbt": ["Uri.rare"]}
+      "rare-ip": {
+        "text": "Compare IP addresses in numeric form when filtering access.",
+        "spec": [
+          "Uri.Address",
+          "Uri.Contact",
+          "Uri.Contact.numeric"
+        ],
+        "pbt": [
+          "Uri.rare"
+        ]
+      }
     },
     "section-7.5": {
-      "sensitive": {"text": "Do not expose sensitive data in identifiers.", "spec": ["Uri.Password", "Uri.Permits"], "pbt": ["Uri.secret", "Uri.redacted"]}
+      "sensitive": {
+        "text": "Do not expose sensitive data in identifiers.",
+        "spec": [
+          "Uri.Password",
+          "Uri.Permits"
+        ],
+        "pbt": [
+          "Uri.secret",
+          "Uri.redacted"
+        ]
+      }
     },
     "section-7.6": {
-      "spoof": {"text": "Prevent user information from obscuring the real host in displays.", "spec": ["Uri.Display", "Uri.Shows"], "pbt": ["Uri.redacted", "Uri.user"]}
+      "spoof": {
+        "text": "Prevent user information from obscuring the real host in displays.",
+        "spec": [
+          "Uri.Display",
+          "Uri.Shows"
+        ],
+        "pbt": [
+          "Uri.redacted",
+          "Uri.user"
+        ]
+      }
     },
-    "section-8": {"exclude": "Administrative actions for the scheme registry."},
-    "section-9": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "section-10": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "section-10.1": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "section-10.2": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "appendix-A": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "appendix-B": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "appendix-C": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "appendix-D": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "appendix-D.1": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."},
-    "appendix-D.2": {"info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."}
+    "section-8": {
+      "exclude": "Administrative actions for the scheme registry."
+    },
+    "section-9": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "section-10": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "section-10.1": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "section-10.2": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "appendix-A": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "appendix-B": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "appendix-C": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "appendix-D": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "appendix-D.1": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    },
+    "appendix-D.2": {
+      "info": "Credits, citations, repeated grammar, parsing examples, contextual delimiters and change history."
+    }
   },
-  "operations": {
-    "syntax": {"text": "Recognize URI syntax.", "requirements": ["syntax"], "function": "Uri.isUri", "contract": "Uri.Syntax", "proof": "Uri.isUri_iff"},
-    "reference": {"text": "Recognize reference syntax.", "requirements": ["reference"], "function": "Uri.isReference", "contract": "Uri.Reference", "proof": "Uri.isReference_iff"},
-    "absolute": {"text": "Recognize absolute URI syntax.", "requirements": ["absolute"], "function": "Uri.isAbsolute", "contract": "Uri.Absolute", "proof": "Uri.isAbsolute_iff"},
-    "fragment": {"text": "Recognize fragment syntax.", "requirements": ["fragment"], "function": "Uri.isFragment", "contract": "Uri.Fragment", "proof": "Uri.isFragment_iff"},
-    "bytes": {"text": "Decode percent escapes to octets.", "requirements": ["percent", "once"], "function": "Uri.Percent.bytes", "contract": "Uri.Percent.Decodes", "proof": "Uri.Percent.bytes_iff"},
-    "decode": {"text": "Decode UTF-8 text from escaped input.", "requirements": ["charset"], "function": "Uri.Percent.decode", "contract": "Uri.Percent.Decodes", "proof": "Uri.Percent.decode_iff"},
-    "encode": {"text": "Encode fragment data with a left inverse.", "requirements": ["charset"], "function": "Uri.Percent.fragment", "contract": "Uri.Percent.decode", "proof": "Uri.Percent.roundtrip"},
-    "base": {"text": "Select and prepare an absolute base.", "requirements": ["base", "base-1", "base-2", "base-3", "base-4", "base-components"], "function": "Uri.establish", "contract": "Uri.Establishes", "proof": "Uri.establish_iff"},
-    "split": {"text": "Decompose a grammatical reference into its unique layout.", "requirements": ["components"], "function": "Uri.split", "contract": "Uri.Partition", "proof": "Uri.split_iff"},
-    "transform": {"text": "Transform the parsed components.", "requirements": ["transform", "merge", "dots"], "function": "Uri.transform", "contract": "Uri.Transform", "proof": "Uri.transform_iff"},
-    "resolve": {"text": "Resolve in strict mode using the defined split.", "requirements": ["resolve", "strict"], "function": "Uri.resolve", "contract": "Uri.Resolves", "proof": "Uri.resolve_iff"},
-    "render": {"text": "Reproduce the input of a split.", "requirements": ["render"], "function": "Uri.Components.render", "contract": "Uri.split", "proof": "Uri.render_split"},
-    "normalize": {"text": "Compute a syntax or scheme comparison key.", "requirements": ["case", "pct-normal", "dot-normal", "scheme-normal"], "function": "Uri.normalize", "contract": "Uri.Normalizes", "proof": "Uri.normalize_iff"},
-    "compare": {"text": "Compare references in their respective contexts.", "requirements": ["equivalence", "protocol-normal"], "function": "Uri.compareRefs", "contract": "Uri.ComparesRefs", "proof": "Uri.compareRefs_iff"},
-    "parse": {"text": "Parse a reference and reject invalid syntax.", "requirements": ["components", "reference"], "function": "Uri.parse", "contract": "Uri.Partition", "proof": "Uri.parse_iff"},
-    "build": {"text": "Serialize only unambiguous component layouts.", "requirements": ["components", "render"], "function": "Uri.build", "contract": "Uri.Partition", "proof": "Uri.build_iff"},
-    "authority": {"text": "Parse and separate the authority.", "requirements": ["authority", "host", "port", "user"], "function": "Uri.parseAuthority", "contract": "Uri.Authority.Describes", "proof": "Uri.parseAuthority_iff"},
-    "classify": {"text": "Classify the host with first-match precedence.", "requirements": ["host-choice"], "function": "Uri.classify", "contract": "Uri.Classifies", "proof": "Uri.classify_iff"},
-    "octets": {"text": "Produce escaped component data.", "requirements": ["upper", "delimiters", "plain"], "function": "Uri.Percent.encodeBytes", "contract": "Uri.Percent.Encodes", "proof": "Uri.Percent.encodeBytes_correct"},
-    "transcode": {"text": "Encode text under a supplied character encoding.", "requirements": ["charset"], "function": "Uri.Percent.encodeWith", "contract": "Uri.Percent.Transcodes", "proof": "Uri.Percent.encodeWith_correct"},
-    "rewrite": {"text": "Normalize percent triplets and optionally fold case.", "requirements": ["pct-normal", "case"], "function": "Uri.Percent.normalize", "contract": "Uri.Percent.Rewrites", "proof": "Uri.Percent.normalize_iff"},
-    "checkScheme": {"text": "Check a registered scheme against a complete primary URI.", "requirements": ["scheme-policy"], "function": "Uri.checkScheme", "contract": "Uri.Admitted", "proof": "Uri.checkScheme_iff"},
-    "dns": {"text": "Prepare a host for DNS or report unsupported literal syntax.", "requirements": ["host-choice"], "function": "Uri.forDns", "contract": "Uri.ForDns", "proof": "Uri.forDns_iff"},
-    "meaning": {"text": "Interpret a fragment with consistent media semantics.", "requirements": ["meaning"], "function": "Uri.meaning", "contract": "Uri.Meaning", "proof": "Uri.meaning_iff"},
-    "suffix": {"text": "Apply a temporary completion heuristic with no base.", "requirements": ["suffix"], "function": "Uri.completeSuffix", "contract": "Uri.Completes", "proof": "Uri.completeSuffix_iff"},
-    "compat": {"text": "Resolve with optional repeated-scheme behavior.", "requirements": ["compat"], "function": "Uri.resolveCompat", "contract": "Uri.Compatible", "proof": "Uri.resolveCompat_iff"},
-    "retrieval": {"text": "Distinguish a local reference from a fragment-free retrieval.", "requirements": ["same"], "function": "Uri.retrieval", "contract": "Uri.Retrieval", "proof": "Uri.retrieval_iff"},
-    "exact": {"text": "Compare common character strings.", "requirements": ["exact"], "function": "Uri.exactText", "contract": "Uri.SameText", "proof": "Uri.exactText_iff"},
-    "port": {"text": "Omit empty and default ports under a scheme profile.", "requirements": ["port-default"], "function": "Uri.portKey", "contract": "Uri.PortKey", "proof": "Uri.portKey_iff"},
-    "transport": {"text": "Pass through the encoded primary URI.", "requirements": ["malicious", "fragment"], "function": "Uri.transport", "contract": "Uri.Transport", "proof": "Uri.transport_iff"},
-    "data": {"text": "Split into fields, decode once, apply backend restrictions.", "requirements": ["once", "backend"], "function": "Uri.inspectData", "contract": "Uri.AcceptsData", "proof": "Uri.inspectData_iff"},
-    "tcp": {"text": "Check TCP compatibility and resolved numeric addresses.", "requirements": ["malicious", "rare-ip"], "function": "Uri.contact", "contract": "Uri.Contact", "proof": "Uri.contact_iff"},
-    "exposure": {"text": "Check publication and credential storage.", "requirements": ["password", "sensitive"], "function": "Uri.permits", "contract": "Uri.Permits", "proof": "Uri.permits_iff"},
-    "display": {"text": "Select host and port for display.", "requirements": ["spoof", "password"], "function": "Uri.display", "contract": "Uri.Shows", "proof": "Uri.display_iff"}
+  "decisions": {
+    "syntax": {
+      "function": "Uri.isUri",
+      "spec": "Uri.Syntax",
+      "iff": "Uri.isUri_iff"
+    },
+    "reference": {
+      "function": "Uri.isReference",
+      "spec": "Uri.Reference",
+      "iff": "Uri.isReference_iff"
+    },
+    "absolute": {
+      "function": "Uri.isAbsolute",
+      "spec": "Uri.Absolute",
+      "iff": "Uri.isAbsolute_iff"
+    },
+    "fragment": {
+      "function": "Uri.isFragment",
+      "spec": "Uri.Fragment",
+      "iff": "Uri.isFragment_iff"
+    },
+    "bytes": {
+      "function": "Uri.Percent.bytes",
+      "spec": "Uri.Percent.Decodes",
+      "iff": "Uri.Percent.bytes_iff"
+    },
+    "decode": {
+      "function": "Uri.Percent.decode",
+      "spec": "Uri.Percent.Decodes",
+      "iff": "Uri.Percent.decode_iff"
+    },
+    "base": {
+      "function": "Uri.establish",
+      "spec": "Uri.Establishes",
+      "iff": "Uri.establish_iff"
+    },
+    "transform": {
+      "function": "Uri.transform",
+      "spec": "Uri.Transform",
+      "iff": "Uri.transform_iff"
+    },
+    "resolve": {
+      "function": "Uri.resolve",
+      "spec": "Uri.Resolves",
+      "iff": "Uri.resolve_iff"
+    },
+    "normalize": {
+      "function": "Uri.normalize",
+      "spec": "Uri.Normalizes",
+      "iff": "Uri.normalize_iff"
+    },
+    "compare": {
+      "function": "Uri.compareRefs",
+      "spec": "Uri.ComparesRefs",
+      "iff": "Uri.compareRefs_iff"
+    },
+    "parse": {
+      "function": "Uri.parse",
+      "spec": "Uri.Partition",
+      "iff": "Uri.parse_iff"
+    },
+    "build": {
+      "function": "Uri.build",
+      "spec": "Uri.Partition",
+      "iff": "Uri.build_iff"
+    },
+    "authority": {
+      "function": "Uri.parseAuthority",
+      "spec": "Uri.Authority.Describes",
+      "iff": "Uri.parseAuthority_iff"
+    },
+    "classify": {
+      "function": "Uri.classify",
+      "spec": "Uri.Classifies",
+      "iff": "Uri.classify_iff"
+    },
+    "octets": {
+      "function": "Uri.Percent.encodeBytes",
+      "spec": "Uri.Percent.Encodes",
+      "iff": "Uri.Percent.encodeBytes_iff"
+    },
+    "transcode": {
+      "function": "Uri.Percent.encodeWith",
+      "spec": "Uri.Percent.Transcodes",
+      "iff": "Uri.Percent.encodeWith_iff"
+    },
+    "rewrite": {
+      "function": "Uri.Percent.normalize",
+      "spec": "Uri.Percent.Rewrites",
+      "iff": "Uri.Percent.normalize_iff"
+    },
+    "checkScheme": {
+      "function": "Uri.checkScheme",
+      "spec": "Uri.Admitted",
+      "iff": "Uri.checkScheme_iff"
+    },
+    "dns": {
+      "function": "Uri.forDns",
+      "spec": "Uri.ForDns",
+      "iff": "Uri.forDns_iff"
+    },
+    "meaning": {
+      "function": "Uri.meaning",
+      "spec": "Uri.Meaning",
+      "iff": "Uri.meaning_iff"
+    },
+    "suffix": {
+      "function": "Uri.completeSuffix",
+      "spec": "Uri.Completes",
+      "iff": "Uri.completeSuffix_iff"
+    },
+    "compat": {
+      "function": "Uri.resolveCompat",
+      "spec": "Uri.Compatible",
+      "iff": "Uri.resolveCompat_iff"
+    },
+    "retrieval": {
+      "function": "Uri.retrieval",
+      "spec": "Uri.Retrieval",
+      "iff": "Uri.retrieval_iff"
+    },
+    "exact": {
+      "function": "Uri.exactText",
+      "spec": "Uri.SameText",
+      "iff": "Uri.exactText_iff"
+    },
+    "port": {
+      "function": "Uri.portKey",
+      "spec": "Uri.PortKey",
+      "iff": "Uri.portKey_iff"
+    },
+    "transport": {
+      "function": "Uri.transport",
+      "spec": "Uri.Transport",
+      "iff": "Uri.transport_iff"
+    },
+    "data": {
+      "function": "Uri.inspectData",
+      "spec": "Uri.AcceptsData",
+      "iff": "Uri.inspectData_iff"
+    },
+    "tcp": {
+      "function": "Uri.contact",
+      "spec": "Uri.Contact",
+      "iff": "Uri.contact_iff"
+    },
+    "exposure": {
+      "function": "Uri.permits",
+      "spec": "Uri.Permits",
+      "iff": "Uri.permits_iff"
+    },
+    "display": {
+      "function": "Uri.display",
+      "spec": "Uri.Shows",
+      "iff": "Uri.display_iff"
+    }
   }
 }

@@ -4,17 +4,17 @@
 
 `JsonText.parse` は文字列から JSON の構文木を作る。重複した名前の項目もすべて残す。
 
-[`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) は、任意の文字列 `s` と木 `v` について `parse s = some v ↔ Text s v` を証明する。バイト列から読む `parseBytes_iff` は `Wire` との同値を示す。どちらも入力全体を扱う。
+[`JsonText.parse_exact`](../../Decide/JsonTextDecide.lean) は、任意の文字列 `s` と木 `v` について `parse s = some v ↔ Text s v` を証明する。バイト列から読む `parseBytes_iff` は `Wire` との同値を示す。どちらも入力全体を扱う。
 
 この [`ExactParser`](../../Spec/JsonText/Conformance.lean) という条件は RFC 8259 §9 の受理義務より強い。受け入れる入力が文法にちょうど一致し、返す木も文法で定まる。
 
 ## JSON Schema と組み合わせる
 
-リポジトリのルートで `lake build Weblib JsonTextLean JsonSchemaLean` を実行し、以下を `lake env lean --stdin` で試せる。
+リポジトリのルートで `lake build Weblib JsonTextDecide JsonSchemaDecide` を実行し、以下を `lake env lean --stdin` で試せる。
 
 ```lean
-import JsonTextLean
-import JsonSchemaLean
+import JsonTextDecide
+import JsonSchemaDecide
 import JsonSchema.FromText
 open JsonSchema
 
@@ -43,9 +43,9 @@ def name : Schema := .allOf [.assertion (.type .string), .assertion (.minLength 
 
 ## 証明を読む
 
-1. [字句](../../Impl/JsonTextLean/Lexer.lean)は仕様の `Token.next` を繰り返す。成功するたびに残りの文字数が減る。失敗したときに空白以外が残れば拒否する。
-2. [構文](../../Impl/JsonTextLean/Parser.lean)はトークン数を再帰の上限に使う。[健全性と完全性](../../Impl/JsonTextLean/Correctness.lean)で、成功すれば文法の導出があり、導出があればその上限で足りることを示す。
-3. [全体](../../Impl/JsonTextLean.lean)は値一つの後に未消費のトークンがないことを要求する。`parseBytes` は Lean の UTF-8 検査を通し、先頭の BOM は除去しない。
+1. [字句](../../Decide/JsonTextDecide/Lexer.lean)は仕様の `Token.next` を繰り返す。成功するたびに残りの文字数が減る。失敗したときに空白以外が残れば拒否する。
+2. [構文](../../Decide/JsonTextDecide/Parser.lean)はトークン数を再帰の上限に使う。[健全性と完全性](../../Decide/JsonTextDecide/Correctness.lean)で、成功すれば文法の導出があり、導出があればその上限で足りることを示す。
+3. [全体](../../Decide/JsonTextDecide.lean)は値一つの後に未消費のトークンがないことを要求する。`parseBytes` は Lean の UTF-8 検査を通し、先頭の BOM は除去しない。
 
 この実装は小さな入力と証明に向けている。処理系のスタックやメモリは有限であり、深い入れ子や長い文字列で使い切りうる。さらに `fromTree` は指数を展開するため、短い数値でも非常に大きな有理数になりうる。外部入力に使うには資源上限と中断の扱いが別途必要になる。
 

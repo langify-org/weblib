@@ -38,9 +38,9 @@ import JsonRpc
 | `JsonPointer` | [Selection](standards/porting.md) | [`Selects`](../Spec/JsonPointer.lean) | [`Selects.unique`](../Spec/JsonPointer.lean) |
 | `JsonPointer.Relative` | [Relative pointers](standards/formats.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
 | `Uri` | [Reference resolution](standards/addresses.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
-| `UriLean` | [Scheme profiles](standards/addresses.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
+| `UriDecide` | [Scheme profiles](standards/addresses.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Decide/UriDecide/Normalization.lean) |
 | `Http` | [Field order and selection](standards/http.md) | [`SameFields`](../Spec/Http/Fields.lean) | [`sameFields_iff`](../Spec/Http/Order.lean) |
-| `Sse` | [Interpreting event streams](standards/sse.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Impl/SseLean.lean) |
+| `Sse` | [Interpreting event streams](standards/sse.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Decide/SseDecide.lean) |
 | `Utf8` | [Byte sequences](standards/addresses.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID syntax](standards/formats.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Source` | [Source syntax](standards/abnf.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |
@@ -52,14 +52,14 @@ import JsonRpc
 - [First steps in Lean with calendar dates](standards/date.md)
 - [Checking JSON-RPC arguments with JSON Schema](../examples/README.md)
 
-## Try the reference implementations
+## Decision procedures and sample servers
 
-| Guide | import | Implementation theorem |
+| Guide | import | Equivalence or conformance theorem |
 | --- | --- | --- |
-| [ABNF compilation](standards/abnf.md) | `AbnfLean` | [`compile_iff`](../Impl/AbnfLean.lean) |
-| [HTTP Content-Type](standards/http.md) | `HttpLean` | [`ContentType.present_iff`](../Impl/HttpLean/ContentType.lean) |
-| [JSON parser](json/implementation.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
-| [JSON Schema validator](jsonschema/implementation.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
-| [Sequential JSON-RPC server](jsonrpc/implementation.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
+| [ABNF compilation](standards/abnf.md) | `AbnfDecide` | [`compile_iff`](../Decide/AbnfDecide.lean) |
+| [HTTP Content-Type](standards/http.md) | `HttpDecide` | [`ContentType.present_possible`](../Decide/HttpDecide/ContentType.lean) |
+| [JSON parser](json/implementation.md) | `JsonTextDecide` | [`parse_iff`](../Decide/JsonTextDecide.lean) |
+| [JSON Schema validator](jsonschema/implementation.md) | `JsonSchemaDecide` | [`validate_iff`](../Decide/JsonSchemaDecide/Correctness.lean) |
+| [JSON-RPC codec & sample server](jsonrpc/implementation.md) | `JsonRpcDecide` / `JsonRpcServer` | [`Request.decode_correct`](../Decide/JsonRpcDecide/Codec/Correctness.lean) · [`Server.compliant`](../examples/JsonRpcServer/Conformance.lean) |
 
 [External comparisons](../Interop/README.md) · [Migration from jsonrpc](jsonrpc/migration.md)

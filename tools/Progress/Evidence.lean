@@ -1,9 +1,16 @@
 import Progress.Inventory
 
-/-! Validate the proof auditor's public declarations and the suites' measured
-observations before assigning credit to a document or any of its scopes. -/
+/-! Validate the proof auditor's public declarations, kernel-checked `↔`
+decision shapes, and measured observations before assigning credit. -/
 open Lean System
 namespace Progress
+
+structure IffShape where
+  lhs : List String
+  rhs : List String
+  premises : List String := []
+  unreferencedPremise : Bool := false
+  deriving FromJson, Inhabited
 
 structure Symbol where
   file : String
@@ -11,6 +18,7 @@ structure Symbol where
   module : String := ""
   «theorem» : Bool
   typeRefs : List String
+  iff : Option IffShape := none
   deriving FromJson
 
 abbrev Symbols := Std.TreeMap String Symbol
@@ -65,22 +73,36 @@ def checkEvidence (key : String) (doc : Document) (symbols : Symbols) (allDocs :
         if !decl.theorem then
           hasDef := true
       check hasDef s!"{key}/{name}: include a definition and use only Spec evidence"
-  for (name, op) in doc.operations do
-    match op.evidence with
-    | .missing => pure ()
-    | .candidate fn =>
-      unless utf8Builtins.contains fn do
-        discard <| resolve fn "function"
-    | .proved fn contract proof =>
-      let thm ← resolve proof "theorem"
-      discard <| resolve contract "contract"
-      check (op.requirements.any fun id => (rules.lookup id).any (·.spec.contains contract))
-        s!"{key}/{name}: contract {contract} is not linked to a listed requirement"
-      -- These built-ins are named directly in the audited theorem type.
-      unless utf8Builtins.contains fn do
-        discard <| resolve fn "function"
-      check (fn != contract && thm.typeRefs.contains fn && thm.typeRefs.contains contract)
-        s!"{key}/{name}: theorem type must mention both {fn} and {contract}"
+  let table := (key, doc) :: allDocs.filter (·.1 != key)
+  let mut trackedSpecs : Std.HashSet String := ∅
+  for docId in allowedDocs do
+    if let some d := table.lookup docId then
+      for (_, r) in activeRequirements d.sections do
+        for s in r.spec do trackedSpecs := trackedSpecs.insert s
+  for (name, dec) in doc.decisions do
+    let thm ← resolve dec.iff "theorem"
+    discard <| resolve dec.contract "contract"
+    check (trackedSpecs.contains dec.contract)
+      s!"{key}/{name}: spec {dec.contract} is not linked to a tracked requirement"
+    -- These built-ins are named directly in the audited theorem type.
+    unless utf8Builtins.contains dec.fn do
+      discard <| resolve dec.fn "function"
+    check (dec.fn != dec.contract) s!"{key}/{name}: decision function and spec must differ"
+    let some shape := thm.iff
+      | throw s!"{key}/{name}: {dec.iff} must conclude with a bidirectional equivalence (↔)"
+    check (!shape.unreferencedPremise)
+      s!"{key}/{name}: {dec.iff} has a vacuous or unreferenced Prop hypothesis"
+    let pureSpecSide := fun (refs : List String) =>
+      refs.contains dec.contract && !refs.contains dec.fn &&
+      refs.all fun r => match symbols[r]? with | some sym => sym.file.startsWith "Spec/" | none => r != dec.fn
+    let fnSide := fun (refs : List String) =>
+      refs.contains dec.fn && !refs.contains dec.contract
+    check ((fnSide shape.lhs && pureSpecSide shape.rhs) || (fnSide shape.rhs && pureSpecSide shape.lhs))
+      s!"{key}/{name}: {dec.iff} must separate {dec.fn} on one side of ↔ and pure Spec {dec.contract} on the other"
+  let hasDecideMod := doc.modules.any fun m =>
+    m != "JsonData" && symbols.values.any (fun sym => sym.module == m && sym.file.startsWith "Decide/")
+  check (!hasDecideMod || !doc.decisions.isEmpty)
+    s!"{key}: register audited ↔ decisions for Decide modules"
   for div in doc.divergences do
     let thm ← resolve div.proof "theorem"
     check (thm.file.startsWith "Spec/")
@@ -113,6 +135,7 @@ structure Observation where
   count : Nat
   implementation : Bool
   model : Bool
+  peers : List String := []
 
 abbrev Hits := Std.TreeMap String Observation
 
@@ -148,7 +171,7 @@ def hitsByTest (approved : ReviewedPeers) (runs : List Run) (requireAllGrants :=
         let test := suite ++ "." ++ name
         check (identifier name && !hits.contains test) s!"{test}: invalid or duplicate observation"
         check (count ≤ run.samples) s!"{test}: invalid sample count"
-        hits := hits.insert test ⟨count, impl, model⟩
+        hits := hits.insert test ⟨count, impl, model, if impl then peer.peers else []⟩
   if requireAllGrants then
     for (pid, rev) in approved do
       for suite in rev.suites do
@@ -177,8 +200,10 @@ structure Score where
   excluded : Nat := 0
   «partial» : Nat
   spec : Fraction
-  impl : Fraction
   interop : Fraction
+  peers : Nat := 0
+  bugs : Nat := 0
+  contracts : Nat := 0
   byPeer : Counts
   deriving ToJson, Inhabited, BEq
 
@@ -190,8 +215,10 @@ instance : FromJson Score where
       excluded := (j.getObjValAs? Nat "excluded").toOption.getD 0
       «partial» := ← j.getObjValAs? Nat "partial"
       spec := ← j.getObjValAs? Fraction "spec"
-      impl := ← j.getObjValAs? Fraction "impl"
       interop := ← j.getObjValAs? Fraction "interop"
+      peers := (j.getObjValAs? Nat "peers").toOption.getD 0
+      bugs := (j.getObjValAs? Nat "bugs").toOption.getD 0
+      contracts := (j.getObjValAs? Nat "contracts").toOption.getD 0
       byPeer := ← j.getObjValAs? Counts "byPeer"
     }
 
@@ -207,46 +234,55 @@ def Result.json (r : Result) : Json :=
   if r.scopes.isEmpty then base
   else base.setObjVal! "scopes" <| Json.mkObj (r.scopes.map fun (name, score) => (name, toJson score))
 
-def score (key : String) (sections : Rows Section) (operations : Rows Operation)
-    (hits : Hits) (remaining := 0) : Check Score := do
+def score (key : String) (sections : Rows Section) (hits : Hits)
+    (divergences : List Divergence := []) (remaining := 0) : Check Score := do
+  let sectionIds := sections.map Prod.fst
   let allRules := requirements sections
   let excluded := allRules.countP (·.2.exclude.isSome)
   let rules := allRules.filter (·.2.exclude.isNone)
   let pending := remaining + sections.countP (fun p => p.2 matches .classified "pending" _)
-  -- A cross-section operation counts once in each scope that uses it.
-  let ops := operations.filter fun (_, op) => op.requirements.any fun id => (rules.lookup id).isSome
-  let proved := ops.countP (fun p => p.2.evidence matches .proved ..)
   let modeled := rules.countP (fun p => !p.2.spec.isEmpty && p.2.gap.isNone)
   let gaps := rules.countP (·.2.gap.isSome)
   let comparable := rules.countP (·.2.internal.isNone)
   let mut counts : Counts := {}
+  let mut peerSet : Std.HashSet String := ∅
   for (name, rule) in rules do
     if rule.pbt.isEmpty then continue
     let observations ← rule.pbt.mapM fun test => do
       let some hit := hits[test]? | throw s!"{key}/{name}: observations missing: {test}"
       return hit
+    for obs in observations do
+      if obs.count > 0 then
+        for pid in obs.peers do peerSet := peerSet.insert pid
     if observations.all (·.count > 0) then
       let impl := observations.any (·.implementation)
       let model := observations.any (·.model)
       if impl && model then counts := {counts with combined := counts.combined + 1}
       else if impl then counts := {counts with implementation := counts.implementation + 1}
       else counts := {counts with model := counts.model + 1}
+  let scopedDivs := divergences.filter fun d => sectionIds.contains d.clause
+  for d in scopedDivs do peerSet := peerSet.insert d.peer
+  let bugs := scopedDivs.countP (·.kind == "bug")
+  let contracts := scopedDivs.countP (·.kind == "contract")
   let covered := counts.credited
   let status :=
     if pending == 0 && modeled == rules.length && modeled > 0 then
-      if proved == ops.length && proved > 0 && covered == comparable && covered > 0 then "Interop Tested"
+      if covered == comparable && covered > 0 then "Interop Tested"
       else "Formalized"
-    else if modeled + gaps + proved + covered > 0 then "In Progress"
+    else if modeled + gaps + covered > 0 then "In Progress"
     else "Not Started"
-  return ⟨status, pending, excluded, gaps, (modeled, rules.length), (proved, ops.length), (covered, comparable), counts⟩
+  return ⟨status, pending, excluded, gaps, (modeled, rules.length), (covered, comparable),
+    peerSet.size, bugs, contracts, counts⟩
 
 def measure (key : String) (doc : Document) (symbols : Symbols) (hits : Hits)
     (allDocs : Documents := []) : Check Result := do
   checkEvidence key doc symbols allDocs
-  let whole ← score key doc.sections doc.operations hits doc.pendingSections.length
+  let whole ← score key doc.sections hits doc.divergences doc.pendingSections.length
+  check (whole.byPeer.credited == 0 || !doc.decisions.isEmpty)
+    s!"{key}: Interop coverage requires audited ↔ decisions"
   let scopes ← doc.scopes.mapM fun (name, ids) => do
     let selected := doc.sections.filter (ids.contains ·.1)
-    return (name, ← score key selected doc.operations hits)
+    return (name, ← score key selected hits doc.divergences)
   return ⟨whole, scopes⟩
 
 -- Keep the historical ASCII-only representation of the CI baseline.

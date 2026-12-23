@@ -14,7 +14,7 @@ The application decides that `ping` returns `pong`. JSON-RPC determines which re
 | `null` | `Request.withId .null c` | Reply with a null ID |
 | String or number | `Request.withId id c` | Reply with the same ID |
 
-A record with an optional ID carries the same information. The constructors let [Reply](../../Impl/JsonRpcLean/Server/Reply.lean) change type by pattern matching directly on the request. A handler sees only the method and parameters in `Call`. The server controls the ID.
+A record with an optional ID carries the same information. The constructors let [Reply](../../examples/JsonRpcServer/Server/Reply.lean) change type by pattern matching directly on the request. A handler sees only the method and parameters in `Call`. The server controls the ID.
 
 In [Response](../../Spec/JsonRpc/Response.lean), `Outcome` selects exactly one of result and error. Two optional fields would require a separate proof of exclusivity.
 
@@ -23,14 +23,14 @@ In [Response](../../Spec/JsonRpc/Response.lean), `Outcome` selects exactly one o
 Consider two requests with the same ID and a notification in a [batch](https://www.jsonrpc.org/specification#batch). A set of IDs would hide a missing reply.
 
 - [Protocol.Batch](../../Spec/JsonRpc/Batch/Defs.lean) pairs each element with its optional reply and allows a final permutation. Its ID theorem preserves multiplicities.
-- [Semantics.Batch](../../Impl/JsonRpcLean/Semantics/Trace.lean) records invocations in input order, including ordinary notifications. Its ID theorem proves list equality.
-- [Semantics.Batch.refines](../../Impl/JsonRpcLean/Conformance.lean) extracts the pairing from the trace when each method result satisfies its contract.
+- [Semantics.Batch](../../examples/JsonRpcServer/Semantics/Trace.lean) records invocations in input order, including ordinary notifications. Its ID theorem proves list equality.
+- [Semantics.Batch.refines](../../examples/JsonRpcServer/Conformance.lean) extracts the pairing from the trace when each method result satisfies its contract.
 
 Parameterizing the protocol by traces would require readers to understand a handler model before checking the standard. The refinement theorem keeps this choice local. A concurrent implementation could use the same `Protocol.Exchange`.
 
 ## Handler behavior and method contracts
 
-[Server.compliant](../../Impl/JsonRpcLean/Conformance.lean) derives the ordinary method contract from a pure handler. A handler that always fails can satisfy a contract derived from its own results.
+[Server.compliant](../../examples/JsonRpcServer/Conformance.lean) derives the ordinary method contract from a pure handler. A handler that always fails can satisfy a contract derived from its own results.
 
 [Ping](../../examples/JsonRpc/Ping.lean) independently requires a pong when ping has no parameters. Prove that the handler's permitted outcomes satisfy this contract for each call. [Compliant.weaken](../../Spec/JsonRpc/Server/Extensions.lean) lifts that proof to every input.
 

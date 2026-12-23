@@ -23,7 +23,7 @@ body:
       options:
         - label: "Spec — Formal definitions and theorems (`Spec/`)"
         - label: "Inventory — Document outline classification or evidence update (`standards/inventory/`)"
-        - label: "Impl — Reference implementation and conformance proof (`Impl/`)"
+        - label: "Decide — Decision procedure and ↔ equivalence proof (`Decide/`)"
         - label: "Interop — Differential property-based testing or published suite (`Interop/`)"
         - label: "Docs — Guides or examples (`docs/`, `examples/`)"
 

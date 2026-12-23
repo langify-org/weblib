@@ -5,11 +5,11 @@
 | ID | 手元の成果 | 提案先 | 状態 |
 | --- | --- | --- | --- |
 | [U1](#u1) | [`Utf8.decode_iff`](../../Spec/Utf8.lean) | Lean Init | 試証済み（Prototype） |
-| [U2](#u2) | [`JsonData.member_smaller`](../../Impl/JsonData/Recursion.lean) | Lean Std | 試証済み（Prototype） |
+| [U2](#u2) | [`JsonData.member_smaller`](../../Decide/JsonData/Recursion.lean) | Lean Std | 試証済み（Prototype） |
 | [U3](#u3) | [`Abnf.Codec.parse_iff`](../../Spec/Abnf/Codec/Basic.lean) | CSLib | 保留（Deferred） |
 | [U4](#u4) | [`Form.mem_readings`](../../Spec/Abnf/Source/Search.lean) | CSLib | 保留（Deferred） |
-| [U5](#u5) | [`Uri.mapM_iff`](../../Impl/UriLean/Normalization.lean) | Lean Init | 試証済み（Prototype） |
-| [U6](#u6) | [`Sse.drive_pipe` と `Sse.drive_iff`](../../Impl/SseLean/Run.lean) | CSLib | 試証済み（Prototype） |
+| [U5](#u5) | [`Uri.mapM_iff`](../../Decide/UriDecide/Normalization.lean) | Lean Init | 試証済み（Prototype） |
+| [U6](#u6) | [`Sse.drive_pipe` と `Sse.drive_iff`](../../Decide/SseDecide/Run.lean) | CSLib | 試証済み（Prototype） |
 | [U7](#u7) | [`Stops.unique`](../../Spec/Http/Span.lean) | Lean Init | 試証済み（Prototype） |
 
 2026-12-21 に U1・U2 を Lean 4.37.1 で個別に試証し、使用公理はすべて許可範囲内でした。[Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src)・[Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) のソースと関連 PR の表題を調査しています。提案前に同等の成果が追加されていないか再確認します。外部への投稿はまだ行っていません。
@@ -26,7 +26,7 @@
 
 `(t : Std.TreeMap.Raw α β cmp) → (p : α × β) → p ∈ t.toList → sizeOf p.2 < sizeOf t`
 
-- [JSON-RPC の出力](../../Impl/JsonRpcLean/Wire/Render.lean)と [JSON Schema の値変換](../../Impl/JsonSchemaLean/Value.lean)の再帰停止性で利用します。試証版ではキーと値を `Type` の任意の型に一般化してそれぞれの `[SizeOf]` を仮定し、[`Std.Data.TreeMap.Raw.Basic`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Data/TreeMap/Raw/Basic.lean) のみを用いました。証明内部で木の内部表現を参照するため、依存型のマップも対象に含めるべきかを上流と確認します。
+- [JSON-RPC の出力](../../examples/JsonRpcServer/Wire/Render.lean)と [JSON Schema の値変換](../../Decide/JsonSchemaDecide/Value.lean)の再帰停止性で利用します。試証版ではキーと値を `Type` の任意の型に一般化してそれぞれの `[SizeOf]` を仮定し、[`Std.Data.TreeMap.Raw.Basic`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Data/TreeMap/Raw/Basic.lean) のみを用いました。証明内部で木の内部表現を参照するため、依存型のマップも対象に含めるべきかを上流と確認します。
 
 ## U3
 
@@ -38,11 +38,11 @@
 
 ## U5
 
-- [URI の正規化](../../Impl/UriLean/Normalization.lean)では、`f a = some b ↔ R a b` のもとで `Option.mapM f x = some y ↔ Option.Rel R x y` を authority・ユーザー情報・クエリ・フラグメントに適用します。成分の欠落は成功した `none` となり、値が存在するのに変換に失敗した場合は全体を拒否します。Lean 4.37.1 の `Init` のみで独立した証明と例を確認し、[Lean の Option 補題](https://github.com/leanprover/lean4/tree/c006fbbdd8dd2a0bbb44d8e41e2c2e2515fe325e/src/Init/Data/Option)、[Mathlib](https://github.com/leanprover-community/mathlib4/tree/06c742296d5384fce9a7c5487ff5fd95b3fb2700/Mathlib/Data/Option)、Batteries、公開提案を調査しました。証明自体は既存の場合分け補題で足ります。提案前に一般の関係 `R` を取る形と関数 `f` のグラフに特化した形のどちらが望まれるか確認します。
+- [URI の正規化](../../Decide/UriDecide/Normalization.lean)では、`f a = some b ↔ R a b` のもとで `Option.mapM f x = some y ↔ Option.Rel R x y` を authority・ユーザー情報・クエリ・フラグメントに適用します。成分の欠落は成功した `none` となり、値が存在するのに変換に失敗した場合は全体を拒否します。Lean 4.37.1 の `Init` のみで独立した証明と例を確認し、[Lean の Option 補題](https://github.com/leanprover/lean4/tree/c006fbbdd8dd2a0bbb44d8e41e2c2e2515fe325e/src/Init/Data/Option)、[Mathlib](https://github.com/leanprover-community/mathlib4/tree/06c742296d5384fce9a7c5487ff5fd95b3fb2700/Mathlib/Data/Option)、Batteries、公開提案を調査しました。証明自体は既存の場合分け補題で足ります。提案前に一般の関係 `R` を取る形と関数 `f` のグラフに特化した形のどちらが望まれるか確認します。
 
 ## U6
 
-- [SSE のストリーミング受信処理](../../Impl/SseLean.lean)では、バイト復号器・行スキャナ・イベント処理器を合成しています。`drive_pipe` は融合実行と段階実行で再開可能な内部状態と全出力列の順序が一致することを示し、`drive_iff` は 1 ステップの同値を[関係的な実行列](../../Spec/Sse/Run.lean)へ持ち上げます。Lean 4.37.1 の `Init` のみで証明と例を確認し、[CSLib のトランスデューサ](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean)（状態遷移と出力を分離して扱う `mtr` と `evalFrom`）および Mathlib を調査しました。次に別のストリーミングパーサーで合成が必要になった際、これらと関連付けて汎用補題を提案します。
+- [SSE のストリーミング受信処理](../../Decide/SseDecide.lean)では、バイト復号器・行スキャナ・イベント処理器を合成しています。`drive_pipe` は融合実行と段階実行で再開可能な内部状態と全出力列の順序が一致することを示し、`drive_iff` は 1 ステップの同値を[関係的な実行列](../../Spec/Sse/Run.lean)へ持ち上げます。Lean 4.37.1 の `Init` のみで証明と例を確認し、[CSLib のトランスデューサ](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean)（状態遷移と出力を分離して扱う `mtr` と `evalFrom`）および Mathlib を調査しました。次に別のストリーミングパーサーで合成が必要になった際、これらと関連付けて汎用補題を提案します。
 
 ## U7
 

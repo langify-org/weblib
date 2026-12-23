@@ -29,15 +29,15 @@
 | [JsonText](../../Spec/JsonText/Model.lean) | 上記の Batteries 候補。重複キーや単独サロゲートを残し、解釈時に受信条件を適用する |
 | [JsonRpc](../../Spec/JsonRpc/Batch/Permutation.lean) | `List.Perm` で応答 ID の重複回数を保つ。通知への無応答はプロトコルで規定する |
 | [JsonSchema](../../Spec/JsonSchema/Equality.lean) | `Rat` と `List.mergeSort` を利用。オブジェクトの順序と配列の順序を区別し、[形式判定](../../Spec/JsonSchema/Formats.lean)を各規格から再利用する |
-| [JsonData](../../Impl/JsonData/Recursion.lean) | 木の子要素に関する停止性の補題を JSON-RPC と JSON Schema で共有。一般化は還元候補 |
-| [JsonTextLean](../../Impl/JsonTextLean/Parser.lean) | トークン列から順序と重複を保つ木を得る。辞書に変換する `Lean.Json` はこの段階には使わない |
-| [JsonRpcLean](../../Impl/JsonRpcLean/Wire/Render.lean) | 値に `Lean.Json` を利用。出力の証明は [Printed](../../Impl/JsonRpcLean/Wire/Printed.lean) が定める範囲で読む |
-| [JsonSchemaLean](../../Impl/JsonSchemaLean/Correctness.lean) | `List.countP` の補題と仕様の `satisfies_congr` を利用。キーワードごとの対応は Weblib に残す |
+| [JsonData](../../Decide/JsonData/Recursion.lean) | 木の子要素に関する停止性の補題を JSON-RPC と JSON Schema で共有。一般化は還元候補 |
+| [JsonTextDecide](../../Decide/JsonTextDecide/Parser.lean) | トークン列から順序と重複を保つ木を得る。辞書に変換する `Lean.Json` はこの段階には使わない |
+| [JsonRpcDecide](../../examples/JsonRpcServer/Wire/Render.lean) | 値に `Lean.Json` を利用。出力の証明は [Printed](../../examples/JsonRpcServer/Wire/Printed.lean) が定める範囲で読む |
+| [JsonSchemaDecide](../../Decide/JsonSchemaDecide/Correctness.lean) | `List.countP` の補題と仕様の `satisfies_congr` を利用。キーワードごとの対応は Weblib に残す |
 
 [Interop](../../Interop/WeblibInterop.lean) には [Plausible](https://github.com/leanprover-community/plausible/tree/a8bf4891aaf66ddc65658bd750547a9bf92d24e9) の生成・縮小機能を検討できます。外部プロセスとの比較、失敗の再現、観測条件別の件数は引き続き必要です。ここでは置換を試していません。
 
 ## HTTP の再利用調査（2026-12-22）
 
 - Lean 4.37.1 の `Std.Http.Header.Name.ofString?` は `" x-tESt "` を `"x-test"` として受け付ける。`Value.ofString?` は `"\ra\n"` の端の改行を取り除く（[実行例](../../examples/Http/Endpoint.lean)）。[H1 の復号](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Http/Protocol/H1/Parser.lean#L351)で `0xff` を U+FFFD に置換すると元のバイトを復元できない。抽出前は `List UInt8` と出現順を保ち、索引にだけ `Std.TreeMap` を使う。
-- [Mathlib の言語](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Computability/Language.lean)と [Weblib の橋渡し](../../examples/Mathlib/Language.lean)で受理する語の集合を表せる。`a/b; ;` に対する空白の二つの帰属や `a,b` の要素数を議論するには導出が要る。[型付き構文木](../../Spec/Http/MediaSyntax.lean)を表記に写し、任意長の入力には[専用の走査](../../Impl/HttpLean/MediaType.lean)が同じ結果を返すことを示した。[Batteries の `List.isSome_mapM`](https://github.com/leanprover-community/batteries/blob/18769424d1fbdc9c879be31a1c59d2f3aa5622b1/Batteries/Data/List/Lemmas.lean) が扱う成功の有無に加え、パラメータが重複しても各値と順序を保存する必要がある。
-- [CSLib の `SubsequentialTransducer.evalFrom`](https://github.com/leanprover/cslib/blob/96d264a41f1584f752bfc3f1542e13349eed8526/Cslib/Computability/Automata/DA/Transducer.lean) は末尾出力を持つ。[CRLF 分割](../../Impl/HttpLean/CRLF.lean)ではチャンク末尾の CR を保留し、次が LF なら改行、そこで入力が終わればデータとする。SSE の単独 CR の規則とは異なる。ここでは `List.foldl_append` だけで分割不変性を導ける。この調査による Lake 依存の追加はない。
+- [Mathlib の言語](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Computability/Language.lean)と [Weblib の橋渡し](../../examples/Mathlib/Language.lean)で受理する語の集合を表せる。`a/b; ;` に対する空白の二つの帰属や `a,b` の要素数を議論するには導出が要る。[型付き構文木](../../Spec/Http/MediaSyntax.lean)を表記に写し、任意長の入力には[専用の走査](../../Decide/HttpDecide/MediaType.lean)が同じ結果を返すことを示した。[Batteries の `List.isSome_mapM`](https://github.com/leanprover-community/batteries/blob/18769424d1fbdc9c879be31a1c59d2f3aa5622b1/Batteries/Data/List/Lemmas.lean) が扱う成功の有無に加え、パラメータが重複しても各値と順序を保存する必要がある。
+- [CSLib の `SubsequentialTransducer.evalFrom`](https://github.com/leanprover/cslib/blob/96d264a41f1584f752bfc3f1542e13349eed8526/Cslib/Computability/Automata/DA/Transducer.lean) は末尾出力を持つ。[CRLF 分割](../../Decide/HttpDecide/CRLF.lean)ではチャンク末尾の CR を保留し、次が LF なら改行、そこで入力が終わればデータとする。SSE の単独 CR の規則とは異なる。ここでは `List.foldl_append` だけで分割不変性を導ける。この調査による Lake 依存の追加はない。

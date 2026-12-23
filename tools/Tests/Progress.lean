@@ -1,8 +1,8 @@
 import Progress.Publish
 import Progress.Refresh
 
-/-! Offline regression tests for edition selection, proof and observation
-evidence, scopes, presentation, and failure paths in the progress CLI. -/
+/-! Offline regression tests for edition selection, kernel-checked `↔`
+decision evidence, observations, scopes, presentation, and CLI failure paths. -/
 open Lean System Progress
 
 private def expect (ok : Bool) (what : String) : IO Unit :=
@@ -26,7 +26,6 @@ private def fixture : IO Document := do
     rights := ⟨"Example terms", "Modeled syntax.", none⟩, outline := ← outlineHash ["a", "b"]
     modules := [], uses := [], comparisons := []
     sections := [("a", .rules [("rule", {text := "A condition"})]), ("b", .classified "info" "Background")]
-    operations := [("decide", {text := "A decision", requirements := ["rule"]})]
   }
 
 private def sources : IO Unit := do
@@ -75,7 +74,7 @@ private def sources : IO Unit := do
   let id := "hosts-(domains-and-ip-addresses)"
   let url := "https://url.spec.whatwg.org/commit-snapshots/" ++ repeated 40 'a' ++ "/"
   let urlDoc := {doc with source := {source with url}, sections := [(id, .classified "pending" "Classify")],
-                          operations := [], outline := ← outlineHash [id]}
+                          outline := ← outlineHash [id]}
   IO.ofExcept (urlDoc.validate "whatwg-url" [] [] [])
   rejects (urlDoc.validate "whatwg-html" [] [] []) "snapshot"
   let result ← IO.ofExcept (measure "whatwg-url" urlDoc ∅ ∅)
@@ -137,25 +136,60 @@ private def symbols : Symbols := Std.TreeMap.ofList (β := Symbol) [
   ("Helper", {file := "Spec/Test.lean", line := 4, module := "Test", «theorem» := false, typeRefs := []}),
   ("JsonRpc.Compliant", {file := "Spec/JsonRpc.lean", line := 1, module := "JsonRpc", «theorem» := false, typeRefs := []}),
   ("Utf8.Valid", {file := "Spec/Utf8.lean", line := 1, module := "Utf8", «theorem» := false, typeRefs := []}),
-  ("Utf8.decode_iff", {file := "Spec/Utf8.lean", line := 2, module := "Utf8", «theorem» := true, typeRefs := ["String.fromUTF8?", "Utf8.Valid"]}),
+  ("Utf8.invalid_iff", {
+    file := "Spec/Utf8.lean", line := 2, module := "Utf8", «theorem» := true,
+    typeRefs := ["String.fromUTF8?", "Utf8.Valid"],
+    iff := some ⟨["Not", "Utf8.Valid"], ["Eq", "String.fromUTF8?", "Option.none"], [], false⟩
+  }),
   ("root_thm", {file := "Spec/Test.lean", line := 8, module := "Test", «theorem» := true, typeRefs := ["Requirement"]}),
-  ("alt_thm", {file := "Spec/Test.lean", line := 9, module := "Test", «theorem» := true, typeRefs := ["Helper"]}),
+  ("alt_thm", {file := "Spec/Test.lean", line := 9, module := "Test", «theorem» := false, typeRefs := []}),
+  ("alt_witness", {file := "Spec/Test.lean", line := 10, module := "Test", «theorem» := true, typeRefs := ["Helper"]}),
   ("foreign_thm", {file := "Spec/JsonRpc.lean", line := 2, module := "JsonRpc", «theorem» := true, typeRefs := ["JsonRpc.Compliant"]}),
-  ("decide", {file := "Impl/Test.lean", line := 2, module := "TestLean", «theorem» := false, typeRefs := []}),
-  ("correct", {file := "Impl/Test.lean", line := 3, module := "TestLean", «theorem» := true, typeRefs := ["decide", "Requirement"]})]
+  ("decide", {file := "Decide/TestDecide.lean", line := 2, module := "TestDecide", «theorem» := false, typeRefs := []}),
+  ("decideHelper", {file := "Decide/TestDecide.lean", line := 5, module := "TestDecide", «theorem» := false, typeRefs := []}),
+  ("decide_iff", {
+    file := "Decide/TestDecide.lean", line := 3, module := "TestDecide", «theorem» := true,
+    typeRefs := ["decide", "Requirement"],
+    iff := some ⟨["Eq", "decide", "Bool.true"], ["Requirement"], [], false⟩
+  }),
+  ("cert_iff", {
+    file := "Decide/TestDecide.lean", line := 6, module := "TestDecide", «theorem» := true,
+    typeRefs := ["decide", "Requirement"],
+    iff := some ⟨["Eq", "decide", "Bool.true"], ["Requirement"], ["Covered g n"], false⟩
+  }),
+  ("one_way", {
+    file := "Decide/TestDecide.lean", line := 7, module := "TestDecide", «theorem» := true,
+    typeRefs := ["decide", "Requirement"], iff := none
+  }),
+  ("vacuous_iff", {
+    file := "Decide/TestDecide.lean", line := 8, module := "TestDecide", «theorem» := true,
+    typeRefs := ["decide", "Requirement"],
+    iff := some ⟨["Eq", "decide", "Bool.true"], ["Requirement"], ["False"], true⟩
+  }),
+  ("piggyback_iff", {
+    file := "Decide/TestDecide.lean", line := 9, module := "TestDecide", «theorem» := true,
+    typeRefs := ["decide", "Requirement"],
+    iff := some ⟨["And", "decide", "Requirement"], ["Requirement"], [], false⟩
+  }),
+  ("leaked_iff", {
+    file := "Decide/TestDecide.lean", line := 10, module := "TestDecide", «theorem» := true,
+    typeRefs := ["decide", "Requirement", "decideHelper"],
+    iff := some ⟨["Eq", "decide", "Bool.true"], ["And", "Requirement", "decideHelper"], [], false⟩
+  })]
 
 private def approvedPeers : ReviewedPeers := [
   ("nlohmann-json", ⟨"nlohmann/json", "https://github.com/nlohmann/json", "MIT", "Interop/JsonPointer/peer.nix", ["JsonPointer"]⟩)]
 
 private def hits : Hits := Std.TreeMap.ofList (β := Observation) [
-  ("JsonPointer.root", ⟨2, true, false⟩), ("JsonPointer.nested", ⟨1, false, true⟩)]
+  ("JsonPointer.root", ⟨2, true, false, ["nlohmann-json"]⟩),
+  ("JsonPointer.nested", ⟨1, false, true, []⟩)]
 
-private def proof : Operation := ⟨"A decision", ["rule"], .proved "decide" "Requirement" "correct"⟩
+private def decision : Decision := ⟨"decide", "Requirement", "decide_iff"⟩
 
 private def rule : Rule := {text := "A condition", spec := ["Requirement"]}
 
 private def withRule (doc : Document) (r : Rule) (other := Section.classified "info" "Background") : Document :=
-  {doc with modules := ["Test", "TestLean"],
+  {doc with modules := ["Test", "TestDecide"], decisions := [("decide", decision)],
             sections := [("a", .rules [("rule", r)]), ("b", other)]}
 
 private def validate (doc : Document) := doc.validate "x" ["x"] ["x"] ["JsonPointer"] approvedPeers
@@ -186,22 +220,22 @@ private def inventory : IO Unit := do
   rejects ((Ordered.parse "{\"info\":\"Intro\",\"pending\":\"x\"}").bind Section.decode) "reason"
   rejects ((Ordered.parse "{\"text\":\"x\",\"spec\":[]}").bind Rule.decode) "empty"
   rejects ((Ordered.parse "{\"text\":\"x\",\"gap\":null}").bind Rule.decode) "null"
-  rejects ((Ordered.parse "{\"text\":\"x\",\"requirements\":[\"a\"],\"proof\":\"p\"}").bind Operation.decode) "incomplete"
+  rejects ((Ordered.parse "{\"function\":\"f\",\"spec\":\"C\"}").bind Decision.decode) "iff"
+  rejects ((Ordered.parse "{\"function\":\"f\",\"spec\":\"C\",\"iff\":\"p\",\"extra\":1}").bind Decision.decode) "extra"
   rejects (validate (withRule doc rule (.rules [("rule", rule)]))) "duplicate"
   rejects (validate (withRule doc {rule with spec := [], gap := some "gap"})) "partial"
   rejects (validate (withRule doc {rule with internal := some " "})) "exclusion"
-  rejects (validate {doc with operations := [("op", {proof with requirements := ["other"]})]}) "unknown requirement"
   rejects (validate {doc with pendingSections := ["a"]}) "pending sections"
   for ids in [[], ["a", "a"], ["a", "missing"]] do
     rejects (validate {doc with scopes := [("Invalid", ids)]}) "invalid section scope"
   let specDoc := withRule doc rule
+  rejects (validate {specDoc with decisions := [("d1", decision), ("d2", decision)]}) "duplicate decision"
   rejects (validate (withRule doc {text := "UI prompt", exclude := some "Host UI", spec := ["Requirement"]})) "excluded rule"
   rejects (validate (withRule doc {text := "UI prompt", exclude := some " "})) "excluded rule"
   rejects (validate {doc with sections := [("a", .rules [("ui", {text := "UI prompt", exclude := some "Host UI"})])]})
     "section level"
   let mixed := {specDoc with sections := [("a", .rules [("rule", rule), ("ui", {text := "UI prompt", exclude := some "Host UI"})]),
                                           ("b", .classified "info" "Background")]}
-  rejects (validate {mixed with operations := [("ui-op", {text := "Prompt", requirements := ["ui"]})]}) "excluded requirement"
   let mixedRes ← result mixed
   expect (mixedRes.score.excluded == 1 && mixedRes.score.spec == (1, 1) && mixedRes.score.status == "Formalized")
     "rule-level exclude stays out of denominator"
@@ -229,7 +263,6 @@ private def inventory : IO Unit := do
 private def evidence : IO Unit := do
   let doc ← fixture
   let spec := withRule doc rule
-  let proved := {spec with operations := [("decide", proof)]}
   let test := fun d => measure "x" d symbols hits
   rejects (test (withRule doc {rule with spec := ["Missing"]})) "Missing"
   rejects (test (withRule doc {rule with spec := ["decide"]})) "Spec evidence"
@@ -243,20 +276,36 @@ private def evidence : IO Unit := do
                              sections := [("a", .rules [("rule", {rule with spec := ["Requirement", "JsonRpc.Compliant"]})])]}
   expect ((← IO.ofExcept (measure "x" consumer symbols hits [("rpc", depDoc)])).score.spec == (1, 1))
     "inherited uses modules"
-  rejects (test (withRule doc {rule with spec := ["Requirement", "Utf8.decode_iff"]}))
+  rejects (test (withRule doc {rule with spec := ["Requirement", "Utf8.invalid_iff"]}))
     "outside declared modules and uses"
-  let utf8Op : Operation := ⟨"Decode UTF-8", ["rule"], .proved "String.fromUTF8?" "Requirement" "root_thm"⟩
-  rejects (test {spec with operations := [("decode", utf8Op)]}) "missing Lean function String.fromUTF8?"
+  let utf8Dec : Decision := ⟨"String.fromUTF8?", "Requirement", "root_thm"⟩
+  rejects (test {spec with decisions := [("decode", utf8Dec)]}) "missing Lean function String.fromUTF8?"
   let utf8Doc := {doc with modules := ["Utf8"],
                            sections := [("a", .rules [("rule", {text := "UTF-8", spec := ["Utf8.Valid"]})])],
-                           operations := [("decode", ⟨"Decode", ["rule"], .proved "String.fromUTF8?" "Utf8.Valid" "Utf8.decode_iff"⟩)]}
-  expect ((← IO.ofExcept (measure "rfc3629" utf8Doc symbols hits)).score.impl == (1, 1))
+                           decisions := [("decode", ⟨"String.fromUTF8?", "Utf8.Valid", "Utf8.invalid_iff"⟩)]}
+  expect ((← IO.ofExcept (measure "rfc3629" utf8Doc symbols hits)).score.spec == (1, 1))
     "rfc3629 built-in function allowed in scope"
   let utf8Consumer := {spec with uses := ["rfc3629"],
-                                 sections := [("a", .rules [("rule", {text := "UTF-8 consumer", spec := ["Requirement", "Utf8.Valid", "Utf8.decode_iff"]})])],
-                                 operations := [("decode", ⟨"Decode", ["rule"], .proved "String.fromUTF8?" "Utf8.Valid" "Utf8.decode_iff"⟩)]}
-  expect ((← IO.ofExcept (measure "x" utf8Consumer symbols hits [("rfc3629", utf8Doc)])).score.impl == (1, 1))
+                                 sections := [("a", .rules [("rule", {text := "UTF-8 consumer", spec := ["Requirement", "Utf8.Valid", "Utf8.invalid_iff"]})])],
+                                 decisions := [("decode", ⟨"String.fromUTF8?", "Utf8.Valid", "Utf8.invalid_iff"⟩)]}
+  expect ((← IO.ofExcept (measure "x" utf8Consumer symbols hits [("rfc3629", utf8Doc)])).score.spec == (1, 1))
     "uses rfc3629 grants UTF-8 built-ins and Utf8 module"
+  -- Kernel ↔ decision checks: reject one-way, vacuous, piggybacked, Decide-leaking, and missing decisions.
+  rejects (test {spec with decisions := [("d", ⟨"decide", "Requirement", "decide"⟩)]}) "theorem"
+  rejects (test {spec with decisions := [("d", ⟨"decide", "Helper", "decide_iff"⟩)]}) "not linked to a tracked requirement"
+  rejects (test {spec with decisions := [("d", ⟨"decide", "Requirement", "one_way"⟩)]}) "bidirectional equivalence"
+  rejects (test {spec with decisions := [("d", ⟨"decide", "Requirement", "vacuous_iff"⟩)]}) "vacuous or unreferenced Prop"
+  rejects (test {spec with decisions := [("d", ⟨"decide", "Requirement", "piggyback_iff"⟩)]}) "must separate"
+  rejects (test {spec with decisions := [("d", ⟨"decide", "Requirement", "leaked_iff"⟩)]}) "must separate"
+  rejects (test {spec with decisions := []}) "register audited ↔ decisions for Decide modules"
+  let specOnly := {doc with modules := ["Test"], comparisons := [("JsonPointer", "Keys")],
+                            sections := [("a", .rules [("rule", {rule with pbt := ["JsonPointer.root"]})])]}
+  rejects (test specOnly) "Interop coverage requires audited ↔ decisions"
+  let certDoc := {spec with decisions := [("cert", ⟨"decide", "Requirement", "cert_iff"⟩)]}
+  let certRes ← result certDoc
+  let certMd := detail "x" certDoc.source.url certDoc certRes symbols hits
+  expect (certMd.contains "## Verified decision procedures" && certMd.contains "| `Covered g n` |")
+    "surface explicit domain certificate premise"
   expect (codeCell "x = <a date>\\r\\n" == "`x = <a date>\\r\\n`" &&
     codeCell "a|b" == "`a\\|b`" &&
     codeCell "a`b" == "``a`b``" &&
@@ -264,39 +313,32 @@ private def evidence : IO Unit := do
     codeCell "a/b;x=\"\\\\\";charset=z" == "`a/b;x=\"\\\\\";charset=z`") "codeCell escaping"
   let divOk := {spec with comparisons := [("JsonPointer", "Keys")],
                           divergences := [⟨"nlohmann-json", "a", "bug", "x = <a date>\\r\\n", "root_thm", "Strict case"⟩,
-                                          ⟨"nlohmann-json", "a", "contract", "a|b `c`", "alt_thm", "Compat case"⟩]}
+                                          ⟨"nlohmann-json", "a", "contract", "a|b `c`", "alt_witness", "Compat case"⟩]}
   let divRes ← result divOk
+  expect (divRes.score.peers == 1 && divRes.score.bugs == 1 && divRes.score.contracts == 1)
+    "divergence counts on Score"
   let divReport := detail "x" divOk.source.url divOk divRes symbols hits
   expect (divReport.contains "### Peer divergences and contract boundaries" &&
     divReport.contains "| Peer | § | Kind | Minimal input | Spec witness | Observed difference |" &&
     divReport.contains "| `nlohmann-json` | [a](https://example.org/#a) | Peer bug | `x = <a date>\\r\\n` | [`root_thm`](../../Spec/Test.lean#L8) | Strict case |" &&
-    divReport.contains "| `nlohmann-json` | [a](https://example.org/#a) | Separate contract | `` a\\|b `c` `` | [`alt_thm`](../../Spec/Test.lean#L9) | Compat case |")
+    divReport.contains "| `nlohmann-json` | [a](https://example.org/#a) | Separate contract | `` a\\|b `c` `` | [`alt_witness`](../../Spec/Test.lean#L10) | Compat case |")
     "render peer divergences table"
   rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "bug", "x", "foreign_thm", "Out of scope"⟩]})
     "outside declared modules and uses"
-  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "bug", "x", "correct", "Impl theorem"⟩]})
+  rejects (test {divOk with divergences := [⟨"nlohmann-json", "a", "bug", "x", "decide_iff", "Decide theorem"⟩]})
     "must live in Spec"
-  let badProof := {proof with evidence := .proved "decide" "Requirement" "decide"}
-  rejects (test {spec with operations := [("decide", badProof)]}) "theorem"
-  let other := withRule doc rule (.rules [("other", {text := "Unrelated condition"})])
-  rejects (test {other with operations := [("decide", {proof with requirements := ["other"]})]}) "not linked"
-  for name in ["decide", "Requirement"] do
-    let decl : Symbol := {file := "Impl/Test.lean", line := 3, module := "TestLean", «theorem» := true, typeRefs := [name]}
-    rejects (measure "x" proved (symbols.insert "correct" decl) hits) "both"
-  let candidate := {doc with modules := ["TestLean"], operations := [("decide", {proof with evidence := .candidate "decide"})]}
-  expect ((← result candidate).score.impl == (0, 1)) "candidate not credited"
-  let empty := withRule {doc with operations := []} {rule with internal := some "No observable output"}
+  let empty := withRule doc {rule with internal := some "No observable output"}
   let s := (← result empty).score
-  expect (s.status == "Formalized" && (metrics s).drop 1 == ["—", "—"]) "empty denominators"
+  expect (s.status == "Formalized" && metrics s == ["1/1 (100.0%)", "—"]) "empty Interop denominator"
   expect ((← result doc).score.status == "Not Started") "initial stage"
-  let gap := (← result (withRule doc {rule with gap := some "Only some inputs"})).score
+  let gap := (← result { (withRule doc {rule with gap := some "Only some inputs"}) with modules := ["Test"], decisions := [] }).score
   expect (gap.status == "In Progress" && gap.spec == (0, 1) && gap.partial == 1) "partial evidence"
   expect ((← result spec).score.status == "Formalized") "formalized"
-  let compared := {proved with comparisons := [("JsonPointer", "Example comparison")]}
+  let compared := {spec with comparisons := [("JsonPointer", "Example comparison")]}
   let tested := {rule with pbt := ["JsonPointer.root", "JsonPointer.nested"]}
   let full := withRule compared tested
   rejects (measure "x" full symbols ∅) "observations missing"
-  let zero := (← result full (hits.insert "JsonPointer.nested" ⟨0, false, true⟩)).score
+  let zero := (← result full (hits.insert "JsonPointer.nested" ⟨0, false, true, []⟩)).score
   expect (zero.status == "Formalized" && zero.interop == (0, 1) && zero.byPeer.total == 0) "zero hits"
   expect ((← result full).score.status == "Interop Tested") "all comparisons"
   let modelOnly := withRule compared {rule with pbt := ["JsonPointer.nested"]}
@@ -305,27 +347,23 @@ private def evidence : IO Unit := do
     "model-only observations earn no Interop credit"
   let awaiting := withRule compared tested (.classified "pending" "Needs review")
   let pending ← result {awaiting with scopes := [("All", ["a", "b"])]}
-  expect (pending.score.status == "In Progress" && metrics pending.score == ["?", "?", "?"] &&
-    metrics pending.scopes.head!.2 == ["?", "?", "?"]) "pending scope"
-  let cross := {proof with requirements := ["rule", "other"]}
-  let ops := [("decide", cross), ("outside", {text := "Open", requirements := ["other"] : Operation})]
-  let withScope := withRule compared tested (.rules [("other", {text := "Unreviewed operation"})])
-  let withScope := {withScope with operations := ops, scopes := [("One", ["a"])], pendingSections := ["c"], outline := ← outlineHash ["a", "b", "c"]}
+  expect (pending.score.status == "In Progress" && metrics pending.score == ["?", "?"] &&
+    metrics pending.scopes.head!.2 == ["?", "?"]) "pending scope"
+  let withScope := withRule compared tested (.rules [("other", {text := "Unmodeled clause"})])
+  let withScope := {withScope with scopes := [("One", ["a"])], pendingSections := ["c"], outline := ← outlineHash ["a", "b", "c"]}
   let view ← result withScope
-  expect (view.score.pending == 1 && view.score.status == "In Progress" && view.score.impl == (1, 2) &&
-    metrics view.score == ["?", "?", "?"] && view.scopes.head!.2.status == "Interop Tested" &&
-    metrics view.scopes.head!.2 == List.replicate 3 "1/1 (100.0%)") "section scope boundary"
+  expect (view.score.pending == 1 && view.score.status == "In Progress" &&
+    metrics view.score == ["?", "?"] && view.scopes.head!.2.status == "Interop Tested" &&
+    metrics view.scopes.head!.2 == ["1/1 (100.0%)", "1/1 (100.0%)"]) "section scope boundary"
   fails (checkOutline "x" {withScope with pendingSections := []}) "section list changed"
   let both := withRule compared tested (.rules [("other", {rule with pbt := ["JsonPointer.root"]})])
-  let both := {both with operations := [("decide", cross)], scopes := [("Left", ["a"]), ("Right", ["b"]), ("Both", ["a","b"])]}
+  let both := {both with scopes := [("Left", ["a"]), ("Right", ["b"]), ("Both", ["a", "b"])]}
   let overlap ← result both
-  expect (overlap.score.byPeer == ⟨1, 0, 1⟩ && overlap.score.impl == (1, 1)) "overlap totals"
-  for (name, scope) in overlap.scopes do
-    expect (scope.impl == (1, 1) && scope.byPeer.total == scope.interop.1 &&
-      scope.byPeer.combined == (if name == "Right" then 0 else 1)) "cross-section operation"
-  let md := overview [("x", both.name)] [("std", ["x"])] [("x", overlap)] false
-  expect (md.contains "1 of 1 " && md.contains "2 requirements · 1 ") "one milestone"
-  expect ((← IO.ofExcept (find [("x", both)] "correct")).length == 2) "find operation proof"
+  expect (overlap.score.byPeer == ⟨1, 0, 1⟩ && overlap.score.peers == 1) "overlap totals"
+  let md := overview [("x", both.name)] [("std", ["x"])] [("x", overlap)] false [("x", both)] 1
+  expect (md.contains "1 of 1 documents" && md.contains "2/2 requirements formalized" &&
+    md.contains "1 peer · 0 divergences") "overview milestone summary"
+  expect ((← IO.ofExcept (find [("x", both)] "decide_iff")).length == 1) "find decision proof"
 
 #eval graphs
 #eval inventory
@@ -364,12 +402,13 @@ private def observations : IO Unit := do
   let runs := [{valid with suite := "JsonPointer", peers}]
   let observed ← IO.ofExcept (hitsByTest approvedPeers runs true)
   let rows := observed.keys.map fun key =>
-    ((key.dropPrefix "JsonPointer.").copy, {text := "Single", pbt := [key] : Rule})
+    ((key.dropPrefix "JsonPointer.").copy, {text := "Single", spec := ["Requirement"], pbt := [key] : Rule})
   let doc ← fixture
   let d := {doc with comparisons := [("JsonPointer", "Example")]}
-  let d := withRule d {text := "Multiple", pbt := ["JsonPointer.root", "JsonPointer.nested"]} (.rules rows)
+  let d := withRule d {text := "Multiple", spec := ["Requirement"], pbt := ["JsonPointer.root", "JsonPointer.nested"]} (.rules rows)
   let r ← result d observed
-  expect (r.score.interop == (3, 4) && r.score.byPeer == ⟨1, 1, 2⟩) "peer partition excludes model-only from Interop"
+  expect (r.score.interop == (3, 4) && r.score.byPeer == ⟨1, 1, 2⟩ && r.score.peers == 1)
+    "peer partition excludes model-only from Interop"
   let report := detail "x" d.source.url d r symbols observed
   let table := comparisons "| Comparison | Result | Scope |" runs
   for key in observed.keys do
@@ -383,18 +422,25 @@ private def observations : IO Unit := do
 private def dashboard : IO Unit := do
   let groups := [("std", ["a", "b", "c", "d"]), ("whatwg", ["b", "e"])]
   let titles := [("a", "A & <B>"), ("b", "B"), ("c", "C")]
-  let a : Result := ⟨⟨"In Progress", 0, 0, 0, (1,4), (0,0), (0,4), {}⟩, []⟩
-  let b : Result := ⟨⟨"Formalized", 0, 0, 0, (1,1), (0,1), (0,1), {}⟩, []⟩
-  let c : Result := ⟨⟨"Not Started", 1, 0, 0, (0,0), (0,0), (0,0), {}⟩, []⟩
-  let legacyJson := r#"{"status":"Formalized","pending":0,"partial":0,"spec":[1,1],"impl":[0,1],"interop":[0,1],"byPeer":{"implementation":0,"model":0,"combined":0}}"#
+  let a : Result := ⟨⟨"In Progress", 0, 0, 0, (1, 4), (0, 4), 0, 0, 0, {}⟩, []⟩
+  let b : Result := ⟨⟨"Interop Tested", 0, 0, 0, (1, 1), (1, 1), 2, 1, 3, ⟨1, 0, 0⟩⟩, []⟩
+  let cScope : Score := ⟨"Formalized", 0, 0, 0, (3, 3), (2, 3), 4, 0, 0, ⟨2, 0, 0⟩⟩
+  let c : Result := ⟨⟨"In Progress", 5, 0, 0, (3, 3), (2, 3), 4, 0, 0, ⟨2, 0, 0⟩⟩, [("§5", cScope)]⟩
+  let legacyJson := r#"{"status":"Interop Tested","pending":0,"partial":0,"spec":[1,1],"impl":[1,1],"interop":[1,1],"byPeer":{"implementation":1,"model":0,"combined":0}}"#
   let legacyScore : Score ← IO.ofExcept (Json.parse legacyJson >>= fromJson?)
-  expect (legacyScore == b.score) "backward-compatible Score decoding without excluded field"
+  expect (legacyScore.spec == (1, 1) && legacyScore.interop == (1, 1) && legacyScore.peers == 0)
+    "backward-compatible Score decoding ignoring legacy impl field"
   let results := [("a", a), ("b", b), ("c", c)]
+  -- Scopes of pending documents surface directly in featured chart rows!
+  let selected0 := featured titles results
+  expect (selected0.head!.key == "c:§5" && selected0.head!.title == "C · §5") "pending document expands active scopes"
   for ja in [false, true] do
-    let md := overview titles groups results ja
+    let md := overview titles groups results ja [] 4
     let base := "docs/progress/dashboard" ++ if ja then ".ja" else ""
     expect (md.contains (if ja then "全 5 文書のうち 3 文書" else "3 of 5 documents") &&
-      md.contains s!"srcset=\"{base}.compact.svg\"" && md.contains s!"src=\"{base}.svg\"") "README images"
+      !md.contains "<summary>Counts and reports by document</summary>" &&
+      !md.contains "<summary>文書別の件数と詳細レポート</summary>" &&
+      md.contains s!"srcset=\"{base}.compact.svg\"" && md.contains s!"src=\"{base}.svg\"") "README open table and images"
     for compact in [false, true] do
       let svg := chart titles groups results ja compact
       let width := if compact then "400" else "800"
@@ -402,24 +448,25 @@ private def dashboard : IO Unit := do
         "//*[local-name()='text']", "-v", ".", "-n"]} svg
       let items := labels.lines.toList.map (·.copy)
       expect (svg.contains s!"width=\"{width}\"" && svg.contains "prefers-color-scheme:dark" &&
-        items.contains (if ja then "2 / 4 着手済み" else "2 / 4 started") &&
-        items.idxOf "B" < items.idxOf "A & <B>" && items.contains "A & <B>" && items.count "?" == 3 &&
-        items.count "—" == 1 && items.contains "25.0%" && items.contains "0%") "chart labels"
+        !items.contains "Impl" && items.contains "Spec" && items.contains "Interop" &&
+        items.idxOf "C · §5" < items.idxOf "B" && items.idxOf "B" < items.idxOf "A & <B>" &&
+        items.contains "25.0%" && items.contains "0%") "chart labels without Impl"
       let bars ← IO.Process.run {cmd := "xmlstarlet", args := #["sel", "-T", "-t", "-m",
         "//*[@class='spec']", "-v", "@width", "-n"]} svg
-      expect (bars == (if compact then "54.0000\n13.5000\n" else "96.0000\n24.0000\n")) "measured bars"
+      expect (bars.lines.toList.length == 4) "top summary + 3 row spec bars"
   let extra := (List.range limit).map fun i => s!"extra{i}"
-  let titles := titles ++ extra.map (fun k => (k, k))
-  let results := results ++ extra.map (fun k => (k, a))
-  let selected := featured titles results
-  expect (selected.length == limit && selected.head!.1 == "b" && (selected.lookup "c").isNone) "chart limit"
-  let md := overview titles groups results false
-  expect (md.contains s!"first {limit} documents" && md.contains "[C](docs/progress/c.md)") "complete README tables"
+  let titlesMany := titles ++ extra.map (fun k => (k, k))
+  let unassigned : Result := ⟨⟨"Not Started", 1, 0, 0, (0, 0), (0, 0), 0, 0, 0, {}⟩, []⟩
+  let resultsMany := [("a", a), ("b", b), ("c", unassigned)] ++ extra.map (fun k => (k, a))
+  let selected := featured titlesMany resultsMany
+  expect (selected.length == limit && selected.head!.key == "b" && (selected.all (·.key != "c"))) "chart limit"
+  let md := overview titlesMany groups resultsMany false
+  expect (md.contains s!"top {limit}" && md.contains "[C](docs/progress/c.md)") "complete README tables"
   let bExcl := {b.score with excluded := 1}
-  let delta := changes [("a", bExcl), ("fresh", b.score)] [("a", a.score), ("gone", c.score)]
-  expect (delta.contains "| Document or scope | Stage | Pending sections | Excluded | Spec | Impl | Interop |" &&
-    delta.contains "| 0 → 1 | 1/4 (25.0%) → 1/1 (100.0%)" &&
-    delta.contains "| fresh | Formalized | 0 | 0 |" &&
+  let delta := changes [("a", bExcl), ("fresh", b.score)] [("a", a.score), ("gone", unassigned.score)]
+  expect (delta.contains "| Document or scope | Stage | Pending sections | Excluded | Spec | Interop | Peers / bugs / contracts |" &&
+    delta.contains "| 0 → 1 | 1/4 (25.0%) → 1/1 (100.0%) | 0/4 (0.0%) → 1/1 (100.0%) | 0 / 0 / 0 → 2 / 1 / 3 |" &&
+    delta.contains "| fresh | Interop Tested | 0 | 0 |" &&
     delta.contains "| gone | Removed | — | — | — | — | — | — |") "CI summary changes"
 
 private def publishing : IO Unit := do

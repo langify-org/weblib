@@ -88,4 +88,8 @@ theorem agree (s : String) : parse s = decode s := by
     rw [print_keys, pointer.render_parse h]
     simp [Function.comp_def]
 
+theorem parse_iff (s : String) (keys : List String) :
+    parse s = some keys ↔ encode keys = s := by
+  rw [agree, decode_iff]
+
 end JsonPointer.Derived

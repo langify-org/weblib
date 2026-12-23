@@ -88,7 +88,7 @@ example (v w : Value) :
 
 [`Conforms`](../../Spec/JsonSchema/Conformance.lean) は、すべての `s` と `v` で `test s v = true ↔ s.Satisfies v` を求める。`Conforms.agree` はこの条件を満たす二つの判定関数の一致を、`Conforms.congr` は等価な値に対する判定の一致を保証する。
 
-[参照実装](implementation.ja.md)の [`validate_conforms`](../../Impl/JsonSchemaLean/Correctness.lean) は、正規化済みスキーマに対する判定器がこの条件を満たすことを示す。テキストから判定までの証明は [JSON パーサーとの組み合わせ](../json/implementation.ja.md)を参照。
+[参照実装](implementation.ja.md)の [`validate_conforms`](../../Decide/JsonSchemaDecide/Correctness.lean) は、正規化済みスキーマに対する判定器がこの条件を満たすことを示す。テキストから判定までの証明は [JSON パーサーとの組み合わせ](../json/implementation.ja.md)を参照。
 
 ## 正規化による意味の保存
 

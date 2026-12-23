@@ -1,6 +1,6 @@
-import HttpLean.Proxy
-import HttpLean.Limits
-import HttpLean.Advice
+import HttpDecide.Proxy
+import HttpDecide.Limits
+import HttpDecide.Advice
 import Std.Http.Data.Headers
 
 /-!

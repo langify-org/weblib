@@ -38,9 +38,9 @@ import JsonRpc
 | `JsonPointer` | [値の選択](standards/porting.ja.md) | [`Selects`](../Spec/JsonPointer.lean) | [`Selects.unique`](../Spec/JsonPointer.lean) |
 | `JsonPointer.Relative` | [相対ポインター](standards/formats.ja.md) | [`Syntax`](../Spec/JsonPointer/Relative.lean) | [`isPointer_iff`](../Spec/JsonPointer/Relative.lean) |
 | `Uri` | [参照解決](standards/addresses.ja.md) | [`Resolves`](../Spec/Uri/Resolution.lean) | [`resolve_iff`](../Spec/Uri/Resolution.lean) |
-| `UriLean` | [スキーム別の正規化](standards/addresses.ja.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Impl/UriLean/Normalization.lean) |
+| `UriDecide` | [スキーム別の正規化](standards/addresses.ja.md) | [`Uri.Normalizes`](../Spec/Uri/Normalization.lean) | [`Uri.normalize_iff`](../Decide/UriDecide/Normalization.lean) |
 | `Http` | [行の順序と抽出](standards/http.ja.md) | [`SameFields`](../Spec/Http/Fields.lean) | [`sameFields_iff`](../Spec/Http/Order.lean) |
-| `Sse` | [イベントストリームの解釈](standards/sse.ja.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Impl/SseLean.lean) |
+| `Sse` | [イベントストリームの解釈](standards/sse.ja.md) | [`Interprets`](../Spec/Sse.lean) | [`read_iff`](../Decide/SseDecide.lean) |
 | `Utf8` | [バイト列](standards/addresses.ja.md) | [`Valid`](../Spec/Utf8.lean) | [`validate_iff`](../Spec/Utf8.lean) |
 | `Uuid` | [UUID の表記](standards/formats.ja.md) | [`Syntax`](../Spec/Uuid.lean) | [`isUuid_iff`](../Spec/Uuid.lean) |
 | `Abnf.Source` | [原文の読み取り](standards/abnf.ja.md) | [`Reads`](../Spec/Abnf/Source/Syntax.lean) | [`read_iff`](../Spec/Abnf/Source.lean) |
@@ -52,14 +52,14 @@ import JsonRpc
 - [Lean 入門　日付の書式と暦](standards/date.ja.md)
 - [JSON-RPC の引数を JSON Schema で検査する](../examples/README.ja.md)
 
-## 参照実装を試す
+## 決定手続きと応用サンプルを試す
 
-| 解説 | import | 実装についての証明 |
+| 解説 | import | 同値定理・適合性定理 |
 | --- | --- | --- |
-| [ABNF 規則の合成](standards/abnf.ja.md) | `AbnfLean` | [`compile_iff`](../Impl/AbnfLean.lean) |
-| [HTTP Content-Type](standards/http.ja.md) | `HttpLean` | [`ContentType.present_iff`](../Impl/HttpLean/ContentType.lean) |
-| [JSON のパーサー](json/implementation.ja.md) | `JsonTextLean` | [`parse_exact`](../Impl/JsonTextLean.lean) |
-| [JSON Schema の判定器](jsonschema/implementation.ja.md) | `JsonSchemaLean` | [`validate_conforms`](../Impl/JsonSchemaLean/Correctness.lean) |
-| [JSON-RPC の逐次サーバー](jsonrpc/implementation.ja.md) | `JsonRpcLean` | [`Server.compliant`](../Impl/JsonRpcLean/Conformance.lean) |
+| [ABNF 規則の合成](standards/abnf.ja.md) | `AbnfDecide` | [`compile_iff`](../Decide/AbnfDecide.lean) |
+| [HTTP Content-Type](standards/http.ja.md) | `HttpDecide` | [`ContentType.present_possible`](../Decide/HttpDecide/ContentType.lean) |
+| [JSON のパーサー](json/implementation.ja.md) | `JsonTextDecide` | [`parse_iff`](../Decide/JsonTextDecide.lean) |
+| [JSON Schema の判定器](jsonschema/implementation.ja.md) | `JsonSchemaDecide` | [`validate_iff`](../Decide/JsonSchemaDecide/Correctness.lean) |
+| [JSON-RPC コーデックと逐次サーバー例](jsonrpc/implementation.ja.md) | `JsonRpcDecide` / `JsonRpcServer` | [`Request.decode_correct`](../Decide/JsonRpcDecide/Codec/Correctness.lean) · [`Server.compliant`](../examples/JsonRpcServer/Conformance.lean) |
 
 [外部照合の結果と実行方法](../Interop/README.ja.md) · [旧 jsonrpc パッケージからの移行](jsonrpc/migration.ja.md)

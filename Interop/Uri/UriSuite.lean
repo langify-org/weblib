@@ -1,4 +1,4 @@
-import UriLean
+import UriDecide
 import Lean.Data.Json
 
 open Lean Uri

@@ -12,5 +12,5 @@ import JsonSchema.Object
 * `Value.equivalent_iff` characterizes its observations.
 * `Conforms` specifies a total Boolean validator over normalized schemas.
 
-The optional implementation is in `JsonSchemaLean`.
+Executable decision procedures (`↔`) are in `JsonSchemaDecide`.
 -/
