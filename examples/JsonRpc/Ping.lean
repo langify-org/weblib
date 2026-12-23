@@ -1,4 +1,4 @@
-import JsonRpcLean
+import JsonRpcServer
 
 /-! Specify the observable results first. The contract mentions no handler or trace. -/
 namespace Ping

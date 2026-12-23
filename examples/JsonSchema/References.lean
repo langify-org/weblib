@@ -1,6 +1,6 @@
 import JsonSchema.Document
-import JsonTextLean
-import JsonSchemaLean.Correctness
+import JsonTextDecide
+import JsonSchemaDecide.Correctness
 
 /-! Local references use the standard URI rules. No external resources or regexes. -/
 namespace References

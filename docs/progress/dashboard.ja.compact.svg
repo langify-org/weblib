@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="668" viewBox="0 0 400 668" role="img">
-<title>規格群の着手状況と文書別カバレッジ</title>
+<title>特定済み要件のカバレッジと外部実装照合</title>
 <style>
 text { font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; fill:#1f2937 }
 .heading { font-weight:600 }
@@ -8,9 +8,7 @@ text { font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; fill:#
 .panel { fill:#fff; stroke:#d1d9e0 }
 .band { fill:#f6f8fa }
 .track { fill:#e8edf2 }
-.started { fill:#d78619 }
 .spec { fill:#0969da }
-.impl { fill:#8250df }
 .interop { fill:#09816b }
 @media (prefers-color-scheme:dark) {
  text { fill:#e6edf3 }
@@ -18,142 +16,119 @@ text { font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; fill:#
  .panel { fill:#0d1117; stroke:#30363d }
  .band { fill:#161b22 }
  .track { fill:#293340 }
- .started { fill:#f1b654 }
  .spec { fill:#58a6ff }
- .impl { fill:#bc8cff }
  .interop { fill:#3dc9a3 }
 }
 </style>
 <rect class="panel" x=".5" y=".5" width="399" height="667" rx="12"/>
-<text x="14" y="25" class="heading" text-anchor="start">Internet Standards</text>
-<text x="386" y="25" class="number muted" text-anchor="end">6 / 126 着手済み</text>
+<text x="14" y="25" class="heading" text-anchor="start">特定済み要件の形式化 (Spec)</text>
+<text x="386" y="25" class="number muted" text-anchor="end">353 / 531 (66.5%)</text>
 <rect class="track" x="14" y="35" width="372.0000" height="6" rx="3"/>
-<rect class="started" x="14" y="35" width="17.7143" height="6" rx="3"/>
-<text x="14" y="69" class="heading" text-anchor="start">WHATWG</text>
-<text x="386" y="69" class="number muted" text-anchor="end">1 / 27 着手済み</text>
+<rect class="spec" x="14" y="35" width="247.2994" height="6" rx="3"/>
+<text x="14" y="69" class="heading" text-anchor="start">観測可能要件の外部照合 (Interop)</text>
+<text x="386" y="69" class="number muted" text-anchor="end">136 / 519 (26.2%)</text>
 <rect class="track" x="14" y="79" width="372.0000" height="6" rx="3"/>
-<rect class="started" x="14" y="79" width="13.7778" height="6" rx="3"/>
+<rect class="interop" x="14" y="79" width="97.4798" height="6" rx="3"/>
 <rect class="band" x="1" y="106" width="398" height="36"/>
-<text x="14" y="129" class="heading" text-anchor="start">文書</text>
+<text x="14" y="129" class="heading" text-anchor="start">規格 / スコープ</text>
 <text x="206" y="129" class="heading" text-anchor="middle">Spec</text>
-<text x="278" y="129" class="heading" text-anchor="middle">Impl</text>
-<text x="350" y="129" class="heading" text-anchor="middle">Interop</text>
-<text x="14" y="167" class="" text-anchor="start">ABNF</text>
-<rect class="track" x="179" y="171" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="171" width="54.0000" height="4" rx="2"/>
-<text x="206" y="164" class="number" text-anchor="middle">100.0%</text>
-<rect class="track" x="251" y="171" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="171" width="54.0000" height="4" rx="2"/>
-<text x="278" y="164" class="number" text-anchor="middle">100.0%</text>
-<rect class="track" x="323" y="171" width="54.0000" height="4" rx="2"/>
-<rect class="interop" x="323" y="171" width="54.0000" height="4" rx="2"/>
-<text x="350" y="164" class="number" text-anchor="middle">100.0%</text>
+<text x="278" y="129" class="heading" text-anchor="middle">Interop</text>
+<text x="350" y="129" class="heading" text-anchor="middle">照合</text>
+<text x="14" y="167" class="" text-anchor="start">HTTP · Fields §5</text>
+<rect class="track" x="178" y="171" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="171" width="54.0000" height="4" rx="2"/>
+<text x="205" y="164" class="number" text-anchor="middle">100.0%</text>
+<rect class="track" x="250" y="171" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="171" width="21.4412" height="4" rx="2"/>
+<text x="277" y="164" class="number" text-anchor="middle">39.7%</text>
+<text x="350" y="164" class="number" text-anchor="middle">6p · 2B/11C</text>
 <rect class="band" x="1" y="185" width="398" height="43"/>
-<text x="14" y="210" class="" text-anchor="start">ABNF literals</text>
-<rect class="track" x="179" y="214" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="214" width="54.0000" height="4" rx="2"/>
-<text x="206" y="207" class="number" text-anchor="middle">100.0%</text>
-<rect class="track" x="251" y="214" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="214" width="54.0000" height="4" rx="2"/>
-<text x="278" y="207" class="number" text-anchor="middle">100.0%</text>
-<rect class="track" x="323" y="214" width="54.0000" height="4" rx="2"/>
-<rect class="interop" x="323" y="214" width="54.0000" height="4" rx="2"/>
-<text x="350" y="207" class="number" text-anchor="middle">100.0%</text>
-<text x="14" y="253" class="" text-anchor="start">URI</text>
-<rect class="track" x="179" y="257" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="257" width="54.0000" height="4" rx="2"/>
-<text x="206" y="250" class="number" text-anchor="middle">100.0%</text>
-<rect class="track" x="251" y="257" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="257" width="54.0000" height="4" rx="2"/>
-<text x="278" y="250" class="number" text-anchor="middle">100.0%</text>
-<rect class="track" x="323" y="257" width="54.0000" height="4" rx="2"/>
-<rect class="interop" x="323" y="257" width="45.8491" height="4" rx="2"/>
-<text x="350" y="250" class="number" text-anchor="middle">84.9%</text>
+<text x="14" y="210" class="" text-anchor="start">URI</text>
+<rect class="track" x="178" y="214" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="214" width="54.0000" height="4" rx="2"/>
+<text x="205" y="207" class="number" text-anchor="middle">100.0%</text>
+<rect class="track" x="250" y="214" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="214" width="45.8491" height="4" rx="2"/>
+<text x="277" y="207" class="number" text-anchor="middle">84.9%</text>
+<text x="350" y="207" class="number" text-anchor="middle">3p · 2B/0C</text>
+<text x="14" y="253" class="" text-anchor="start">HTML · SSE §9.2</text>
+<rect class="track" x="178" y="257" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="257" width="54.0000" height="4" rx="2"/>
+<text x="205" y="250" class="number" text-anchor="middle">100.0%</text>
+<rect class="track" x="250" y="257" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="257" width="54.0000" height="4" rx="2"/>
+<text x="277" y="250" class="number" text-anchor="middle">100.0%</text>
+<text x="350" y="250" class="number" text-anchor="middle">4p · 0</text>
 <rect class="band" x="1" y="271" width="398" height="43"/>
-<text x="14" y="296" class="" text-anchor="start">JSON</text>
-<rect class="track" x="179" y="300" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="300" width="45.4737" height="4" rx="2"/>
-<text x="206" y="293" class="number" text-anchor="middle">84.2%</text>
-<rect class="track" x="251" y="300" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="300" width="36.0000" height="4" rx="2"/>
-<text x="278" y="293" class="number" text-anchor="middle">66.7%</text>
-<rect class="track" x="323" y="300" width="54.0000" height="4" rx="2"/>
-<text x="350" y="293" class="number muted" text-anchor="middle">0%</text>
-<text x="14" y="339" class="" text-anchor="start">JSON Pointer</text>
-<rect class="track" x="179" y="343" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="343" width="40.5000" height="4" rx="2"/>
-<text x="206" y="336" class="number" text-anchor="middle">75.0%</text>
-<rect class="track" x="251" y="343" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="343" width="38.5714" height="4" rx="2"/>
-<text x="278" y="336" class="number" text-anchor="middle">71.4%</text>
-<rect class="track" x="323" y="343" width="54.0000" height="4" rx="2"/>
-<rect class="interop" x="323" y="343" width="13.5000" height="4" rx="2"/>
-<text x="350" y="336" class="number" text-anchor="middle">25.0%</text>
+<text x="14" y="296" class="" text-anchor="start">ABNF</text>
+<rect class="track" x="178" y="300" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="300" width="54.0000" height="4" rx="2"/>
+<text x="205" y="293" class="number" text-anchor="middle">100.0%</text>
+<rect class="track" x="250" y="300" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="300" width="54.0000" height="4" rx="2"/>
+<text x="277" y="293" class="number" text-anchor="middle">100.0%</text>
+<text x="350" y="293" class="number" text-anchor="middle">1p · 1B/0C</text>
+<text x="14" y="339" class="" text-anchor="start">ABNF literals</text>
+<rect class="track" x="178" y="343" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="343" width="54.0000" height="4" rx="2"/>
+<text x="205" y="336" class="number" text-anchor="middle">100.0%</text>
+<rect class="track" x="250" y="343" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="343" width="54.0000" height="4" rx="2"/>
+<text x="277" y="336" class="number" text-anchor="middle">100.0%</text>
+<text x="350" y="336" class="number" text-anchor="middle">1p · 0</text>
 <rect class="band" x="1" y="357" width="398" height="43"/>
-<text x="14" y="382" class="" text-anchor="start">JSON-RPC</text>
-<rect class="track" x="179" y="386" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="386" width="38.8800" height="4" rx="2"/>
-<text x="206" y="379" class="number" text-anchor="middle">72.0%</text>
-<rect class="track" x="251" y="386" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="386" width="48.6000" height="4" rx="2"/>
-<text x="278" y="379" class="number" text-anchor="middle">90.0%</text>
-<rect class="track" x="323" y="386" width="54.0000" height="4" rx="2"/>
-<text x="350" y="379" class="number muted" text-anchor="middle">0%</text>
-<text x="14" y="425" class="" text-anchor="start">Schema Validation</text>
-<rect class="track" x="179" y="429" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="429" width="27.6136" height="4" rx="2"/>
-<text x="206" y="422" class="number" text-anchor="middle">51.1%</text>
-<rect class="track" x="251" y="429" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="429" width="18.0000" height="4" rx="2"/>
-<text x="278" y="422" class="number" text-anchor="middle">33.3%</text>
-<rect class="track" x="323" y="429" width="54.0000" height="4" rx="2"/>
-<text x="350" y="422" class="number muted" text-anchor="middle">0%</text>
+<text x="14" y="382" class="" text-anchor="start">HTTP · Content-Type</text>
+<rect class="track" x="178" y="386" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="386" width="52.3125" height="4" rx="2"/>
+<text x="205" y="379" class="number" text-anchor="middle">96.9%</text>
+<rect class="track" x="250" y="386" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="386" width="27.0000" height="4" rx="2"/>
+<text x="277" y="379" class="number" text-anchor="middle">50.0%</text>
+<text x="350" y="379" class="number" text-anchor="middle">5p · 1B/8C</text>
+<text x="14" y="425" class="" text-anchor="start">JSON</text>
+<rect class="track" x="178" y="429" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="429" width="45.4737" height="4" rx="2"/>
+<text x="205" y="422" class="number" text-anchor="middle">84.2%</text>
+<rect class="track" x="250" y="429" width="54.0000" height="4" rx="2"/>
+<text x="277" y="422" class="number muted" text-anchor="middle">0%</text>
+<text x="350" y="422" class="number muted" text-anchor="middle">—</text>
 <rect class="band" x="1" y="443" width="398" height="43"/>
-<text x="14" y="468" class="" text-anchor="start">Schema Core</text>
-<rect class="track" x="179" y="472" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="472" width="23.4962" height="4" rx="2"/>
-<text x="206" y="465" class="number" text-anchor="middle">43.5%</text>
-<rect class="track" x="251" y="472" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="472" width="18.0000" height="4" rx="2"/>
-<text x="278" y="465" class="number" text-anchor="middle">33.3%</text>
-<rect class="track" x="323" y="472" width="54.0000" height="4" rx="2"/>
-<text x="350" y="465" class="number muted" text-anchor="middle">0%</text>
-<text x="14" y="511" class="" text-anchor="start">UTF-8</text>
-<rect class="track" x="179" y="515" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="515" width="21.6000" height="4" rx="2"/>
-<text x="206" y="508" class="number" text-anchor="middle">40.0%</text>
-<rect class="track" x="251" y="515" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="515" width="32.4000" height="4" rx="2"/>
-<text x="278" y="508" class="number" text-anchor="middle">60.0%</text>
-<rect class="track" x="323" y="515" width="54.0000" height="4" rx="2"/>
-<text x="350" y="508" class="number muted" text-anchor="middle">0%</text>
+<text x="14" y="468" class="" text-anchor="start">JSON Pointer</text>
+<rect class="track" x="178" y="472" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="472" width="40.5000" height="4" rx="2"/>
+<text x="205" y="465" class="number" text-anchor="middle">75.0%</text>
+<rect class="track" x="250" y="472" width="54.0000" height="4" rx="2"/>
+<rect class="interop" x="250" y="472" width="13.5000" height="4" rx="2"/>
+<text x="277" y="465" class="number" text-anchor="middle">25.0%</text>
+<text x="350" y="465" class="number" text-anchor="middle">1p · 0</text>
+<text x="14" y="511" class="" text-anchor="start">JSON-RPC</text>
+<rect class="track" x="178" y="515" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="515" width="38.8800" height="4" rx="2"/>
+<text x="205" y="508" class="number" text-anchor="middle">72.0%</text>
+<rect class="track" x="250" y="515" width="54.0000" height="4" rx="2"/>
+<text x="277" y="508" class="number muted" text-anchor="middle">0%</text>
+<text x="350" y="508" class="number muted" text-anchor="middle">model</text>
 <rect class="band" x="1" y="529" width="398" height="43"/>
-<text x="14" y="554" class="" text-anchor="start">FullDate</text>
-<rect class="track" x="179" y="558" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="558" width="10.8000" height="4" rx="2"/>
-<text x="206" y="551" class="number" text-anchor="middle">20.0%</text>
-<rect class="track" x="251" y="558" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="558" width="18.0000" height="4" rx="2"/>
-<text x="278" y="551" class="number" text-anchor="middle">33.3%</text>
-<rect class="track" x="323" y="558" width="54.0000" height="4" rx="2"/>
-<text x="350" y="551" class="number muted" text-anchor="middle">0%</text>
-<text x="14" y="597" class="" text-anchor="start">Relative Pointer</text>
-<rect class="track" x="179" y="601" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="601" width="9.8182" height="4" rx="2"/>
-<text x="206" y="594" class="number" text-anchor="middle">18.2%</text>
-<rect class="track" x="251" y="601" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="601" width="18.0000" height="4" rx="2"/>
-<text x="278" y="594" class="number" text-anchor="middle">33.3%</text>
-<rect class="track" x="323" y="601" width="54.0000" height="4" rx="2"/>
-<text x="350" y="594" class="number muted" text-anchor="middle">0%</text>
+<text x="14" y="554" class="" text-anchor="start">Schema Validation</text>
+<rect class="track" x="178" y="558" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="558" width="27.6136" height="4" rx="2"/>
+<text x="205" y="551" class="number" text-anchor="middle">51.1%</text>
+<rect class="track" x="250" y="558" width="54.0000" height="4" rx="2"/>
+<text x="277" y="551" class="number muted" text-anchor="middle">0%</text>
+<text x="350" y="551" class="number muted" text-anchor="middle">—</text>
+<text x="14" y="597" class="" text-anchor="start">Schema Core</text>
+<rect class="track" x="178" y="601" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="601" width="23.4962" height="4" rx="2"/>
+<text x="205" y="594" class="number" text-anchor="middle">43.5%</text>
+<rect class="track" x="250" y="601" width="54.0000" height="4" rx="2"/>
+<text x="277" y="594" class="number muted" text-anchor="middle">0%</text>
+<text x="350" y="594" class="number muted" text-anchor="middle">—</text>
 <rect class="band" x="1" y="615" width="398" height="43"/>
-<text x="14" y="640" class="" text-anchor="start">UUID</text>
-<rect class="track" x="179" y="644" width="54.0000" height="4" rx="2"/>
-<rect class="spec" x="179" y="644" width="2.5714" height="4" rx="2"/>
-<text x="206" y="637" class="number" text-anchor="middle">4.8%</text>
-<rect class="track" x="251" y="644" width="54.0000" height="4" rx="2"/>
-<rect class="impl" x="251" y="644" width="7.7143" height="4" rx="2"/>
-<text x="278" y="637" class="number" text-anchor="middle">14.3%</text>
-<rect class="track" x="323" y="644" width="54.0000" height="4" rx="2"/>
-<text x="350" y="637" class="number muted" text-anchor="middle">0%</text>
+<text x="14" y="640" class="" text-anchor="start">UTF-8</text>
+<rect class="track" x="178" y="644" width="54.0000" height="4" rx="2"/>
+<rect class="spec" x="178" y="644" width="21.6000" height="4" rx="2"/>
+<text x="205" y="637" class="number" text-anchor="middle">40.0%</text>
+<rect class="track" x="250" y="644" width="54.0000" height="4" rx="2"/>
+<text x="277" y="637" class="number muted" text-anchor="middle">0%</text>
+<text x="350" y="637" class="number muted" text-anchor="middle">—</text>
 </svg>

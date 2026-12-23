@@ -43,7 +43,7 @@ example (b : ByteArray) :
 
 [`character`](../../Spec/Utf8.lean) は一文字の生成規則を満たす列と Lean の `Char` の符号化がちょうど一致することを示す。[`star_map_iff`](../../Spec/Abnf.lean) がそれを任意の長さに持ち上げる。文字を終端とする JSON Pointer でも同じ補題を使う。
 
-[JSON の `Wire.valid`](../../Spec/JsonText/Wire.lean) から受信するバイト列の条件が分かる。[`parseBytes_invalid`](../../Impl/JsonTextLean.lean) は不正な UTF-8 を参照パーサーが拒否することを示す。ただし、JSON ソースに書いた `"\uD800"` 自体は ASCII で送れる。単独のサロゲートをスカラーに戻せるかは[次の判定](../json/README.ja.md)になる。先頭の BOM も UTF-8 では正当で、JSON の送信規則が禁じる。
+[JSON の `Wire.valid`](../../Spec/JsonText/Wire.lean) から受信するバイト列の条件が分かる。[`parseBytes_invalid`](../../Decide/JsonTextDecide.lean) は不正な UTF-8 を参照パーサーが拒否することを示す。ただし、JSON ソースに書いた `"\uD800"` 自体は ASCII で送れる。単独のサロゲートをスカラーに戻せるかは[次の判定](../json/README.ja.md)になる。先頭の BOM も UTF-8 では正当で、JSON の送信規則が禁じる。
 
 ## URI の構文と相対参照の解決
 
@@ -86,7 +86,7 @@ example (abs : Uri.Absolute base) (path : List String)
 ## 例と一般定理の範囲
 
 ```sh
-lake build Weblib JsonTextLean JsonSchemaLean
+lake build Weblib JsonTextDecide JsonSchemaDecide
 lake env lean examples/Utf8.lean
 lake env lean examples/Uri.lean
 lake env lean examples/JsonPointer.lean
@@ -99,17 +99,17 @@ lake env lean examples/JsonSchema/References.lean
 
 ## URI を扱う
 
-`import UriLean` と `open Uri` を使う。たとえば `parse "x://h:?"` は authority にコロンを残し、クエリには `some ""` を返す。`parseAuthority "h:"` でポートも空文字列と分かる。RFC 3986 のポートの桁数には上限がない。
+`import UriDecide` と `open Uri` を使う。たとえば `parse "x://h:?"` は authority にコロンを残し、クエリには `some ""` を返す。`parseAuthority "h:"` でポートも空文字列と分かる。RFC 3986 のポートの桁数には上限がない。
 
 [`port_iff`](../../Spec/Uri/Authority.lean) は空のポートと [1 桁以上の ASCII 十進数](../../Spec/Abnf/Decimal.lean)を分ける。`build` は表記を保つ。`normalize` はスキームの規則に従い、既定ポートが 80 なら `:` や `:00080` を省ける。[構文に合う `:65536`](../../examples/Uri.lean) も、どの TCP 方針でも `Contact` を満たさない。
 
 | 操作 | 証明した性質 |
 | --- | --- |
-| [`parse`、`build`](../../Impl/UriLean/Parse.lean) | [`split_iff`](../../Spec/Uri/Partition.lean) により ABNF の導出と同じ一意な分割が得られる。どちらも成功すれば往復できる。曖昧な構成は組み立て時に拒否する。 |
-| [`establish`](../../Impl/UriLean/Base.lean) | 文書内の指定、外側の文書、最後の取得先、既定値の順に基底を選ぶ。相対指定は外側の基底で解決し、フラグメントのない絶対 URI を得る。 |
-| [`resolve`](../../Spec/Uri/Resolution.lean)、[`resolveCompat`](../../Impl/UriLean/Base.lean) | 厳密な解決と、大文字小文字を無視して同じスキームの繰り返しを許す解決を選べる。解決後のパスが authority なしで `//` から始まる場合もある。元の成分を復元できるかは `build` で検査する。 |
-| [`normalize`](../../Impl/UriLean/Normalization.lean) | `generic` はスキームとホストを小文字にし、符号化を揃え、ドットセグメントを除く。`%2F` は符号化されたまま残す。既定ポートやホスト、パスの扱いにはスキームの規則を渡せる。 |
-| [`compareRefs`、`retrieval`](../../Impl/UriLean/Comparison.lean) | 各参照をそれぞれの基底で解決し、取得時はフラグメントを除く。プロトコル上の別名には、アクセス結果とスキーム上の根拠の両方を要求する。不一致でも別リソースとは断定できない。同一文書なら再取得先を返さない。 |
+| [`parse`、`build`](../../Decide/UriDecide/Parse.lean) | [`split_iff`](../../Spec/Uri/Partition.lean) により ABNF の導出と同じ一意な分割が得られる。どちらも成功すれば往復できる。曖昧な構成は組み立て時に拒否する。 |
+| [`establish`](../../Decide/UriDecide/Base.lean) | 文書内の指定、外側の文書、最後の取得先、既定値の順に基底を選ぶ。相対指定は外側の基底で解決し、フラグメントのない絶対 URI を得る。 |
+| [`resolve`](../../Spec/Uri/Resolution.lean)、[`resolveCompat`](../../Decide/UriDecide/Base.lean) | 厳密な解決と、大文字小文字を無視して同じスキームの繰り返しを許す解決を選べる。解決後のパスが authority なしで `//` から始まる場合もある。元の成分を復元できるかは `build` で検査する。 |
+| [`normalize`](../../Decide/UriDecide/Normalization.lean) | `generic` はスキームとホストを小文字にし、符号化を揃え、ドットセグメントを除く。`%2F` は符号化されたまま残す。既定ポートやホスト、パスの扱いにはスキームの規則を渡せる。 |
+| [`compareRefs`、`retrieval`](../../Decide/UriDecide/Comparison.lean) | 各参照をそれぞれの基底で解決し、取得時はフラグメントを除く。プロトコル上の別名には、アクセス結果とスキーム上の根拠の両方を要求する。不一致でも別リソースとは断定できない。同一文書なら再取得先を返さない。 |
 
 [名前の処理](../../Spec/Uri/Names.lean)には登録情報、IDNA 変換、メディア型ごとの解釈を渡す。未知のアドレス形式には `unsupported` を返す。[利用側の方針](../../Spec/Uri/Access.lean)には表示・公開・TCP 接続・バックエンドでの復号の判断がある。実際の解決先の数値、区切り文字、バイナリを許す範囲、保存先の制約を渡す。表示用の値にはホストとポートだけが入る。証明の対象はこの入力に基づく判断で、台帳や名前解決、IDNA、バックエンド自体の正しさは利用側が担う。通信は行わない。
 

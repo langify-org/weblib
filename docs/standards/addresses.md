@@ -43,7 +43,7 @@ example (b : ByteArray) :
 
 [`character`](../../Spec/Utf8.lean) identifies the language of a single character with the image of Lean's `Char` encoder. [`star_map_iff`](../../Spec/Abnf.lean) lifts that correspondence to arbitrary sequences. JSON Pointer uses the same lemma with character terminals.
 
-[`Wire.valid`](../../Spec/JsonText/Wire.lean) gives the byte constraint on JSON interchange. [`parseBytes_invalid`](../../Impl/JsonTextLean.lean) proves rejection of invalid UTF-8 by the reference parser. A JSON source spelling such as `"\uD800"` can still travel as ASCII. Whether that escape yields a scalar is a [later question](../json/README.md). A leading BOM also constitutes valid UTF-8. JSON's sender rule forbids it.
+[`Wire.valid`](../../Spec/JsonText/Wire.lean) gives the byte constraint on JSON interchange. [`parseBytes_invalid`](../../Decide/JsonTextDecide.lean) proves rejection of invalid UTF-8 by the reference parser. A JSON source spelling such as `"\uD800"` can still travel as ASCII. Whether that escape yields a scalar is a [later question](../json/README.md). A leading BOM also constitutes valid UTF-8. JSON's sender rule forbids it.
 
 ## URI syntax and relative resolution
 
@@ -86,7 +86,7 @@ Here `false` selects static resolution. The result covers missing entries too. I
 ## Examples and proof scope
 
 ```sh
-lake build Weblib JsonTextLean JsonSchemaLean
+lake build Weblib JsonTextDecide JsonSchemaDecide
 lake env lean examples/Utf8.lean
 lake env lean examples/Uri.lean
 lake env lean examples/JsonPointer.lean
@@ -99,17 +99,17 @@ lake env lean examples/JsonSchema/References.lean
 
 ## Working with a URI
 
-Import `UriLean` and open `Uri`. For example, `parse "x://h:?"` keeps the colon in the authority and returns `some ""` for the query. Applying `parseAuthority` to `"h:"` gives a present empty port. RFC 3986 permits ports of any digit length.
+Import `UriDecide` and open `Uri`. For example, `parse "x://h:?"` keeps the colon in the authority and returns `some ""` for the query. Applying `parseAuthority` to `"h:"` gives a present empty port. RFC 3986 permits ports of any digit length.
 
 [`port_iff`](../../Spec/Uri/Authority.lean) separates the empty case from a [nonempty ASCII decimal](../../Spec/Abnf/Decimal.lean). `build` preserves spelling. Under a scheme profile, `normalize` may drop `:` or `:00080` if 80 is the default. [A valid `:65536`](../../examples/Uri.lean) cannot pass `Contact` under any TCP policy.
 
 | Operation | Guarantee |
 | --- | --- |
-| [`parse`, `build`](../../Impl/UriLean/Parse.lean) | [`split_iff`](../../Spec/Uri/Partition.lean) identifies the unique layout derived from ABNF. Both successful operations round-trip. Construction rejects ambiguous layouts. |
-| [`establish`](../../Impl/UriLean/Base.lean) | Check the embedded base, enclosing base, last retrieval and fallback in order. A relative base needs an outer context. The result is absolute and fragment-free. |
-| [`resolve`](../../Spec/Uri/Resolution.lean), [`resolveCompat`](../../Impl/UriLean/Base.lean) | Strict or case-insensitive repeated-scheme handling. A resolved path can start with `//` without an authority. Pass components to `build` to check lossless serialization. |
-| [`normalize`](../../Impl/UriLean/Normalization.lean) | `generic` folds scheme and host case, canonicalizes escapes and removes dot segments. `%2F` stays escaped. A scheme profile may omit default ports, choose a default host and rewrite paths. |
-| [`compareRefs`, `retrieval`](../../Impl/UriLean/Comparison.lean) | Resolve each side against its own base. Exclude the fragment for retrieval. Protocol aliases require both access evidence and scheme authorization. A mismatch leaves resource identity open. A same-document action has no retrieval target. |
+| [`parse`, `build`](../../Decide/UriDecide/Parse.lean) | [`split_iff`](../../Spec/Uri/Partition.lean) identifies the unique layout derived from ABNF. Both successful operations round-trip. Construction rejects ambiguous layouts. |
+| [`establish`](../../Decide/UriDecide/Base.lean) | Check the embedded base, enclosing base, last retrieval and fallback in order. A relative base needs an outer context. The result is absolute and fragment-free. |
+| [`resolve`](../../Spec/Uri/Resolution.lean), [`resolveCompat`](../../Decide/UriDecide/Base.lean) | Strict or case-insensitive repeated-scheme handling. A resolved path can start with `//` without an authority. Pass components to `build` to check lossless serialization. |
+| [`normalize`](../../Decide/UriDecide/Normalization.lean) | `generic` folds scheme and host case, canonicalizes escapes and removes dot segments. `%2F` stays escaped. A scheme profile may omit default ports, choose a default host and rewrite paths. |
+| [`compareRefs`, `retrieval`](../../Decide/UriDecide/Comparison.lean) | Resolve each side against its own base. Exclude the fragment for retrieval. Protocol aliases require both access evidence and scheme authorization. A mismatch leaves resource identity open. A same-document action has no retrieval target. |
 
 [Name handling](../../Spec/Uri/Names.lean) takes registration, IDNA mapping and media-type interpretation as inputs. An unknown literal format produces `unsupported`. [Application policies](../../Spec/Uri/Access.lean) separate display, publication, TCP filtering and backend decoding. Give them the actual numeric addresses, protocol delimiters, binary-data rules and storage restrictions. A display contains host and port only. The proofs cover those decisions for the supplied parameters. They do not establish the correctness of a registry, resolver, IDNA implementation or backend. No network operations are performed.
 

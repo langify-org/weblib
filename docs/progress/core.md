@@ -3,9 +3,9 @@
 
 [Draft 2020-12 · Core](https://json-schema.org/draft/2020-12/json-schema-core) · [Pinned source](https://raw.githubusercontent.com/json-schema-org/website/0edae4d09eb4cff46be686f7361c3a6920dc184b/public/draft/2020-12/draft-bhutton-json-schema-01.html) · [Inventory](../../standards/inventory/core.json) · [Counting rules](../../policy/coverage.md)
 
-| Stage | Spec | Impl | Interop |
-| --- | ---: | ---: | ---: |
-| In Progress | 57/131 (43.5%) | 4/12 (33.3%) | 0/123 (0.0%) |
+| Stage | Spec | Interop | Peers & divergences |
+| --- | ---: | ---: | --- |
+| In Progress | 57/131 (43.5%) | 0/123 (0.0%) | Published corpus |
 
 Sections 133 · Excluded requirements 0 · Partial requirements 29 · Sections awaiting classification 0
 
@@ -153,22 +153,13 @@ Uses [rfc8259](rfc8259.md), [rfc6901](rfc6901.md), [rfc3986](rfc3986.md), [rfc36
 | [14.2](https://json-schema.org/draft/2020-12/json-schema-core#section-14.2) | <a id="req-instance-media"></a>`instance-media` | Interpret application/schema-instance+json and its parameters. | Uncovered | — | — |
 | [D.1](https://json-schema.org/draft/2020-12/json-schema-core#appendix-D.1) | <a id="req-meta-guidance"></a>`meta-guidance` | Provide a meta-schema that permits extension keywords and never forbids Core keywords. | Uncovered | — | Excluded — Constraint on vocabulary authors. |
 
-## Operations
+## Verified decision procedures
 
-| Operation | Requirements | Implementation | Contract | Proof |
+| Decision | Function | Spec contract | Equivalence theorem (↔) | Domain condition |
 | --- | --- | --- | --- | --- |
-| Read a schema with the configured dialect. | [`document`](#req-document), [`keyword`](#req-keyword) | [`JsonSchema.Draft202012.read`](../../Spec/JsonSchema/Document/Syntax.lean#L168) (uncredited) | — | — |
-| Resolve syntax and fragment under the address model. | [`id`](#req-id), [`fragment`](#req-fragment) | [`JsonSchema.Draft202012.resolveAddress`](../../Spec/JsonSchema/Document/Address.lean#L20) | [`JsonSchema.Draft202012.Identifies`](../../Spec/JsonSchema/Document/Address.lean#L12) | [`JsonSchema.Draft202012.resolveAddress_iff`](../../Spec/JsonSchema/Document/Address.lean#L29) |
-| Check a document at sufficient depth for a finite result. | [`apply`](#req-apply), [`recursive`](#req-recursive) | [`JsonSchema.Draft202012.run`](../../Spec/JsonSchema/Document/Evaluation.lean#L214) | [`JsonSchema.Draft202012.Evaluates`](../../Spec/JsonSchema/Document.lean#L14) | [`JsonSchema.Draft202012.evaluates_iff`](../../Spec/JsonSchema/Document.lean#L17) |
-| Evaluate text given an exact parser and environment. | [`json`](#req-json), [`document`](#req-document) | [`JsonSchema.Draft202012.checkText`](../../Spec/JsonSchema/Document.lean#L57) | [`JsonSchema.Draft202012.Judgment`](../../Spec/JsonSchema/Document.lean#L35) | [`JsonSchema.Draft202012.judgment_iff`](../../Spec/JsonSchema/Document.lean#L69) |
-| Construct a validity flag for a judgment. | [`flag`](#req-flag) | [`JsonSchema.Draft202012.flag`](../../Spec/JsonSchema/Output.lean#L6) | [`JsonSchema.Draft202012.Flag`](../../Spec/JsonSchema/Output.lean#L9) | [`JsonSchema.Draft202012.Flag.iff_judgment`](../../Spec/JsonSchema/Output.lean#L17) |
-| Normalize a schema document with a correctness proof. | [`document`](#req-document), [`assert`](#req-assert) | [`JsonSchema.Draft202012.compile`](../../Impl/JsonSchemaLean/Compile.lean#L74) (uncredited) | — | — |
-| Validate against a meta-schema. | [`meta`](#req-meta) | — | — | — |
-| Bundle resources. | [`bundle`](#req-bundle) | — | — | — |
-| Collect full annotations. | [`details`](#req-details), [`multiple`](#req-multiple) | — | — | — |
-| Produce structured result trees. | [`basic`](#req-basic), [`detailed`](#req-detailed), [`verbose`](#req-verbose) | — | — | — |
-| Check dialect and vocabulary declaration locations and required vocabularies. | [`declaration`](#req-declaration), [`dialect-location`](#req-dialect-location), [`vocab-location`](#req-vocab-location) | — | — | — |
-| Fetch and cache schemas over HTTP. | [`http`](#req-http), [`client-contact`](#req-client-contact) | — | — | — |
+| `address` | [`JsonSchema.Draft202012.resolveAddress`](../../Spec/JsonSchema/Document/Address.lean#L20) | [`JsonSchema.Draft202012.Identifies`](../../Spec/JsonSchema/Document/Address.lean#L12) | [`JsonSchema.Draft202012.resolveAddress_iff`](../../Spec/JsonSchema/Document/Address.lean#L29) | Unconditional |
+| `run` | [`JsonSchema.Draft202012.run`](../../Spec/JsonSchema/Document/Evaluation.lean#L214) | [`JsonSchema.Draft202012.Evaluates`](../../Spec/JsonSchema/Document.lean#L14) | [`JsonSchema.Draft202012.evaluates_iff`](../../Spec/JsonSchema/Document.lean#L17) | Unconditional |
+| `text` | [`JsonSchema.Draft202012.decideText`](../../Decide/JsonSchemaDecide.lean#L9) | [`JsonSchema.Draft202012.Judgment`](../../Spec/JsonSchema/Document.lean#L35) | [`JsonSchema.Draft202012.decideText_iff`](../../Decide/JsonSchemaDecide.lean#L13) | Unconditional |
 
 ## Other sections
 

@@ -3,9 +3,9 @@
 
 [JSON-RPC 2.0 · 2013-01-04](https://www.jsonrpc.org/specification) · [Inventory](../../standards/inventory/rpc.json) · [Counting rules](../../policy/coverage.md)
 
-| Stage | Spec | Impl | Interop |
-| --- | ---: | ---: | ---: |
-| In Progress | 18/25 (72.0%) | 9/10 (90.0%) | 0/24 (0.0%) |
+| Stage | Spec | Interop | Peers & divergences |
+| --- | ---: | ---: | --- |
+| In Progress | 18/25 (72.0%) | 0/24 (0.0%) | Model only (0% Interop) |
 
 Sections 11 · Excluded requirements 0 · Partial requirements 5 · Sections awaiting classification 0
 
@@ -50,20 +50,14 @@ Requirements credited to Interop · 0 with external implementations only · 0 us
 | [batch](https://www.jsonrpc.org/specification#batch) | <a id="req-client"></a>`client` | Clients should correlate replies using IDs rather than order. | Uncovered | — | — |
 | [extensions](https://www.jsonrpc.org/specification#extensions) | <a id="req-reserved-method"></a>`reserved-method` | Separate the rpc. extension namespace from application contracts. | Covered | [`JsonRpc.Methods.permits`](../../Spec/JsonRpc/Extensions.lean#L15), [`JsonRpc.Methods.reserved`](../../Spec/JsonRpc/Extensions.lean#L23), [`JsonRpc.Methods.ordinary`](../../Spec/JsonRpc/Extensions.lean#L19) | — |
 
-## Operations
+## Verified decision procedures
 
-| Operation | Requirements | Implementation | Contract | Proof |
+| Decision | Function | Spec contract | Equivalence theorem (↔) | Domain condition |
 | --- | --- | --- | --- | --- |
-| Encode a JSON request object. | [`call`](#req-call), [`args`](#req-args), [`id`](#req-id) | [`JsonRpc.Request.encode`](../../Impl/JsonRpcLean/Codec.lean#L25) | [`JsonRpc.Spec.request`](../../Spec/JsonRpc/Request.lean#L41) | [`JsonRpc.Request.encode_correct`](../../Impl/JsonRpcLean/Codec/Correctness.lean#L84) |
-| Decode a JSON request object. | [`call`](#req-call), [`args`](#req-args), [`id`](#req-id) | [`JsonRpc.Request.decode`](../../Impl/JsonRpcLean/Codec.lean#L43) | [`JsonRpc.Spec.request`](../../Spec/JsonRpc/Request.lean#L41) | [`JsonRpc.Request.decode_correct`](../../Impl/JsonRpcLean/Codec/Correctness.lean#L67) |
-| Encode a JSON response object. | [`response`](#req-response), [`exclusive`](#req-exclusive) | [`JsonRpc.Response.encode`](../../Impl/JsonRpcLean/Codec.lean#L71) | [`JsonRpc.Spec.response`](../../Spec/JsonRpc/Response.lean#L33) | [`JsonRpc.Response.encode_correct`](../../Impl/JsonRpcLean/Codec/Correctness.lean#L91) |
-| Decode a JSON response object. | [`response`](#req-response), [`exclusive`](#req-exclusive) | [`JsonRpc.Response.decode`](../../Impl/JsonRpcLean/Codec.lean#L81) | [`JsonRpc.Spec.response`](../../Spec/JsonRpc/Response.lean#L33) | [`JsonRpc.Response.decode_correct`](../../Impl/JsonRpcLean/Codec/Correctness.lean#L61) |
-| Encode a JSON error object. | [`error`](#req-error) | [`JsonRpc.Error.encode`](../../Impl/JsonRpcLean/Codec.lean#L50) | [`JsonRpc.Spec.error`](../../Spec/JsonRpc/Response.lean#L27) | [`JsonRpc.Error.encode_correct`](../../Impl/JsonRpcLean/Codec/Correctness.lean#L80) |
-| Decode a JSON error object. | [`error`](#req-error) | [`JsonRpc.Error.decode`](../../Impl/JsonRpcLean/Codec.lean#L66) | [`JsonRpc.Spec.error`](../../Spec/JsonRpc/Response.lean#L27) | [`JsonRpc.Error.decode_correct`](../../Impl/JsonRpcLean/Codec/Correctness.lean#L47) |
-| Read protocol input given an exact parser. | [`call`](#req-call), [`parse`](#req-parse) | [`JsonRpc.Protocol.readInput`](../../Spec/JsonRpc/FromText.lean#L82) | [`JsonRpc.Protocol.Input`](../../Spec/JsonRpc/FromText.lean#L28) | [`JsonRpc.Protocol.readInput_iff`](../../Spec/JsonRpc/FromText.lean#L87) |
-| Run a server on parsed input. | [`response`](#req-response), [`silent`](#req-silent), [`array`](#req-array), [`parse`](#req-parse), [`invalid`](#req-invalid) | [`JsonRpc.Server.run`](../../Impl/JsonRpcLean/Conformance.lean#L94) | [`JsonRpc.Compliant`](../../Spec/JsonRpc/Server/Defs.lean#L34) | [`JsonRpc.Server.compliant`](../../Impl/JsonRpcLean/Conformance.lean#L98) |
-| Serve using the platform parser and printing relation. | [`response`](#req-response), [`array`](#req-array) | [`JsonRpc.serveIO`](../../Impl/JsonRpcLean/Server/IO.lean#L10) | [`JsonRpc.Protocol.Exchange`](../../Spec/JsonRpc/Server/Defs.lean#L20) | [`JsonRpc.serveIO_conforms`](../../Impl/JsonRpcLean/Conformance.lean#L128) |
-| Match replies to calls. | [`client`](#req-client) | — | — | — |
+| `decode-request` | [`JsonRpc.Request.decode`](../../Decide/JsonRpcDecide/Codec.lean#L43) | [`JsonRpc.Spec.request`](../../Spec/JsonRpc/Request.lean#L41) | [`JsonRpc.Request.decode_correct`](../../Decide/JsonRpcDecide/Codec/Correctness.lean#L67) | Unconditional |
+| `decode-response` | [`JsonRpc.Response.decode`](../../Decide/JsonRpcDecide/Codec.lean#L81) | [`JsonRpc.Spec.response`](../../Spec/JsonRpc/Response.lean#L33) | [`JsonRpc.Response.decode_correct`](../../Decide/JsonRpcDecide/Codec/Correctness.lean#L61) | Unconditional |
+| `decode-error` | [`JsonRpc.Error.decode`](../../Decide/JsonRpcDecide/Codec.lean#L66) | [`JsonRpc.Spec.error`](../../Spec/JsonRpc/Response.lean#L27) | [`JsonRpc.Error.decode_correct`](../../Decide/JsonRpcDecide/Codec/Correctness.lean#L47) | Unconditional |
+| `input` | [`JsonRpc.Protocol.decideInput`](../../Decide/JsonRpcDecide.lean#L7) | [`JsonRpc.Protocol.Input`](../../Spec/JsonRpc/FromText.lean#L28) | [`JsonRpc.Protocol.decideInput_iff`](../../Decide/JsonRpcDecide.lean#L10) | Unconditional |
 
 ## Other sections
 

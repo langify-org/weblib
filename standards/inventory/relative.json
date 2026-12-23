@@ -2,11 +2,17 @@
   "name": "Relative JSON Pointer",
   "edition": "draft-handrews-relative-json-pointer-01 · January 2018",
   "url": "https://www.ietf.org/archive/id/draft-handrews-relative-json-pointer-01.txt",
-  "rights": {"terms": "IETF Trust Legal Provisions", "use": "Modeled the draft’s prefix and suffix with JSON Pointer rules.", "notice": null},
+  "rights": {
+    "terms": "IETF Trust Legal Provisions",
+    "use": "Modeled the draft’s prefix and suffix with JSON Pointer rules.",
+    "notice": null
+  },
   "format": "draft",
   "sha256": "78e0057f9d89f6eb9b4b04fc4473387efb07c604134de91fb876a8eecb21a945",
   "outline": "ae7c72c89ce834ca9e2d4fcb6978488169467a3ac576946b40ab1bf29ca735b7",
-  "modules": ["JsonPointer"],
+  "modules": [
+    "JsonPointer"
+  ],
   "uses": [
     "rfc6901",
     "rfc8259"
@@ -15,42 +21,89 @@
     "JsonSchema": "Published relative-json-pointer syntax assertions."
   },
   "sections": {
-    "section-1": {"info": "Context and normative terminology."},
-    "section-2": {"info": "Context and normative terminology."},
+    "section-1": {
+      "info": "Context and normative terminology."
+    },
+    "section-2": {
+      "info": "Context and normative terminology."
+    },
     "section-3": {
-      "count": {"text": "A nonnegative decimal integer without redundant leading zeros.", "spec": ["JsonPointer.Relative.grammar", "JsonPointer.ArrayIndex", "JsonPointer.arrayIndex_iff"]},
-      "suffix": {"text": "Follow the count by a pointer or a single hash.", "spec": ["JsonPointer.Relative.Syntax", "JsonPointer.Relative.grammar"]}
+      "count": {
+        "text": "A nonnegative decimal integer without redundant leading zeros.",
+        "spec": [
+          "JsonPointer.Relative.grammar",
+          "JsonPointer.ArrayIndex",
+          "JsonPointer.arrayIndex_iff"
+        ]
+      },
+      "suffix": {
+        "text": "Follow the count by a pointer or a single hash.",
+        "spec": [
+          "JsonPointer.Relative.Syntax",
+          "JsonPointer.Relative.grammar"
+        ]
+      }
     },
     "section-4": {
-      "up": {"text": "Move to the parent once per level, failing above the root."},
-      "follow": {"text": "Evaluate a pointer suffix relative to the reached value."},
-      "key": {"text": "Return the member name or array index for a hash suffix, failing at the root."}
+      "up": {
+        "text": "Move to the parent once per level, failing above the root."
+      },
+      "follow": {
+        "text": "Evaluate a pointer suffix relative to the reached value."
+      },
+      "key": {
+        "text": "Return the member name or array index for a hash suffix, failing at the root."
+      }
     },
     "section-5": {
-      "string": {"text": "Unescape a JSON string before relative pointer evaluation."}
+      "string": {
+        "text": "Unescape a JSON string before relative pointer evaluation."
+      }
     },
-    "section-5.1": {"info": "Worked examples."},
+    "section-5.1": {
+      "info": "Worked examples."
+    },
     "section-6": {
-      "fragment": {"text": "Do not assign relative pointer semantics to URI fragments."}
+      "fragment": {
+        "text": "Do not assign relative pointer semantics to URI fragments."
+      }
     },
     "section-7": {
-      "errors": {"text": "Stop evaluation on malformed input or failure to locate the target."},
-      "policy": {"text": "Applications should define the impact and handling of each error."}
+      "errors": {
+        "text": "Stop evaluation on malformed input or failure to locate the target."
+      },
+      "policy": {
+        "text": "Applications should define the impact and handling of each error."
+      }
     },
     "section-8": {
-      "context": {"text": "Use the correct syntax for the location and the application."}
+      "context": {
+        "text": "Use the correct syntax for the location and the application."
+      }
     },
-    "section-9": {"info": "Credits and references."},
+    "section-9": {
+      "info": "Credits and references."
+    },
     "section-10": {
-      "boundary": {"text": "Prevent a pointer from escaping its original document in a composite."}
+      "boundary": {
+        "text": "Prevent a pointer from escaping its original document in a composite."
+      }
     },
-    "section-11": {"info": "Credits and references."},
-    "section-11.1": {"info": "Credits and references."},
-    "section-11.2": {"info": "Credits and references."}
+    "section-11": {
+      "info": "Credits and references."
+    },
+    "section-11.1": {
+      "info": "Credits and references."
+    },
+    "section-11.2": {
+      "info": "Credits and references."
+    }
   },
-  "operations": {
-    "syntax": {"text": "Recognize relative pointer strings.", "requirements": ["count", "suffix"], "function": "JsonPointer.Relative.isPointer", "contract": "JsonPointer.Relative.Syntax", "proof": "JsonPointer.Relative.isPointer_iff"},
-    "eval": {"text": "Evaluate relative to a document location.", "requirements": ["up", "follow", "key", "errors"]},
-    "string": {"text": "Read a JSON string as a relative pointer.", "requirements": ["string"]}
+  "decisions": {
+    "syntax": {
+      "function": "JsonPointer.Relative.isPointer",
+      "spec": "JsonPointer.Relative.Syntax",
+      "iff": "JsonPointer.Relative.isPointer_iff"
+    }
   }
 }

@@ -1,7 +1,7 @@
 import Lean.Data.Json
-import JsonTextLean
+import JsonTextDecide
 import JsonSchema.Document
-import JsonSchemaLean.Correctness
+import JsonSchemaDecide.Correctness
 
 /-! Published schemas use the same Lean URI checks and resolution as the
 document model. Only regex search uses an externally supplied table. -/

@@ -37,6 +37,6 @@ body:
     id: comparison
     attributes:
       label: Source requirement vs. current Weblib or peer behavior / 原典の要求と現在の挙動の比較
-      description: Explain what the pinned prose requires and whether the issue lies in `Spec`, `Impl`, an inventory entry, or an external peer / 原典条文の要求内容と、問題が `Spec`・`Impl`・インベントリ・外部比較相手のどこにあるかを説明してください
+      description: Explain what the pinned prose requires and whether the issue lies in `Spec`, `Decide`, an inventory entry, or an external peer / 原典条文の要求内容と、問題が `Spec`・`Decide`・インベントリ・外部比較相手のどこにあるかを説明してください
     validations:
       required: true

@@ -1,4 +1,4 @@
-import JsonTextLean
+import JsonTextDecide
 
 /-! Optional external comparison against nst/JSONTestSuite's test_parsing directory.
 Only y_ and n_ have a required outcome. Keep i_ results separate. -/

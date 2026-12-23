@@ -1,4 +1,4 @@
-import JsonRpcLean
+import JsonRpcServer
 
 open Lean JsonRpc
 

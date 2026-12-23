@@ -136,7 +136,7 @@ example (word : List Nat) :
 | 入口 | 保証 |
 | --- | --- |
 | [Source.read](../../Spec/Abnf/Source.lean) | `read_iff` により結果に含まれる定義列と、入力全体に対する `Reads` の解釈が一致します。空行とコメント行は定義を追加しません。入力は 1 行以上で、最終行にも CRLF が必要です |
-| [Source.compile](../../Impl/AbnfLean.lean) | `compile_iff` により初期環境に定義を順に適用し、`=/` と基本規則を処理した結果が `Compiles` と一致します。閉じた文法では未解決の名前、定義の重複、逆転した範囲を認めません |
+| [Source.compile](../../Decide/AbnfDecide.lean) | `compile_iff` により初期環境に定義を順に適用し、`=/` と基本規則を処理した結果が `Compiles` と一致します。閉じた文法では未解決の名前、定義の重複、逆転した範囲を認めません |
 | [abnf%](../../Spec/Abnf/Notation.lean) | 初期環境は空です。`Reader.read_sound` は共通の字下げを除いて改行を補正した**後**のソースについて、選んだ展開が仕様を満たすことを保証します |
 
 `<date as text>` などの prose-val は括弧を含む名前への外部参照として保存します。意味を知る側が初期環境にその名前と式を渡します。構文解析だけならこの束縛は不要です。

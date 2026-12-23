@@ -48,9 +48,10 @@ JSON-RPC のバッチ処理を例に、各ディレクトリの役割を示し�
 | 場所 | バッチの例 |
 | --- | --- |
 | [Spec](../Spec/JsonRpc/) | [`Protocol.Batch`](../Spec/JsonRpc/Batch/Defs.lean) が許す応答と [`Batch.ids`](../Spec/JsonRpc/Batch/Permutation.lean) が保証する ID の出現回数 |
-| [Impl](../Impl/JsonRpcLean/) | [入力順に処理するサーバー](../Impl/JsonRpcLean/Server/Dispatch.lean)と[その応答が許されることの証明](../Impl/JsonRpcLean/Conformance.lean) |
-| [Interop](../Interop/JsonRpc/) | 生成したバッチについて、逐次サーバーの応答を[独立に書いた状態遷移モデル](../Interop/JsonRpc/store.mjs)と比較 |
+| [Decide](../Decide/JsonRpcDecide/) | [`Request.decode_correct`](../Decide/JsonRpcDecide/Codec/Correctness.lean) が要求・応答復号の双方向同値（`↔`）を証明 |
+| [examples](../examples/JsonRpcServer/) | [入力順に処理するサンプルサーバー](../examples/JsonRpcServer/Server/Dispatch.lean)と[片方向の適合性証明](../examples/JsonRpcServer/Conformance.lean) |
+| [Interop](../Interop/JsonRpc/) | 生成したバッチについて、逐次サーバーの応答を[独立に書いた状態遷移モデル](../Interop/JsonRpc/store.mjs)と比較（`Interop %` 非計上） |
 
-新しい章は Spec だけで始められます。規格で決まる[エスケープ](../Spec/JsonPointer/Token.lean)のような計算もここに置けます。実装や照合を用意したときに対応するディレクトリを加えます。
+新しい規格は `Spec/` だけで始められます。規格で決まる[エスケープ](../Spec/JsonPointer/Token.lean)のような計算もここに置けます。`↔` 決定手続きや外部実装との照合を用意したときに `Decide/` と `Interop/` を加えます。
 
 [定理のレビューと公理の監査](../CONTRIBUTING.ja.md)

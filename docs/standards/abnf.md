@@ -136,7 +136,7 @@ The [source grammar](../../Spec/Abnf/Source/Syntax.lean) models [RFC 5234 §4](h
 | Entry point | Guarantee |
 | --- | --- |
 | [Source.read](../../Spec/Abnf/Source.lean) | `read_iff` identifies list membership with `Reads` on the entire input. At least one line is required, including a final CRLF. Blank and comment lines add no definitions |
-| [Source.compile](../../Impl/AbnfLean.lean) | `compile_iff` relates the results to `Compiles` with initial bindings, ordered definitions, `=/` and core defaults. Closed blocks reject unbound names, duplicate definitions and descending bounds |
+| [Source.compile](../../Decide/AbnfDecide.lean) | `compile_iff` relates the results to `Compiles` with initial bindings, ordered definitions, `=/` and core defaults. Closed blocks reject unbound names, duplicate definitions and descending bounds |
 | [abnf%](../../Spec/Abnf/Notation.lean) | Starts with an empty environment. `Reader.read_sound` certifies the selected expansion **after** common indentation removal and newline repair |
 
 A prose value such as `<date as text>` produces an external reference with the brackets retained. The host can supply an expression under that key in the initial environment. Reading the notation requires no such interpretation.

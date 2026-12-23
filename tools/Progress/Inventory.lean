@@ -107,32 +107,17 @@ def Section.decode (v : Ordered) : Check Section := do
     return .classified kind text
   return .rules (← v.rows Rule.decode)
 
-inductive Evidence where
-  | missing
-  | candidate (name : String)
-  | proved (fn contract proof : String)
-  deriving Inhabited
+structure Decision where
+  fn : String
+  contract : String
+  iff : String
+  deriving BEq, Inhabited
 
-def Evidence.refs : Evidence → List String
-  | .missing => []
-  | .candidate name => [name]
-  | .proved fn contract proof => [fn, contract, proof]
+def Decision.decode (v : Ordered) : Check Decision := do
+  v.schema ["function", "spec", "iff"] []
+  return {fn := ← v.readAs "function", contract := ← v.readAs "spec", iff := ← v.readAs "iff"}
 
-structure Operation where
-  text : String
-  requirements : List String
-  evidence : Evidence := .missing
-
-def Operation.decode (v : Ordered) : Check Operation := do
-  v.schema ["text", "requirements"] ["candidate", "function", "contract", "proof"]
-  let keys := ((← v.fields).map Prod.fst).filter (fun k => !["text", "requirements"].contains k)
-  let evidence ← match keys.mergeSort with
-    | [] => pure Evidence.missing
-    | ["candidate"] => pure (.candidate (← v.readAs "candidate"))
-    | ["contract", "function", "proof"] =>
-      pure (.proved (← v.readAs "function") (← v.readAs "contract") (← v.readAs "proof"))
-    | _ => throw "incomplete operation evidence"
-  return {text := ← v.readAs "text", requirements := ← v.readAs "requirements", evidence}
+def Decision.refs (d : Decision) : List String := [d.fn, d.contract, d.iff]
 
 structure Document where
   name : String
@@ -144,7 +129,7 @@ structure Document where
   uses : List String
   comparisons : Rows String
   sections : Rows Section
-  operations : Rows Operation
+  decisions : Rows Decision := []
   pendingSections : List String := []
   scopes : Groups := []
   sourceRefs : Rows Reference := []
@@ -155,8 +140,8 @@ abbrev Documents := Rows Document
 
 def Document.decode (v : Ordered) : Check Document := do
   v.schema ["name", "edition", "url", "rights", "format", "sha256", "outline", "modules",
-    "uses", "comparisons", "sections", "operations"]
-    ["pendingSections", "scopes", "sourceRefs", "excerpts", "divergences"]
+    "uses", "comparisons", "sections"]
+    ["decisions", "pendingSections", "scopes", "sourceRefs", "excerpts", "divergences"]
   let rights ← v.get "rights"
   rights.schema ["terms", "use", "notice"] []
   let sourceRefs ← v.table "sourceRefs" (required := false) fun value => do
@@ -174,7 +159,7 @@ def Document.decode (v : Ordered) : Check Document := do
     modules := ← v.readAs "modules", uses := ← v.readAs "uses"
     comparisons := ← v.table "comparisons" Ordered.decode
     sections := ← v.table "sections" Section.decode
-    operations := ← v.table "operations" Operation.decode
+    decisions := ← v.table "decisions" Decision.decode false
     pendingSections := ← v.optional "pendingSections" []
     scopes := ← v.table "scopes" Ordered.decode false
     sourceRefs, excerpts := ← v.table "excerpts" Ordered.decode false
@@ -265,7 +250,6 @@ def Document.validate (doc : Document) (key : String) (docs targets suites : Lis
   for (name, ids) in doc.scopes do
     check (label name && names ids && !ids.isEmpty && ids.all known) s!"{key}: invalid section scope {name}"
   let mut seen : Std.HashSet String := ∅
-  let mut active : Std.HashSet String := ∅
   for (id, sec) in doc.sections do
     check (anchor id) s!"{key}#{id}: invalid section"
     let .rules rules := sec | continue
@@ -273,7 +257,6 @@ def Document.validate (doc : Document) (key : String) (docs targets suites : Lis
       let ref := s!"{key}#{id}/{name}"
       check (identifier name && !seen.contains name) s!"{ref}: duplicate or invalid requirement"
       seen := seen.insert name
-      if r.exclude.isNone then active := active.insert name
       validateRule ref r doc.comparisons
     check (rules.any (·.2.exclude.isNone)) s!"{key}#{id}: classify a wholly excluded section at the section level"
   let mut seenDiv : Std.HashSet (String × String × String × String) := ∅
@@ -290,11 +273,12 @@ def Document.validate (doc : Document) (key : String) (docs targets suites : Lis
     let entry := (d.peer, d.clause, d.proof, d.input)
     check (label d.proof && label d.note && !seenDiv.contains entry) s!"{key}: invalid or duplicate divergence"
     seenDiv := seenDiv.insert entry
-  for (name, op) in doc.operations do
-    check (identifier name && label op.text && names op.requirements && !op.requirements.isEmpty &&
-      op.requirements.all seen.contains) s!"{key}/{name}: unknown requirement"
-    check (op.requirements.all active.contains) s!"{key}/{name}: excluded requirement"
-    check (op.evidence.refs.all label) s!"{key}/{name}: incomplete operation evidence"
+  let mut seenDec : Std.HashSet (String × String × String) := ∅
+  for (name, dec) in doc.decisions do
+    let triple := (dec.fn, dec.contract, dec.iff)
+    check (identifier name && dec.refs.all label && !seenDec.contains triple)
+      s!"{key}/{name}: invalid or duplicate decision"
+    seenDec := seenDec.insert triple
 
 def checkOutline (key : String) (doc : Document) : IO Unit := do
   ensure (!doc.sections.isEmpty && doc.outline == (← outlineHash doc.sectionIds)) s!"{key}: source section list changed"
@@ -308,11 +292,12 @@ def suiteNames : IO (List String) := do
 
 private def moduleFamilies : IO (List String) := do
   let mut families := []
-  for root in ["Spec", "Impl"] do
-    for file in ← (FilePath.mk root).walkDir do
-      if file.extension == some "lean" then
-        let name := file.components[1]!
-        families := (name.dropSuffix ".lean").copy :: families
+  for root in ["Spec", "Decide"] do
+    if ← (FilePath.mk root).pathExists then
+      for file in ← (FilePath.mk root).walkDir do
+        if file.extension == some "lean" then
+          let name := file.components[1]!
+          families := (name.dropSuffix ".lean").copy :: families
   return families.eraseDups.mergeSort
 
 def loadPeers (root : FilePath) (suites : List String) : IO ReviewedPeers := do

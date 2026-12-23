@@ -56,7 +56,7 @@ def build (dir : FilePath) : IO Files := do
       let path := s!"{reportDir}/dashboard{lang}{size}.svg"
       files := (path, chart titles catalog.groups results ja compact) :: files
     let path := s!"README{lang}.md"
-    let content := overview titles catalog.groups results ja
+    let content := overview titles catalog.groups results ja docs peers.length
     files := (path, ← IO.ofExcept (updateReadme path (← IO.FS.readFile path) content)) :: files
   return files
 
@@ -82,14 +82,17 @@ def publish (files : Files) (write : Bool) (root : FilePath := ".") : IO Unit :=
 def find (docs : Documents) (target : String) : Check (List String) := do
   let mut lines := #[]
   for (key, doc) in docs do
+    let decRefs := doc.decisions.flatMap (·.2.refs)
+    if target == key || decRefs.contains target then
+      for (name, dec) in doc.decisions do
+        if target == key || dec.refs.contains target then
+          lines := lines.push s!"{key}/decision:{name}  {dec.fn} ↔ {dec.contract} ({dec.iff})  {reportDir}/{key}.md#verified-decision-procedures"
     for (id, sec) in doc.sections do
       let .rules rules := sec | continue
       for (name, r) in rules do
-        let refs := doc.operations.flatMap fun (_, op) =>
-          if op.requirements.contains name then op.evidence.refs else []
-        if ([key, key ++ "/" ++ name] ++ r.spec ++ r.pbt ++ refs).contains target then
+        if ([key, key ++ "/" ++ name] ++ r.spec ++ r.pbt).contains target then
           lines := lines.push s!"{key}/{name}  {id}  {r.text}  {reportDir}/{key}.md#req-{name}"
-  check (!lines.isEmpty) s!"no tracked requirement for {target}"
+  check (!lines.isEmpty) s!"no tracked requirement or decision for {target}"
   return lines.toList
 
 private def readScores (path : FilePath) : IO (Rows Score) := do
@@ -105,22 +108,25 @@ private def readScores (path : FilePath) : IO (Rows Score) := do
 def changes (current old : Rows Score) : String := Id.run do
   let mut lines := #["## Weblib coverage", "",
     "Indented scopes are included in their document. Pending sections keep fractions unknown.", "",
-    "| Document or scope | Stage | Pending sections | Excluded | Spec | Impl | Interop | Implementation only / model only / both |",
+    "| Document or scope | Stage | Pending sections | Excluded | Spec | Interop | Peers / bugs / contracts | Implementation only / model only / both |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
   for key in ((current ++ old).map Prod.fst).eraseDups.mergeSort do
     let some now := current.lookup key
       | lines := lines.push s!"| {key} | Removed | — | — | — | — | — | — |"
         continue
     let prevRow := old.lookup key
+    let fmtDelta := fun (a b : String) => if a == b then b else a ++ " → " ++ b
     let excluded := match prevRow with
-      | some prev =>
-        if prev.excluded == now.excluded then formatCount now.excluded
-        else s!"{formatCount prev.excluded} → {formatCount now.excluded}"
+      | some prev => fmtDelta (formatCount prev.excluded) (formatCount now.excluded)
       | none => formatCount now.excluded
+    let peerStats := fun (s : Score) => s!"{s.peers} / {s.bugs} / {s.contracts}"
+    let peersCol := match prevRow with
+      | some prev => fmtDelta (peerStats prev) (peerStats now)
+      | none => peerStats now
     let values := metrics now
     let previous := (prevRow.map metrics).getD values
-    let delta := previous.zipWith (fun a b => if a == b then b else a ++ " → " ++ b) values
-    lines := lines.push (row ([key, now.status, formatCount now.pending, excluded] ++ delta ++ [peerCounts now]))
+    let delta := previous.zipWith fmtDelta values
+    lines := lines.push (row ([key, now.status, formatCount now.pending, excluded] ++ delta ++ [peersCol, peerCounts now]))
   return "\n".intercalate lines.toList
 
 def summary (before : Option FilePath) : IO Unit := do

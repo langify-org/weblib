@@ -1,5 +1,5 @@
-import HttpLean.Agreement
-import HttpLean.Date
+import HttpDecide.Agreement
+import HttpDecide.Date
 
 /-!
 # From an intended type to a recipient

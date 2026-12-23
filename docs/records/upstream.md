@@ -5,11 +5,11 @@
 | ID | Local result | Proposed home | Status |
 | --- | --- | --- | --- |
 | [U1](#u1) | [`Utf8.decode_iff`](../../Spec/Utf8.lean) | Lean Init | Prototype |
-| [U2](#u2) | [`JsonData.member_smaller`](../../Impl/JsonData/Recursion.lean) | Lean Std | Prototype |
+| [U2](#u2) | [`JsonData.member_smaller`](../../Decide/JsonData/Recursion.lean) | Lean Std | Prototype |
 | [U3](#u3) | [`Abnf.Codec.parse_iff`](../../Spec/Abnf/Codec/Basic.lean) | CSLib | Deferred |
 | [U4](#u4) | [`Form.mem_readings`](../../Spec/Abnf/Source/Search.lean) | CSLib | Deferred |
-| [U5](#u5) | [`Uri.mapM_iff`](../../Impl/UriLean/Normalization.lean) | Lean Init | Prototype |
-| [U6](#u6) | [`Sse.drive_pipe` and `Sse.drive_iff`](../../Impl/SseLean/Run.lean) | CSLib | Prototype |
+| [U5](#u5) | [`Uri.mapM_iff`](../../Decide/UriDecide/Normalization.lean) | Lean Init | Prototype |
+| [U6](#u6) | [`Sse.drive_pipe` and `Sse.drive_iff`](../../Decide/SseDecide/Run.lean) | CSLib | Prototype |
 | [U7](#u7) | [`Stops.unique`](../../Spec/Http/Span.lean) | Lean Init | Prototype |
 
 On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only the allowed axioms. Source searches covered [Lean](https://github.com/leanprover/lean4/tree/952a7c95d34eb3f585da0b1c14c5d4c34e6d5e9a/src), [Batteries](https://github.com/leanprover-community/batteries/tree/d733b2eca872d90737392186b2180126595e9420/Batteries) and related PR titles. Check for equivalent results again before proposing. No external submissions have been made.
@@ -26,7 +26,7 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 
 `(t : Std.TreeMap.Raw α β cmp) → (p : α × β) → p ∈ t.toList → sizeOf p.2 < sizeOf t`
 
-- [Rendering JSON-RPC](../../Impl/JsonRpcLean/Wire/Render.lean) and [converting Schema values](../../Impl/JsonSchemaLean/Value.lean) recurse into children. The prototype takes `[SizeOf α]` and `[SizeOf β]` for types in `Type`, with only [`Std.Data.TreeMap.Raw.Basic`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Data/TreeMap/Raw/Basic.lean). It still uses the internal tree representation in the proof. Check whether the upstream lemma should cover dependent maps too.
+- [Rendering JSON-RPC](../../examples/JsonRpcServer/Wire/Render.lean) and [converting Schema values](../../Decide/JsonSchemaDecide/Value.lean) recurse into children. The prototype takes `[SizeOf α]` and `[SizeOf β]` for types in `Type`, with only [`Std.Data.TreeMap.Raw.Basic`](https://github.com/leanprover/lean4/blob/v4.37.1/src/Std/Data/TreeMap/Raw/Basic.lean). It still uses the internal tree representation in the proof. Check whether the upstream lemma should cover dependent maps too.
 
 ## U3
 
@@ -38,11 +38,11 @@ On 2026-12-21 we tested U1 and U2 in isolation on Lean 4.37.1. Both used only th
 
 ## U5
 
-- [URI normalization](../../Impl/UriLean/Normalization.lean) uses `Option.mapM f x = some y ↔ Option.Rel R x y` for authority, user information, query and fragment when `f a = some b ↔ R a b`. The absent case succeeds with `none`. Failure on a present field rejects the key. An isolated proof and example used only `Init` on Lean 4.37.1. Checked the [Lean Option lemmas](https://github.com/leanprover/lean4/tree/c006fbbdd8dd2a0bbb44d8e41e2c2e2515fe325e/src/Init/Data/Option), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/06c742296d5384fce9a7c5487ff5fd95b3fb2700/Mathlib/Data/Option), Batteries and open proposals. Existing case lemmas suffice for the proof. Check interest in the relational statement versus specializing to the graph of `f` before submitting.
+- [URI normalization](../../Decide/UriDecide/Normalization.lean) uses `Option.mapM f x = some y ↔ Option.Rel R x y` for authority, user information, query and fragment when `f a = some b ↔ R a b`. The absent case succeeds with `none`. Failure on a present field rejects the key. An isolated proof and example used only `Init` on Lean 4.37.1. Checked the [Lean Option lemmas](https://github.com/leanprover/lean4/tree/c006fbbdd8dd2a0bbb44d8e41e2c2e2515fe325e/src/Init/Data/Option), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/06c742296d5384fce9a7c5487ff5fd95b3fb2700/Mathlib/Data/Option), Batteries and open proposals. Existing case lemmas suffice for the proof. Check interest in the relational statement versus specializing to the graph of `f` before submitting.
 
 ## U6
 
-- [Streaming SSE](../../Impl/SseLean.lean) composes a byte decoder, a line scanner and an event processor. `drive_pipe` equates their fused run with successive passes, preserving both resumable states and every output in order. `drive_iff` lifts a single-step equivalence to [relational runs](../../Spec/Sse/Run.lean). An isolated proof and example used only `Init` on Lean 4.37.1. [CSLib transducers](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean) expose state and output separately. Checked Mathlib and open proposals as well. When another parser needs composition, relate the pair to `mtr` and `evalFrom` before proposing a general result.
+- [Streaming SSE](../../Decide/SseDecide.lean) composes a byte decoder, a line scanner and an event processor. `drive_pipe` equates their fused run with successive passes, preserving both resumable states and every output in order. `drive_iff` lifts a single-step equivalence to [relational runs](../../Spec/Sse/Run.lean). An isolated proof and example used only `Init` on Lean 4.37.1. [CSLib transducers](https://github.com/leanprover/cslib/blob/f2d2f7df9244603c6473a12a37ed06e1898f8f91/Cslib/Computability/Automata/DA/Transducer.lean) expose state and output separately. Checked Mathlib and open proposals as well. When another parser needs composition, relate the pair to `mtr` and `evalFrom` before proposing a general result.
 
 ## U7
 

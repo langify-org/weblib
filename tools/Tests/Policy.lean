@@ -35,7 +35,7 @@ private def dependencies : IO Unit := do
   let extra := {r with name := "other-dep", repo := "other/dep", spec := []}
   rejects (test [req] [pkg, other] [r]) "other-dep"
   IO.ofExcept (test [req] [pkg, other] [r, extra])
-  rejects (test [req] [pkg, other] [r, {extra with impl := ["Dep"]}]) "direct dependency"
+  rejects (test [req] [pkg, other] [r, {extra with decide := ["Dep"]}]) "direct dependency"
   for d in [{req with rev := "main"}, {req with git := other.url}] do
     rejects (test [d] [pkg] [r])
   for p in [{pkg with rev := String.ofList (List.replicate 40 'b')}, {pkg with url := url ++ "-copy"},
@@ -61,14 +61,14 @@ private def dependencies : IO Unit := do
       {"name":"parser","type":"git","url":"URL","rev":"REV","inputRev":"REV",
        "configFile":"lakefile.toml","subDir":null,"inherited":false}]}"#
     let review := r#"[{"name":"parser","repo":"example/parser","rev":"REV","hash":"HASH",
-      "license":"MIT","reason":"Parsing","spec":["Parser.Read"],"impl":[]}]"#
+      "license":"MIT","reason":"Parsing","spec":["Parser.Read"],"decide":[]}]"#
     let review := (review.replace "REV" rev).replace "HASH" hash
     IO.FS.writeFile (root / "lake-manifest.json") ((manifest.replace "URL" url).replace "REV" rev)
     IO.FS.writeFile (root / "policy/lean.json") review
     let (out, _) ← IO.FS.withIsolatedStreams (Policy.check root)
     unless out.contains "1 (1 direct)" do throw <| IO.userError out
-    for invalid in [review.replace "\"impl\":[]" "\"impl\":[],\"extra\":true",
-        review.replace "\"impl\":[]" "\"other\":[]", review.replace "\"impl\":[]" "\"impl\":null"] do
+    for invalid in [review.replace "\"decide\":[]" "\"decide\":[],\"extra\":true",
+        review.replace "\"decide\":[]" "\"other\":[]", review.replace "\"decide\":[]" "\"decide\":null"] do
       rejects ((Json.parse invalid).bind readReviews)
     let .error e ← (parseConfig (toml ++ "\npath = \"elsewhere\"")).toBaseIO
       | throw <| IO.userError "accepted an extra require field"
@@ -95,7 +95,7 @@ private def scripts : IO Unit := IO.FS.withTempDir fun root => do
 private def imports : IO Unit := IO.FS.withTempDir fun root => do
   let build := root / ".lake/build/lib/lean"
   let peer := root / ".lake/packages/example/.lake/build/lib/lean"
-  for dir in [root / "Spec", root / "Impl", root / "policy", build, peer] do IO.FS.createDirAll dir
+  for dir in [root / "Spec", root / "Decide", root / "policy", build, peer] do IO.FS.createDirAll dir
   let lean := fun (args : Array String) (paths : List FilePath) (err : String) =>
     runProbe {cmd := "lean", args, cwd := root, env := #[("LEAN_PATH", some (System.SearchPath.toString paths))]} err
   let compile := fun (name code : String) (dir : FilePath) => do
@@ -104,13 +104,13 @@ private def imports : IO Unit := IO.FS.withTempDir fun root => do
   compile "WeblibAudit" (← IO.FS.readFile "tools/WeblibAudit.lean") build
   compile "Peer" "axiom assumptionFromPeer : False\ntheorem viaPeer : False := assumptionFromPeer" peer
   compile "Reference" "import Peer" build
-  IO.FS.writeFile (root / "Impl/Reference.lean") ""
+  IO.FS.writeFile (root / "Decide/Reference.lean") ""
   compile "Greeting" "import Reference" build
   IO.FS.writeFile (root / "Audit.lean")
     "import Weblib\nimport Greeting\nimport WeblibAudit\nrun_cmd WeblibAudit.check true\n"
-  let audit := fun (code err : String) (spec impl : List String) (pkg shadow : String) => do
+  let audit := fun (code err : String) (spec decide : List String) (pkg shadow : String) => do
     compile "Weblib" code build
-    let review := Json.mkObj [("name", toJson pkg), ("spec", toJson spec), ("impl", toJson impl)]
+    let review := Json.mkObj [("name", toJson pkg), ("spec", toJson spec), ("decide", toJson decide)]
     IO.FS.writeFile (root / "policy/lean.json") (toJson [review]).compress
     if shadow.isEmpty then lean #["Audit.lean"] [build, peer] err
     else IO.FS.withTempDir fun tmp => do
@@ -120,13 +120,42 @@ private def imports : IO Unit := IO.FS.withTempDir fun root => do
   audit "import Peer" "" ["Peer"] ["Peer"] "example" ""
   audit "import Peer" "Spec module Weblib imports unapproved module Peer" [] ["Peer"] "example" ""
   audit "import Reference" "unapproved module Reference" [] ["Peer"] "example" ""
-  audit "import Peer" "Impl module Reference imports unapproved module Peer" ["Peer"] [] "example" ""
+  audit "import Peer" "Decide module Reference imports unapproved module Peer" ["Peer"] [] "example" ""
   audit "import Peer" "outside the reviewed location" ["Peer"] ["Peer"] "wrong" ""
   audit "def x := 1" "unused Spec import permission" ["Peer"] ["Peer"] "example" ""
   for name in ["Weblib", "Reference", "Greeting", "WeblibAudit"] do
     audit "def x := 1" s!"{name} resolves to" [] ["Peer"] "example" name
   audit "import Peer\ntheorem leak : False := viaPeer" "depends on assumptionFromPeer" ["Peer"] ["Peer"] "example" ""
   audit "theorem gap : False := by sorry" "depends on sorryAx" [] ["Peer"] "example" ""
+  -- Verify kernel `Iff` shape extraction in WEBLIB_EVIDENCE (clean ↔, one-way →, and vacuous/unreferenced Prop).
+  IO.FS.writeFile (root / "Spec/Sample.lean") ""
+  compile "Sample" "def Valid (n : Nat) : Prop := n = 0" build
+  compile "Reference" (String.intercalate "\n" [
+    "import Sample",
+    "def check (n : Nat) : Bool := n == 0",
+    "theorem check_iff (n : Nat) : check n = true ↔ Valid n := by simp [check, Valid]",
+    "theorem check_sound (n : Nat) : check n = true → Valid n := (check_iff n).mp",
+    "theorem check_vacuous (n : Nat) (_h : False) : check n = true ↔ Valid n := check_iff n",
+    "theorem check_guarded (n : Nat) (_h : n = 0) : check n = true ↔ Valid n := check_iff n"]) build
+  compile "Weblib" "import Sample" build
+  IO.FS.writeFile (root / "policy/lean.json") "[]"
+  let evPath := root / "evidence.json"
+  runProbe {
+    cmd := "lean", args := #["Audit.lean"], cwd := root,
+    env := #[("LEAN_PATH", some (System.SearchPath.toString [build, peer])),
+             ("WEBLIB_EVIDENCE", some evPath.toString)]
+  } ""
+  let ev ← IO.ofExcept (Json.parse (← IO.FS.readFile evPath))
+  let iffOf := fun (name : String) => (ev.getObjVal? name).bind (·.getObjVal? "iff")
+  let okIff ← IO.ofExcept (iffOf "check_iff")
+  unless (← IO.ofExcept (okIff.getObjValAs? Bool "unreferencedPremise")) == false do
+    throw <| IO.userError "expected check_iff to have no unreferenced premise"
+  if (iffOf "check_sound").isOk then
+    throw <| IO.userError "expected one-way implication check_sound to have no iff shape"
+  for bad in ["check_vacuous", "check_guarded"] do
+    let badIff ← IO.ofExcept (iffOf bad)
+    unless (← IO.ofExcept (badIff.getObjValAs? Bool "unreferencedPremise")) == true do
+      throw <| IO.userError s!"expected {bad} to flag unreferencedPremise"
 
 #eval do
   dependencies

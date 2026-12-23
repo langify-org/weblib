@@ -1,4 +1,4 @@
-import JsonSchemaLean
+import JsonSchemaDecide
 
 /-!
 Read one JSON document per line: {"schema":..., "instances":[...]}.

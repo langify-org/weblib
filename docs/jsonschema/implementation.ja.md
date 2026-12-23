@@ -4,7 +4,7 @@
 
 `validate` は JSON で書いたスキーマを Lean の `Schema` に変換し、同じ条件で複数の値を判定する。
 
-リポジトリのルートで実行する。Lean で直接参照実装を使う場合は、先に `lake build JsonSchemaLean` を実行する。
+リポジトリのルートで実行する。Lean で直接参照実装を使う場合は、先に `lake build JsonSchemaDecide` を実行する。
 
 ## 「都市名が一文字以上」を書く
 
@@ -56,14 +56,14 @@ JSON
 
 ## スキーマの正規化
 
-- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) の等しさでは、数は数学的な値で比較し、配列の順序は保ち、オブジェクトのキー順は無視する。[変換](../../Impl/JsonSchemaLean/Value.lean)は十進数を有理数にする。`1` と `1.0` は同じ整数で、`multipleOf` に二進浮動小数点の近似は入らない。`equivalent_of_perm` は重複のないキーを並べ替えても等しいことを示す。Lean で直接 `.obj` を書くときもキーは一意とする。
-- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) では同じオブジェクト内のキーワード同士が影響する。[変換器](../../Impl/JsonSchemaLean/Compile.lean)は `items` に `prefixItems` の長さを、`additionalProperties` にその場の `properties` のキーを渡す。`allOf` の別の枝にある宣言は混ぜない。
+- [Core §4.2.2](https://json-schema.org/draft/2020-12/json-schema-core#section-4.2.2) の等しさでは、数は数学的な値で比較し、配列の順序は保ち、オブジェクトのキー順は無視する。[変換](../../Decide/JsonSchemaDecide/Value.lean)は十進数を有理数にする。`1` と `1.0` は同じ整数で、`multipleOf` に二進浮動小数点の近似は入らない。`equivalent_of_perm` は重複のないキーを並べ替えても等しいことを示す。Lean で直接 `.obj` を書くときもキーは一意とする。
+- [Core §10](https://json-schema.org/draft/2020-12/json-schema-core#section-10) では同じオブジェクト内のキーワード同士が影響する。[変換器](../../Decide/JsonSchemaDecide/Compile.lean)は `items` に `prefixItems` の長さを、`additionalProperties` にその場の `properties` のキーを渡す。`allOf` の別の枝にある宣言は混ぜない。
 - 同じ JSON オブジェクトでも、`properties` の各値は子スキーマで、`const` や `default` の値はデータ。この違いを [`position`](../../Spec/JsonSchema/Document/Syntax.lean) に集めている。
 
 ## 正規化後の判定と証明
 
 ```lean
-import JsonSchemaLean
+import JsonSchemaDecide
 open JsonSchema
 
 example : Conforms Schema.validate := Schema.validate_conforms
@@ -85,8 +85,8 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 | 値と等しさ | [`Value`](../../Spec/JsonSchema/Value.lean) と [`Equivalent`](../../Spec/JsonSchema/Equality.lean) |
 | 値に直接課す条件 | [`Assertion.Holds`](../../Spec/JsonSchema/Assertion.lean) |
 | 条件の組み合わせと子への適用 | [`Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean) |
-| 実行する判定 | [`Schema.validate`](../../Impl/JsonSchemaLean/Validate.lean) |
-| 判定と命題の同値、証拠の取り出し | [`validate_iff` と `check_iff`](../../Impl/JsonSchemaLean/Correctness.lean) |
+| 実行する判定 | [`Schema.validate`](../../Decide/JsonSchemaDecide/Validate.lean) |
+| 判定と命題の同値、証拠の取り出し | [`validate_iff` と `check_iff`](../../Decide/JsonSchemaDecide/Correctness.lean) |
 
 任意の正規化済みスキーマ `s` と値 `v` について、`s.validate v = true ↔ s.Satisfies v`。単独の条件は決定可能な述語として定義し、実装では `decide` で判定する。再帰的な組み合わせは命題と実行手順を別々に書き、同値を証明する。たとえば `oneOf` は成功した位置を数えるので `[true, true]` はどの値も通さない。
 
@@ -94,8 +94,8 @@ example (v : nonempty.Valid) : nonempty.Satisfies v.val := v.property
 
 | 段階 | 関数 | 証明の範囲 |
 | --- | --- | --- |
-| テキストと値の変換 | `Lean.Json.parse`, [`Value.ofJson`](../../Impl/JsonSchemaLean/Value.lean) | 文法や受信方針との一致は未証明 |
-| スキーマの正規化 | [`Draft202012.compile`](../../Impl/JsonSchemaLean/Compile.lean) | [`Normalizes`](../../Spec/JsonSchema/Document.lean) が要求する意味の保存は未証明 |
-| 値の判定 | `Schema.validate` | [`validate_iff`](../../Impl/JsonSchemaLean/Correctness.lean) が `Satisfies` との同値を証明 |
+| テキストと値の変換 | `Lean.Json.parse`, [`Value.ofJson`](../../Decide/JsonSchemaDecide/Value.lean) | 文法や受信方針との一致は未証明 |
+| スキーマの正規化 | [`Draft202012.compile`](../../Decide/JsonSchemaDecide/Compile.lean) | [`Normalizes`](../../Spec/JsonSchema/Document.lean) が要求する意味の保存は未証明 |
+| 値の判定 | `Schema.validate` | [`validate_iff`](../../Decide/JsonSchemaDecide/Correctness.lean) が `Satisfies` との同値を証明 |
 
 [文書評価との比較と未対応の範囲](../../Interop/README.ja.md)

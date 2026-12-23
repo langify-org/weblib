@@ -48,9 +48,10 @@ The following table traces JSON-RPC batches through the repository.
 | Location | Batch example |
 | --- | --- |
 | [Spec](../Spec/JsonRpc/) | [`Protocol.Batch`](../Spec/JsonRpc/Batch/Defs.lean) defines permitted replies. [`Batch.ids`](../Spec/JsonRpc/Batch/Permutation.lean) preserves ID counts |
-| [Impl](../Impl/JsonRpcLean/) | A [sequential server](../Impl/JsonRpcLean/Server/Dispatch.lean) with a [proof that its replies are permitted](../Impl/JsonRpcLean/Conformance.lean) |
-| [Interop](../Interop/JsonRpc/) | Compare generated batches with an [independent model of sequential execution](../Interop/JsonRpc/store.mjs) |
+| [Decide](../Decide/JsonRpcDecide/) | [`Request.decode_correct`](../Decide/JsonRpcDecide/Codec/Correctness.lean) proves `↔` equivalence for envelope decoding |
+| [examples](../examples/JsonRpcServer/) | A sample [sequential server](../examples/JsonRpcServer/Server/Dispatch.lean) with a one-way [conformance proof](../examples/JsonRpcServer/Conformance.lean) |
+| [Interop](../Interop/JsonRpc/) | Compare generated batches with an [independent model of sequential execution](../Interop/JsonRpc/store.mjs) (uncredited in `Interop %`) |
 
-A new subject can start with Spec alone. Computable definitions, such as the prescribed [escape rules](../Spec/JsonPointer/Token.lean), can live there too. Add implementation and comparison directories when there is corresponding work to include.
+A new subject can start with `Spec/` alone. Prescribed syntactic codecs, such as [escape rules](../Spec/JsonPointer/Token.lean), can live there too. Add `Decide/` and `Interop/` directories when adding `↔` decision procedures and external peer comparisons.
 
 [Reviewing theorems and auditing axioms](../CONTRIBUTING.md)

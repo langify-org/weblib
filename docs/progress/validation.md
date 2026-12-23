@@ -3,9 +3,9 @@
 
 [Draft 2020-12 · Validation](https://json-schema.org/draft/2020-12/json-schema-validation) · [Pinned source](https://raw.githubusercontent.com/json-schema-org/website/0edae4d09eb4cff46be686f7361c3a6920dc184b/public/draft/2020-12/draft-bhutton-json-schema-validation-01.html) · [Inventory](../../standards/inventory/validation.json) · [Counting rules](../../policy/coverage.md)
 
-| Stage | Spec | Impl | Interop |
-| --- | ---: | ---: | ---: |
-| In Progress | 45/88 (51.1%) | 8/24 (33.3%) | 0/87 (0.0%) |
+| Stage | Spec | Interop | Peers & divergences |
+| --- | ---: | ---: | --- |
+| In Progress | 45/88 (51.1%) | 0/87 (0.0%) | Published corpus |
 
 Sections 70 · Excluded requirements 0 · Partial requirements 18 · Sections awaiting classification 0
 
@@ -110,34 +110,18 @@ Uses [core](core.md), [rfc8259](rfc8259.md), [rfc3339](rfc3339.md), [rfc4122](rf
 | [10](https://json-schema.org/draft/2020-12/json-schema-validation#section-10) | <a id="req-limits"></a>`limits` | Control excessive validation cost and unsafe handling of untrusted content. | Uncovered | — | — |
 | [A](https://json-schema.org/draft/2020-12/json-schema-validation#appendix-A) | <a id="req-definitions"></a>`definitions` | Preserve legacy definitions semantics where required by the default meta-schema. | Uncovered | — | — |
 
-## Operations
+## Verified decision procedures
 
-| Operation | Requirements | Implementation | Contract | Proof |
+| Decision | Function | Spec contract | Equivalence theorem (↔) | Domain condition |
 | --- | --- | --- | --- | --- |
-| Test date-time. | [`format-date-time`](#req-format-date-time) | — | — | — |
-| Test date. | [`format-date`](#req-format-date) | [`FullDate.isValid`](../../Spec/FullDate.lean#L83) | [`FullDate.Valid`](../../Spec/FullDate.lean#L81) | [`FullDate.isValid_iff`](../../Spec/FullDate.lean#L85) |
-| Test time. | [`format-time`](#req-format-time) | — | — | — |
-| Test duration. | [`format-duration`](#req-format-duration) | — | — | — |
-| Test email. | [`format-email`](#req-format-email) | — | — | — |
-| Test idn-email. | [`format-idn-email`](#req-format-idn-email) | — | — | — |
-| Test hostname. | [`format-hostname`](#req-format-hostname) | — | — | — |
-| Test idn-hostname. | [`format-idn-hostname`](#req-format-idn-hostname) | — | — | — |
-| Test ipv4. | [`format-ipv4`](#req-format-ipv4) | — | — | — |
-| Test ipv6. | [`format-ipv6`](#req-format-ipv6) | — | — | — |
-| Test uri. | [`format-uri`](#req-format-uri) | [`Uri.isUri`](../../Spec/Uri/Grammar.lean#L91) | [`Uri.Syntax`](../../Spec/Uri/Grammar.lean#L70) | [`Uri.isUri_iff`](../../Spec/Uri/Grammar.lean#L101) |
-| Test uri-reference. | [`format-uri-reference`](#req-format-uri-reference) | [`Uri.isReference`](../../Spec/Uri/Grammar.lean#L88) | [`Uri.Reference`](../../Spec/Uri/Grammar.lean#L73) | [`Uri.isReference_iff`](../../Spec/Uri/Grammar.lean#L103) |
-| Test iri. | [`format-iri`](#req-format-iri) | — | — | — |
-| Test iri-reference. | [`format-iri-reference`](#req-format-iri-reference) | — | — | — |
-| Test uuid. | [`format-uuid`](#req-format-uuid) | [`Uuid.isUuid`](../../Spec/Uuid.lean#L18) | [`Uuid.Syntax`](../../Spec/Uuid.lean#L16) | [`Uuid.isUuid_iff`](../../Spec/Uuid.lean#L21) |
-| Test uri-template. | [`format-uri-template`](#req-format-uri-template) | — | — | — |
-| Test json-pointer. | [`format-json-pointer`](#req-format-json-pointer) | [`JsonPointer.isPointer`](../../Spec/JsonPointer/Grammar.lean#L145) | [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean#L27) | [`JsonPointer.isPointer_iff`](../../Spec/JsonPointer/Grammar.lean#L147) |
-| Test relative-json-pointer. | [`format-relative-json-pointer`](#req-format-relative-json-pointer) | [`JsonPointer.Relative.isPointer`](../../Spec/JsonPointer/Relative.lean#L17) | [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14) | [`JsonPointer.Relative.isPointer_iff`](../../Spec/JsonPointer/Relative.lean#L20) |
-| Test regex. | [`format-regex`](#req-format-regex) | — | — | — |
-| Validate an already normalized schema. | [`validation`](#req-validation), [`type`](#req-type), [`const`](#req-const), [`required`](#req-required) | [`JsonSchema.Schema.validate`](../../Impl/JsonSchemaLean/Validate.lean#L7) | [`JsonSchema.Conforms`](../../Spec/JsonSchema/Conformance.lean#L7) | [`JsonSchema.Schema.validate_conforms`](../../Impl/JsonSchemaLean/Correctness.lean#L49) |
-| Evaluate document rules under a supplied environment at sufficient depth. | [`maxContains`](#req-maxContains), [`minContains`](#req-minContains), [`dependentRequired`](#req-dependentRequired), [`pattern`](#req-pattern) | [`JsonSchema.Draft202012.evaluate`](../../Spec/JsonSchema/Document/Evaluation.lean#L142) | [`JsonSchema.Draft202012.Applies`](../../Spec/JsonSchema/Document/Evaluation.lean#L136) | [`JsonSchema.Draft202012.Applies.iff_evaluate`](../../Spec/JsonSchema/Document/Evaluation.lean#L197) |
-| Validate keyword arguments against the complete meta-schema. | [`meta`](#req-meta) | — | — | — |
-| Return collected annotations. | [`metadata`](#req-metadata), [`annotation`](#req-annotation), [`content`](#req-content) | — | — | — |
-| Report embedded content validation separately on request. | [`explicit-decode`](#req-explicit-decode), [`contentSchema`](#req-contentSchema) | — | — | — |
+| `test-date` | [`FullDate.isValid`](../../Spec/FullDate.lean#L83) | [`FullDate.Valid`](../../Spec/FullDate.lean#L81) | [`FullDate.isValid_iff`](../../Spec/FullDate.lean#L85) | Unconditional |
+| `test-uri` | [`Uri.isUri`](../../Spec/Uri/Grammar.lean#L91) | [`Uri.Syntax`](../../Spec/Uri/Grammar.lean#L70) | [`Uri.isUri_iff`](../../Spec/Uri/Grammar.lean#L101) | Unconditional |
+| `test-uri-reference` | [`Uri.isReference`](../../Spec/Uri/Grammar.lean#L88) | [`Uri.Reference`](../../Spec/Uri/Grammar.lean#L73) | [`Uri.isReference_iff`](../../Spec/Uri/Grammar.lean#L103) | Unconditional |
+| `test-uuid` | [`Uuid.isUuid`](../../Spec/Uuid.lean#L18) | [`Uuid.Syntax`](../../Spec/Uuid.lean#L16) | [`Uuid.isUuid_iff`](../../Spec/Uuid.lean#L21) | Unconditional |
+| `test-json-pointer` | [`JsonPointer.isPointer`](../../Spec/JsonPointer/Grammar.lean#L145) | [`JsonPointer.Syntax`](../../Spec/JsonPointer/Grammar.lean#L27) | [`JsonPointer.isPointer_iff`](../../Spec/JsonPointer/Grammar.lean#L147) | Unconditional |
+| `test-relative-json-pointer` | [`JsonPointer.Relative.isPointer`](../../Spec/JsonPointer/Relative.lean#L17) | [`JsonPointer.Relative.Syntax`](../../Spec/JsonPointer/Relative.lean#L14) | [`JsonPointer.Relative.isPointer_iff`](../../Spec/JsonPointer/Relative.lean#L20) | Unconditional |
+| `validate` | [`JsonSchema.Schema.validate`](../../Decide/JsonSchemaDecide/Validate.lean#L7) | [`JsonSchema.Schema.Satisfies`](../../Spec/JsonSchema/Schema.lean#L29) | [`JsonSchema.Schema.validate_iff`](../../Decide/JsonSchemaDecide/Correctness.lean#L15) | Unconditional |
+| `document` | [`JsonSchema.Draft202012.evaluate`](../../Spec/JsonSchema/Document/Evaluation.lean#L142) | [`JsonSchema.Draft202012.Applies`](../../Spec/JsonSchema/Document/Evaluation.lean#L136) | [`JsonSchema.Draft202012.Applies.iff_evaluate`](../../Spec/JsonSchema/Document/Evaluation.lean#L197) | Unconditional |
 
 ## Other sections
 

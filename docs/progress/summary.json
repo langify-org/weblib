@@ -1,20 +1,19 @@
 {
   "core": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      4,
-      12
-    ],
     "interop": [
       0,
       123
     ],
     "partial": 29,
+    "peers": 0,
     "pending": 0,
     "spec": [
       57,
@@ -23,21 +22,20 @@
     "status": "In Progress"
   },
   "relative": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      1,
-      3
-    ],
     "interop": [
       0,
       11
     ],
     "partial": 0,
+    "peers": 0,
     "pending": 0,
     "spec": [
       2,
@@ -46,21 +44,20 @@
     "status": "In Progress"
   },
   "rfc3339": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      2,
-      6
-    ],
     "interop": [
       0,
       15
     ],
     "partial": 0,
+    "peers": 0,
     "pending": 0,
     "spec": [
       3,
@@ -69,21 +66,20 @@
     "status": "In Progress"
   },
   "rfc3629": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      3,
-      5
-    ],
     "interop": [
       0,
       10
     ],
     "partial": 1,
+    "peers": 0,
     "pending": 0,
     "spec": [
       4,
@@ -92,21 +88,20 @@
     "status": "In Progress"
   },
   "rfc3986": {
+    "bugs": 2,
     "byPeer": {
       "combined": 31,
       "implementation": 14,
       "model": 8
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      34,
-      34
-    ],
     "interop": [
       45,
       53
     ],
     "partial": 0,
+    "peers": 3,
     "pending": 0,
     "spec": [
       53,
@@ -115,21 +110,20 @@
     "status": "Formalized"
   },
   "rfc4122": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      1,
-      7
-    ],
     "interop": [
       0,
       21
     ],
     "partial": 0,
+    "peers": 0,
     "pending": 0,
     "spec": [
       1,
@@ -138,21 +132,20 @@
     "status": "In Progress"
   },
   "rfc5234": {
+    "bugs": 1,
     "byPeer": {
       "combined": 0,
       "implementation": 17,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      6,
-      6
-    ],
     "interop": [
       17,
       17
     ],
     "partial": 0,
+    "peers": 1,
     "pending": 0,
     "spec": [
       18,
@@ -161,21 +154,20 @@
     "status": "Interop Tested"
   },
   "rfc6901": {
+    "bugs": 0,
     "byPeer": {
       "combined": 3,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      5,
-      7
-    ],
     "interop": [
       3,
       12
     ],
     "partial": 1,
+    "peers": 1,
     "pending": 0,
     "spec": [
       9,
@@ -184,21 +176,20 @@
     "status": "In Progress"
   },
   "rfc7405": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 3,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      1,
-      1
-    ],
     "interop": [
       3,
       3
     ],
     "partial": 0,
+    "peers": 1,
     "pending": 0,
     "spec": [
       3,
@@ -207,21 +198,20 @@
     "status": "Interop Tested"
   },
   "rfc8259": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      2,
-      3
-    ],
     "interop": [
       0,
       18
     ],
     "partial": 2,
+    "peers": 0,
     "pending": 0,
     "spec": [
       16,
@@ -230,39 +220,37 @@
     "status": "In Progress"
   },
   "rfc9110": {
+    "bugs": 3,
     "byPeer": {
       "combined": 0,
       "implementation": 43,
       "model": 0
     },
+    "contracts": 19,
     "excluded": 6,
-    "impl": [
-      76,
-      77
-    ],
     "interop": [
       43,
       100
     ],
     "partial": 1,
+    "peers": 6,
     "pending": 285,
     "scopes": {
       "Content-Type \u00b7 \u00a78.3": {
+        "bugs": 1,
         "byPeer": {
           "combined": 0,
           "implementation": 16,
           "model": 0
         },
+        "contracts": 8,
         "excluded": 3,
-        "impl": [
-          31,
-          32
-        ],
         "interop": [
           16,
           32
         ],
         "partial": 1,
+        "peers": 5,
         "pending": 0,
         "spec": [
           31,
@@ -271,21 +259,20 @@
         "status": "In Progress"
       },
       "Fields \u00b7 \u00a75": {
+        "bugs": 2,
         "byPeer": {
           "combined": 0,
           "implementation": 27,
           "model": 0
         },
+        "contracts": 11,
         "excluded": 3,
-        "impl": [
-          47,
-          47
-        ],
         "interop": [
           27,
           68
         ],
         "partial": 0,
+        "peers": 6,
         "pending": 0,
         "spec": [
           68,
@@ -301,21 +288,20 @@
     "status": "In Progress"
   },
   "rpc": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 9
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      9,
-      10
-    ],
     "interop": [
       0,
       24
     ],
     "partial": 5,
+    "peers": 0,
     "pending": 0,
     "spec": [
       18,
@@ -324,21 +310,20 @@
     "status": "In Progress"
   },
   "validation": {
+    "bugs": 0,
     "byPeer": {
       "combined": 0,
       "implementation": 0,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      8,
-      24
-    ],
     "interop": [
       0,
       87
     ],
     "partial": 18,
+    "peers": 0,
     "pending": 0,
     "spec": [
       45,
@@ -347,39 +332,37 @@
     "status": "In Progress"
   },
   "whatwg-html": {
+    "bugs": 0,
     "byPeer": {
       "combined": 7,
       "implementation": 18,
       "model": 0
     },
+    "contracts": 0,
     "excluded": 0,
-    "impl": [
-      16,
-      16
-    ],
     "interop": [
       25,
       25
     ],
     "partial": 0,
+    "peers": 4,
     "pending": 1238,
     "scopes": {
       "SSE \u00b7 HTML \u00a7\u00a79.2.5\u20139.2.6": {
+        "bugs": 0,
         "byPeer": {
           "combined": 7,
           "implementation": 18,
           "model": 0
         },
+        "contracts": 0,
         "excluded": 0,
-        "impl": [
-          16,
-          16
-        ],
         "interop": [
           25,
           25
         ],
         "partial": 0,
+        "peers": 4,
         "pending": 0,
         "spec": [
           25,

@@ -5,7 +5,7 @@
 Give `Sse.start` the origin of the final URL. Feed each byte chunk once. Each call returns the state to keep and just the new signals in order. A `retry` signal updates the delay in milliseconds. A `dispatch` signal queues a message.
 
 ```lean
-import SseLean
+import SseDecide
 
 open Sse
 
@@ -19,8 +19,8 @@ The first chunk commits ID `7` on a blank line without sending a message. It the
 
 ## Two questions about the same bytes
 
-- **Does a producer satisfy [HTML §9.2.5](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream)?** [`validWire`](../../Impl/SseLean/Grammar.lean) checks UTF-8 and the [ABNF grammar](../../Spec/Sse/Grammar.lean) over Unicode scalar values. `mediaType` separately checks the already parsed MIME essence.
-- **What does a recipient observe under [§9.2.6](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation)?** [`read`](../../Impl/SseLean.lean) accepts arbitrary bytes. It applies the [Encoding Standard UTF-8 decoder](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder), strips one leading BOM and processes complete lines. `data:\n\n` sends an empty string. A block with no data field sends nothing.
+- **Does a producer satisfy [HTML §9.2.5](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#parsing-an-event-stream)?** [`validWire`](../../Decide/SseDecide/Grammar.lean) checks UTF-8 and the [ABNF grammar](../../Spec/Sse/Grammar.lean) over Unicode scalar values. `mediaType` separately checks the already parsed MIME essence.
+- **What does a recipient observe under [§9.2.6](https://html.spec.whatwg.org/commit-snapshots/dfb63a41172a0a91253f9165cf6db69cd6a396ca/#event-stream-interpretation)?** [`read`](../../Decide/SseDecide.lean) accepts arbitrary bytes. It applies the [Encoding Standard UTF-8 decoder](https://encoding.spec.whatwg.org/commit-snapshots/12e5ae955f719d0cbb597547af9e1c68b28db923/#utf-8-decoder), strips one leading BOM and processes complete lines. `data:\n\n` sends an empty string. A block with no data field sends nothing.
 
 The distinction matters even on valid UTF-8. The grammar admits `data:x\r\n` by deriving CR and LF separately. A recipient treats CRLF as a single line ending. Add one more LF to dispatch `x`.
 
@@ -30,6 +30,6 @@ The distinction matters even on valid UTF-8. The grammar admits `data:x\r\n` by 
 
 ## What the proofs cover
 
-[`Parser.feed_iff` and `read_iff`](../../Impl/SseLean.lean) connect the streaming and whole-input functions to [`Advances` and `Interprets`](../../Spec/Sse.lean). `Parser.feed_chunks` preserves the entire resumable state and ordered outputs for any partition. `chunk_invariant` equates `readChunks` and `read` on the concatenation. This includes splits inside a BOM, a scalar or CRLF, as well as empty chunks and invalid bytes.
+[`Parser.feed_iff` and `read_iff`](../../Decide/SseDecide.lean) connect the streaming and whole-input functions to [`Advances` and `Interprets`](../../Spec/Sse.lean). `Parser.feed_chunks` preserves the entire resumable state and ordered outputs for any partition. `chunk_invariant` equates `readChunks` and `read` on the concatenation. This includes splits inside a BOM, a scalar or CRLF, as well as empty chunks and invalid bytes.
 
-The caller supplies the origin and schedules tasks. Call [`deliver`](../../Impl/SseLean/Events.lean) with the closed flag at task execution. Fetching, reconnection and the browser EventSource API are outside these two sections. See the [external comparisons](../../Interop/README.md) for the observations checked against peers.
+The caller supplies the origin and schedules tasks. Call [`deliver`](../../Decide/SseDecide/Events.lean) with the closed flag at task execution. Fetching, reconnection and the browser EventSource API are outside these two sections. See the [external comparisons](../../Interop/README.md) for the observations checked against peers.

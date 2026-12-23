@@ -62,37 +62,46 @@ roots = []
 globs = ["Weblib"]
 
 [[lean_lib]]
-name = "AbnfLean"
-srcDir = "Impl"
+name = "AbnfDecide"
+srcDir = "Decide"
 
 [[lean_lib]]
-name = "UriLean"
-srcDir = "Impl"
+name = "UriDecide"
+srcDir = "Decide"
 
 [[lean_lib]]
-name = "HttpLean"
-srcDir = "Impl"
+name = "HttpDecide"
+srcDir = "Decide"
 
 [[lean_lib]]
-name = "SseLean"
-srcDir = "Impl"
+name = "SseDecide"
+srcDir = "Decide"
 
 [[lean_lib]]
-name = "JsonTextLean"
-srcDir = "Impl"
+name = "JsonTextDecide"
+srcDir = "Decide"
 
 [[lean_lib]]
 name = "JsonData"
-srcDir = "Impl"
+srcDir = "Decide"
 globs = ["JsonData.+"]
 
 [[lean_lib]]
-name = "JsonRpcLean"
-srcDir = "Impl"
+name = "JsonRpcDecide"
+srcDir = "Decide"
 
 [[lean_lib]]
-name = "JsonSchemaLean"
-srcDir = "Impl"
+name = "JsonSchemaDecide"
+srcDir = "Decide"
+
+[[lean_lib]]
+name = "WeblibDecide"
+roots = []
+globs = ["WeblibDecide"]
+
+[[lean_lib]]
+name = "JsonRpcServer"
+srcDir = "examples"
 
 [[lean_exe]]
 name = "store"

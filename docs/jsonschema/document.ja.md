@@ -63,7 +63,7 @@ example {parse} (p : JsonText.ExactParser parse) :
 未解決の参照やアドレスの衝突は入力の不適合を意味しない。`checkText` の `none` には深さ不足も含まれる。原因を調べるには `read` と `run` を分ける。[`no_verdict`](../../examples/JsonSchema/References.lean) は、例のローカルな環境で `{"$ref":"#"}` に対応する文書には、どの入力についても有限の判定が存在しないことを示す。
 
 ```sh
-lake build JsonTextLean JsonSchemaLean
+lake build JsonTextDecide JsonSchemaDecide
 lake env lean examples/JsonSchema/References.lean
 ```
 

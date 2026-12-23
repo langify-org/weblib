@@ -1,5 +1,5 @@
-import HttpLean.ContentType
-import HttpLean.Entity
+import HttpDecide.ContentType
+import HttpDecide.Entity
 
 /-!
 # Reading a multipart representation

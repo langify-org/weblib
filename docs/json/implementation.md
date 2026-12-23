@@ -4,17 +4,17 @@
 
 `JsonText.parse` reads a JSON text into a tree. It preserves all entries, including repeated names.
 
-[`JsonText.parse_exact`](../../Impl/JsonTextLean.lean) proves `parse s = some v ↔ Text s v` for every string and tree. The corresponding byte theorem `parseBytes_iff` gives equivalence to `Wire`. Both cover the whole input.
+[`JsonText.parse_exact`](../../Decide/JsonTextDecide.lean) proves `parse s = some v ↔ Text s v` for every string and tree. The corresponding byte theorem `parseBytes_iff` gives equivalence to `Wire`. Both cover the whole input.
 
 The [`ExactParser`](../../Spec/JsonText/Conformance.lean) contract is stronger than the acceptance obligation in RFC 8259 §9. It specifies the exact input language and the returned tree.
 
 ## Compose with JSON Schema
 
-Run `lake build Weblib JsonTextLean JsonSchemaLean` from the repository root and try the following with `lake env lean --stdin`.
+Run `lake build Weblib JsonTextDecide JsonSchemaDecide` from the repository root and try the following with `lake env lean --stdin`.
 
 ```lean
-import JsonTextLean
-import JsonSchemaLean
+import JsonTextDecide
+import JsonSchemaDecide
 import JsonSchema.FromText
 open JsonSchema
 
@@ -43,9 +43,9 @@ The proof characterizes exactly when the result is `some true`. The return value
 
 ## Read the proofs
 
-1. The [lexer](../../Impl/JsonTextLean/Lexer.lean) iterates the specification's `Token.next`. Every success consumes input. When no token is found, only whitespace may remain.
-2. The [parser](../../Impl/JsonTextLean/Parser.lean) uses token count as a recursion bound. [Soundness and completeness](../../Impl/JsonTextLean/Correctness.lean) show that success gives a derivation and that every derivation fits this bound.
-3. [The complete parser](../../Impl/JsonTextLean.lean) requires one value with no remaining tokens. `parseBytes` uses Lean's UTF-8 check and retains a leading BOM, which the grammar rejects.
+1. The [lexer](../../Decide/JsonTextDecide/Lexer.lean) iterates the specification's `Token.next`. Every success consumes input. When no token is found, only whitespace may remain.
+2. The [parser](../../Decide/JsonTextDecide/Parser.lean) uses token count as a recursion bound. [Soundness and completeness](../../Decide/JsonTextDecide/Correctness.lean) show that success gives a derivation and that every derivation fits this bound.
+3. [The complete parser](../../Decide/JsonTextDecide.lean) requires one value with no remaining tokens. `parseBytes` uses Lean's UTF-8 check and retains a leading BOM, which the grammar rejects.
 
 This implementation is for small inputs and proofs. Deep nesting and long strings can exhaust runtime stack or memory. Also, `fromTree` expands decimal exponents, so even a short numeral can represent a huge rational. Untrusted inputs need a separate resource policy and a way to report exhaustion.
 
